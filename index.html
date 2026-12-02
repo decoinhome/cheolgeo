@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>청년 철거 견적 계산기</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 누구나 한 번에 하나씩 눌러 대략 금액을 보는 밝은 계산기
+   IDEA: 흰 종이 견적 문의서, 한 장씩 넘기기
+   PICTURE: 큰 선택 카드, 마지막에 크게 뜨는 대략 금액과 문자 버튼
+   COLOUR and TYPE: 흰 바탕, 데코인홈 네이비 글자, 골드 포인트, Noto Sans KR
+   LAYOUT: 한 화면 한 질문, 위 진행 막대, 아래 이전 버튼 */
+:root{color-scheme:light;--ink:#2f2724;--mute:#857873;--navy:#3a2e2a;--main:#e2694a;--mainD:#c9532f;--gold:#e2694a;--line:#f0e4de;--soft:#fff5f0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all}
+.wrap{max-width:560px;margin:auto;padding:20px 18px 40px}
+.b{color:var(--gold);font-weight:700;font-size:14px}
+h1{font-size:24px;margin:0 0 12px;color:var(--navy);font-weight:900}
+.prog{height:6px;background:#f6ebe6;border-radius:6px;overflow:hidden}.prog i{display:block;height:100%;background:var(--gold);transition:width .25s}
+.step{font-size:13px;color:var(--mute);margin:8px 0 18px}
+h2{font-size:clamp(24px,6vw,30px);line-height:1.25;margin:0 0 6px;color:var(--navy)}
+.q{color:var(--mute);margin:0 0 18px}
+.opts{display:grid;gap:10px}
+.opt{font:inherit;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:16px;padding:16px 18px;min-height:64px;cursor:pointer;color:var(--ink)}
+.opt b{display:block;font-size:19px}.opt span{font-size:15px;color:var(--mute)}
+.opt:hover{border-color:#f2b6a3}.opt[aria-pressed=true]{border-color:var(--main);background:#fff1eb}
+.opt:focus-visible,button:focus-visible,input:focus{outline:3px solid #f6c2b1;outline-offset:1px}
+.grid2{grid-template-columns:repeat(2,minmax(0,1fr))}
+input[type=number],input[type=text],textarea{width:100%;font:inherit;font-size:22px;font-weight:700;padding:12px 16px;min-height:58px;border:1.5px solid var(--line);border-radius:14px;color:var(--ink)}
+textarea{font-size:16px;font-weight:400;min-height:90px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{font:inherit;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:8px 16px;min-height:44px;cursor:pointer}
+.cnt{display:flex;align-items:center;justify-content:space-between;border:1.5px solid var(--line);border-radius:16px;padding:10px 14px;gap:10px}
+.cnt b{font-size:17px}.cnt span{font-size:14px;color:var(--mute);display:block}
+.pm{display:flex;align-items:center;gap:6px}.pm button{width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-size:22px;cursor:pointer}.pm output{width:28px;text-align:center;font-weight:900;font-size:18px}
+.nav{display:flex;gap:10px;margin-top:22px}
+.btn{font:inherit;font-weight:700;font-size:17px;border:0;border-radius:14px;padding:14px 20px;min-height:54px;cursor:pointer;background:var(--main);color:#fff;flex:1;text-align:center;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.btn.g{background:#f5eeea;color:var(--ink);flex:0 0 auto}
+.btn.gold{background:var(--main)}
+.total{background:var(--soft);border:1.5px solid #f6d9cd;border-radius:18px;padding:22px;text-align:center}
+.total .t{font-size:15px;color:var(--mute);font-weight:700}
+.total .n{font-size:clamp(40px,11vw,52px);font-weight:900;color:var(--navy);line-height:1.15;white-space:nowrap}
+.total .r{font-size:14px;color:var(--mute)}
+.sup{background:#f2f7f3;border:1.5px solid #d6e9db;border-radius:16px;padding:14px 16px;margin-top:12px;font-size:15px}
+.sup b{color:#1f6b3a;font-size:20px}
+.sum{border:1.5px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:12px;font-size:15px;white-space:pre-wrap;line-height:1.7}
+.tel{text-align:center;margin-top:10px;font-size:15px;color:var(--mute)}.tel b{color:var(--navy);font-size:18px}
+.promo{background:#fff1eb;color:#5a4a44;border:1.5px solid #f6d0c2;border-radius:16px;padding:14px 18px;margin:0 0 18px;font-size:15px;line-height:1.5}.promo b{color:var(--mainD);font-size:18px}
+.big2{font-size:30px;font-weight:900;color:#1f6b3a;line-height:1.2;margin:4px 0}
+.story{margin-top:22px;background:#fdf8f5;border-radius:16px;padding:18px 18px 6px;font-size:16px;line-height:1.75;color:#4a3f3b}.story b{font-size:18px;color:#3a2e2a}.story p{margin:8px 0}.story .sl{font-weight:700;color:var(--mainD)}
+.cheer{text-align:center;margin:20px 0 6px;font-size:16px;line-height:1.7;color:#5a4a44}.cheer b{display:block;margin-top:6px;font-size:19px;color:#c9532f}
+.calm{background:#fff;border:1.5px dashed #f2b6a3;border-radius:16px;padding:14px 16px;margin-top:12px;font-size:16px;line-height:1.7;color:#4a3f3b;text-align:center}.calm b{display:block;font-size:18px;color:#c9532f;margin-bottom:4px}
+.note{font-size:13.5px;color:var(--mute);margin-top:16px;line-height:1.6}
+[hidden]{display:none!important}
+.opt.ver{border-color:var(--main)}.opt em{display:table;margin-top:10px;font-style:normal;font-size:13px;font-weight:700;background:var(--main);color:#fff;border-radius:999px;padding:3px 10px}
+</style></head><body>
+<div class="wrap">
+<div class="b">청년 철거</div>
+<h1>철거 견적 계산기</h1><div style="color:#857873;font-size:16px;margin:-6px 0 14px">당신의 다음 여정을 응원합니다</div>
+<div class="prog"><i id="bar"></i></div>
+<div class="step" id="stepTxt"></div>
+<div id="view"></div>
+<div class="nav" id="nav"><button class="btn g" id="back">이전</button><button class="btn" id="next">다음</button></div>
+<p class="note">철거에는 법정 단가가 없습니다. 2026년 공개된 업체·플랫폼 시세로 계산한 대략 금액이며, 현장 확인 후 최종 금액을 안내드립니다.</p>
+</div>
+<script>
+{
+const TEL='010-9599-2143',BRAND='청년 철거';
+const P={
+ sScope:{'부분':[[5,8,12],.05,'간판·집기·일부 가벽만'],'기본':[[15,17.5,20],.15,'가벽·바닥·천장 마감 → 골조 상태 (가장 흔해요)'],'전체':[[25,30,35],.25,'주방·설비까지 전부'],'잘 모르겠어요':[[15,17.5,20],.15,'기본으로 계산하고 현장에서 확인해요'],'기타':[[15,17.5,20],.15,'직접 적어주세요']},
+ aScope:{'부분':[[4,5,6],'도배·장판·일부 마감'],'기본':[[8,10,13],'바닥·주방·몰딩·문'],'전체 (올수리)':[[15,18,22],'욕실 빼고 전부 · 가벽 포함'],'기타':[[8,10,13],'직접 적어주세요']},
+ bStr:{'나무·조립식 (경량)':[7,9,11],'벽돌':[10,12.5,15],'콘크리트 (철근콘크리트)':[13,16.5,20],'잘 모르겠어요':[10,12.5,15],'기타':[10,12.5,15]},
+ biz:{'음식점':1.25,'카페':1.1,'미용실':1,'판매점':.9,'학원':.9,'사무실':.85,'기타':1},
+ floor:{'1층':1,'2층 이상 · 엘리베이터 있음':1.05,'2층 이상 · 계단만':1.15,'지하':1.15,'기타':1},
+ lift:{'엘리베이터 있음':1,'계단만 (사다리차)':1.15,'기타':1},
+ house:{'아파트':'층이 있는 공동주택','빌라·다세대':'연립·다세대 포함','단독주택':'마당 있는 집, 농가주택','상가주택':'1층 가게 + 위층 집','기타':'직접 적어주세요'},
+ ex:{sgA:['간판 (판류·소형)',[30,50,80]],sgB:['간판 (채널·LED)',[50,100,150]],acW:['에어컨 벽걸이·스탠드',[5,10,15]],acC:['천장형 에어컨',[14,20,30]],duct:['주방 덕트·후드',[50,80,150]],bath:['욕실',[40,50,70]]},
+ ton:[30,35,40],fin:11,asb:[300,550,800],
+ sState:['영업 중 · 곧 폐업','이미 폐업 (2025.7.11 이후)','이미 폐업 (2023.1.1~2025.7.10)','폐업 아님 · 이전·리뉴얼','기타'],
+ hState:['살고 있어요','빈 집이에요','이사·매매 예정','기타'],
+ region:['창원','김해','진주','부산','양산','기타'],
+ sWhen:['1주 안','2주 안','1달 안','1달 이후','아직 미정','기타'],hWhen:['1주 안','2주~1달','1달 이후','아직 미정','기타']
+};
+const blank=()=>({ver:'',house:'',type:'',py:'',scope:'',biz:'',bizEtc:'',floor:'',ex:{},fin:false,road:'',asb:false,_asb:false,lease:'',state:'',region:'',regionEtc:'',when:'',memo:'',memo2:'',budget:'',photo:'',etc:{}});
+const A=blank();
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const opt=(k,v,t,s,sel)=>`<button class="opt" data-k="${esc(k)}" data-v="${esc(v)}" aria-pressed="${sel}"><b>${esc(t)}</b>${s?`<span>${esc(s)}</span>`:''}</button>`;
+const PH={house:'어떤 집인지 적어주세요 (예: 전원주택, 오피스텔)',type:'필요한 철거를 적어주세요 (예: 창고만, 2층만)',scope:'범위를 적어주세요 (예: 주방만, 간판·에어컨만)',floor:'층·반출 상황을 적어주세요 (예: 3층, 엘리베이터 작음)',lease:'상황을 적어주세요 (예: 가족 건물, 무상 사용)',state:'상황을 적어주세요',road:'진입 상황을 적어주세요',when:'날짜나 상황을 적어주세요 (예: 12월 20일까지)',biz:'업종을 적어주세요 (예: 병원, 헬스장)'};
+const etcIn=k=>A[k]==='기타'?`<input type="text" class="etc" data-e="${k}" placeholder="${esc(PH[k]||'직접 적어주세요')}" value="${esc(A.etc[k]||'')}" style="margin-top:10px;font-size:17px">`:'';
+const val=k=>A[k]==='기타'?('기타'+(A.etc[k]&&A.etc[k].trim()?' ('+A.etc[k].trim()+')':'')):A[k];
+const hasEtc=()=>['house','type','scope','floor','lease','state','road','when','biz'].some(k=>A[k]==='기타');
+const ST=()=>A.ver==='store',HM=()=>A.ver==='home';
+const T=()=>A.type==='기타'?'apt':A.type;
+const exKeys=()=>A.type==='store'?['sgA','sgB','acW','acC','duct']:T()==='apt'?['bath']:[];
+const story=`<div class="story"><b>${BRAND}를 시작한 이유</b><p>저희도 매장을 운영하며 폐업을 겪어봤습니다. 정성껏 꾸민 가게를 내 손으로 정리하는 날, 마음은 무너지는데 철거비는 얼마나 들지, 지원금은 어떻게 받는지 막막하기만 했습니다.</p><p>그때 누군가 옆에서 "이건 이렇게 하시면 돼요" 하고 말해주길 간절히 바랐습니다. 그래서 만들었습니다.</p><p>금액은 미리, 지원금은 빠짐없이, 마무리는 깔끔하게. 사장님이 걱정 없이 다음을 준비하실 수 있도록요.</p><p class="sl">당신의 다음 여정을 응원합니다.</p></div>`;
+const S=[
+ {ok:()=>1,need:'ver',h:'어디를 철거하나요?',r:()=>`<div class="promo"><b>그동안 정말 수고 많으셨어요.</b><br>마지막 정리까지, 저희가 곁에서 함께할게요.<br><span style="font-weight:700;color:#c9532f">철거 지원금은 싹 챙겨드립니다</span></div><div class="opts">`+
+   `<button class="opt ver" data-k="ver" data-v="store" aria-pressed="${A.ver==='store'}"><b>가게 · 사무실</b><span>폐업, 이전, 원상복구</span><em>폐업 지원금 최대 600만원</em></button>`+
+   `<button class="opt" data-k="ver" data-v="home" aria-pressed="${A.ver==='home'}"><b>집</b><span>아파트·빌라 내부 철거, 주택 허물기</span></button></div>`+story},
+ // 집 전용
+ {ok:HM,need:'house',h:'어떤 집인가요?',r:()=>`<div class="opts">${Object.entries(P.house).map(([k,s])=>opt('house',k,k,s,A.house===k)).join('')}</div>`+etcIn('house')},
+ {ok:()=>HM()&&['단독주택','상가주택','기타'].includes(A.house),need:'type',h:'어떤 철거가 필요하세요?',r:()=>`<div class="opts">${opt('type','apt','안쪽만 철거','인테리어·리모델링 전',A.type==='apt')}${opt('type','bld','집 전체 허물기','건물 해체 · 새로 짓기 전',A.type==='bld')}${opt('type','기타','기타','직접 적어주세요',A.type==='기타')}</div>`+etcIn('type')},
+ // 면적
+ {ok:()=>1,need:'py',h:()=>ST()?'가게 면적이 몇 평인가요?':A.type==='bld'?'건물 전체 면적이 몇 평인가요?':'집이 몇 평인가요?',q:()=>ST()?'임대차계약서의 전용 면적 · 1평 = 3.3㎡':A.type==='bld'?'모든 층을 합친 면적 (건축물대장 연면적)':'아파트는 34평형처럼 평형으로 적어도 돼요',
+  r:()=>`<input type="number" id="py" inputmode="decimal" min="1" placeholder="예: 20" value="${esc(A.py)}"><div class="chips">${(ST()?[10,15,20,30,40,50]:[18,24,32,40,50]).map(n=>`<button class="chip" data-py="${n}">${n}평</button>`).join('')}</div><p class="q" id="m2" style="margin-top:10px"></p>`},
+ // 상가 전용
+ {ok:ST,need:'biz',h:'어떤 가게를 하셨어요?',q:'업종마다 떼어낼 설비가 달라서 여쭤봐요',r:()=>`<div class="opts grid2">${Object.keys(P.biz).map(k=>opt('biz',k,k,'',A.biz===k)).join('')}</div>`+etcIn('biz')},
+ {ok:ST,need:'scope',h:'어디까지 원상복구해야 하나요?',q:'임대차계약서의 원상복구 조건을 기준으로 골라주세요',r:()=>`<div class="opts">${Object.entries(P.sScope).map(([k,v])=>opt('scope',k,k,v[2],A.scope===k)).join('')}</div>`+etcIn('scope')},
+ {ok:ST,need:'floor',h:'가게가 몇 층인가요?',r:()=>`<div class="opts">${Object.keys(P.floor).map(k=>opt('floor',k,k,'',A.floor===k)).join('')}</div>`+etcIn('floor')},
+ {ok:ST,h:'따로 떼어낼 것이 있나요?',q:'없으면 그냥 다음',r:()=>exKeys().map(k=>`<div class="cnt" style="margin-bottom:8px"><div><b>${P.ex[k][0]}</b><span>개당 약 ${P.ex[k][1][1]}만원</span></div><div class="pm"><button data-m="${k}" data-d="-1" aria-label="빼기">−</button><output>${A.ex[k]||0}</output><button data-m="${k}" data-d="1" aria-label="더하기">+</button></div></div>`).join('')+`<button class="opt" data-t="fin" aria-pressed="${A.fin}" style="width:100%;margin-top:4px"><b>바닥·벽 마감 복구도 해야 해요</b><span>건물주가 요구할 때 · 평당 약 11만원</span></button>`},
+ {ok:ST,need:'lease',h:'가게는 임대(월세)인가요?',q:'폐업 지원금은 임대 점포만 받을 수 있어요',r:()=>`<div class="opts">${opt('lease','임대','네, 임대예요','월세·전세',A.lease==='임대')}${opt('lease','자가','제 건물이에요','자가 소유',A.lease==='자가')}${opt('lease','기타','기타','직접 적어주세요',A.lease==='기타')}</div>`+etcIn('lease')},
+ {ok:ST,need:'state',h:'폐업은 언제 하세요?',q:'폐업 날짜에 따라 지원금 한도가 달라서 여쭤봐요',r:()=>`<div class="opts">${P.sState.map(k=>opt('state',k,k,'',A.state===k)).join('')}</div>`+etcIn('state')},
+ // 집 전용
+ {ok:()=>HM()&&T()==='apt',need:'scope',h:'어디까지 철거하나요?',r:()=>`<div class="opts">${Object.entries(P.aScope).map(([k,v])=>opt('scope',k,k,v[1],A.scope===k)).join('')}</div>`+etcIn('scope')},
+ {ok:()=>HM()&&T()==='apt',need:'floor',h:'엘리베이터를 쓸 수 있나요?',r:()=>`<div class="opts">${Object.keys(P.lift).map(k=>opt('floor',k,k,'',A.floor===k)).join('')}</div>`+etcIn('floor')},
+ {ok:()=>HM()&&T()==='apt',h:'욕실도 철거하나요?',q:'안 하면 0으로 두고 다음',r:()=>`<div class="cnt"><div><b>욕실</b><span>개당 약 50만원</span></div><div class="pm"><button data-m="bath" data-d="-1" aria-label="빼기">−</button><output>${A.ex.bath||0}</output><button data-m="bath" data-d="1" aria-label="더하기">+</button></div></div>`},
+ {ok:()=>HM()&&A.type==='bld',need:'scope',h:'집이 무엇으로 지어졌나요?',r:()=>`<div class="opts">${Object.keys(P.bStr).map(k=>opt('scope',k,k,'',A.scope===k)).join('')}</div>`+etcIn('scope')},
+ {ok:()=>HM()&&A.type==='bld',need:'road',h:'차가 집 앞까지 들어가나요?',r:()=>`<div class="opts">${opt('road','ok','네, 넓어요','',A.road==='ok')}${opt('road','narrow','좁은 골목이에요','장비 진입 어려움',A.road==='narrow')}${opt('road','기타','기타','직접 적어주세요',A.road==='기타')}</div>`+etcIn('road')},
+ {ok:()=>HM()&&A.type==='bld',need:'_asb',h:'지붕이 슬레이트인가요?',q:'물결 모양 회색 지붕, 오래된 텍스 천장',r:()=>`<div class="opts">${opt('asb','1','네, 슬레이트예요','지원금 최대 700만원',A.asb===true)}${opt('asb','0','아니요 / 모르겠어요','',A._asb&&!A.asb)}</div>`},
+ {ok:HM,need:'state',h:'지금 집은 어떤 상태인가요?',r:()=>`<div class="opts">${P.hState.map(k=>opt('state',k,k,'',A.state===k)).join('')}</div>`+etcIn('state')},
+ // 공통
+ {ok:()=>1,need:'photo',h:'현장 사진이 있으세요?',q:'사진 몇 장이면 훨씬 정확하게 안내해드릴 수 있어요',r:()=>`<div class="opts">${opt('photo','있어요 · 문자로 보낼게요','있어요','문자 보낼 때 같이 보내주세요',A.photo==='있어요 · 문자로 보낼게요')}${opt('photo','지금 찍어서 보낼게요','지금 찍어서 보낼게요','입구·바닥·천장·간판 쪽으로 몇 장이면 충분해요',A.photo==='지금 찍어서 보낼게요')}${opt('photo','없어요 · 방문해서 봐주세요','없어요','방문해서 직접 보고 안내해드릴게요',A.photo==='없어요 · 방문해서 봐주세요')}</div>`},
+ {ok:()=>1,need:'region',h:()=>ST()?'가게는 어느 지역인가요?':'집은 어느 지역인가요?',r:()=>`<div class="opts grid2">${P.region.map(k=>opt('region',k,k,'',A.region===k)).join('')}</div><input type="text" id="regionEtc" placeholder="${A.region==='기타'?'지역을 적어주세요 (예: 함안 가야읍)':'동네 이름 (선택, 예: 상남동)'}" value="${esc(A.regionEtc)}" style="margin-top:10px;font-size:17px">`},
+ {ok:()=>1,need:'when',h:()=>ST()?'가게를 언제까지 비워야 하나요?':'언제 철거하길 원하세요?',q:()=>ST()?'급하셔도 괜찮아요. 일정부터 같이 맞춰볼게요':'',r:()=>`<div class="opts grid2">${(ST()?P.sWhen:P.hWhen).map(k=>opt('when',k,k,'',A.when===k)).join('')}</div>${etcIn('when')}<div style="font-weight:700;margin:18px 0 6px">생각해 두신 예산이 있으세요? (선택)</div><input type="text" id="budget" placeholder="예: 300만원 안쪽이면 좋겠어요" value="${esc(A.budget)}" style="font-size:17px;font-weight:400"><div style="font-weight:700;margin:18px 0 6px">문의사항 (선택)</div><textarea id="memo" placeholder="${ST()?'예: 집기 매입도 되나요? 주말 작업 가능한가요?':'예: 주말 작업 가능한가요? 소음 걱정돼요'}">${esc(A.memo)}</textarea><div style="font-weight:700;margin:18px 0 6px">건의사항 · 따로 적고 싶은 말 (선택)</div><textarea id="memo2" placeholder="바라는 점, 연락 가능한 시간 등 무엇이든 적어주세요">${esc(A.memo2)}</textarea>`},
+ {ok:()=>1,res:1}
+];
+let cur=0;
+const live=()=>S.map((s,i)=>i).filter(i=>S[i].ok());
+const tx=v=>typeof v==='function'?v():v;
+function calc(){
+ const py=+A.py||0,rows=[],add=(n,a,q=1)=>{if(q>0)rows.push([n,a.map(x=>x*q)])};
+ if(A.type==='store'){const sc=P.sScope[A.scope],f=(P.biz[A.biz]||1)*(P.floor[A.floor]||1);
+  add(`철거 ${A.scope==='잘 모르겠어요'?'기본':A.scope} ${py}평`,sc[0].map(x=>x*f*py));add(`폐기물 약 ${Math.round(py*sc[1]*10)/10}톤`,P.ton.map(x=>x*py*sc[1]));
+  if(A.fin)add(`마감 복구 ${py}평`,[1,1,1].map(()=>P.fin*py));}
+ else if(T()==='apt')add(`내부 철거 ${A.scope} ${py}평`,P.aScope[A.scope][0].map(x=>x*py*(P.lift[A.floor]||1)));
+ else{const b=P.bStr[A.scope].map(x=>x*py);add(`건물 해체 ${py}평`,b);if(A.road==='narrow')add('좁은 골목 할증',[b[0]*.1,b[1]*.2,b[2]*.3]);if(A.asb)add('석면 조사·해체',P.asb)}
+ exKeys().forEach(k=>add(`${P.ex[k][0]} ${A.ex[k]||0}개`,P.ex[k][1],A.ex[k]||0));
+ const s=[0,1,2].map(i=>rows.reduce((a,r)=>a+r[1][i],0));
+ let sup=0,supLo=0,supT='',noSup='';
+ if(A.type==='store'){
+  if(A.lease==='자가')noSup='자가 건물은 점포철거비 지원 대상이 아니에요.';
+  else if(A.lease==='기타'||A.state==='기타'){const lim=600;sup=Math.min(py*20,s[1],lim);supLo=Math.min(py*20,s[0],lim);supT=`점포철거비 지원금 예상 약 ${Math.round(sup)}만원 (평당 20만, 최대 ${lim}만 · 대상 여부 확인 필요)`}
+  else if(A.state.startsWith('폐업 아님'))noSup='이전·리뉴얼은 폐업 지원금 대상이 아니에요.';
+  else{const lim=A.state.includes('2023')?400:600;sup=Math.min(py*20,s[1],lim);supLo=Math.min(py*20,s[0],lim);supT=`점포철거비 지원금 예상 약 ${Math.round(sup)}만원 (평당 20만, 최대 ${lim}만)`}}
+ if(A.type==='bld'&&A.asb){sup=Math.min(700,P.asb[1]);supLo=Math.min(700,P.asb[0]);supT=`슬레이트 철거 지원 예상 약 ${Math.round(sup)}만원 (주택 1동 최대 700만, 지자체 신청)`}
+ return{rows,s,v:s.map(x=>x*1.1),sup,supLo,supT,noSup};
+}
+const m=x=>{const r=Math.round(x/10)*10;return r.toLocaleString('ko-KR')+'만원'};
+function summary(c){
+ const kind=ST()?`가게 (${A.biz==='기타'&&A.etc.biz&&A.etc.biz.trim()?A.etc.biz.trim():A.biz})`:`집 (${A.house==='기타'&&(A.etc.house||'').trim()?A.etc.house.trim():A.house}, ${A.type==='bld'?'전체 허물기':A.type==='기타'?((A.etc.type||'').trim()||'기타'):'내부 철거'})`;
+ const L=[`[${BRAND} 견적 문의]`,`종류: ${kind}`,`면적: ${A.py}평`];
+ if(ST())L.push(`원상복구 범위: ${val('scope')}`,`층: ${val('floor')}`,`임대 여부: ${val('lease')}`);
+ else if(T()==='apt')L.push(`철거 범위: ${val('scope')}`,`반출: ${val('floor')}`);
+ else L.push(`구조: ${val('scope')}`,`진입로: ${A.road==='기타'?val('road'):A.road==='narrow'?'좁은 골목':'양호'}`,`슬레이트: ${A.asb?'있음':'없음·모름'}`);
+ const ex=exKeys().filter(k=>A.ex[k]).map(k=>`${P.ex[k][0]} ${A.ex[k]}`);if(A.fin)ex.push('마감 복구');if(ex.length)L.push(`추가: ${ex.join(', ')}`);
+ L.push(`상태: ${val('state')}`,`지역: ${A.region==='기타'?A.regionEtc.trim():A.region+(A.regionEtc.trim()?' '+A.regionEtc.trim():'')}`,`${ST()?'비워야 하는 날':'희망 시기'}: ${val('when')}`,`예상 범위: ${m(c.v[0])}~${m(c.v[2])} (부가세 포함, 확정 아님)`);
+ if(c.supT)L.push(c.supT,`지원금 받으면 실부담: 약 ${m(Math.max(0,c.v[0]-c.supLo))}부터`,'지원금 신청 도움: 희망');
+ L.push(`현장 사진: ${A.photo}`);if(A.budget.trim())L.push(`생각한 예산: ${A.budget.trim()}`);
+ if(hasEtc())L.push('※ 기타로 적은 항목은 현장 확인 후 금액 확정');
+ if(A.memo.trim())L.push(`문의사항: ${A.memo.trim()}`);if(A.memo2.trim())L.push(`건의사항: ${A.memo2.trim()}`);
+ return L.join('\n')}
+function draw(){
+ const L=live(),pos=L.indexOf(cur),s=S[cur];
+ $('bar').style.width=((pos+1)/L.length*100)+'%';$('stepTxt').textContent=s.res?'결과':(pos===0?'':`${pos} / ${L.length-2}`);
+ $('back').hidden=pos===0;
+ if(s.res){const c=calc(),txt=summary(c),href='sms:'+TEL.replace(/-/g,'')+'?body='+encodeURIComponent(txt);
+  $('view').innerHTML=`<h2>${c.supT?'지원금 받으면 이 정도예요':'대략 이 정도부터 시작해요'}</h2><div class="total">`+(c.supT?`<div class="t">지원금 받은 뒤 실부담 (예상)</div><div class="n">약 ${m(Math.max(0,c.v[0]-c.supLo))}부터</div><div class="r">철거비 ${m(c.v[0])}~${m(c.v[2])} − 예상 지원금</div>`:`<div class="t">예상 철거비 (부가세 포함)</div><div class="n">약 ${m(c.v[0])}부터</div><div class="r">현장에 따라 ${m(c.v[2])}까지</div>`)+`${hasEtc()?'<div class="r" style="margin-top:6px">기타로 적은 항목은 현장 확인 후 금액이 바뀔 수 있어요</div>':''}</div>
+  <div class="calm"><b>이 금액은 확정이 아니에요.</b>사장님 사정, 최대한 고려해서 함께 조율해드릴게요.<br>예산이 빠듯하셔도 괜찮아요. 부담 갖지 말고 편하게 물어봐 주세요.</div>`+
+  (c.supT?`<div class="sup"><b>받을 수 있는 지원금, ${BRAND}가 싹 챙겨드립니다</b><div class="big2">예상 지원금 약 ${m(c.sup)}</div><span style="font-size:13px;color:#4d6b57">${A.type==='store'?'신청서류·정산서류 준비부터 같이 진행 · 60일 이상 영업한 임대 점포 대상 · 철거 전에 신청해야 해요 · 최종 지급은 소상공인시장진흥공단 심사':'지자체 신청 서류 준비 같이 진행 · 최종 지급은 지자체 선정'}</span></div>`:'')+
+  (c.noSup?`<div class="sum" style="text-align:center">${esc(c.noSup)}<br>다른 지원금이 있는지 같이 찾아드릴게요.</div>`:'')+
+  `<div class="cheer">${ST()?'그동안 가게 지키느라 정말 애쓰셨어요.<br>남은 정리는 저희에게 맡기시고, 이제 사장님 자신을 챙기세요.':'새로운 시작을 위한 첫 정리,<br>깨끗하게 도와드릴게요.'}<b>당신의 다음 여정을 응원합니다</b></div><div class="sum" id="sumTxt">${esc(txt)}</div><div class="tel" style="margin-top:14px;color:#c9532f;font-weight:700">${A.photo.startsWith('없어요')?'':'문자 보낼 때 현장 사진도 같이 첨부해 주세요'}</div><div class="nav" style="margin-top:14px"><a class="btn gold" href="${href}" id="sms">문자로 편하게 물어보기</a></div>
+  <div class="nav" style="margin-top:8px"><button class="btn g" style="flex:1" id="cp">내용 복사</button><button class="btn g" style="flex:1" id="again">처음부터</button></div>
+  <div class="tel">문자가 안 열리면 내용을 복사해서<br><b>${TEL}</b> 로 보내주세요</div><div class="tel" id="msg" aria-live="polite"></div>`;
+  $('next').hidden=true;
+  $('cp').onclick=async()=>{try{await navigator.clipboard.writeText(txt);$('msg').textContent='복사했습니다.'}catch(e){$('msg').textContent='복사가 막혀 있어요. 위 내용을 길게 눌러 복사하세요.'}};
+  $('again').onclick=()=>{Object.assign(A,blank());cur=0;draw()};
+  return}
+ $('next').hidden=false;
+ const q=tx(s.q);
+ $('view').innerHTML=`<h2>${tx(s.h)}</h2>${q?`<p class="q">${q}</p>`:'<div style="height:12px"></div>'}${s.r()}`;
+ if($('py')){const i=$('py'),u=()=>{A.py=i.value;$('m2').textContent=A.py?`약 ${Math.round(A.py*3.3058)}㎡`:''};i.oninput=u;u()}
+ if($('regionEtc'))$('regionEtc').oninput=e=>A.regionEtc=e.target.value;
+ document.querySelectorAll('.etc').forEach(i=>{i.oninput=e=>A.etc[i.dataset.e]=e.target.value});
+ if($('memo'))$('memo').oninput=e=>A.memo=e.target.value;
+ if($('memo2'))$('memo2').oninput=e=>A.memo2=e.target.value;
+ if($('budget'))$('budget').oninput=e=>A.budget=e.target.value;
+}
+function canGo(){const s=S[cur];if(!s.need)return true;if(s.need==='py')return +A.py>0;if(s.need&&A[s.need]==='기타'&&s.need!=='region'&&!(A.etc[s.need]||'').trim())return false;if(cur===live().slice(-2)[0]&&A.when==='기타'&&!(A.etc.when||'').trim())return false;if(s.need==='region'&&A.region==='기타'&&!A.regionEtc.trim())return false;return !!A[s.need]}
+function go(d){const L=live(),p=L.indexOf(cur);if(d>0&&!canGo()){$('stepTxt').textContent=A[S[cur].need]==='기타'||(S[cur].need==='when'&&A.when==='기타')?'기타 내용을 적어주세요':'먼저 골라주세요';return}cur=L[Math.min(L.length-1,Math.max(0,p+d))];draw();window.scrollTo(0,0)}
+$('view').onclick=e=>{
+ const c=e.target.closest('[data-py]');if(c){A.py=c.dataset.py;go(1);return}
+ const pm=e.target.closest('[data-m]');if(pm){const k=pm.dataset.m;A.ex[k]=Math.max(0,(A.ex[k]||0)+ +pm.dataset.d);draw();return}
+ const t=e.target.closest('[data-t]');if(t){A.fin=!A.fin;draw();return}
+ const o=e.target.closest('.opt');if(!o)return;const k=o.dataset.k,v=o.dataset.v;
+ if(k==='ver'&&A.ver!==v){const keep=blank();keep.ver=v;if(v==='store')keep.type='store';Object.assign(A,keep)}
+ else if(k==='house'){if(A.house!==v){A.house=v;A.scope='';A.floor='';A.type=['단독주택','상가주택','기타'].includes(v)?'':'apt'}}
+ else if(k==='type'){if(A.type!==v){A.type=v;A.scope='';A.floor=''}}
+ else if(k==='asb'){A.asb=v==='1';A._asb=true}
+ else A[k]=v;
+ if(k==='region'||k==='when'||v==='기타'){draw();if(k==='region'&&v==='기타')$('regionEtc').focus();else{const e=document.querySelector('.etc');if(e)e.focus()}return}
+ draw();setTimeout(()=>go(1),120)};
+$('next').onclick=()=>go(1);$('back').onclick=()=>go(-1);
+draw();
+}
+</script></body></html>
