@@ -78,7 +78,7 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,
 <div id="view"></div>
 <div class="nav" id="nav"><button class="btn g" id="back">이전</button><button class="btn" id="next">다음</button></div>
 <p class="note">철거에는 법정 단가가 없습니다. 2026년 공개된 업체·플랫폼 시세로 계산한 대략 금액이며, 현장 확인 후 최종 금액을 안내드립니다.</p>
-<p class="copy">© 2026 주식회사 데코인홈 · 청년 철거. 이 화면의 문구·구성·계산 방식은 저작권법으로 보호됩니다.<br>무단 복제·배포·변형, AI 학습·수집(크롤링)에 이용하는 것을 금지합니다.</p>
+<p class="copy" id="priv" style="color:#857873;font-size:14px">입력하신 내용은 어디에도 저장되지 않아요. 문자를 보내셔야 저희에게 전달됩니다.</p><p class="copy">© 2026 주식회사 데코인홈 · 청년 철거. 이 화면의 문구·구성·계산 방식은 저작권법으로 보호됩니다.<br>무단 복제·배포·변형, AI 학습·수집(크롤링)에 이용하는 것을 금지합니다.</p>
 <div class="modal" id="iosHelp" hidden><div><b>홈 화면에 앱으로 추가하기</b><br>아이폰: 아래 <b style="font-size:16px">공유 버튼(네모에 화살표)</b> → <b style="font-size:16px">홈 화면에 추가</b>를 눌러주세요.<br>삼성·안드로이드: 오른쪽 위 <b style="font-size:16px">⋮ 메뉴</b> → <b style="font-size:16px">홈 화면에 추가</b>를 눌러주세요.<div class="nav"><button class="btn" id="iosClose">알겠어요</button></div></div></div>
 </div>
 <script>
@@ -114,7 +114,7 @@ const exKeys=()=>A.type==='store'?['sgA','sgB','acW','acC','duct']:T()==='apt'?[
 const story=`<div class="story"><b>${BRAND}를 시작한 이유</b><p>저희도 매장을 운영하며 폐업을 겪어봤습니다. 정성껏 꾸민 가게를 내 손으로 정리하는 날, 마음은 무너지는데 철거비는 얼마나 들지, 지원금은 어떻게 받는지 막막하기만 했습니다.</p><p>그때 누군가 옆에서 "이건 이렇게 하시면 돼요" 하고 말해주길 간절히 바랐습니다. 그래서 만들었습니다.</p><p>금액은 미리, 지원금은 빠짐없이, 마무리는 깔끔하게. 사장님이 걱정 없이 다음을 준비하실 수 있도록요.</p><p class="sl">당신의 다음 여정을 응원합니다.</p></div>`;
 const S=[
  {ok:()=>1,need:'ver',h:'어디를 철거하나요?',r:()=>`<div class="promo"><b>그동안 정말 수고 많으셨어요.</b><br>마지막 정리까지, 저희가 곁에서 함께할게요.<br><span style="font-weight:700;color:#c9532f">철거 지원금은 싹 챙겨드립니다</span></div><div class="opts">`+
-   `<button class="opt ver" data-k="ver" data-v="store" aria-pressed="${A.ver==='store'}"><b>가게 · 사무실</b><span>폐업, 이전, 원상복구</span><em>폐업 지원금 최대 600만원</em></button>`+
+   `<button class="opt ver" data-k="ver" data-v="store" aria-pressed="${A.ver==='store'}"><b>가게 · 사무실</b><span>폐업, 이전, 원상복구 · 건물주와 범위 확인까지</span><em>폐업 지원금 최대 600만원</em></button>`+
    `<button class="opt" data-k="ver" data-v="home" aria-pressed="${A.ver==='home'}"><b>집</b><span>아파트·빌라 내부 철거, 주택 허물기</span></button></div>`+story},
  // 집 전용
  {ok:HM,need:'house',h:'어떤 집인가요?',r:()=>`<div class="opts">${Object.entries(P.house).map(([k,s])=>opt('house',k,k,s,A.house===k)).join('')}</div>`+etcIn('house')},
@@ -124,7 +124,7 @@ const S=[
   r:()=>`<input type="number" id="py" inputmode="decimal" min="1" placeholder="예: 20" value="${esc(A.py)}"><div class="chips">${(ST()?[10,15,20,30,40,50]:[18,24,32,40,50]).map(n=>`<button class="chip" data-py="${n}">${n}평</button>`).join('')}</div><p class="q" id="m2" style="margin-top:10px"></p>`},
  // 상가 전용
  {ok:ST,need:'biz',h:'어떤 가게를 하셨어요?',q:'업종마다 떼어낼 설비가 달라서 여쭤봐요',r:()=>`<div class="opts grid2">${Object.keys(P.biz).map(k=>opt('biz',k,k,'',A.biz===k)).join('')}</div>`+etcIn('biz')},
- {ok:ST,need:'scope',h:'어디까지 원상복구해야 하나요?',q:'임대차계약서의 원상복구 조건을 기준으로 골라주세요',r:()=>`<div class="opts">${Object.entries(P.sScope).map(([k,v])=>opt('scope',k,k,v[2],A.scope===k)).join('')}</div>`+etcIn('scope')},
+ {ok:ST,need:'scope',h:'어디까지 원상복구해야 하나요?',q:'임대차계약서의 원상복구 조건을 기준으로 골라주세요. 건물주와 원상복구 범위, 같이 확인해드려요',r:()=>`<div class="opts">${Object.entries(P.sScope).map(([k,v])=>opt('scope',k,k,v[2],A.scope===k)).join('')}</div>`+etcIn('scope')},
  {ok:ST,need:'floor',h:'가게가 몇 층인가요?',r:()=>`<div class="opts">${Object.keys(P.floor).map(k=>opt('floor',k,k,'',A.floor===k)).join('')}</div>`+etcIn('floor')},
  {ok:ST,h:'따로 떼어낼 것이 있나요?',q:'없으면 그냥 다음',r:()=>exKeys().map(k=>`<div class="cnt" style="margin-bottom:8px"><div><b>${P.ex[k][0]}</b><span>개당 약 ${P.ex[k][1][1]}만원</span></div><div class="pm"><button data-m="${k}" data-d="-1" aria-label="빼기">−</button><output>${A.ex[k]||0}</output><button data-m="${k}" data-d="1" aria-label="더하기">+</button></div></div>`).join('')+`<button class="opt" data-t="fin" aria-pressed="${A.fin}" style="width:100%;margin-top:4px"><b>바닥·벽 마감 복구도 해야 해요</b><span>건물주가 요구할 때 · 평당 약 11만원</span></button>`},
  {ok:ST,need:'lease',h:'가게는 임대(월세)인가요?',q:'폐업 지원금은 임대 점포만 받을 수 있어요',r:()=>`<div class="opts">${opt('lease','임대','네, 임대예요','월세·전세',A.lease==='임대')}${opt('lease','자가','제 건물이에요','자가 소유',A.lease==='자가')}${opt('lease','기타','기타','직접 적어주세요',A.lease==='기타')}</div>`+etcIn('lease')},
@@ -179,17 +179,17 @@ function summary(c){
  if(A.memo.trim())L.push(`문의사항: ${A.memo.trim()}`);if(A.memo2.trim())L.push(`건의사항: ${A.memo2.trim()}`);
  return L.join('\n')}
 function draw(){
- const L=live(),pos=L.indexOf(cur),s=S[cur];
+ const L=live(),pos=L.indexOf(cur),s=S[cur];if($('priv'))$('priv').hidden=!!s.res;
  $('bar').style.width=((pos+1)/L.length*100)+'%';$('stepTxt').textContent=s.res?'결과':(pos===0?'':`${pos} / ${L.length-2}`);
  $('back').hidden=pos===0;
  if(s.res){const c=calc(),txt=summary(c),href='sms:'+TEL.replace(/-/g,'')+'?body='+encodeURIComponent(txt);
   $('view').innerHTML=`<h2>${c.supT?'지원금 받으면 이 정도예요':'대략 이 정도부터 시작해요'}</h2><div class="total">`+(c.supT?`<div class="t">지원금 받은 뒤 실부담 (예상)</div><div class="n">약 ${m(Math.max(0,c.v[0]-c.supLo))}부터</div><div class="r">철거비 ${m(c.v[0])}~${m(c.v[2])} − 예상 지원금</div>`:`<div class="t">예상 철거비 (부가세 포함)</div><div class="n">약 ${m(c.v[0])}부터</div><div class="r">현장에 따라 ${m(c.v[2])}까지</div>`)+`${hasEtc()?'<div class="r" style="margin-top:6px">기타로 적은 항목은 현장 확인 후 금액이 바뀔 수 있어요</div>':''}</div>
-  <div class="calm"><b>이 금액은 확정이 아니에요.</b>사장님 사정, 최대한 고려해서 함께 조율해드릴게요.<br>예산이 빠듯하셔도 괜찮아요. 부담 갖지 말고 편하게 물어봐 주세요.</div>`+
-  (c.supT?`<div class="sup"><b>받을 수 있는 지원금, ${BRAND}가 싹 챙겨드립니다</b><div class="big2">예상 지원금 약 ${m(c.sup)}</div><span style="font-size:13px;color:#4d6b57">${A.type==='store'?'신청서류·정산서류 준비부터 같이 진행 · 60일 이상 영업한 임대 점포 대상 · 철거 전에 신청해야 해요 · 최종 지급은 소상공인시장진흥공단 심사':'지자체 신청 서류 준비 같이 진행 · 최종 지급은 지자체 선정'}</span></div>`:'')+
+  <div class="calm"><b>이 금액은 확정이 아니에요.</b>사장님 사정, 최대한 고려해서 함께 조율해드릴게요.<br>예산이 빠듯하셔도 괜찮아요. 부담 갖지 말고 편하게 물어봐 주세요.${ST()?'<br><b style="font-size:16px;margin-top:8px">건물주와 원상복구 범위도 같이 확인해드려요</b>보증금 돌려받으실 때 걱정 덜어드릴게요.':''}</div>`+
+  (c.supT?`<div class="sup"><b>받을 수 있는 지원금, ${BRAND}가 싹 챙겨드립니다</b><div class="big2">예상 지원금 약 ${m(c.sup)}</div><span style="font-size:13px;color:#4d6b57">${A.type==='store'?'신청서류·정산서류 준비부터 같이 진행 · 60일 이상 영업한 임대 점포 대상'+(A.state.startsWith('영업 중')?' · 폐업 예정이시면 철거 전에 먼저 신청해야 해요':' · 이미 폐업하셨어도 철거 후 서류를 한꺼번에 내면 돼요')+' · 최종 지급은 소상공인시장진흥공단 심사':'지자체 신청 서류 준비 같이 진행 · 최종 지급은 지자체 선정'}</span></div>`:'')+
   (c.noSup?`<div class="sum" style="text-align:center">${esc(c.noSup)}<br>다른 지원금이 있는지 같이 찾아드릴게요.</div>`:'')+
   `<div class="cheer">${ST()?'그동안 가게 지키느라 정말 애쓰셨어요.<br>남은 정리는 저희에게 맡기시고, 이제 사장님 자신을 챙기세요.':'새로운 시작을 위한 첫 정리,<br>깨끗하게 도와드릴게요.'}<b>당신의 다음 여정을 응원합니다</b></div><div class="sum" id="sumTxt">${esc(txt)}</div><div class="tel" style="margin-top:14px;color:#c9532f;font-weight:700">${A.photo.startsWith('없어요')?'':'문자 보낼 때 현장 사진도 같이 첨부해 주세요'}</div><div class="nav" style="margin-top:14px"><a class="btn gold" href="${href}" id="sms">문자로 편하게 물어보기</a></div>
   <div class="nav" style="margin-top:8px"><button class="btn g" style="flex:1" id="cp">내용 복사</button><button class="btn g" style="flex:1" id="again">처음부터</button></div>
-  <div class="tel">문자가 안 열리면 내용을 복사해서<br><b>${TEL}</b> 로 보내주세요</div><div class="tel" id="msg" aria-live="polite"></div>`;
+  <div class="tel" style="font-size:14px">입력하신 내용은 어디에도 저장되지 않아요.<br>문자를 보내셔야 저희에게 전달됩니다.</div><div class="tel">문자가 안 열리면 내용을 복사해서<br><b>${TEL}</b> 로 보내주세요</div><div class="tel" id="msg" aria-live="polite"></div>`;
   $('next').hidden=true;
   $('cp').onclick=async()=>{window.__okCopy=1;setTimeout(()=>window.__okCopy=0,500);try{await navigator.clipboard.writeText(txt);$('msg').textContent='복사했습니다.'}catch(e){$('msg').textContent='복사가 막혀 있어요. 위 내용을 길게 눌러 복사하세요.'}};
   $('again').onclick=()=>{Object.assign(A,blank());cur=0;draw()};
