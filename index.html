@@ -1,6 +1,17 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>청년 철거 견적 계산기</title>
+<meta name="description" content="가게 폐업·원상복구, 집 철거 대략 금액과 받을 수 있는 지원금을 바로 확인하세요.">
+<meta name="robots" content="noai, noimageai, noarchive">
+<meta name="googlebot" content="noarchive">
+<meta name="tdm-reservation" content="1">
+<meta name="copyright" content="© 2026 주식회사 데코인홈. All rights reserved.">
+<meta name="theme-color" content="#e2694a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="청년 철거">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
 /* VOICE: 누구나 한 번에 하나씩 눌러 대략 금액을 보는 밝은 계산기
@@ -48,18 +59,27 @@ textarea{font-size:16px;font-weight:400;min-height:90px}
 .story{margin-top:22px;background:#fdf8f5;border-radius:16px;padding:18px 18px 6px;font-size:16px;line-height:1.75;color:#4a3f3b}.story b{font-size:18px;color:#3a2e2a}.story p{margin:8px 0}.story .sl{font-weight:700;color:var(--mainD)}
 .cheer{text-align:center;margin:20px 0 6px;font-size:16px;line-height:1.7;color:#5a4a44}.cheer b{display:block;margin-top:6px;font-size:19px;color:#c9532f}
 .calm{background:#fff;border:1.5px dashed #f2b6a3;border-radius:16px;padding:14px 16px;margin-top:12px;font-size:16px;line-height:1.7;color:#4a3f3b;text-align:center}.calm b{display:block;font-size:18px;color:#c9532f;margin-bottom:4px}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea{-webkit-user-select:text;user-select:text}
+.inst{position:absolute;top:18px;right:18px;font:inherit;font-size:14px;font-weight:700;border:1.5px solid var(--main);color:var(--mainD);background:#fff;border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer}
+.wrap{position:relative}
+.modal{position:fixed;inset:0;background:rgba(40,30,26,.45);display:flex;align-items:flex-end;justify-content:center;z-index:9}
+.modal>div{background:#fff;border-radius:20px 20px 0 0;max-width:560px;width:100%;padding:24px 22px 30px;font-size:16px;line-height:1.75}
+.modal b{font-size:19px;color:#3a2e2a}
+.copy{font-size:12.5px;color:#a59a95;text-align:center;margin-top:14px;line-height:1.6}
 .note{font-size:13.5px;color:var(--mute);margin-top:16px;line-height:1.6}
 [hidden]{display:none!important}
 .opt.ver{border-color:var(--main)}.opt em{display:table;margin-top:10px;font-style:normal;font-size:13px;font-weight:700;background:var(--main);color:#fff;border-radius:999px;padding:3px 10px}
 </style></head><body>
 <div class="wrap">
-<div class="b">청년 철거</div>
+<div class="b">청년 철거</div><button class="inst" id="inst" hidden>앱으로 받기</button>
 <h1>철거 견적 계산기</h1><div style="color:#857873;font-size:16px;margin:-6px 0 14px">당신의 다음 여정을 응원합니다</div>
 <div class="prog"><i id="bar"></i></div>
 <div class="step" id="stepTxt"></div>
 <div id="view"></div>
 <div class="nav" id="nav"><button class="btn g" id="back">이전</button><button class="btn" id="next">다음</button></div>
 <p class="note">철거에는 법정 단가가 없습니다. 2026년 공개된 업체·플랫폼 시세로 계산한 대략 금액이며, 현장 확인 후 최종 금액을 안내드립니다.</p>
+<p class="copy">© 2026 주식회사 데코인홈 · 청년 철거. 이 화면의 문구·구성·계산 방식은 저작권법으로 보호됩니다.<br>무단 복제·배포·변형, AI 학습·수집(크롤링)에 이용하는 것을 금지합니다.</p>
+<div class="modal" id="iosHelp" hidden><div><b>홈 화면에 앱으로 추가하기</b><br>아이폰: 아래 <b style="font-size:16px">공유 버튼(네모에 화살표)</b> → <b style="font-size:16px">홈 화면에 추가</b>를 눌러주세요.<br>삼성·안드로이드: 오른쪽 위 <b style="font-size:16px">⋮ 메뉴</b> → <b style="font-size:16px">홈 화면에 추가</b>를 눌러주세요.<div class="nav"><button class="btn" id="iosClose">알겠어요</button></div></div></div>
 </div>
 <script>
 {
@@ -171,7 +191,7 @@ function draw(){
   <div class="nav" style="margin-top:8px"><button class="btn g" style="flex:1" id="cp">내용 복사</button><button class="btn g" style="flex:1" id="again">처음부터</button></div>
   <div class="tel">문자가 안 열리면 내용을 복사해서<br><b>${TEL}</b> 로 보내주세요</div><div class="tel" id="msg" aria-live="polite"></div>`;
   $('next').hidden=true;
-  $('cp').onclick=async()=>{try{await navigator.clipboard.writeText(txt);$('msg').textContent='복사했습니다.'}catch(e){$('msg').textContent='복사가 막혀 있어요. 위 내용을 길게 눌러 복사하세요.'}};
+  $('cp').onclick=async()=>{window.__okCopy=1;setTimeout(()=>window.__okCopy=0,500);try{await navigator.clipboard.writeText(txt);$('msg').textContent='복사했습니다.'}catch(e){$('msg').textContent='복사가 막혀 있어요. 위 내용을 길게 눌러 복사하세요.'}};
   $('again').onclick=()=>{Object.assign(A,blank());cur=0;draw()};
   return}
  $('next').hidden=false;
@@ -199,6 +219,18 @@ $('view').onclick=e=>{
  if(k==='region'||k==='when'||v==='기타'){draw();if(k==='region'&&v==='기타')$('regionEtc').focus();else{const e=document.querySelector('.etc');if(e)e.focus()}return}
  draw();setTimeout(()=>go(1),120)};
 $('next').onclick=()=>go(1);$('back').onclick=()=>go(-1);
+/* 복사 방지 */
+const isField=t=>t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA');
+['contextmenu','dragstart','selectstart'].forEach(ev=>document.addEventListener(ev,e=>{if(!isField(e.target))e.preventDefault()}));
+document.addEventListener('copy',e=>{if(!isField(document.activeElement)&&!window.__okCopy)e.preventDefault()});
+document.addEventListener('keydown',e=>{const k=(e.key||'').toLowerCase();if(e.key==='F12'||((e.ctrlKey||e.metaKey)&&['u','s','p'].includes(k))||((e.ctrlKey||e.metaKey)&&e.shiftKey&&['i','j','c'].includes(k)))e.preventDefault()});
+/* 앱 설치 */
+let dp=null;const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+if(!standalone)$('inst').hidden=false;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e});
+$('inst').onclick=async()=>{if(dp){dp.prompt();try{await dp.userChoice}catch(e){}dp=null}else $('iosHelp').hidden=false};
+$('iosClose').onclick=()=>$('iosHelp').hidden=true;
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 draw();
 }
 </script></body></html>
