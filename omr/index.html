@@ -114,9 +114,9 @@ details.set summary::after{content:' ▾';color:var(--sub)}
   <input class="txt" id="client" placeholder="조합명 (예: 하안9단지)">
   <div class="row"><label>총회 지역</label></div>
   <div class="seg" id="region">
-    <button data-v="seoul">서울<br><small>저렴하게</small></button>
-    <button data-v="metro" class="on">수도권<br><small>기준 (하안9단지)</small></button>
-    <button data-v="local">지방<br><small>조금 높게</small></button>
+    <button data-v="seoul">서울<br><small>50만 단위 내림</small></button>
+    <button data-v="metro" class="on">수도권<br><small>기준·반올림 (하안9단지)</small></button>
+    <button data-v="local">지방<br><small>50만 단위 올림</small></button>
   </div>
   <div class="row"><label>조합원 수</label><div class="step" data-k="hh" data-s="50"><button>−</button><input inputmode="numeric"><button>+</button></div></div>
   <p class="hint" style="margin-top:6px">용지 매수와 판독기 대수가 조합원 수에 맞춰 자동으로 바뀝니다.</p>
@@ -140,9 +140,9 @@ details.set summary::after{content:' ▾';color:var(--sub)}
     <p class="hint" id="h2" style="margin-top:6px"></p>
   </div>
   <div id="outBox" class="off">
-    <div class="row"><label>프로그램 수</label><div class="step" data-k="pg"><button>−</button><input inputmode="numeric"><button>+</button></div></div>
     <div class="row"><label>디자인 장수</label><div class="step" data-k="ds"><button>−</button><input inputmode="numeric"><button>+</button></div></div>
-    <div class="note">인쇄소에 <b>인쇄한 용지 각 20매</b>를 요청하세요. 금액은 협의 가능합니다.</div>
+    <div class="row"><label>추가 프로그램</label><div class="step" data-k="pg"><button>−</button><input inputmode="numeric"><button>+</button></div></div>
+        <div class="note">인쇄소에 <b>인쇄한 용지 각 20매</b>를 요청하세요. 금액은 협의 가능합니다.</div>
   </div>
 </div>
 
@@ -163,9 +163,9 @@ details.set summary::after{content:' ▾';color:var(--sub)}
 
 <div class="sec">
   <h2>⑤ 단수정리 <span class="amt" id="a5"></span></h2>
-  <p class="hint">합계 금액을 딱 떨어지게 맞춥니다</p>
+  <p class="hint">실제 견적처럼 50만 단위로 맞춥니다. 내리면 '단수정리'(빼기), 올리면 '기타경비'(더하기)</p>
   <div class="row"><label>단위</label><div class="chips" id="rnd"></div></div>
-  <div class="row"><label>방향</label><div class="chips" id="dir"></div></div>
+  <div class="row"><label>방향 (지역 따라 자동)</label><div class="chips" id="dir"></div></div>
 </div>
 
 <details class="set">
@@ -216,11 +216,11 @@ details.set summary::after{content:' ▾';color:var(--sub)}
 
 <script>
 /* ---------- 단가 (기본값) ---------- */
-const DEF={reader:2500000,seoulAdj:-200000,localAdj:200000,paperMetro:500,paperLocal:1000,prog:200000,design:50000,staff:200000,resident:150000,video:300000,rec2:500};
-const LBL={reader:['OMR기기 1대 (수도권 기준)','원'],seoulAdj:['서울 대당 조정','원'],localAdj:['지방 대당 조정','원'],paperMetro:['용지 장당 (서울·수도권)','원'],paperLocal:['용지 장당 (지방)','원'],prog:['프로그램 1개','원'],design:['디자인 1장','원'],staff:['개표인원 1인','원'],resident:['서면관리 상주 1일','원'],video:['비디오 촬영 1시간','원'],rec2:['2대 권장 기준 (초과)','명']};
+const DEF={reader:3300000,extra:1100000,paperBig:500,paperSmall:1000,paperCut:1000,prog:200000,design:50000,staff:180000,resident:150000,video:300000,rec2:500};
+const LBL={reader:['OMR기기 1대 (프로그램 포함)'],extra:['추가 1대당'],rec2:['2대 권장 기준 (조합원 초과)'],paperBig:['용지 장당 (기준 매수 이상)'],paperSmall:['용지 장당 (기준 매수 미만)'],paperCut:['용지 기준 매수'],prog:['추가 프로그램 1개'],design:['디자인 1장 (인쇄소 의뢰 시)'],staff:['개표인원 1인'],resident:['서면관리 상주 1일'],video:['비디오 촬영 1시간']};
 let P={...DEF};
-try{const s=JSON.parse(localStorage.getItem('omrPrice')||'null');if(s)P={...DEF,...s}}catch(e){}
-const S={region:'metro',hh:1000,rd:2,sh:1000,shAuto:true,rdAuto:true,mode:'self',pg:1,ds:1,pp:3,rs:14,vd:2,res:false,vid:false,rnd:100000,dir:'down'};
+try{const s=JSON.parse(localStorage.getItem('omrPrice2')||'null');if(s)P={...DEF,...s}}catch(e){}
+const S={region:'metro',hh:1000,rd:2,sh:1000,shAuto:true,rdAuto:true,mode:'self',ds:1,pp:3,ppAuto:true,pg:0,rs:14,vd:2,res:false,vid:false,rnd:500000,dir:'near'};
 
 const won=n=>n.toLocaleString('ko-KR');
 const man=n=>n%10000===0?(n/10000).toLocaleString()+'만':won(n);
@@ -228,16 +228,16 @@ function kor(n){if(!n)return'영';const d=['','일','이','삼','사','오','육
   while(n>0){const c=n%10000;if(c){let t='';String(c).padStart(4,'0').split('').forEach((x,j)=>{const v=+x;if(v)t+=d[v]+s[3-j]});r=t+b[i]+r}n=Math.floor(n/10000);i++}return r}
 
 function chips(id,key,opts){const el=document.getElementById(id);el.innerHTML='';opts.forEach(([v,t])=>{const b=document.createElement('button');b.className='chip'+(S[key]===v?' on':'');b.textContent=t;b.onclick=()=>{S[key]=v;chips(id,key,opts);calc()};el.appendChild(b)})}
-chips('rnd','rnd',[[10000,'만원'],[100000,'10만원'],[500000,'50만원'],[1000000,'100만원'],[0,'안 함']]);
-chips('dir','dir',[['down','내림 (빼기)'],['up','올림 (기타경비)']]);
+chips('rnd','rnd',[[100000,'10만원'],[500000,'50만원'],[1000000,'100만원'],[0,'안 함']]);
+const DIRS=[['down','내림'],['near','반올림'],['up','올림']];chips('dir','dir',DIRS);
 function seg(id,key){document.querySelectorAll('#'+id+' button').forEach(b=>b.onclick=()=>{S[key]=b.dataset.v;document.querySelectorAll('#'+id+' button').forEach(x=>x.classList.toggle('on',x===b));calc()})}
-seg('region','region');seg('mode','mode');
+seg('region','region');document.querySelectorAll('#region button').forEach(b=>{const f=b.onclick;b.onclick=()=>{S.dir={seoul:'down',metro:'near',local:'up'}[b.dataset.v];chips('dir','dir',DIRS);f()}});seg('mode','mode');
 
 const inp={};
 document.querySelectorAll('.step').forEach(st=>{const k=st.dataset.k,s=+(st.dataset.s||1),[m,i,p]=st.children;inp[k]=i;
   const set=v=>{S[k]=Math.max(0,v|0);
-    if(k==='sh')S.shAuto=false; if(k==='rd')S.rdAuto=false;
-    if(k==='hh'){if(S.shAuto)S.sh=S.hh; if(S.rdAuto)S.rd=S.hh>P.rec2?2:1}
+    if(k==='sh')S.shAuto=false; if(k==='rd'){S.rdAuto=false;if(S.ppAuto)S.pp=S.rd>=2?3:2} if(k==='pp')S.ppAuto=false;
+    if(k==='hh'){if(S.shAuto)S.sh=S.hh; if(S.rdAuto)S.rd=S.hh>P.rec2?2:1; if(S.ppAuto)S.pp=S.rd>=2?3:2}
     calc()};
   m.onclick=()=>set(S[k]-s);p.onclick=()=>set(S[k]+s);i.onchange=i.oninput=()=>set(+i.value.replace(/\D/g,''))});
 document.getElementById('xRes').onchange=e=>{S.res=e.target.checked;calc()};
@@ -246,47 +246,47 @@ document.getElementById('client').oninput=calc;
 
 /* 단가 설정 */
 function buildSet(){const g=document.getElementById('setGrid');g.innerHTML='';
-  const groups=[['판독기',['reader','seoulAdj','localAdj','rec2']],['용지·제작',['paperMetro','paperLocal','prog','design']],['인원·추가',['staff','resident','video']]];
+  const groups=[['판독기',['reader','extra','rec2']],['용지·제작',['paperBig','paperSmall','paperCut','design','prog']],['인원·추가',['staff','resident','video']]];
   groups.forEach(([h,ks])=>{g.insertAdjacentHTML('beforeend',`<div class="h">${h}</div>`);ks.forEach(k=>{
     g.insertAdjacentHTML('beforeend',`<span>${LBL[k][0]}</span><input data-p="${k}" inputmode="numeric" value="${won(P[k])}">`)})});
   g.querySelectorAll('input').forEach(i=>i.onchange=()=>{const neg=i.value.trim().startsWith('-');let v=+i.value.replace(/[^\d]/g,'')||0;P[i.dataset.p]=neg?-v:v;i.value=won(P[i.dataset.p]);
-    try{localStorage.setItem('omrPrice',JSON.stringify(P))}catch(e){};calc()})}
-document.getElementById('reset').onclick=()=>{P={...DEF};try{localStorage.removeItem('omrPrice')}catch(e){};buildSet();calc();toast('처음 단가로 되돌렸습니다')};
+    try{localStorage.setItem('omrPrice2',JSON.stringify(P))}catch(e){};calc()})}
+document.getElementById('reset').onclick=()=>{P={...DEF};try{localStorage.removeItem('omrPrice2')}catch(e){};buildSet();calc();toast('처음 단가로 되돌렸습니다')};
 buildSet();
 
 let LAST;
 function calc(){
   const R=S.region,self=S.mode==='self';
-  const unit=P.reader+(R==='seoul'?P.seoulAdj:R==='local'?P.localAdj:0);
-  const paper=R==='local'?P.paperLocal:P.paperMetro;
+  const rdAmt=S.rd?P.reader+(S.rd-1)*P.extra:0;
+  const paper=S.sh<P.paperCut?P.paperSmall:P.paperBig;
   ['hh','rd','sh','pg','ds','pp','rs','vd'].forEach(k=>{if(document.activeElement!==inp[k])inp[k].value=k==='hh'||k==='sh'?won(S[k]):S[k]});
   document.getElementById('selfBox').classList.toggle('off',!self);
   document.getElementById('outBox').classList.toggle('off',self);
   document.getElementById('resBox').classList.toggle('off',!S.res);
   document.getElementById('vidBox').classList.toggle('off',!S.vid);
   const rn={seoul:'서울',metro:'수도권',local:'지방'}[R];
-  document.getElementById('h1').textContent=`${rn} 대당 ${man(unit)}원 · 프로그램 포함 · 조합원 ${won(P.rec2)}명 넘으면 2대 권장`;
-  document.getElementById('h2').textContent=`${rn} 장당 ${won(paper)}원 · 디자인 포함 · 기본은 조합원 수와 같게`;
-  document.getElementById('h3').textContent=`1인당 ${man(P.staff)}원 · 보통 3~4명`;
+  document.getElementById('h1').textContent=`1대 ${man(P.reader)}원 · 추가 1대 ${man(P.extra)}원 · 프로그램 포함 · 조합원 ${won(P.rec2)}명 넘으면 2대`;
+  document.getElementById('h2').textContent=`장당 ${won(P.paperBig)}원 (${won(P.paperCut)}장 미만은 ${won(P.paperSmall)}원) · 디자인 포함 · 기본은 조합원 수`;
+  document.getElementById('h3').textContent=`1인당 ${man(P.staff)}원 · 1대면 2명, 2대면 3명 자동`;
   document.getElementById('hRes').textContent=`일수 (1일 ${man(P.resident)}원)`;
   document.getElementById('hVid').textContent=`시간 (1시간 ${man(P.video)}원)`;
   const rec=document.getElementById('rec');
   if(S.hh>P.rec2){rec.style.display='';rec.className='note'+(S.rd<2?' warn':'');rec.innerHTML=`조합원 ${won(S.hh)}명 → <b>판독기 2대 권장</b>`+(S.rd<2?` (지금 ${S.rd}대)`:' (적용됨)')}else rec.style.display='none';
 
   const it=[];
-  it.push({n:'OMR기기 대여료',q:S.rd,u:'대',p:unit,m:self?'프로그램포함':''});
+  it.push(S.rd===1?{n:'OMR기기 대여료',q:1,u:'식',p:rdAmt,m:'프로그램포함'}:{n:'OMR기기 대여료',q:1,u:'식',p:rdAmt,m:'프로그램포함',sp:S.rd+'대'});
   if(self) it.push({n:'서면결의 및 투표용지',q:S.sh,u:'장',p:paper,m:'디자인포함'});
-  else{it.push({n:'프로그램 제작',q:S.pg,u:'개',p:P.prog,m:''});it.push({n:'OMR 디자인',q:S.ds,u:'장',p:P.design,m:'인쇄소 인쇄'});}
+  else{if(S.ds)it.push({n:'OMR 디자인',q:S.ds,u:'장',p:P.design,m:'인쇄소 인쇄'});if(S.pg)it.push({n:'추가 프로그램',q:S.pg,u:'개',p:P.prog,m:''});}
   it.push({n:'개표인원',q:S.pp,u:'인',p:P.staff,m:''});
   if(S.res) it.push({n:'서면관리 상주',q:S.rs,u:'일',p:P.resident,m:''});
   if(S.vid) it.push({n:'총회 비디오 촬영',q:S.vd,u:'시간',p:P.video,m:''});
   it.forEach(x=>x.a=x.q*x.p);
   const sub=it.reduce((s,x)=>s+x.a,0);
-  let tot=sub;if(S.rnd)tot=S.dir==='down'?Math.floor(sub/S.rnd)*S.rnd:Math.ceil(sub/S.rnd)*S.rnd;
+  let tot=sub;if(S.rnd){const f=S.dir==='down'?Math.floor:S.dir==='up'?Math.ceil:Math.round;tot=f(sub/S.rnd)*S.rnd;if(tot<=0)tot=Math.ceil(sub/S.rnd)*S.rnd}
   const adj=tot-sub;
 
   const g=(id,t)=>document.getElementById(id).textContent=t;
-  g('a1',man(S.rd*unit)+'원');g('a2',self?man(S.sh*paper)+'원':man(S.pg*P.prog+S.ds*P.design)+'원');
+  g('a1',man(rdAmt)+'원');g('a2',self?man(S.sh*paper)+'원':man(S.pg*P.prog+S.ds*P.design)+'원');
   g('a3',man(S.pp*P.staff)+'원');g('a4',(S.res||S.vid)?man((S.res?S.rs*P.resident:0)+(S.vid?S.vd*P.video:0))+'원':'없음');
   g('a5',(adj>0?'+':'')+won(adj)+'원');
 
@@ -294,7 +294,7 @@ function calc(){
   const cl=document.getElementById('client').value.trim()||'○○조합';
   const t=new Date(),dt=`${t.getFullYear()}년 ${String(t.getMonth()+1).padStart(2,'0')}월 ${String(t.getDate()).padStart(2,'0')}일`;
   g('sTo',cl);g('sDate','작성일: '+dt);g('sKor',`일금 ${kor(tot)}원정`);g('sNum',won(tot));g('barTot',won(tot)+'원');
-  let rows=it.map((x,i)=>`<tr><td class="c">${i+1}</td><td>${x.n}</td><td></td><td class="r">${won(x.q)}</td><td class="c">${x.u}</td><td class="r">${won(x.p)}</td><td class="r">${won(x.a)}</td><td class="c">${x.m}</td></tr>`);
+  let rows=it.map((x,i)=>`<tr><td class="c">${i+1}</td><td>${x.n}</td><td class="c">${x.sp||''}</td><td class="r">${won(x.q)}</td><td class="c">${x.u}</td><td class="r">${won(x.p)}</td><td class="r">${won(x.a)}</td><td class="c">${x.m}</td></tr>`);
   rows.push(`<tr><td></td><td>이하여백</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>`);
   while(rows.length<12)rows.push('<tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>');
   if(adj) rows.push(`<tr><td></td><td>${adj<0?'단수정리':'기타경비'}</td><td></td><td></td><td></td><td></td><td class="r">${adj<0?'-':''}${won(Math.abs(adj))}</td><td class="c">${adj<0?'':'단수정리'}</td></tr>`);
