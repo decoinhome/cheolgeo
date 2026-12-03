@@ -11,8 +11,8 @@ function scaled(img,s){const c=document.createElement('canvas');const k=s/Math.m
 function border(x,img,R,t){const p=x.createPattern(scaled(img,120),'repeat');x.save();x.fillStyle=p;x.globalAlpha=.95;R.forEach(([a,b,c,d])=>{x.fillRect(a,b,c,t);x.fillRect(a,b+d-t,c,t);x.fillRect(a,b,t,d);x.fillRect(a+c-t,b,t,d)});x.restore()}
 function badge(x,img,cx,cy,r,label,col){x.save();x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=r*.35;x.beginPath();x.arc(cx,cy,r,0,7);x.fillStyle='#fff';x.fill();x.restore();
   if(img){x.save();x.beginPath();x.arc(cx,cy,r*.86,0,7);x.clip();const s=Math.max(r*1.72/img.width,r*1.72/img.height);x.drawImage(img,cx-img.width*s/2,cy-img.height*s/2,img.width*s,img.height*s);x.restore()}
-  x.beginPath();x.arc(cx,cy,r,0,7);x.lineWidth=r*.14;x.strokeStyle=col||'#a8834a';x.stroke();
-  if(label){x.font=`800 ${Math.round(r*.5)}px "Pretendard","Malgun Gothic",sans-serif`;const w=x.measureText(label).width+r*.5;x.fillStyle=col||'#a8834a';x.beginPath();x.roundRect(cx-w/2,cy+r*.78,w,r*.72,r*.36);x.fill();x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.fillText(label,cx,cy+r*1.15)}}
+  x.beginPath();x.arc(cx,cy,r,0,7);x.lineWidth=r*.14;x.strokeStyle=col||'#111111';x.stroke();
+  if(label){x.font=`800 ${Math.round(r*.5)}px "Pretendard","Malgun Gothic",sans-serif`;const w=x.measureText(label).width+r*.5;x.fillStyle=col||'#111111';x.beginPath();x.roundRect(cx-w/2,cy+r*.78,w,r*.72,r*.36);x.fill();x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.fillText(label,cx,cy+r*1.15)}}
 function center(R){let a=0,cx=0,cy=0;R.forEach(([x,y,w,h])=>{const s=w*h;a+=s;cx+=(x+w/2)*s;cy+=(y+h/2)*s});return [cx/a,cy/a]}
 window.PLANVIEW={
   async draw(cv,planId,P){const plan=(window.PLANS||[]).find(p=>p.id===planId);if(!plan)return [];
@@ -26,10 +26,11 @@ window.PLANVIEW={
     // 도배: 방 테두리를 벽지로
     if(items.wall){const img=await load(rowImg(items.wall,/컬러/)||items.wall.img);if(img){rooms.filter(r=>!WET.test(r.n)).forEach(r=>border(x,img,rects(r,W,H),W*.014));used.push('도배')}}
     const thumb=async it=>it?await load(it.img):null;
-    if(items.door){const t=await thumb(items.door);R(BED).forEach(r=>put(r,t,'방문','#7c5a2e'));used.push('방문')}
-    if(items.jungmun){const t=await thumb(items.jungmun);R(/현관$/).forEach(r=>put(r,t,'중문','#7c5a2e'));used.push('중문')}
-    if(items.kitchen){const t=await thumb(items.kitchen);R(/주방/).forEach(r=>put(r,t,'주방','#7c5a2e'));used.push('주방')}
-    if(items.storage){const t=await thumb(items.storage);(R(/드레스룸/).length?R(/드레스룸/):R(/안방/)).forEach(r=>put(r,t,'수납','#7c5a2e'));used.push('수납')}
+    if(items.door){const t=await thumb(items.door);R(BED).forEach(r=>put(r,t,'방문','#222222'));used.push('방문')}
+    if(items.jungmun){const t=await thumb(items.jungmun);R(/현관$/).forEach(r=>put(r,t,'중문','#222222'));used.push('중문')}
+    if(items.kitchen){const t=await thumb(items.kitchen);R(/주방/).forEach(r=>put(r,t,'주방','#222222'));used.push('주방')}
+    if(items.storage){const t=await thumb(items.storage);(R(/드레스룸/).length?R(/드레스룸/):R(/안방/)).forEach(r=>put(r,t,'수납','#222222'));used.push('수납')}
+    if(items.curtain){const t=await thumb(items.curtain);const ans=(items.curtain.ans||{}).room;const keys=Array.isArray(ans)&&ans.length?ans:['living'];const seen=new Set();keys.forEach(k=>{const re=ROOMMAP[k]||(k==='kitchen'?/주방/:null);if(!re)return;R(re).forEach(r=>{if(!seen.has(r.n)){seen.add(r.n);put(r,t,'커튼','#be185d')}})});used.push('커튼')}
     if(items.window){const t=await thumb(items.window);R(/거실/).forEach(r=>put(r,t,'창호','#2563eb'));used.push('창호')}
     if(items.light){const t=await thumb(items.light);R(/거실/).forEach(r=>put(r,t,'조명','#ca8a04'));used.push('조명')}
     if(items.aircon){const t=await thumb(items.aircon);const ans=(items.aircon.ans||{}).room;const keys=Array.isArray(ans)&&ans.length?ans:['living'];const seen=new Set();
