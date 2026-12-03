@@ -85,7 +85,9 @@ const SN=k=>k==='home'?'우리 집':k==='prod'?C.prodLabel||'제품':k==='done'?
 function W(){return +($('w')?.value||0)}function H(){return +($('h')?.value||0)}
 const qOn=q=>!q||!q.when||(q.when.not?!q.when.not.includes(S.home[q.when.k]):(q.when.v||[]).includes(S.home[q.when.k]));
 const pyOn=()=>C&&C.home&&C.home.py!==false&&qOn(C.home.pyWhen?{when:C.home.pyWhen}:null);
-function homeTags(){const rec=[],avoid=[],why={};(C.home.qs||[]).forEach(q=>{if(!qOn(q))return;const v=S.home[q.k];if(!v)return;const o=q.opts.find(x=>x[0]===v);const m=o[3]||{};(m.rec||[]).forEach(t=>{rec.push(t);why[t]=m.why||o[1]});(m.avoid||[]).forEach(t=>{avoid.push(t);why['!'+t]=m.whyNo||m.why||o[1]})});return{rec,avoid,why}}
+const selOpts=q=>{const v=S.home[q.k];if(!v)return[];const a=Array.isArray(v)?v:[v];return q.opts.filter(o=>a.includes(o[0]))};
+const isOn=(q,v)=>{const x=S.home[q.k];return Array.isArray(x)?x.includes(v):x===v};
+function homeTags(){const rec=[],avoid=[],why={};(C.home.qs||[]).forEach(q=>{if(!qOn(q))return;selOpts(q).forEach(o=>{const m=o[3]||{};(m.rec||[]).forEach(t=>{rec.push(t);why[t]=m.why||o[1]});(m.avoid||[]).forEach(t=>{avoid.push(t);why['!'+t]=m.whyNo||m.why||o[1]})})});return{rec,avoid,why}}
 function judge(p){
   const w=W(),h=H();
   if(w&&p.w&&(w<p.w[0]||w>p.w[1]))return['d',`폭 ${fmt(w)}은 제작 범위(${p.w[0]?fmt(p.w[0]):''}~${fmt(p.w[1])}) 밖`];
@@ -103,7 +105,7 @@ function items(g,p){if(!p)return[];const sel=p.g&&p.g[g.k];if(sel===null||sel===
 function boot(key){
   const s=document.createElement('script');s.src=`data/${key}.js?v=${Date.now()}`;s.onload=()=>{C=window.CFG;start()};s.onerror=()=>{toast('자료를 불러오지 못했어요');hub()};document.body.appendChild(s);
 }
-function start(){
+function start(){document.body.classList.toggle('fit',!!C.contain);
   document.title=`데코인홈 ${C.title}`;$('tt').textContent=C.title;$('ts').textContent=C.sub;$('hub').style.display='none';$('app').style.display='';
   $('src').innerHTML=(C.src||'')+'<br>데코인홈 · 상담 010-9582-2143';
   $('planTop').innerHTML=PLAN.strip(C.key);
@@ -123,17 +125,17 @@ function renderHome(){
   pn.innerHTML=`${hm.photo!==false?`<label class="upbtn"><input type="file" accept="image/*" id="photo" hidden><span id="upTxt">${hm.photoLabel||'우리 집 사진 올리기 (선택)'}</span></label><p class="hint" style="text-align:center;margin-top:6px">사진은 이 기기 안에서만 쓰이고 서버에 올라가지 않아요. 마지막 보드에 같이 담겨요.</p><img id="phPrev" style="display:${S.photo?'':'none'}" src="${S.photo||''}">`:''}
   ${pyOn()&&!hm.pyAfter?pyHTML():''}
   ${hm.size?`<div class="q" style="margin-top:18px">${hm.size.q||'사이즈 (알면 입력)'}</div><p class="hint">${hm.size.hint||''}</p><div class="wbox"><label><small>${hm.size.w||'가로 (mm)'}</small><input id="w" inputmode="numeric" placeholder="예) 900"></label>${hm.size.h!==false?`<label><small>${hm.size.h||'높이 (mm)'}</small><input id="h" inputmode="numeric" placeholder="예) 2100"></label>`:''}</div>`:''}
-  ${(hm.qs||[]).filter(qOn).map(q=>`<div class="q" style="margin-top:20px">${q.q}</div>${q.hint?`<p class="hint">${q.hint}</p>`:''}<div class="opts" data-q="${q.k}">${q.opts.map(([v,t,sm])=>`<button class="opt${S.home[q.k]===v?' on':''}" data-v="${v}">${t}${sm?`<small>${sm}</small>`:''}</button>`).join('')}</div>${hm.pyAfter===q.k&&pyOn()?pyHTML():''}`).join('')}
+  ${(hm.qs||[]).filter(qOn).map(q=>`<div class="q" style="margin-top:20px">${q.q}</div>${q.hint?`<p class="hint">${q.hint}</p>`:''}<div class="opts" data-q="${q.k}">${q.opts.map(([v,t,sm])=>`<button class="opt${isOn(q,v)?' on':''}" data-v="${v}">${t}${sm?`<small>${sm}</small>`:''}</button>`).join('')}</div>${hm.pyAfter===q.k&&pyOn()?pyHTML():''}`).join('')}
   <div class="rec" id="recBox"></div>`;
   pn.querySelectorAll('#py .opt').forEach(b=>b.onclick=()=>{S.py=b.dataset.v;renderHome()});
-  pn.querySelectorAll('.opts[data-q] .opt').forEach(b=>b.onclick=()=>{const k=b.parentNode.dataset.q;S.home[k]=S.home[k]===b.dataset.v?null:b.dataset.v;renderHome()});
+  pn.querySelectorAll('.opts[data-q] .opt').forEach(b=>b.onclick=()=>{const k=b.parentNode.dataset.q,v=b.dataset.v,q=hm.qs.find(x=>x.k===k);if(q.multi){let a=Array.isArray(S.home[k])?[...S.home[k]]:[];if(a.includes(v))a=a.filter(x=>x!==v);else if(v===q.all)a=[v];else{a=a.filter(x=>x!==q.all);a.push(v)}S.home[k]=a.length?a:null}else S.home[k]=S.home[k]===v?null:v;renderHome()});
   ['w','h'].forEach(k=>{const el=$(k);if(!el)return;el.value=S[k]||'';el.oninput=()=>{el.value=el.value.replace(/\D/g,'');S[k]=el.value;recBox()}});
   if($('photo'))$('photo').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{const im=new Image();im.onload=()=>{const cv=document.createElement('canvas'),sc=Math.min(1,1400/im.width);cv.width=im.width*sc;cv.height=im.height*sc;cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);S.photo=cv.toDataURL('image/jpeg',.85);renderHome();toast('사진을 넣었어요')};im.src=ev.target.result};r.readAsDataURL(f)};
   recBox();upd();
 }
 function recBox(){const el=$('recBox');if(!el)return;const L=C.products.map(p=>[p,judge(p)]);const a=L.filter(x=>x[1][0]==='a'),d=L.filter(x=>x[1][0]==='d');
   const {rec}=homeTags();if(!rec.length&&!W()){el.innerHTML='';return}
-  const tips=(C.home.qs||[]).filter(qOn).map(q=>{const o=q.opts.find(x=>x[0]===S.home[q.k]);return o&&o[3]&&o[3].tip}).filter(Boolean);
+  const tips=(C.home.qs||[]).filter(qOn).flatMap(q=>selOpts(q).map(o=>o[3]&&o[3].tip)).filter(Boolean);
   el.innerHTML=`<b class="t">우리 집 추천</b>${tips.map(t=>`· ${t}`).join('<br>')}<div style="margin-top:6px;font-weight:700"><span style="color:#15803d">추천 ${a.length}개</span>${d.length?` · <span style="color:#b91c1c">사이즈 밖 ${d.length}개</span>`:''}</div>`}
 const nq=v=>(v||'').toString().toLowerCase().replace(/[\s·()\/_]/g,'');
 let HAY=null;function hay(p){if(!HAY){HAY={};C.products.forEach(x=>HAY[x.id]=[x.n,x.b,x.t,x.d,x.code,x.spec,...(x.tags||[]).map(t=>({white:'화이트흰색',warm:'베이지',gray:'그레이회색',dark:'다크',color:'컬러',pattern:'패턴',plain:'무지'}[t]||t))].join(' '));
@@ -180,7 +182,7 @@ function renderGroup(i){
     $('gn'+i).hidden=n>0};
 }
 function pickOf(g){const id=S.pick[g.k];if(!id||id==='__skip')return null;return g.items.find(x=>x.id===id)}
-function homeTxt(){return [pyOn()&&S.py&&PY.find(x=>x[0]===S.py)[1],...(C.home.qs||[]).filter(qOn).map(q=>{const o=q.opts.find(x=>x[0]===S.home[q.k]);return o&&o[1]})].filter(Boolean).join(' · ')}
+function homeTxt(){return [pyOn()&&S.py&&PY.find(x=>x[0]===S.py)[1],...(C.home.qs||[]).filter(qOn).map(q=>selOpts(q).map(o=>o[1]).join('+'))].filter(Boolean).join(' · ')}
 function selText(){const p=S.p,j=judge(p);let s=`[데코인홈 ${C.title.replace(' 셀렉터','')} 선택]\n`;
   const h=homeTxt();if(h)s+=`· 우리 집: ${h}\n`;if(W()||H())s+=`· 사이즈: ${W()||'-'} × ${H()||'-'} mm\n`;
   s+=`· ${C.prodLabel||'제품'}: ${p.b} ${p.n} (${p.t})${j[0]?' — '+LV[j[0]]:''}\n`;

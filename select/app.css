@@ -89,3 +89,5 @@ button{font-family:inherit;cursor:pointer;color:inherit}img{display:block}
 .swb[hidden],.sw[hidden],.gcat[hidden]{display:none!important}
 .srch input::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
 #steps button.na{opacity:.3;text-decoration:line-through}
+.fit .sel-hero img,.fit .b-main>img,.fit .c-row>img{object-fit:contain;background:#fff}
+.fit .card .ph{background:#fff}
