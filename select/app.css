@@ -76,3 +76,4 @@ button{font-family:inherit;cursor:pointer;color:inherit}img{display:block}
 .kfriend{display:block;text-align:center;margin-top:12px;font-size:13.5px;color:#3a2f00;font-weight:700;text-decoration:none;background:#fff8c4;border-radius:10px;padding:10px}
 .toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:.2s;pointer-events:none;z-index:9}.toast.show{opacity:.92}
 .src{font-size:11px;color:#a1a1aa;text-align:center;margin:0 0 120px;line-height:1.6;padding:0 16px}
+.b-main.wide{grid-template-columns:1fr}.b-main.wide>img{min-height:0;aspect-ratio:4/3}

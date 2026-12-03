@@ -108,7 +108,7 @@ function renderDone(i){const pn=$('pn'+i),p=S.p;if(!p){pn.innerHTML='';return}co
   const rows=C.groups.filter(g=>items(g,p).length).map(g=>{const it=pickOf(g);return `<div class="b-row"><div class="l">${g.t}</div><div class="v">${it?`${it.n}${it.s?`<small>${it.s}</small>`:''}`:'<small>상담 때 결정</small>'}</div></div>`}).join('');
   const chips=C.groups.map(pickOf).filter(Boolean).map(it=>`<img src="${it.img}">`).join('');
   pn.innerHTML=`<div id="board"><div class="b-top"><div><div class="br">DECO IN HOME</div><b>나의 ${C.title.replace(' 셀렉터','')} 선택</b></div><small>${dt}</small></div>
-   <div class="b-main"><img src="${p.img}"><div class="b-info"><div class="b-row"><div class="l">${C.prodLabel||'제품'}</div><div class="v">${p.n}<small>${p.b} · ${p.t}${p.d?' · '+p.d:''}</small></div></div>${rows}
+   <div class="b-main${C.wide?' wide':''}"><img src="${p.img}"><div class="b-info"><div class="b-row"><div class="l">${C.prodLabel||'제품'}</div><div class="v">${p.n}<small>${p.b} · ${p.t}${p.d?' · '+p.d:''}</small></div></div>${rows}
    ${chips?`<div class="b-row"><div class="b-chips">${chips}</div></div>`:''}
    ${homeTxt()||W()?`<div class="b-row"><div class="l">우리 집</div><div class="v">${homeTxt()||''}${W()||H()?`<small>사이즈 ${W()||'-'} × ${H()||'-'} mm</small>`:''}${j[0]?`<small>${LV[j[0]]}${j[1]?' · '+j[1]:''}</small>`:''}</div></div>`:''}</div></div>
    ${S.photo?`<div class="b-photo"><div class="b-row"><div class="l">우리 집 사진</div></div><img src="${S.photo}"></div>`:''}
