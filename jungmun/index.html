@@ -124,9 +124,9 @@ img{display:block}
 </head>
 <body>
 <div class="top">
-  <div class="br">DECO IN HOME</div>
+  <a class="br" href="../select/" style="text-decoration:none">DECO IN HOME · 다른 공사 보기 ›</a>
   <h1>중문 셀렉터</h1>
-  <p>우리 집 현관 구조에 맞는 영림 중문 고르기</p>
+  <p>우리 집 현관 구조에 맞는 영림·한샘 중문 고르기</p>
 </div>
 <nav class="steps" id="steps">
   <button class="back" id="topBack" aria-label="뒤로">‹</button>
@@ -206,7 +206,7 @@ img{display:block}
     <div class="acts"><button class="btn s" id="bCopy">내용 복사</button><button class="btn s" id="bSave">이미지 저장</button></div>
     <div class="note">최종 사이즈와 가격은 실측 후 안내됩니다. 상담 010-9582-2143</div>
   </section>
-  <p class="src">제품 사진·색상·유리 정보 출처: 영림 2026-27 종합 카탈로그<br>데코인홈 · 상담 1566-2143</p>
+  <p class="src">제품 사진·색상·유리 정보 출처: 영림 2026-27 종합 카탈로그, 한샘 도어·중문 카탈로그<br>데코인홈 · 상담 1566-2143</p>
 </div>
 <div class="bar"><div class="bar-in">
   <div class="mini" id="mini"><b>중문을 골라 주세요</b>1단계 / 4</div>
@@ -215,7 +215,7 @@ img{display:block}
 <div class="toast" id="toast"></div>
 <script src="data.js"></script>
 <script>
-const S={step:0,cat:'전체',p:null,c:null,g:null,py:null,shape:null,front:null};
+const S={step:0,br:'전체',cat:'전체',p:null,c:null,g:null,py:null,shape:null,front:null};
 const $=id=>document.getElementById(id);
 const CATS=['전체','슬라이딩','연동','스윙','간살','글라스','목재','폴딩·파티션'];
 const BASIC=['투명','사틴','브론즈 사틴','브론즈','그레이','다크그레이'];
@@ -305,15 +305,15 @@ function recText(){
   if(S.front==='wide'&&S.shape!=='corner')tips.push('앞 공간이 넉넉해 <b>양방향 스윙·양개</b>도 어울려요.');
   return `<b class="t">우리 집 추천</b>${head}<ul>${tips.map(t=>`<li>${t}</li>`).join('')}</ul>`+(L.length?`<div style="margin-top:6px;color:#15803d;font-weight:700">추천 제품 ${L.length}개 (${types.join('·')})</div>`:'')}
 /* ---- 제품 ---- */
-function renderCats(){$('cats').innerHTML=CATS.map(c=>`<button class="cat${S.cat===c?' on':''}" data-c="${c}">${c}</button>`).join('');
-  $('cats').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.cat=b.dataset.c;renderCats();renderGrid()})}
+function renderCats(){$('cats').innerHTML=['전체','영림','한샘'].map(b=>`<button class="cat br${S.br===b?' on':''}" data-b="${b}">${b==='전체'?'전체 브랜드':b}</button>`).join('')+'<span style="flex:none;width:1px;background:#e5dccd;margin:4px 2px"></span>'+CATS.map(c=>`<button class="cat${S.cat===c?' on':''}" data-c="${c}">${c}</button>`).join('');
+  $('cats').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(b.dataset.b)S.br=b.dataset.b;else S.cat=b.dataset.c;renderCats();renderGrid()})}
 function renderGrid(){
   const rank={a:0,b:1,null:2,c:3,d:4};
-  let L=D.P.filter(p=>S.cat==='전체'||p.cat===S.cat).map((p,i)=>({p,i,j:judge(p)})).sort((x,y)=>(rank[x.j[0]]-rank[y.j[0]])||x.i-y.i);
+  let L=D.P.filter(p=>(S.cat==='전체'||p.cat===S.cat)&&(S.br==='전체'||(p.b||'영림')===S.br)).map((p,i)=>({p,i,j:judge(p)})).sort((x,y)=>(rank[x.j[0]]-rank[y.j[0]])||x.i-y.i);
   $('grid').innerHTML=L.map(({p,j})=>`<button class="card${S.p===p?' on':''}${j[0]==='d'?' dim':''}" data-id="${p.id}">
     ${j[0]?`<span class="st ${j[0]}">${LV[j[0]]}</span>`:''}<span class="chk">✓</span>
     <div class="ph"><img loading="lazy" src="img/p${p.id}.jpg" alt="${p.n}"></div>
-    <div class="bd"><div class="ct">${p.cat}</div><h3>${p.n}</h3><div class="rg">${rtxt(p)}</div>${j[1]?`<div class="why">${j[1]}</div>`:''}</div></button>`).join('');
+    <div class="bd"><div class="ct">${p.b||"영림"} · ${p.cat}</div><h3>${p.n}</h3><div class="rg">${rtxt(p)}</div>${j[1]?`<div class="why">${j[1]}</div>`:''}</div></button>`).join('');
   $('grid').querySelectorAll('.card').forEach(b=>b.onclick=()=>{const p=D.P.find(x=>x.id===b.dataset.id);
     if(judge(p)[0]==='d')toast('현관 구조상 어려운 제품이에요 — 상담 때 확인');
     if(S.p!==p){S.p=p;S.c=p.c.length===1?p.c[0]:null;if(S.g&&p.g==='basic'&&!BASIC.includes(S.g.n))S.g=null}
