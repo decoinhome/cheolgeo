@@ -73,7 +73,7 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,
 <div class="wrap">
 <div class="b">청년 철거</div><button class="inst" id="inst" hidden>앱으로 받기</button>
 <h1>철거 견적 계산기</h1><div style="color:#857873;font-size:16px;margin:-6px 0 14px">당신의 다음 여정을 응원합니다</div>
-<div class="prog"><i id="bar"></i></div>
+<div id="planTop"></div><div class="prog"><i id="bar"></i></div>
 <div class="step" id="stepTxt"></div>
 <div id="view"></div>
 <div class="nav" id="nav"><button class="btn g" id="back">이전</button><button class="btn" id="next">다음</button></div>
@@ -81,6 +81,7 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,
 <p class="copy" id="priv" style="color:#857873;font-size:14px">입력하신 내용은 어디에도 저장되지 않아요. 문자를 보내셔야 저희에게 전달됩니다.</p><p class="copy">© 2026 주식회사 데코인홈 · 청년 철거. 이 화면의 문구·구성·계산 방식은 저작권법으로 보호됩니다.<br>무단 복제·배포·변형, AI 학습·수집(크롤링)에 이용하는 것을 금지합니다.</p>
 <div class="modal" id="iosHelp" hidden><div><b>홈 화면에 앱으로 추가하기</b><br>아이폰: 아래 <b style="font-size:16px">공유 버튼(네모에 화살표)</b> → <b style="font-size:16px">홈 화면에 추가</b>를 눌러주세요.<br>삼성·안드로이드: 오른쪽 위 <b style="font-size:16px">⋮ 메뉴</b> → <b style="font-size:16px">홈 화면에 추가</b>를 눌러주세요.<div class="nav"><button class="btn" id="iosClose">알겠어요</button></div></div></div>
 </div>
+<script src="select/plan.js"></script>
 <script>
 {
 const TEL='010-9599-2143',BRAND='청년 철거';
@@ -178,7 +179,7 @@ function summary(c){
  if(hasEtc())L.push('※ 기타로 적은 항목은 현장 확인 후 금액 확정');
  if(A.memo.trim())L.push(`문의사항: ${A.memo.trim()}`);if(A.memo2.trim())L.push(`건의사항: ${A.memo2.trim()}`);
  return L.join('\n')}
-function draw(){
+function draw(){if(window.PLAN&&document.getElementById('planTop'))document.getElementById('planTop').innerHTML=PLAN.strip('cheolgeo');
  const L=live(),pos=L.indexOf(cur),s=S[cur];if($('priv'))$('priv').hidden=!!s.res;
  $('bar').style.width=((pos+1)/L.length*100)+'%';$('stepTxt').textContent=s.res?'결과':(pos===0?'':`${pos} / ${L.length-2}`);
  $('back').hidden=pos===0;
@@ -191,6 +192,7 @@ function draw(){
   <div class="nav" style="margin-top:8px"><button class="btn g" style="flex:1" id="cp">내용 복사</button><button class="btn g" style="flex:1" id="again">처음부터</button></div>
   <div class="tel" style="font-size:14px">입력하신 내용은 어디에도 저장되지 않아요.<br>문자를 보내셔야 저희에게 전달됩니다.</div><div class="tel">문자가 안 열리면 내용을 복사해서<br><b>${TEL}</b> 로 보내주세요</div><div class="tel" id="msg" aria-live="polite"></div>`;
   $('next').hidden=true;
+  if(window.PLAN&&PLAN.active('cheolgeo')){const box=document.createElement('div');box.innerHTML=PLAN.nextBtn('cheolgeo');$('view').prepend(box);PLAN.bindNext('cheolgeo',()=>({n:'철거 · '+(ST()?'가게':'집')+' '+A.py+'평',sub:`예상 ${m(c.v[0])}~${m(c.v[2])} (확정 아님)`,img:'icon-512.png',text:txt,home:'',rows:[{l:'예상 범위',v:`${m(c.v[0])}~${m(c.v[2])}`},{l:'지역',v:A.region}]}))}
   $('cp').onclick=async()=>{window.__okCopy=1;setTimeout(()=>window.__okCopy=0,500);try{await navigator.clipboard.writeText(txt);$('msg').textContent='복사했습니다.'}catch(e){$('msg').textContent='복사가 막혀 있어요. 위 내용을 길게 눌러 복사하세요.'}};
   $('again').onclick=()=>{Object.assign(A,blank());cur=0;draw()};
   return}

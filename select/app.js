@@ -42,11 +42,13 @@ function renderCart(){
     <div class="b-chips" style="margin-top:6px">${(it.rows||[]).filter(r=>r.img).map(r=>`<img src="${r.img}">`).join('')}</div></div></div></div>`};
   const home=[...new Set(L.map(k=>P.items[k].home).filter(Boolean))].join(' / ');
   w.innerHTML=`<div id="board"><div class="b-top"><div><div class="br">DECO IN HOME</div><b>우리 집 인테리어 선택 (${L.length}개 공사${R.length?` · ${R.length}개 남음`:''})</b></div><small>${dt}</small></div>
-   ${home?`<div class="c-home">우리 집 · ${home}</div>`:''}${L.map(sec).join('')}${R.map(k=>`<div class="c-sec" data-html2canvas-ignore><div class="c-h"><b>${PLAN.NAMES[k]}</b><a href="${PLAN.href(k)}">고르러 가기 →</a></div><div class="note" style="margin:6px 0 0">아직 안 골랐어요. 안 하실 거면 비워 두셔도 돼요.</div></div>`).join('')}
+   ${home?`<div class="c-home">우리 집 · ${home}</div>`:''}<div class="c-sec pv"><div class="c-h"><b>우리 집 평면도에 입혀보기</b><small id="pvUsed"></small></div><div class="plpick sm" data-html2canvas-ignore>${(window.PLANS||[]).map(p=>`<button class="plb${P.plan===p.id?' on':''}" data-pl="${p.id}"><b>${p.g}</b></button>`).join('')}</div>${P.plan?'<canvas id="pvCv" style="width:100%;display:block;border-radius:10px;margin-top:8px"></canvas>':'<div class="note" style="margin:8px 0 0" data-html2canvas-ignore>위에서 우리 집과 비슷한 평면을 고르면, 고른 바닥·벽지·욕실 타일·문·에어컨 등을 평면도 위에 입혀 보여드려요.</div>'}</div>${L.map(sec).join('')}${R.map(k=>`<div class="c-sec" data-html2canvas-ignore><div class="c-h"><b>${PLAN.NAMES[k]}</b><a href="${PLAN.href(k)}">고르러 가기 →</a></div><div class="note" style="margin:6px 0 0">아직 안 골랐어요. 안 하실 거면 비워 두셔도 돼요.</div></div>`).join('')}
    <div class="b-foot">각 브랜드 정품 · 화면 색상은 실제와 다를 수 있어 실물 샘플로 확인합니다.<br>데코인홈 상담 010-9582-2143</div></div>
    <textarea class="txt" id="memo" rows="2" placeholder="메모 (원하는 공사 시기, 궁금한 점)"></textarea>${sendHTML()}
    <button class="skip" id="cartReset">처음부터 다시 하기</button>`;
   const text=()=>{let s=`[데코인홈 전체 선택 · ${L.length}개 공사]\n`;L.forEach(k=>{s+=`\n■ ${PLAN.NAMES[k]}\n`+P.items[k].text.split('\n').filter(x=>x.startsWith('·')).join('\n')+'\n'});const m=$('memo').value.trim();if(m)s+=`\n· 메모: ${m}\n`;return s+'\n※ 최종 사이즈·가격은 실측 후 안내'};
+  w.querySelectorAll('.plb').forEach(b=>b.onclick=()=>{PLAN.setPlan(P.plan===b.dataset.pl?'':b.dataset.pl);renderCart()});
+  if(P.plan&&$('pvCv'))PLANVIEW.draw($('pvCv'),P.plan,P).then(u=>{$('pvUsed').textContent=u.length?u.join(' · ')+' 입힘':''});
   bindSend(text,'데코인홈_전체선택.png');
   $('cartReset').onclick=()=>{if(confirm('저장한 선택을 모두 지울까요?')){PLAN.clear();location.href='./'}};
 }
@@ -72,13 +74,16 @@ function tryOn(p){const g=C.groups.find(g=>g.k===C.tryon);const it=g&&pickOf(g);
     cv.onpointerup=cv.onpointercancel=()=>{if(mode){mode=null;snap()}};snap()}
 }
 /* ---------- 허브 ---------- */
+let hubPlan=(PLAN.get()||{}).plan||'';
 function hub(){
-  document.title='데코인홈 인테리어 셀렉터';const sel=new Set();const P=PLAN.get();
+  document.title='데코인홈 토탈 플래너';const sel=new Set();const P=PLAN.get();
   const draw=()=>{
+  const PL=window.PLANS||[];
   $('hub').innerHTML=(P&&Object.keys(P.items||{}).length?`<a class="resume" href="?c=cart">저장한 선택 ${Object.keys(P.items).length}개 보기 ›</a>`:'')+`<div class="hubq">어떤 공사를 알아보세요?</div><p class="hint" style="margin:-6px 0 12px">여러 공사를 하시면 <b>✓ 체크</b>해서 한 번에 차례로 골라 보세요. 마지막에 한 장으로 모아 보낼 수 있어요.</p><div class="hub">${CATS.map(c=>`<div class="hc${c.soon?' soon':''}${sel.has(c.k)?' sel':''}"><a href="${c.href||'?c='+c.k}"><div class="ph"><img src="${c.img}" alt=""></div><div class="bd"><b>${c.n}</b><small>${c.d}</small><div class="bn">${c.br.map(x=>`<span>${x}</span>`).join('')}</div></div></a><button class="hchk" data-k="${c.k}" aria-label="체크">${sel.has(c.k)?'✓':'+'}</button></div>`).join('')}</div>
-  <div class="hubbar${sel.size?' on':''}"><div class="hubbar-in"><span>${sel.size?[...CATS].filter(c=>sel.has(c.k)).map(c=>c.n.replace(/ \(.+\)/,'')).join(' · '):''}</span><button class="btn p" id="planGo">체크한 ${sel.size}개 차례로 고르기 →</button></div></div>`;
+  ${sel.size&&PL.length?`<div class="hubq" style="margin-top:22px">우리 집 평면은? <small style="font-weight:500;color:#8a7a66;font-size:13px">(선택 · 마지막에 평면도에 입혀 보여드려요)</small></div><div class="plpick">${PL.map(p=>`<button class="plb${hubPlan===p.id?' on':''}" data-pl="${p.id}"><img src="${p.img}" alt=""><b>${p.g}</b></button>`).join('')}</div>`:''}<div class="hubbar${sel.size?' on':''}"><div class="hubbar-in"><span>${sel.size?[...CATS].filter(c=>sel.has(c.k)).map(c=>c.n.replace(/ \(.+\)/,'')).join(' · '):''}</span><button class="btn p" id="planGo">체크한 ${sel.size}개 차례로 고르기 →</button></div></div>`;
   $('hub').querySelectorAll('.hchk').forEach(b=>b.onclick=e=>{e.preventDefault();const k=b.dataset.k;sel.has(k)?sel.delete(k):sel.add(k);draw()});
-  if($('planGo'))$('planGo').onclick=()=>{const list=CATS.filter(c=>sel.has(c.k)).map(c=>c.k);if(!list.length)return;PLAN.start(list)};};
+  $('hub').querySelectorAll('.plb').forEach(b=>b.onclick=()=>{hubPlan=hubPlan===b.dataset.pl?'':b.dataset.pl;draw()});
+  if($('planGo'))$('planGo').onclick=()=>{const list=CATS.filter(c=>sel.has(c.k)).map(c=>c.k);if(!list.length)return;PLAN.start(list,hubPlan)};};
   draw();
   $('src').innerHTML='제품 사진·정보 출처: 영림·한샘 2026 카탈로그, 벽지 각 사 제품 이미지<br>데코인홈 · 상담 010-9582-2143';
 }
@@ -129,8 +134,9 @@ function renderHome(){
   pn.innerHTML=`${hm.photo!==false?`<label class="upbtn"><input type="file" accept="image/*" id="photo" hidden><span id="upTxt">${hm.photoLabel||'우리 집 사진 올리기 (선택)'}</span></label><p class="hint" style="text-align:center;margin-top:6px">사진은 이 기기 안에서만 쓰이고 서버에 올라가지 않아요. 마지막 보드에 같이 담겨요.</p><img id="phPrev" style="display:${S.photo?'':'none'}" src="${S.photo||''}">`:''}
   ${pyOn()&&!hm.pyAfter?pyHTML():''}
   ${hm.size?`<div class="q" style="margin-top:18px">${hm.size.q||'사이즈 (알면 입력)'}</div><p class="hint">${hm.size.hint||''}</p><div class="wbox"><label><small>${hm.size.w||'가로 (mm)'}</small><input id="w" inputmode="numeric" placeholder="예) 900"></label>${hm.size.h!==false?`<label><small>${hm.size.h||'높이 (mm)'}</small><input id="h" inputmode="numeric" placeholder="예) 2100"></label>`:''}</div>`:''}
-  ${(hm.qs||[]).filter(qOn).map(q=>`<div class="q" style="margin-top:20px">${q.q}</div>${q.hint?`<p class="hint">${q.hint}</p>`:''}<div class="opts" data-q="${q.k}">${q.opts.map(([v,t,sm])=>`<button class="opt${isOn(q,v)?' on':''}" data-v="${v}">${t}${sm?`<small>${sm}</small>`:''}</button>`).join('')}</div>${hm.pyAfter===q.k&&pyOn()?pyHTML():''}`).join('')}
+  ${(hm.qs||[]).filter(qOn).map(q=>`<div class="q" style="margin-top:20px">${q.q}</div>${q.hint?`<p class="hint">${q.hint}</p>`:''}<div class="opts" data-q="${q.k}">${q.opts.map(([v,t,sm])=>`<button class="opt${isOn(q,v)?' on':''}" data-v="${v}">${t}${sm?`<small>${sm}</small>`:''}</button>`).join('')}</div>${selOpts(q).filter(o=>o[3]&&o[3].input).map(o=>`<input class="optin" data-k="${q.k}_${o[0]}" placeholder="${o[3].input}" value="${(S.home[q.k+'_'+o[0]]||'').replace(/"/g,'&quot;')}">`).join('')}${hm.pyAfter===q.k&&pyOn()?pyHTML():''}`).join('')}
   <div class="rec" id="recBox"></div>`;
+  pn.querySelectorAll('.optin').forEach(i=>i.oninput=()=>{S.home[i.dataset.k]=i.value;upd()});
   pn.querySelectorAll('#py .opt').forEach(b=>b.onclick=()=>{S.py=b.dataset.v;renderHome()});
   pn.querySelectorAll('.opts[data-q] .opt').forEach(b=>b.onclick=()=>{const k=b.parentNode.dataset.q,v=b.dataset.v,q=hm.qs.find(x=>x.k===k);if(q.multi){let a=Array.isArray(S.home[k])?[...S.home[k]]:[];if(a.includes(v))a=a.filter(x=>x!==v);else if(v===q.all)a=[v];else{a=a.filter(x=>x!==q.all);a.push(v)}S.home[k]=a.length?a:null}else S.home[k]=S.home[k]===v?null:v;renderHome()});
   ['w','h'].forEach(k=>{const el=$(k);if(!el)return;el.value=S[k]||'';el.oninput=()=>{el.value=el.value.replace(/\D/g,'');S[k]=el.value;recBox()}});
@@ -186,7 +192,7 @@ function renderGroup(i){
     $('gn'+i).hidden=n>0};
 }
 function pickOf(g){const id=S.pick[g.k];if(!id||id==='__skip')return null;return g.items.find(x=>x.id===id)}
-function homeTxt(){return [pyOn()&&S.py&&PY.find(x=>x[0]===S.py)[1],...(C.home.qs||[]).filter(qOn).map(q=>selOpts(q).map(o=>o[1]).join('+'))].filter(Boolean).join(' · ')}
+function homeTxt(){return [pyOn()&&S.py&&PY.find(x=>x[0]===S.py)[1],...(C.home.qs||[]).filter(qOn).map(q=>selOpts(q).map(o=>{const t=(S.home[q.k+'_'+o[0]]||'').trim();return o[3]&&o[3].input&&t?`${o[1]}(${t})`:o[1]}).join('+'))].filter(Boolean).join(' · ')}
 function selText(){const p=S.p,j=judge(p);let s=`[데코인홈 ${C.title.replace(' 셀렉터','')} 선택]\n`;
   const h=homeTxt();if(h)s+=`· 우리 집: ${h}\n`;if(W()||H())s+=`· 사이즈: ${W()||'-'} × ${H()||'-'} mm\n`;
   s+=`· ${C.prodLabel||'제품'}: ${p.b} ${p.n} (${p.t})${j[0]?' — '+LV[j[0]]:''}\n`;
@@ -206,7 +212,7 @@ function renderDone(i){const pn=$('pn'+i),p=S.p;if(!p){pn.innerHTML='';return}co
    <textarea class="txt" id="memo" rows="2" placeholder="메모 (원하는 점, 궁금한 점)"></textarea>${PLAN.nextBtn(C.key)}${sendHTML()}`;
   if(TRY)tryOn(p);
   bindSend(selText,`데코인홈_${C.key}_${p.n.replace(/[^\w가-힣-]/g,'')}.png`);
-  PLAN.bindNext(C.key,()=>({n:p.n,sub:`${p.b} · ${p.t}`,img:p.img,home:homeTxt(),text:selText(),
+  PLAN.bindNext(C.key,()=>({n:p.n,sub:`${p.b} · ${p.t}`,img:p.img,home:homeTxt(),text:selText(),ans:JSON.parse(JSON.stringify(S.home)),
     rows:C.groups.filter(g=>items(g,p).length).map(g=>{const it=pickOf(g);return {l:g.t,v:it?it.n+(it.s?' · '+it.s:''):'상담 때 결정',img:it?it.img:''}})}));
 }
 function upd(){const st=STEPS(),last=st.length-1;

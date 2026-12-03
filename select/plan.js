@@ -1,6 +1,6 @@
 /* 여러 공사 한 번에 고르기 — 선택 목록 저장 (중문·인테리어 셀렉터 공용) */
 (function(){
-const NAMES={door:'방문',jungmun:'중문',kitchen:'주방',bath:'욕실',window:'창호',floor:'바닥·벽',wall:'도배',storage:'수납',light:'조명',aircon:'에어컨'};
+const NAMES={cheolgeo:'철거',curtain:'커튼·블라인드',door:'방문',jungmun:'중문',kitchen:'주방',bath:'욕실',window:'창호',floor:'바닥·벽',wall:'도배',storage:'수납',light:'조명',aircon:'에어컨'};
 const ROOT=location.pathname.replace(/(select|jungmun)\/.*$/,'');
 const K='dih_plan_v1';let mem=null;
 function load(){try{const s=localStorage.getItem(K);return s?JSON.parse(s):null}catch(e){return mem}}
@@ -8,11 +8,12 @@ function store(p){mem=p;try{localStorage.setItem(K,JSON.stringify(p))}catch(e){}
 const abs=u=>u?new URL(u,location.href).href:'';
 window.PLAN={NAMES,
   get:load,
-  start(list){store({list,items:{},t:Date.now()});location.href=this.href(list[0])},
+  start(list,plan){store({list,items:{},plan:plan||'',t:Date.now()});location.href=this.href(list[0])},
+  setPlan(id){const p=load()||{list:[],items:{},t:Date.now()};p.plan=id;store(p)},
   clear(){try{localStorage.removeItem(K)}catch(e){};mem=null},
-  href(k){return k==='cart'?ROOT+'select/?c=cart':k==='jungmun'?ROOT+'jungmun/':ROOT+'select/?c='+k},
+  href(k){return k==='cart'?ROOT+'select/?c=cart':k==='jungmun'?ROOT+'jungmun/':k==='cheolgeo'?ROOT:ROOT+'select/?c='+k},
   active(k){const p=load();return p&&p.list&&p.list.includes(k)?p:null},
-  save(k,item){const p=load();if(!p)return;item.img=abs(item.img);(item.rows||[]).forEach(r=>{if(r.img)r.img=abs(r.img)});p.items[k]=item;store(p)},
+  save(k,item){const p=load();if(!p)return;item.k=k;item.img=abs(item.img);(item.rows||[]).forEach(r=>{if(r.img)r.img=abs(r.img)});p.items[k]=item;store(p)},
   nextOf(k){const p=load();if(!p)return 'cart';const i=p.list.indexOf(k);return i>=0&&i<p.list.length-1?p.list[i+1]:'cart'},
   strip(k){const p=this.active(k);if(!p)return '';const i=p.list.indexOf(k);const n=p.list.filter(x=>p.items[x]).length;
     return `<div class="plan-strip"><div class="ps-row">${p.list.map((x,m)=>{const it=p.items[x];return `<a href="${this.href(x)}" class="${m===i?'on':it?'done':''}" title="${it?it.n:''}">${it&&m!==i?`<img src="${it.img}" alt="">`:''}${it&&m!==i?'✓ ':''}${NAMES[x]||x}</a>`}).join('<i>›</i>')}</div>

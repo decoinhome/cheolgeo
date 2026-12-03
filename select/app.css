@@ -98,3 +98,10 @@ button{font-family:inherit;cursor:pointer;color:inherit}img{display:block}
 .card .why{font-weight:700}
 .card.j-a .why{color:#15803d;background:#f0fdf4}
 .card.j-c .why,.card.j-d .why{color:#b91c1c;background:#fef2f2}
+.plpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin:8px 0 4px}
+.plb{border:1.5px solid #e8dfd0;background:#fff;border-radius:12px;padding:6px;text-align:center;cursor:pointer;font-family:inherit}
+.plb img{width:100%;aspect-ratio:1.24;object-fit:cover;border-radius:8px;display:block}.plb b{display:block;font-size:12.5px;margin-top:4px}
+.plb.on{border-color:#a8834a;box-shadow:0 0 0 2px #a8834a inset;background:#fff8ea}
+.plpick.sm{grid-template-columns:repeat(auto-fill,minmax(70px,1fr))}.plpick.sm .plb{padding:7px 4px}.plpick.sm b{margin:0}
+.c-sec.pv .c-h small{color:#15803d;font-weight:700;font-size:12px}
+.optin{width:100%;box-sizing:border-box;margin-top:8px;padding:12px 14px;border:1.5px solid #a8834a;border-radius:12px;font-size:16px;font-family:inherit}
