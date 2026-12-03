@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>데코인홈 중문 셀렉터 · 영림 중문 고르기</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+:root{--navy:#14213d;--gold:#b8955a;--ink:#16181d;--sub:#6b7280;--line:#e7e5e0;--bg:#f7f5f1}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Pretendard,-apple-system,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+button{font-family:inherit;cursor:pointer;color:inherit}
+img{display:block}
+.top{background:var(--navy);color:#fff;padding:22px 18px 18px}
+.top .br{font-size:11px;letter-spacing:4px;color:var(--gold);font-weight:700}
+.top h1{font-size:22px;font-weight:800;margin-top:6px;letter-spacing:-.4px}
+.top p{font-size:13px;color:#c9cfdb;margin-top:4px}
+.steps{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);display:flex}
+.steps button{flex:1;border:0;background:none;padding:13px 2px 11px;font-size:13px;color:#a1a1aa;border-bottom:3px solid transparent;font-weight:600}
+.steps button b{display:inline-flex;width:18px;height:18px;border-radius:50%;background:#e4e4e7;color:#fff;font-size:11px;align-items:center;justify-content:center;margin-right:4px}
+.steps button.on{color:var(--navy);border-color:var(--gold)}
+.steps button.on b,.steps button.done b{background:var(--navy)}
+.steps button.done{color:var(--navy)}
+.wrap{max-width:720px;margin:0 auto;padding:16px 16px 130px}
+.pane{display:none}.pane.on{display:block}
+.q{font-size:17px;font-weight:800;margin:6px 0 4px}
+.hint{font-size:13px;color:var(--sub);line-height:1.5}
+.wbox{display:flex;gap:8px;margin-top:12px}
+.wbox label{flex:1;background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 12px}
+.wbox small{display:block;font-size:11.5px;color:var(--sub)}
+.wbox input{width:100%;border:0;font-size:18px;font-weight:700;font-family:inherit;outline:0;background:none;margin-top:2px}
+.cats{display:flex;gap:6px;overflow-x:auto;padding:14px 0 6px;scrollbar-width:none}
+.cats::-webkit-scrollbar{display:none}
+.cat{flex:none;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:13.5px}
+.cat.on{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:8px}
+@media(min-width:600px){.grid{grid-template-columns:repeat(3,1fr)}}
+.card{background:#fff;border-radius:14px;overflow:hidden;border:2px solid transparent;text-align:left;padding:0;position:relative;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.card.on{border-color:var(--gold)}
+.card .ph{aspect-ratio:4/5;background:#eee;overflow:hidden}
+.card .ph img{width:100%;height:100%;object-fit:cover}
+.card .bd{padding:9px 10px 11px}
+.card .ct{font-size:11px;color:var(--gold);font-weight:700}
+.card h3{font-size:14px;font-weight:700;margin-top:2px;letter-spacing:-.3px;line-height:1.3}
+.card .rg{font-size:11.5px;color:var(--sub);margin-top:4px;line-height:1.4}
+.card .fit{position:absolute;top:8px;left:8px;font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;background:rgba(255,255,255,.92)}
+.fit.ok{color:#15803d}.fit.no{color:#b91c1c}.fit.q{color:#92400e}
+.card.dim .ph img{opacity:.45;filter:grayscale(.6)}
+.card .chk{position:absolute;top:8px;right:8px;width:24px;height:24px;border-radius:50%;background:var(--gold);color:#fff;display:none;align-items:center;justify-content:center;font-weight:800;font-size:14px}
+.card.on .chk{display:flex}
+.sel-hero{display:flex;gap:12px;background:#fff;border-radius:14px;padding:10px;align-items:center;margin-bottom:14px}
+.sel-hero img{width:64px;height:80px;object-fit:cover;border-radius:8px}
+.sel-hero b{font-size:15px}.sel-hero small{display:block;color:var(--sub);font-size:12px;margin-top:3px}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.tag{font-size:11px;background:#f1ede5;color:#7a5d2e;padding:3px 7px;border-radius:6px;font-weight:600}
+.sw{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+@media(min-width:600px){.sw{grid-template-columns:repeat(4,1fr)}}
+.swb{background:#fff;border:2px solid transparent;border-radius:12px;padding:6px;text-align:left}
+.swb.on{border-color:var(--gold)}
+.swb img{width:100%;aspect-ratio:2/1;object-fit:cover;border-radius:7px;border:1px solid #eee}
+.swb.g img{aspect-ratio:1/1}
+.swb b{display:block;font-size:12.5px;margin-top:6px;line-height:1.3}
+.swb small{font-size:11px;color:var(--sub)}
+.gcat{font-size:13px;font-weight:800;color:var(--navy);margin-top:18px;display:flex;align-items:center;gap:6px}
+.gcat:before{content:'';width:4px;height:13px;background:var(--gold);border-radius:2px}
+.note{background:#fff8ea;border-radius:10px;padding:10px 12px;font-size:12.5px;color:#7a5410;margin-top:12px;line-height:1.5}
+/* 요약 보드 */
+#board{background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 2px 14px rgba(0,0,0,.07)}
+.b-top{background:var(--navy);color:#fff;padding:16px 18px;display:flex;justify-content:space-between;align-items:center}
+.b-top .br{font-size:10.5px;letter-spacing:3.5px;color:var(--gold);font-weight:700}
+.b-top b{font-size:17px;display:block;margin-top:3px}
+.b-top small{font-size:11.5px;color:#c9cfdb}
+.b-main{display:grid;grid-template-columns:1.1fr 1fr}
+.b-main>img{width:100%;height:100%;object-fit:cover;min-height:260px}
+.b-info{padding:14px}
+.b-row{padding:9px 0;border-bottom:1px solid #f0eee9}
+.b-row:last-child{border:0}
+.b-row .l{font-size:11px;color:var(--gold);font-weight:700;letter-spacing:1px}
+.b-row .v{font-size:14px;font-weight:700;margin-top:3px;line-height:1.35}
+.b-row .v small{display:block;font-size:11.5px;color:var(--sub);font-weight:500}
+.b-chips{display:flex;gap:8px;margin-top:6px}
+.b-chips img{width:54px;height:54px;object-fit:cover;border-radius:10px;border:1px solid #eee}
+.b-foot{padding:12px 18px 16px;font-size:11.5px;color:var(--sub);line-height:1.6;border-top:1px solid #f0eee9}
+.txt{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:15px;font-family:inherit;margin-top:10px;background:#fff}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));z-index:6}
+.bar-in{max-width:720px;margin:0 auto;display:flex;gap:10px;align-items:center}
+.mini{flex:1;min-width:0;font-size:12.5px;color:var(--sub);line-height:1.4}
+.mini b{color:var(--ink);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
+.btn{height:48px;border:0;border-radius:12px;padding:0 20px;font-size:15px;font-weight:700}
+.btn.p{background:var(--navy);color:#fff}.btn.s{background:#efece6}
+.btn:disabled{opacity:.35}
+.acts{display:flex;gap:8px;margin-top:14px}.acts .btn{flex:1}
+.toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:.2s;pointer-events:none;z-index:9}
+.toast.show{opacity:.92}
+.src{font-size:11px;color:#a1a1aa;text-align:center;margin-top:24px;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="br">DECO IN HOME</div>
+  <h1>중문 셀렉터</h1>
+  <p>영림 중문 · 프레임 색상 · 유리, 3단계로 고르기</p>
+</div>
+<nav class="steps" id="steps">
+  <button data-s="0" class="on"><b>1</b>중문</button>
+  <button data-s="1"><b>2</b>색상</button>
+  <button data-s="2"><b>3</b>유리</button>
+  <button data-s="3"><b>4</b>확인</button>
+</nav>
+<div class="wrap">
+  <section class="pane on" id="s0">
+    <div class="q">어떤 중문이 좋으세요?</div>
+    <p class="hint">현관(중문 자리) 가로 폭을 넣으면 맞는 제품을 먼저 보여드려요. 몰라도 괜찮아요.</p>
+    <div class="wbox">
+      <label><small>가로 폭 (mm)</small><input id="w" inputmode="numeric" placeholder="예) 1200"></label>
+      <label><small>높이 (mm, 선택)</small><input id="h" inputmode="numeric" placeholder="예) 2300"></label>
+    </div>
+    <div class="cats" id="cats"></div>
+    <div class="grid" id="grid"></div>
+  </section>
+  <section class="pane" id="s1">
+    <div class="sel-hero" id="hero1"></div>
+    <div class="q">프레임 색상</div>
+    <p class="hint">이 제품에서 고를 수 있는 운영 색상입니다.</p>
+    <div class="sw" id="cols"></div>
+    <div class="note">화면 색상은 실제와 조금 다를 수 있어요. 매장에서 실물 샘플로 꼭 확인해 주세요.</div>
+  </section>
+  <section class="pane" id="s2">
+    <div class="sel-hero" id="hero2"></div>
+    <div class="q">유리 고르기</div>
+    <p class="hint" id="ghint">비침 정도와 분위기를 보고 골라 보세요.</p>
+    <div id="glass"></div>
+  </section>
+  <section class="pane" id="s3">
+    <div id="board">
+      <div class="b-top"><div><div class="br">DECO IN HOME</div><b>나의 중문 선택</b></div><small id="bDate"></small></div>
+      <div class="b-main"><img id="bImg" alt=""><div class="b-info">
+        <div class="b-row"><div class="l">중문</div><div class="v" id="bName"></div></div>
+        <div class="b-row"><div class="l">프레임 색상</div><div class="v" id="bCol"></div></div>
+        <div class="b-row"><div class="l">유리</div><div class="v" id="bGl"></div></div>
+        <div class="b-row"><div class="b-chips" id="bChips"></div></div>
+        <div class="b-row"><div class="l">현장 사이즈</div><div class="v" id="bSize"></div></div>
+      </div></div>
+      <div class="b-foot" id="bFoot"></div>
+    </div>
+    <textarea class="txt" id="memo" rows="2" placeholder="메모 (예: 현관 신발장 쪽 손잡이, 자동문 원함)"></textarea>
+    <div class="acts"><button class="btn s" id="bCopy">내용 복사</button><button class="btn p" id="bSave">이미지 저장</button></div>
+    <div class="note">최종 사이즈와 가격은 실측 후 안내됩니다. 상담 문의 1566-2143</div>
+  </section>
+  <p class="src">제품 사진·색상·유리 정보 출처: 영림 2026-27 종합 카탈로그<br>데코인홈 · 상담 1566-2143</p>
+</div>
+<div class="bar"><div class="bar-in">
+  <div class="mini" id="mini"><b>중문을 골라 주세요</b>1단계 / 4</div>
+  <button class="btn s" id="prev">이전</button><button class="btn p" id="next">다음</button>
+</div></div>
+<div class="toast" id="toast"></div>
+<script src="data.js"></script>
+<script>
+const S={step:0,cat:'전체',p:null,c:null,g:null};
+const $=id=>document.getElementById(id);
+const CATS=['전체','슬라이딩','연동','스윙','간살','글라스','목재','폴딩·파티션'];
+const BASIC=['투명','사틴','브론즈 사틴','브론즈','그레이','다크그레이'];
+const fmt=n=>n.toLocaleString('ko-KR');
+const rtxt=p=>p.r.length?p.r.map(([l,a,b])=>`${l} ${a?fmt(a):''}~${fmt(b)}`).join(' · '):'폭은 실측 후 확인';
+function fit(p){const w=+$('w').value.replace(/\D/g,'');if(!w)return null;if(!p.r.length)return'q';return p.r.some(([l,a,b])=>w>=a&&w<=b)?'ok':'no'}
+function renderCats(){$('cats').innerHTML=CATS.map(c=>`<button class="cat${S.cat===c?' on':''}" data-c="${c}">${c}</button>`).join('');
+  $('cats').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.cat=b.dataset.c;renderCats();renderGrid()})}
+function renderGrid(){
+  let L=D.P.filter(p=>S.cat==='전체'||p.cat===S.cat);
+  const rank={ok:0,q:1,null:1,no:2};L=L.map((p,i)=>({p,i,f:fit(p)})).sort((a,b)=>(rank[a.f]-rank[b.f])||a.i-b.i);
+  $('grid').innerHTML=L.map(({p,f})=>`<button class="card${S.p===p?' on':''}${f==='no'?' dim':''}" data-id="${p.id}">
+    ${f?`<span class="fit ${f}">${f==='ok'?'폭 맞음':f==='no'?'폭 안 맞음':'실측 확인'}</span>`:''}<span class="chk">✓</span>
+    <div class="ph"><img loading="lazy" src="img/p${p.id}.jpg" alt="${p.n}"></div>
+    <div class="bd"><div class="ct">${p.cat}</div><h3>${p.n}</h3><div class="rg">${rtxt(p)}</div></div></button>`).join('');
+  $('grid').querySelectorAll('.card').forEach(b=>b.onclick=()=>{const p=D.P.find(x=>x.id===b.dataset.id);
+    if(S.p!==p){S.p=p;S.c=p.c.length===1?p.c[0]:null;if(S.g&&p.g==='basic'&&!BASIC.includes(S.g.n))S.g=null}
+    renderGrid();upd();setTimeout(()=>go(1),180)})}
+['w','h'].forEach(k=>$(k).oninput=()=>{$(k).value=$(k).value.replace(/\D/g,'');renderGrid();upd()});
+function hero(){const p=S.p;return `<img src="img/p${p.id}.jpg"><div><b>${p.n}</b><small>${p.d}</small><div class="tags">${p.t.map(t=>`<span class="tag">${t}</span>`).join('')}</div></div>`}
+function renderCols(){const p=S.p;$('hero1').innerHTML=hero();
+  $('cols').innerHTML=p.c.map(k=>`<button class="swb${S.c===k?' on':''}" data-k="${k}"><img src="col/${k}.jpg"><b>${D.C[k][0]}</b><small>${D.C[k][1]}</small></button>`).join('');
+  $('cols').querySelectorAll('.swb').forEach(b=>b.onclick=()=>{S.c=b.dataset.k;renderCols();upd();setTimeout(()=>go(2),180)})}
+function renderGlass(){const p=S.p;$('hero2').innerHTML=hero();
+  const G=p.g==='basic'?D.G.filter(g=>BASIC.includes(g.n)):D.G;
+  $('ghint').textContent=p.g==='basic'?'통유리(강화유리) 제품이라 기본 유리 위주로 보여드려요. 다른 유리는 상담 때 확인해 주세요.':'비침 정도와 분위기를 보고 골라 보세요. 투명 → 사틴 → 무늬·인쇄 순으로 덜 비칩니다.';
+  const cats=[...new Set(G.map(g=>g.cat))];
+  const order=['투명·반투명','무늬유리','색유리','인쇄유리','패브릭 접합유리','PET 접합유리','한지유리'];
+  cats.sort((a,b)=>order.indexOf(a)-order.indexOf(b));
+  $('glass').innerHTML=cats.map(c=>`<div class="gcat">${c}</div><div class="sw">${G.filter(g=>g.cat===c).map(g=>`<button class="swb g${S.g===g?' on':''}" data-f="${g.f}"><img loading="lazy" src="gl/${g.f}"><b>${g.n}</b></button>`).join('')}</div>`).join('');
+  $('glass').querySelectorAll('.swb').forEach(b=>b.onclick=()=>{S.g=D.G.find(g=>g.f===b.dataset.f);renderGlass();upd();setTimeout(()=>go(3),180)})}
+function renderBoard(){const p=S.p,c=S.c?D.C[S.c]:null,g=S.g;
+  const t=new Date();$('bDate').textContent=`${t.getFullYear()}.${String(t.getMonth()+1).padStart(2,'0')}.${String(t.getDate()).padStart(2,'0')}`;
+  $('bImg').src=`img/p${p.id}.jpg`;
+  $('bName').innerHTML=`${p.n}<small>${p.cat} · ${p.t.join(' · ')}</small>`;
+  $('bCol').innerHTML=c?`${c[0]}<small>${c[1]}</small>`:'<small>아직 안 고름</small>';
+  $('bGl').innerHTML=g?`${g.n}<small>${g.cat}</small>`:'<small>아직 안 고름</small>';
+  $('bChips').innerHTML=(S.c?`<img src="col/${S.c}.jpg">`:'')+(g?`<img src="gl/${g.f}">`:'');
+  const w=$('w').value,h=$('h').value,f=fit(p);
+  $('bSize').innerHTML=(w||h)?`${w?fmt(+w):'-'} × ${h?fmt(+h):'-'} mm<small>${f==='ok'?'선택 제품 규격 안에 들어갑니다':f==='no'?'규격 밖 — 상담 때 구성 확인 필요':'실측 후 확정'} · 규격 ${rtxt(p)}</small>`:`<small>규격 ${rtxt(p)} · 실측 후 확정</small>`;
+  $('bFoot').innerHTML='영림 정품 중문 · 화면 색상은 실제와 다를 수 있어 실물 샘플로 확인합니다.<br>데코인홈 상담 1566-2143';}
+function upd(){
+  const done=[!!S.p,!!S.c,!!S.g,false];
+  document.querySelectorAll('#steps button').forEach((b,i)=>{b.classList.toggle('on',i===S.step);b.classList.toggle('done',i!==S.step&&done[i])});
+  const parts=[S.p&&S.p.n,S.c&&D.C[S.c][0],S.g&&S.g.n].filter(Boolean);
+  $('mini').innerHTML=parts.length?`<b>${parts.join(' · ')}</b>${S.step+1}단계 / 4`:`<b>중문을 골라 주세요</b>1단계 / 4`;
+  $('prev').style.display=S.step?'':'none';
+  $('next').textContent=S.step===3?'처음으로':'다음';
+  $('next').disabled=(S.step===0&&!S.p)||(S.step===1&&!S.c)||(S.step===2&&!S.g);}
+function go(i){if(i>0&&!S.p){toast('먼저 중문을 골라 주세요');i=0}
+  S.step=i;document.querySelectorAll('.pane').forEach((p,k)=>p.classList.toggle('on',k===i));
+  if(i===1)renderCols();if(i===2)renderGlass();if(i===3)renderBoard();upd();window.scrollTo({top:0,behavior:'smooth'})}
+document.querySelectorAll('#steps button').forEach(b=>b.onclick=()=>go(+b.dataset.s));
+$('prev').onclick=()=>go(S.step-1);
+$('next').onclick=()=>{if(S.step===3){S.p=S.c=S.g=null;renderGrid();go(0)}else go(S.step+1)};
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1600)}
+$('bCopy').onclick=()=>{const p=S.p,c=S.c?D.C[S.c]:null,g=S.g,w=$('w').value,h=$('h').value,m=$('memo').value.trim();
+  const s=`[데코인홈 중문 선택]\n· 중문: ${p.n} (${p.cat})\n· 프레임: ${c?c[0]+' / '+c[1]:'미정'}\n· 유리: ${g?g.n+' ('+g.cat+')':'미정'}\n· 현장: ${w||'-'} × ${h||'-'} mm\n· 규격: ${rtxt(p)}`+(m?`\n· 메모: ${m}`:'')+`\n\n※ 최종 사이즈·가격은 실측 후 안내`;
+  navigator.clipboard.writeText(s).then(()=>toast('복사했습니다'),()=>prompt('아래 글을 복사하세요',s))};
+$('bSave').onclick=()=>{toast('이미지 만드는 중…');html2canvas($('board'),{scale:2,backgroundColor:'#fff',useCORS:true}).then(cv=>{const a=document.createElement('a');a.download=`데코인홈_중문선택_${S.p.n.replace(/\s/g,'')}.png`;a.href=cv.toDataURL('image/png');a.click();toast('저장했습니다')}).catch(()=>toast('저장 실패 — 화면을 캡처해 주세요'))};
+renderCats();renderGrid();upd();
+</script>
+</body>
+</html>
