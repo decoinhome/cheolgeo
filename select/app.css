@@ -91,3 +91,10 @@ button{font-family:inherit;cursor:pointer;color:inherit}img{display:block}
 #steps button.na{opacity:.3;text-decoration:line-through}
 .fit .sel-hero img,.fit .b-main>img,.fit .c-row>img{object-fit:contain;background:#fff}
 .fit .card .ph{background:#fff}
+.st{top:10px;left:10px;font-size:13px;font-weight:900;padding:5px 11px;letter-spacing:-.2px;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+.st.a{background:#16a34a;color:#fff}.st.b{background:#2563eb;color:#fff}.st.c{background:#dc2626;color:#fff}.st.d{background:#7f1d1d;color:#fff}
+.card.j-a{box-shadow:0 0 0 2px #16a34a inset}
+.card.j-c .ph,.card.j-d .ph{opacity:.45;filter:grayscale(.6)}
+.card .why{font-weight:700}
+.card.j-a .why{color:#15803d;background:#f0fdf4}
+.card.j-c .why,.card.j-d .why{color:#b91c1c;background:#fef2f2}

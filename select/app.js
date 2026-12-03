@@ -19,12 +19,16 @@ function bindSend(getText,fname){
   $('bCopy').onclick=()=>{const s=getText();navigator.clipboard.writeText(s).then(()=>toast('복사했습니다'),()=>prompt('아래 글을 복사하세요',s))};
   $('bSave').onclick=()=>{toast('이미지 만드는 중…');make().then(cv=>{dl(cv);toast('저장했습니다')}).catch(()=>toast('저장 실패 — 화면을 캡처해 주세요'))};
   $('bSms').onclick=e=>{e.preventDefault();const ios=/iPhone|iPad|iPod/i.test(navigator.userAgent);location.href=`sms:${PHONE}${ios?'&':'?'}body=${encodeURIComponent(getText())}`};
-  $('bKakao').onclick=async()=>{toast('이미지 만드는 중…');const txt=getText();
-    try{const cv=await make();dl(cv);const blob=await new Promise(r=>cv.toBlob(r,'image/png'));const file=new File([blob],fname,{type:'image/png'});
-      try{await navigator.clipboard.writeText(txt)}catch(e){}
-      if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text:txt,title:'데코인홈 선택'});toast('보냈어요')}
-      else{toast('사진 저장·내용 복사 완료 — 카톡에서 붙여넣기 해 주세요');setTimeout(()=>location.href=KAKAO,1200)}
-    }catch(e){if(e&&e.name==='AbortError')return;toast('카톡 보내기가 안 되면 친구 추가 후 사진을 첨부해 주세요')}};
+  let prepared=null,ready=null;const btn=$('bKakao'),label=btn.textContent;
+  const prep=()=>{prepared=null;const imgs=[...$('board').querySelectorAll('img')];ready=Promise.all(imgs.map(i=>i.complete?1:new Promise(r=>{i.onload=i.onerror=r})))
+    .then(make).then(cv=>new Promise(r=>cv.toBlob(b=>r({cv,file:new File([b],fname,{type:'image/png'})}),'image/png'))).then(x=>{prepared=x;btn.textContent=label;return x});ready.catch(()=>{})};
+  const fallback=cv=>{if(cv)dl(cv);toast('사진 저장·내용 복사 완료 — 카톡 채널에서 사진 첨부 + 붙여넣기 해 주세요');setTimeout(()=>window.open(KAKAO,'_blank'),1300)};
+  setTimeout(prep,500);try{new MutationObserver(()=>{prepared=null;ready=null}).observe($('board'),{childList:true,subtree:true,characterData:true})}catch(e){}
+  btn.onclick=()=>{const txt=getText();try{navigator.clipboard.writeText(txt).catch(()=>{})}catch(e){}
+    if(!prepared){toast('사진 준비 중이에요… 잠시 후 한 번 더 눌러 주세요');btn.textContent='사진 준비 중…';if(!ready)prep();ready.then(()=>{btn.textContent='준비 완료 — 눌러서 카카오톡 보내기'}).catch(()=>{btn.textContent=label;fallback(null)});return}
+    const f=prepared.file;
+    if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],text:txt,title:'데코인홈 선택'}).then(()=>toast('보냈어요')).catch(e=>{if(e&&e.name==='AbortError')return;fallback(prepared.cv)})}
+    else fallback(prepared.cv)};
 }
 /* ---------- 전체 모아보기 ---------- */
 function renderCart(){
@@ -98,7 +102,7 @@ function judge(p){
   if(rec.length||avoid.length||w)return['b',w&&p.w?'제작 범위 안':''];
   return[null,''];
 }
-const LV={a:'추천',b:'가능',c:'주의',d:'어려움'};
+const LV={a:'✓ 추천',b:'가능',c:'✕ 비추천',d:'어려움'};
 function items(g,p){if(!p)return[];const sel=p.g&&p.g[g.k];if(sel===null||sel===false)return[];
   return g.items.filter(it=>(!it.b||it.b===p.b)&&(!Array.isArray(sel)||sel.includes(it.id))&&(!it.only||it.only.includes(p.t)||it.only.includes(p.id)))}
 
@@ -152,7 +156,7 @@ function renderProd(){
   ${BIG?`<div class="srch"><input id="pq" type="search" inputmode="search" placeholder="품번·이름·색으로 찾기 (예: ${C.products[C.products.length-1].n})" value="${(S.q||'').replace(/"/g,'&quot;')}">${S.q?'<button id="pqx" aria-label="지우기">✕</button>':''}</div>`:''}
   ${brands.length>2?`<div class="brands">${brands.map(b=>`<button class="cat${S.b===b?' on':''}" data-b="${b}">${b}</button>`).join('')}</div>`:''}
   <div class="cats">${types.map(t=>`<button class="cat${S.t===t?' on':''}" data-t="${t}">${t}</button>`).join('')}</div>
-  <div class="grid${C.tall?' tall':''}${C.wide?' wide':''}">${L.map(({p,j})=>`<button class="card${S.p===p?' on':''}${j[0]==='d'?' dim':''}" data-id="${p.id}">${j[0]?`<span class="st ${j[0]}">${LV[j[0]]}</span>`:''}<span class="chk">✓</span>
+  <div class="grid${C.tall?' tall':''}${C.wide?' wide':''}">${L.map(({p,j})=>`<button class="card${S.p===p?' on':''}${j[0]==='d'?' dim':''}${j[0]?' j-'+j[0]:''}" data-id="${p.id}">${j[0]?`<span class="st ${j[0]}">${LV[j[0]]}</span>`:''}<span class="chk">✓</span>
    <div class="ph${C.contain?' ct':''}"><img loading="lazy" src="${p.img}" alt=""></div><div class="bd"><div class="ct">${p.b} · ${p.t}</div><h3>${p.n}</h3>${p.d?`<div class="rg">${p.d}</div>`:''}${j[1]?`<div class="why">${j[1]}</div>`:''}</div></button>`).join('')}</div>
   ${!tot?`<div class="note">${q?`'${S.q}'에 맞는 제품이 없어요. 품번 일부만 넣어 보거나 브랜드를 '전체'로 바꿔 보세요.`:'조건에 맞는 제품이 없어요.'}</div>`:''}
   ${tot>S.show?`<button class="more" id="more">더 보기 (${tot-S.show}개 남음)</button>`:''}`;
