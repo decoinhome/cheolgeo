@@ -22,6 +22,7 @@ img{display:block}
 .steps button.on{color:var(--navy);border-color:var(--gold)}
 .steps button.on b,.steps button.done b{background:var(--navy)}
 .steps button.done{color:var(--navy)}
+.steps button.back{flex:none;width:44px;font-size:28px;line-height:1;color:var(--navy);border-bottom:3px solid transparent;padding:6px 0 8px}.steps button.back[hidden]{display:none}
 .wrap{max-width:720px;margin:0 auto;padding:16px 16px 130px}
 .pane{display:none}.pane.on{display:block}
 .q{font-size:17px;font-weight:800;margin:6px 0 4px}
@@ -128,6 +129,7 @@ img{display:block}
   <p>우리 집 현관 구조에 맞는 영림 중문 고르기</p>
 </div>
 <nav class="steps" id="steps">
+  <button class="back" id="topBack" aria-label="뒤로">‹</button>
   <button data-s="0" class="on"><b>1</b>현관</button>
   <button data-s="1"><b>2</b>중문</button>
   <button data-s="2"><b>3</b>색상</button>
@@ -343,17 +345,21 @@ function renderBoard(){const p=S.p,c=S.c?D.C[S.c]:null,g=S.g,j=judge(p);
 const PANES=['sH','s0','s1','s2','s3'];
 function upd(){
   const done=[!!(S.shape||W()),!!S.p,!!S.c,!!S.g,false];
-  document.querySelectorAll('#steps button').forEach((b,i)=>{b.classList.toggle('on',i===S.step);b.classList.toggle('done',i!==S.step&&done[i])});
+  document.querySelectorAll('#steps button[data-s]').forEach((b,i)=>{b.classList.toggle('on',i===S.step);b.classList.toggle('done',i!==S.step&&done[i])});
   const parts=[S.p&&S.p.n,S.c&&D.C[S.c][0],S.g&&S.g.n].filter(Boolean);
   $('mini').innerHTML=parts.length?`<b>${parts.join(' · ')}</b>${S.step+1}단계 / 5`:S.step===0?`<b>${homeTxt()||'현관 구조를 알려주세요'}</b>1단계 / 5`:`<b>중문을 골라 주세요</b>${S.step+1}단계 / 5`;
-  $('prev').style.display=S.step?'':'none';
+  $('prev').style.display=S.step?'':'none';$('topBack').hidden=!S.step;
   $('next').textContent=S.step===4?'처음으로':S.step===0&&!S.shape&&!W()?'건너뛰기':'다음';
   $('next').disabled=(S.step===1&&!S.p)||(S.step===2&&!S.c)||(S.step===3&&!S.g);}
-function go(i){if(i>1&&!S.p){toast('먼저 중문을 골라 주세요');i=1}
+function go(i,fromPop){if(i>1&&!S.p){toast('먼저 중문을 골라 주세요');i=1}
+  if(!fromPop&&i!==S.step)history.pushState({step:i},'',`#${i+1}`);
   S.step=i;PANES.forEach((id,k)=>$(id).classList.toggle('on',k===i));
   if(i===1)renderGrid();if(i===2)renderCols();if(i===3)renderGlass();if(i===4){renderBoard();renderTry()}upd();window.scrollTo({top:0,behavior:'smooth'})}
-document.querySelectorAll('#steps button').forEach(b=>b.onclick=()=>go(+b.dataset.s));
-$('prev').onclick=()=>go(S.step-1);
+document.querySelectorAll('#steps button[data-s]').forEach(b=>b.onclick=()=>go(+b.dataset.s));
+$('prev').onclick=()=>history.back();
+$('topBack').onclick=()=>{if(S.step>0)history.back();else toast('첫 단계예요')};
+history.replaceState({step:0},'','#1');
+window.addEventListener('popstate',e=>{const st=(e.state&&e.state.step)||0;go(st,true)});
 $('next').onclick=()=>{if(S.step===4){S.p=S.c=S.g=null;go(0)}else go(S.step+1)};
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1600)}
 function selText(){const p=S.p,c=S.c?D.C[S.c]:null,g=S.g,w=$('w').value,h=$('h').value,m=$('memo').value.trim(),j=judge(p);
