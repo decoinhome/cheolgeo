@@ -6,6 +6,27 @@ const PY=[['20','20평대 이하'],['30','30평대'],['40','40평대 이상'],['
 let C=null;const S={step:0,b:'전체',t:'전체',p:null,pick:{},home:{},py:null,show:30,photo:null};
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1700)}
 
+/* ---------- 대보기 ---------- */
+const TR={r:{x:.1,y:.1,w:.8,h:.7}};
+function tryOn(p){const g=C.groups.find(g=>g.k===C.tryon);const it=g&&pickOf(g);const src=it?it.img:p.img;
+  const bg=new Image(),tx=new Image();let n=0;const done=()=>{if(++n<2)return;draw();bind()};bg.onload=done;tx.onload=done;bg.src=S.photo;tx.src=src;
+  const cv=$('cv');
+  function draw(hide){const sc=Math.min(1,1200/bg.width);cv.width=bg.width*sc;cv.height=bg.height*sc;const x=cv.getContext('2d');
+    x.drawImage(bg,0,0,cv.width,cv.height);const R={x:TR.r.x*cv.width,y:TR.r.y*cv.height,w:TR.r.w*cv.width,h:TR.r.h*cv.height};
+    x.save();x.beginPath();x.rect(R.x,R.y,R.w,R.h);x.clip();const tile=Math.max(60,cv.width/9);
+    for(let yy=R.y;yy<R.y+R.h;yy+=tile)for(let xx=R.x;xx<R.x+R.w;xx+=tile)x.drawImage(tx,xx,yy,tile,tile);
+    x.globalCompositeOperation='multiply';x.globalAlpha=.45;x.drawImage(bg,0,0,cv.width,cv.height);x.restore();
+    if(!hide){x.strokeStyle='rgba(255,255,255,.9)';x.setLineDash([8,6]);x.lineWidth=2;x.strokeRect(R.x,R.y,R.w,R.h);x.setLineDash([]);
+      [[R.x,R.y],[R.x+R.w,R.y],[R.x,R.y+R.h],[R.x+R.w,R.y+R.h]].forEach(([a,b])=>{x.beginPath();x.arc(a,b,Math.max(10,cv.width*.018),0,7);x.fillStyle='#c9a46a';x.fill();x.lineWidth=3;x.strokeStyle='#fff';x.stroke()})}}
+  function snap(){draw(true);const u=cv.toDataURL('image/jpeg',.88);draw();const bi=document.querySelector('#board .b-photo img');if(bi)bi.src=u}
+  function bind(){let mode=null,st=null;const pos=e=>{const b=cv.getBoundingClientRect();return{x:(e.clientX-b.left)/b.width,y:(e.clientY-b.top)/b.height}};
+    cv.onpointerdown=e=>{const q=pos(e),r=TR.r,t=.06;const c=[['tl',r.x,r.y],['tr',r.x+r.w,r.y],['bl',r.x,r.y+r.h],['br',r.x+r.w,r.y+r.h]].find(([k,a,b])=>Math.abs(q.x-a)<t&&Math.abs(q.y-b)<t*cv.width/cv.height);
+      mode=c?c[0]:(q.x>r.x&&q.x<r.x+r.w&&q.y>r.y&&q.y<r.y+r.h?'mv':null);st={q,r:{...r}};if(mode){cv.setPointerCapture(e.pointerId);e.preventDefault()}};
+    cv.onpointermove=e=>{if(!mode)return;const q=pos(e),dx=q.x-st.q.x,dy=q.y-st.q.y,o=st.r,r=TR.r;
+      if(mode==='mv'){r.x=o.x+dx;r.y=o.y+dy}if(mode[1]==='l'){r.x=Math.min(o.x+dx,o.x+o.w-.05);r.w=o.w-(r.x-o.x)}if(mode[1]==='r')r.w=Math.max(.05,o.w+dx);
+      if(mode[0]==='t'){r.y=Math.min(o.y+dy,o.y+o.h-.05);r.h=o.h-(r.y-o.y)}if(mode[0]==='b')r.h=Math.max(.05,o.h+dy);draw()};
+    cv.onpointerup=cv.onpointercancel=()=>{if(mode){mode=null;snap()}};snap()}
+}
 /* ---------- 허브 ---------- */
 function hub(){
   document.title='데코인홈 인테리어 셀렉터';
@@ -108,7 +129,8 @@ function renderDone(i){const pn=$('pn'+i),p=S.p;if(!p){pn.innerHTML='';return}co
   const t=new Date(),dt=`${t.getFullYear()}.${String(t.getMonth()+1).padStart(2,'0')}.${String(t.getDate()).padStart(2,'0')}`;
   const rows=C.groups.filter(g=>items(g,p).length).map(g=>{const it=pickOf(g);return `<div class="b-row"><div class="l">${g.t}</div><div class="v">${it?`${it.n}${it.s?`<small>${it.s}</small>`:''}`:'<small>상담 때 결정</small>'}</div></div>`}).join('');
   const chips=C.groups.map(pickOf).filter(Boolean).map(it=>`<img src="${it.img}">`).join('');
-  pn.innerHTML=`<div id="board"><div class="b-top"><div><div class="br">DECO IN HOME</div><b>나의 ${C.title.replace(' 셀렉터','')} 선택</b></div><small>${dt}</small></div>
+  const TRY=C.tryon&&S.photo;
+  pn.innerHTML=(TRY?`<div class="q">우리 집에 대보기</div><p class="hint">네모의 <b>모서리 동그라미</b>를 끌어 벽 위치에 맞춰 주세요. 가운데를 끌면 통째로 움직여요.</p><div style="background:#111;border-radius:14px;overflow:hidden;margin:10px 0 16px;touch-action:none"><canvas id="cv" style="width:100%;display:block;touch-action:none"></canvas></div>`:(C.tryon?`<div class="note" style="margin:0 0 14px">첫 단계에서 <b>우리 집 벽 사진</b>을 올리면 고른 ${C.tryLabel||'제품'}을 사진 위에 대볼 수 있어요.</div>`:''))+`<div id="board"><div class="b-top"><div><div class="br">DECO IN HOME</div><b>나의 ${C.title.replace(' 셀렉터','')} 선택</b></div><small>${dt}</small></div>
    <div class="b-main${C.wide?' wide':''}"><img src="${p.img}"><div class="b-info"><div class="b-row"><div class="l">${C.prodLabel||'제품'}</div><div class="v">${p.n}<small>${p.b} · ${p.t}${p.d?' · '+p.d:''}</small></div></div>${rows}
    ${chips?`<div class="b-row"><div class="b-chips">${chips}</div></div>`:''}
    ${homeTxt()||W()?`<div class="b-row"><div class="l">우리 집</div><div class="v">${homeTxt()||''}${W()||H()?`<small>사이즈 ${W()||'-'} × ${H()||'-'} mm</small>`:''}${j[0]?`<small>${LV[j[0]]}${j[1]?' · '+j[1]:''}</small>`:''}</div></div>`:''}</div></div>
@@ -121,6 +143,7 @@ function renderDone(i){const pn=$('pn'+i),p=S.p;if(!p){pn.innerHTML='';return}co
    <a class="kfriend" href="${KAKAO}" target="_blank" rel="noopener">데코인홈 카카오톡 친구 추가하기 ›</a>
    <div class="acts"><button class="btn s" id="bCopy">내용 복사</button><button class="btn s" id="bSave">이미지 저장</button></div>
    <div class="note">최종 사이즈와 가격은 실측 후 안내됩니다. 상담 010-9582-2143</div>`;
+  if(TRY)tryOn(p);
   const fname=()=>`데코인홈_${C.key}_${p.n.replace(/[^\w가-힣-]/g,'')}.png`;
   const make=()=>html2canvas($('board'),{scale:2,backgroundColor:'#fff',useCORS:true});
   const dl=cv=>{const a=document.createElement('a');a.download=fname();a.href=cv.toDataURL('image/png');document.body.appendChild(a);a.click();a.remove()};
