@@ -30,7 +30,7 @@ function judge(p){
 }
 const LV={a:'추천',b:'가능',c:'주의',d:'어려움'};
 function items(g,p){if(!p)return[];const sel=p.g&&p.g[g.k];if(sel===null||sel===false)return[];
-  return g.items.filter(it=>(!it.b||it.b===p.b)&&(!Array.isArray(sel)||sel.includes(it.id))&&(!it.only||it.only.includes(p.t)))}
+  return g.items.filter(it=>(!it.b||it.b===p.b)&&(!Array.isArray(sel)||sel.includes(it.id))&&(!it.only||it.only.includes(p.t)||it.only.includes(p.id)))}
 
 function boot(key){
   const s=document.createElement('script');s.src=`data/${key}.js?v=${Date.now()}`;s.onload=()=>{C=window.CFG;start()};s.onerror=()=>{toast('자료를 불러오지 못했어요');hub()};document.body.appendChild(s);
@@ -74,7 +74,7 @@ function renderProd(){
   pn.innerHTML=`<div class="q">${C.prodQ||'어떤 제품이 좋으세요?'}</div><p class="hint">${C.prodHint||'사진을 눌러 고르세요.'} (${tot}개)</p>
   ${brands.length>2?`<div class="brands">${brands.map(b=>`<button class="cat${S.b===b?' on':''}" data-b="${b}">${b}</button>`).join('')}</div>`:''}
   <div class="cats">${types.map(t=>`<button class="cat${S.t===t?' on':''}" data-t="${t}">${t}</button>`).join('')}</div>
-  <div class="grid${C.tall?' tall':''}">${L.map(({p,j})=>`<button class="card${S.p===p?' on':''}${j[0]==='d'?' dim':''}" data-id="${p.id}">${j[0]?`<span class="st ${j[0]}">${LV[j[0]]}</span>`:''}<span class="chk">✓</span>
+  <div class="grid${C.tall?' tall':''}${C.wide?' wide':''}">${L.map(({p,j})=>`<button class="card${S.p===p?' on':''}${j[0]==='d'?' dim':''}" data-id="${p.id}">${j[0]?`<span class="st ${j[0]}">${LV[j[0]]}</span>`:''}<span class="chk">✓</span>
    <div class="ph${C.contain?' ct':''}"><img loading="lazy" src="${p.img}" alt=""></div><div class="bd"><div class="ct">${p.b} · ${p.t}</div><h3>${p.n}</h3>${p.d?`<div class="rg">${p.d}</div>`:''}${j[1]?`<div class="why">${j[1]}</div>`:''}</div></button>`).join('')}</div>
   ${tot>S.show?`<button class="more" id="more">더 보기 (${tot-S.show}개 남음)</button>`:''}`;
   pn.querySelectorAll('.brands .cat').forEach(b=>b.onclick=()=>{S.b=b.dataset.b;S.show=30;renderProd()});
