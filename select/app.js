@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id);
 const fmt=n=>(+n).toLocaleString('ko-KR');
 const PHONE='01095822143',KAKAO='https://qr.kakao.com/talk/_aykN_NMcUx10JWBM3V1O8VlkbY-';
 const PY=[['20','20평대 이하'],['30','30평대'],['40','40평대 이상'],['x','잘 모름']];
-let C=null;const S={step:0,b:'전체',t:'전체',p:null,pick:{},home:{},py:null,show:30,photo:null};
+let C=null;const S={step:0,b:'전체',t:'전체',p:null,pick:{},home:{},py:null,show:30,q:'',photo:null};
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1700)}
 
 /* ---------- 보내기 공용 ---------- */
@@ -132,22 +132,30 @@ function recBox(){const el=$('recBox');if(!el)return;const L=C.products.map(p=>[
   const {rec}=homeTags();if(!rec.length&&!W()){el.innerHTML='';return}
   const tips=(C.home.qs||[]).map(q=>{const o=q.opts.find(x=>x[0]===S.home[q.k]);return o&&o[3]&&o[3].tip}).filter(Boolean);
   el.innerHTML=`<b class="t">우리 집 추천</b>${tips.map(t=>`· ${t}`).join('<br>')}<div style="margin-top:6px;font-weight:700"><span style="color:#15803d">추천 ${a.length}개</span>${d.length?` · <span style="color:#b91c1c">사이즈 밖 ${d.length}개</span>`:''}</div>`}
+const nq=v=>(v||'').toString().toLowerCase().replace(/[\s·()\/_]/g,'');
+let HAY=null;function hay(p){if(!HAY){HAY={};C.products.forEach(x=>HAY[x.id]=[x.n,x.b,x.t,x.d,x.code,x.spec,...(x.tags||[]).map(t=>({white:'화이트흰색',warm:'베이지',gray:'그레이회색',dark:'다크',color:'컬러',pattern:'패턴',plain:'무지'}[t]||t))].join(' '));
+  C.groups.forEach(g=>g.items.forEach(it=>(it.only||[]).forEach(o=>{if(HAY[o]!=null)HAY[o]+=' '+it.n+' '+(it.s||'')})));for(const k in HAY)HAY[k]=nq(HAY[k])}return HAY[p.id]||''}
 function renderProd(){
   const pn=$('pn1');const brands=['전체',...new Set(C.products.map(p=>p.b))];
   const types=['전체',...new Set(C.products.filter(p=>S.b==='전체'||p.b===S.b).map(p=>p.t))];if(!types.includes(S.t))S.t='전체';
   const rank={a:0,b:1,null:2,c:3,d:4};
   const RT=homeTags().rec;const sc=p=>(p.tags||[]).filter(t=>RT.includes(t)).length;
-  let L=C.products.filter(p=>(S.b==='전체'||p.b===S.b)&&(S.t==='전체'||p.t===S.t)).map((p,i)=>({p,i,j:judge(p),m:sc(p)})).sort((x,y)=>(rank[x.j[0]]-rank[y.j[0]])||(y.m-x.m)||x.i-y.i);
+  const BIG=C.products.length>20,q=BIG?nq(S.q):'';
+  let L=C.products.filter(p=>(S.b==='전체'||p.b===S.b)&&(S.t==='전체'||p.t===S.t)&&(!q||hay(p).includes(q))).map((p,i)=>({p,i,j:judge(p),m:sc(p)})).sort((x,y)=>(rank[x.j[0]]-rank[y.j[0]])||(y.m-x.m)||x.i-y.i);
   const tot=L.length;L=L.slice(0,S.show);
   pn.innerHTML=`<div class="q">${C.prodQ||'어떤 제품이 좋으세요?'}</div><p class="hint">${C.prodHint||'사진을 눌러 고르세요.'} (${tot}개)</p>
+  ${BIG?`<div class="srch"><input id="pq" type="search" inputmode="search" placeholder="품번·이름·색으로 찾기 (예: ${C.products[C.products.length-1].n})" value="${(S.q||'').replace(/"/g,'&quot;')}">${S.q?'<button id="pqx" aria-label="지우기">✕</button>':''}</div>`:''}
   ${brands.length>2?`<div class="brands">${brands.map(b=>`<button class="cat${S.b===b?' on':''}" data-b="${b}">${b}</button>`).join('')}</div>`:''}
   <div class="cats">${types.map(t=>`<button class="cat${S.t===t?' on':''}" data-t="${t}">${t}</button>`).join('')}</div>
   <div class="grid${C.tall?' tall':''}${C.wide?' wide':''}">${L.map(({p,j})=>`<button class="card${S.p===p?' on':''}${j[0]==='d'?' dim':''}" data-id="${p.id}">${j[0]?`<span class="st ${j[0]}">${LV[j[0]]}</span>`:''}<span class="chk">✓</span>
    <div class="ph${C.contain?' ct':''}"><img loading="lazy" src="${p.img}" alt=""></div><div class="bd"><div class="ct">${p.b} · ${p.t}</div><h3>${p.n}</h3>${p.d?`<div class="rg">${p.d}</div>`:''}${j[1]?`<div class="why">${j[1]}</div>`:''}</div></button>`).join('')}</div>
+  ${!tot?`<div class="note">${q?`'${S.q}'에 맞는 제품이 없어요. 품번 일부만 넣어 보거나 브랜드를 '전체'로 바꿔 보세요.`:'조건에 맞는 제품이 없어요.'}</div>`:''}
   ${tot>S.show?`<button class="more" id="more">더 보기 (${tot-S.show}개 남음)</button>`:''}`;
   pn.querySelectorAll('.brands .cat').forEach(b=>b.onclick=()=>{S.b=b.dataset.b;S.show=30;renderProd()});
   pn.querySelectorAll('.cats .cat').forEach(b=>b.onclick=()=>{S.t=b.dataset.t;S.show=30;renderProd()});
   if($('more'))$('more').onclick=()=>{S.show+=30;renderProd()};
+  if($('pq')){const el=$('pq');let tm;el.oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{S.q=el.value;S.show=30;renderProd();const e=$('pq');e.focus();e.setSelectionRange(e.value.length,e.value.length)},250)};
+    el.onkeydown=e=>{if(e.key==='Enter')el.blur()};if($('pqx'))$('pqx').onclick=()=>{S.q='';S.show=30;renderProd()}}
   pn.querySelectorAll('.card').forEach(b=>b.onclick=()=>{const p=C.products.find(x=>x.id===b.dataset.id);
     if(judge(p)[0]==='d')toast('사이즈가 맞지 않을 수 있어요 — 상담 때 확인');
     if(S.p!==p){S.p=p;S.pick={};C.groups.forEach(g=>{const it=items(g,p);const dv=p.def&&p.def[g.k];if(dv&&it.find(x=>x.id===dv))S.pick[g.k]=dv;else if(it.length===1)S.pick[g.k]=it[0].id})}
@@ -158,11 +166,15 @@ function renderGroup(i){
   const g=C.groups[i-2],pn=$('pn'+i),p=S.p;if(!p){pn.innerHTML='';return}
   const L=items(g,p);
   if(!L.length){pn.innerHTML=hero()+`<div class="q">${g.t}</div><p class="hint">이 제품은 ${g.t}을(를) 따로 고르지 않아요. 다음으로 넘어가세요.</p>`;return}
-  const cats=[...new Set(L.map(x=>x.cat||''))];
-  pn.innerHTML=hero()+`<div class="q">${g.t}</div><p class="hint">${g.hint||''}</p>`+cats.map(c=>`${c?`<div class="gcat">${c}</div>`:''}<div class="sw">${L.filter(x=>(x.cat||'')===c).map(x=>`<button class="swb ${g.shape||''}${S.pick[g.k]===x.id?' on':''}" data-id="${x.id}"><img loading="lazy" src="${x.img}"><b>${x.n}</b>${x.s?`<small>${x.s}</small>`:''}</button>`).join('')}</div>`).join('')
+  const cats=[...new Set(L.map(x=>x.cat||''))],GB=L.length>24;
+  pn.innerHTML=hero()+`<div class="q">${g.t}</div><p class="hint">${g.hint||''}</p>`+(GB?`<div class="srch"><input id="gq${i}" type="search" placeholder="${g.t} ${L.length}개 중 이름·품번으로 찾기"></div><div class="note" id="gn${i}" hidden>맞는 ${g.t}이(가) 없어요.</div>`:'')+cats.map(c=>`${c?`<div class="gcat">${c}</div>`:''}<div class="sw">${L.filter(x=>(x.cat||'')===c).map(x=>`<button class="swb ${g.shape||''}${S.pick[g.k]===x.id?' on':''}" data-id="${x.id}"><img loading="lazy" src="${x.img}"><b>${x.n}</b>${x.s?`<small>${x.s}</small>`:''}</button>`).join('')}</div>`).join('')
    +(g.note?`<div class="note">${g.note}</div>`:'')+`<button class="skip" id="sk${i}">상담 때 정할게요 (건너뛰기)</button>`;
   pn.querySelectorAll('.swb').forEach(b=>b.onclick=()=>{S.pick[g.k]=b.dataset.id;renderGroup(i);upd();setTimeout(()=>go(i+1),180)});
   $('sk'+i).onclick=()=>{S.pick[g.k]='__skip';go(i+1)};
+  if(GB)$('gq'+i).oninput=e=>{const q=nq(e.target.value);let n=0;
+    pn.querySelectorAll('.swb').forEach(b=>{const it=L.find(x=>x.id===b.dataset.id);const ok=!q||nq([it.n,it.s,it.cat,it.id].join(' ')).includes(q);b.hidden=!ok;if(ok)n++});
+    pn.querySelectorAll('.sw').forEach(w=>{const any=[...w.children].some(c=>!c.hidden);w.hidden=!any;const h=w.previousElementSibling;if(h&&h.classList.contains('gcat'))h.hidden=!any});
+    $('gn'+i).hidden=n>0};
 }
 function pickOf(g){const id=S.pick[g.k];if(!id||id==='__skip')return null;return g.items.find(x=>x.id===id)}
 function homeTxt(){return [S.py&&PY.find(x=>x[0]===S.py)[1],...(C.home.qs||[]).map(q=>{const o=q.opts.find(x=>x[0]===S.home[q.k]);return o&&o[1]})].filter(Boolean).join(' · ')}
