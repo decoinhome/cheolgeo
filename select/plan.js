@@ -14,8 +14,9 @@ window.PLAN={NAMES,
   active(k){const p=load();return p&&p.list&&p.list.includes(k)?p:null},
   save(k,item){const p=load();if(!p)return;item.img=abs(item.img);(item.rows||[]).forEach(r=>{if(r.img)r.img=abs(r.img)});p.items[k]=item;store(p)},
   nextOf(k){const p=load();if(!p)return 'cart';const i=p.list.indexOf(k);return i>=0&&i<p.list.length-1?p.list[i+1]:'cart'},
-  strip(k){const p=this.active(k);if(!p)return '';const i=p.list.indexOf(k);
-    return `<div class="plan-strip">${p.list.map((x,n)=>`<span class="${n===i?'on':p.items[x]?'done':''}">${p.items[x]&&n!==i?'✓ ':''}${NAMES[x]||x}</span>`).join('<i>›</i>')}</div>`},
+  strip(k){const p=this.active(k);if(!p)return '';const i=p.list.indexOf(k);const n=p.list.filter(x=>p.items[x]).length;
+    return `<div class="plan-strip"><div class="ps-row">${p.list.map((x,m)=>{const it=p.items[x];return `<a href="${this.href(x)}" class="${m===i?'on':it?'done':''}" title="${it?it.n:''}">${it&&m!==i?`<img src="${it.img}" alt="">`:''}${it&&m!==i?'✓ ':''}${NAMES[x]||x}</a>`}).join('<i>›</i>')}</div>
+      <div class="ps-foot"><span>저장 <b>${n}</b> / ${p.list.length}개 공사</span>${n?`<a href="${this.href('cart')}">지금까지 고른 것 한 장으로 보기 →</a>`:''}</div></div>`},
   nextBtn(k){const p=this.active(k);if(!p)return '';const nx=this.nextOf(k);
     return `<button class="btn plan-next" id="planNext">${nx==='cart'?'저장하고 전체 선택 한 장으로 보기 →':`저장하고 다음 공사(${NAMES[nx]}) 고르기 →`}</button><button class="skip" id="planSkip">이 공사는 빼고 넘어가기</button>`},
   bindNext(k,makeItem){const b=document.getElementById('planNext'),s=document.getElementById('planSkip');
@@ -24,6 +25,6 @@ window.PLAN={NAMES,
 };
 const st=document.createElement('style');st.textContent=`.plan-strip{display:flex;flex-wrap:wrap;align-items:center;gap:4px;background:#fff8ea;border-radius:12px;padding:9px 12px;margin:12px 16px 0;font-size:12.5px;color:#7a6a55;max-width:728px}
 @media(min-width:792px){.plan-strip{margin:12px auto 0}}
-.plan-strip span{padding:3px 9px;border-radius:999px;background:#fff}.plan-strip span.on{background:#a8834a;color:#fff;font-weight:800}.plan-strip span.done{color:#15803d;font-weight:700}.plan-strip i{font-style:normal;color:#c9b89c}
+.plan-strip{display:block}.ps-row{display:flex;flex-wrap:wrap;align-items:center;gap:4px}.plan-strip a{text-decoration:none;color:inherit}.ps-row a{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;background:#fff}.ps-row a img{width:18px;height:18px;border-radius:50%;object-fit:cover}.ps-row a.on{background:#a8834a;color:#fff;font-weight:800}.ps-row a.done{color:#15803d;font-weight:700}.plan-strip i{font-style:normal;color:#c9b89c}.ps-foot{display:flex;justify-content:space-between;gap:8px;margin-top:7px;padding-top:7px;border-top:1px dashed #ead9bb;font-size:12px}.ps-foot a{color:#8a6a35;font-weight:800}
 .btn.plan-next{width:100%;margin-top:16px;background:#16181d;color:#fff;height:54px;font-size:15.5px}`;document.head.appendChild(st);
 })();

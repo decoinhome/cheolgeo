@@ -88,3 +88,4 @@ button{font-family:inherit;cursor:pointer;color:inherit}img{display:block}
 .srch button{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:#f1ebe2;color:#6b5a44;width:28px;height:28px;border-radius:50%;font-size:13px;cursor:pointer}
 .swb[hidden],.sw[hidden],.gcat[hidden]{display:none!important}
 .srch input::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
+#steps button.na{opacity:.3;text-decoration:line-through}
