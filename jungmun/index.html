@@ -128,6 +128,7 @@ img{display:block}
   <h1>중문 셀렉터</h1>
   <p>우리 집 현관 구조에 맞는 영림·한샘 중문 고르기</p>
 </div>
+<div id="planTop"></div>
 <nav class="steps" id="steps">
   <button class="back" id="topBack" aria-label="뒤로">‹</button>
   <button data-s="0" class="on"><b>1</b>현관</button>
@@ -199,6 +200,7 @@ img{display:block}
       <div class="b-foot" id="bFoot"></div>
     </div>
     <textarea class="txt" id="memo" rows="2" placeholder="메모 (예: 현관 신발장 쪽 손잡이, 자동문 원함)"></textarea>
+    <div id="planBox"></div>
     <button class="btn kakao" id="bKakao">카카오톡으로 보내기 (사진 + 내용)</button>
     <p class="hint" style="text-align:center;margin-top:6px">선택 이미지가 내 폰에도 저장되고, 공유 창에서 <b>카카오톡 → 데코인홈</b>을 고르면 바로 전송돼요.</p>
     <div class="acts"><a class="btn p call" id="bSms" href="#">문자 상담</a><a class="btn call2" href="tel:01095822143">전화하기</a></div>
@@ -213,6 +215,7 @@ img{display:block}
   <button class="btn s" id="prev">이전</button><button class="btn p" id="next">다음</button>
 </div></div>
 <div class="toast" id="toast"></div>
+<script src="../select/plan.js"></script>
 <script src="data.js"></script>
 <script>
 const S={step:0,br:'전체',cat:'전체',p:null,c:null,g:null,py:null,shape:null,front:null};
@@ -341,7 +344,10 @@ function renderBoard(){const p=S.p,c=S.c?D.C[S.c]:null,g=S.g,j=judge(p);
   $('bHome').innerHTML=(homeTxt()||'<small>입력 안 함</small>')+(j[0]?`<small>${LV[j[0]]} · ${j[1]}</small>`:'');
   const w=$('w').value,h=$('h').value;
   $('bSize').innerHTML=(w||h)?`${w?fmt(+w):'-'} × ${h?fmt(+h):'-'} mm<small>규격 ${rtxt(p)} · 실측 후 확정</small>`:`<small>규격 ${rtxt(p)} · 실측 후 확정</small>`;
-  $('bFoot').innerHTML='영림 정품 중문 · 화면 색상은 실제와 다를 수 있어 실물 샘플로 확인합니다.<br>데코인홈 상담 1566-2143';}
+  $('bFoot').innerHTML='영림 정품 중문 · 화면 색상은 실제와 다를 수 있어 실물 샘플로 확인합니다.<br>데코인홈 상담 1566-2143';
+  $('planBox').innerHTML=PLAN.nextBtn('jungmun');
+  PLAN.bindNext('jungmun',()=>{const c=S.c?D.C[S.c]:null;return {n:p.n,sub:`${p.b||'영림'} · ${p.cat}`,img:T.img?$('bImg').src:`img/p${p.id}.jpg`,home:homeTxt(),text:selText(),
+    rows:[{l:'프레임 색상',v:c?c[0]+' · '+c[1]:'상담 때 결정',img:S.c?`col/${S.c}.jpg`:''},{l:'유리',v:S.g?S.g.n:'상담 때 결정',img:S.g?`gl/${S.g.f}`:''}]}});}
 const PANES=['sH','s0','s1','s2','s3'];
 function upd(){
   const done=[!!(S.shape||W()),!!S.p,!!S.c,!!S.g,false];
@@ -431,6 +437,7 @@ function drawTry(){const cv=$('cv'),im=T.img;if(!im||!S.p)return;
 function snap(){if(!T.img)return;T.hideHandles=true;drawTry();$('bImg').src=$('cv').toDataURL('image/jpeg',.88);$('bImg').style.objectFit='contain';$('bImg').style.background='#111';T.hideHandles=false;drawTry()}
 $('bSms').onclick=e=>{e.preventDefault();const t=selText();const ios=/iPhone|iPad|iPod/i.test(navigator.userAgent);
   location.href=`sms:01095822143${ios?'&':'?'}body=${encodeURIComponent(t)}`};
+$('planTop').innerHTML=PLAN.strip('jungmun');
 renderCats();renderHome();renderGrid();upd();
 </script>
 </body>

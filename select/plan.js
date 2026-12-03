@@ -1,0 +1,29 @@
+/* 여러 공사 한 번에 고르기 — 선택 목록 저장 (중문·인테리어 셀렉터 공용) */
+(function(){
+const NAMES={door:'방문',jungmun:'중문',kitchen:'주방',bath:'욕실',window:'창호',floor:'바닥·벽',wall:'도배',storage:'수납',light:'조명'};
+const ROOT=location.pathname.replace(/(select|jungmun)\/.*$/,'');
+const K='dih_plan_v1';let mem=null;
+function load(){try{const s=localStorage.getItem(K);return s?JSON.parse(s):null}catch(e){return mem}}
+function store(p){mem=p;try{localStorage.setItem(K,JSON.stringify(p))}catch(e){}}
+const abs=u=>u?new URL(u,location.href).href:'';
+window.PLAN={NAMES,
+  get:load,
+  start(list){store({list,items:{},t:Date.now()});location.href=this.href(list[0])},
+  clear(){try{localStorage.removeItem(K)}catch(e){};mem=null},
+  href(k){return k==='cart'?ROOT+'select/?c=cart':k==='jungmun'?ROOT+'jungmun/':ROOT+'select/?c='+k},
+  active(k){const p=load();return p&&p.list&&p.list.includes(k)?p:null},
+  save(k,item){const p=load();if(!p)return;item.img=abs(item.img);(item.rows||[]).forEach(r=>{if(r.img)r.img=abs(r.img)});p.items[k]=item;store(p)},
+  nextOf(k){const p=load();if(!p)return 'cart';const i=p.list.indexOf(k);return i>=0&&i<p.list.length-1?p.list[i+1]:'cart'},
+  strip(k){const p=this.active(k);if(!p)return '';const i=p.list.indexOf(k);
+    return `<div class="plan-strip">${p.list.map((x,n)=>`<span class="${n===i?'on':p.items[x]?'done':''}">${p.items[x]&&n!==i?'✓ ':''}${NAMES[x]||x}</span>`).join('<i>›</i>')}</div>`},
+  nextBtn(k){const p=this.active(k);if(!p)return '';const nx=this.nextOf(k);
+    return `<button class="btn plan-next" id="planNext">${nx==='cart'?'저장하고 전체 선택 한 장으로 보기 →':`저장하고 다음 공사(${NAMES[nx]}) 고르기 →`}</button><button class="skip" id="planSkip">이 공사는 빼고 넘어가기</button>`},
+  bindNext(k,makeItem){const b=document.getElementById('planNext'),s=document.getElementById('planSkip');
+    if(b)b.onclick=()=>{this.save(k,makeItem());location.href=this.href(this.nextOf(k))};
+    if(s)s.onclick=()=>{const p=load();if(p){delete p.items[k];store(p)}location.href=this.href(this.nextOf(k))}}
+};
+const st=document.createElement('style');st.textContent=`.plan-strip{display:flex;flex-wrap:wrap;align-items:center;gap:4px;background:#fff8ea;border-radius:12px;padding:9px 12px;margin:12px 16px 0;font-size:12.5px;color:#7a6a55;max-width:728px}
+@media(min-width:792px){.plan-strip{margin:12px auto 0}}
+.plan-strip span{padding:3px 9px;border-radius:999px;background:#fff}.plan-strip span.on{background:#a8834a;color:#fff;font-weight:800}.plan-strip span.done{color:#15803d;font-weight:700}.plan-strip i{font-style:normal;color:#c9b89c}
+.btn.plan-next{width:100%;margin-top:16px;background:#16181d;color:#fff;height:54px;font-size:15.5px}`;document.head.appendChild(st);
+})();

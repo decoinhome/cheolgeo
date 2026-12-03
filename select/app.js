@@ -6,6 +6,46 @@ const PY=[['20','20평대 이하'],['30','30평대'],['40','40평대 이상'],['
 let C=null;const S={step:0,b:'전체',t:'전체',p:null,pick:{},home:{},py:null,show:30,photo:null};
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1700)}
 
+/* ---------- 보내기 공용 ---------- */
+function sendHTML(){return `<button class="btn kakao" id="bKakao">카카오톡으로 보내기 (사진 + 내용)</button>
+   <p class="hint" style="text-align:center;margin-top:6px">선택 이미지가 내 폰에도 저장되고, 공유 창에서 <b>카카오톡 → 데코인홈</b>을 고르면 바로 전송돼요.</p>
+   <div class="acts"><a class="btn p" id="bSms" href="#">문자 상담</a><a class="btn call2" href="tel:${PHONE}">전화하기</a></div>
+   <a class="kfriend" href="${KAKAO}" target="_blank" rel="noopener">데코인홈 카카오톡 친구 추가하기 ›</a>
+   <div class="acts"><button class="btn s" id="bCopy">내용 복사</button><button class="btn s" id="bSave">이미지 저장</button></div>
+   <div class="note">최종 사이즈와 가격은 실측 후 안내됩니다. 상담 010-9582-2143</div>`}
+function bindSend(getText,fname){
+  const make=()=>html2canvas($('board'),{scale:2,backgroundColor:'#fff',useCORS:true});
+  const dl=cv=>{const a=document.createElement('a');a.download=fname;a.href=cv.toDataURL('image/png');document.body.appendChild(a);a.click();a.remove()};
+  $('bCopy').onclick=()=>{const s=getText();navigator.clipboard.writeText(s).then(()=>toast('복사했습니다'),()=>prompt('아래 글을 복사하세요',s))};
+  $('bSave').onclick=()=>{toast('이미지 만드는 중…');make().then(cv=>{dl(cv);toast('저장했습니다')}).catch(()=>toast('저장 실패 — 화면을 캡처해 주세요'))};
+  $('bSms').onclick=e=>{e.preventDefault();const ios=/iPhone|iPad|iPod/i.test(navigator.userAgent);location.href=`sms:${PHONE}${ios?'&':'?'}body=${encodeURIComponent(getText())}`};
+  $('bKakao').onclick=async()=>{toast('이미지 만드는 중…');const txt=getText();
+    try{const cv=await make();dl(cv);const blob=await new Promise(r=>cv.toBlob(r,'image/png'));const file=new File([blob],fname,{type:'image/png'});
+      try{await navigator.clipboard.writeText(txt)}catch(e){}
+      if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text:txt,title:'데코인홈 선택'});toast('보냈어요')}
+      else{toast('사진 저장·내용 복사 완료 — 카톡에서 붙여넣기 해 주세요');setTimeout(()=>location.href=KAKAO,1200)}
+    }catch(e){if(e&&e.name==='AbortError')return;toast('카톡 보내기가 안 되면 친구 추가 후 사진을 첨부해 주세요')}};
+}
+/* ---------- 전체 모아보기 ---------- */
+function renderCart(){
+  document.title='데코인홈 전체 선택';$('tt').textContent='나의 전체 선택';$('ts').textContent='고른 공사를 한 장으로 모았어요';$('hub').style.display='none';$('app').style.display='none';
+  const P=PLAN.get();const L=P?P.list.filter(k=>P.items[k]):[];const w=$('cart');w.style.display='';
+  if(!L.length){w.innerHTML='<div class="note">아직 저장된 선택이 없어요. 첫 화면에서 공사를 체크해 시작해 주세요.</div><a class="btn p" style="margin-top:12px" href="./">첫 화면으로</a>';return}
+  const t=new Date(),dt=`${t.getFullYear()}.${String(t.getMonth()+1).padStart(2,'0')}.${String(t.getDate()).padStart(2,'0')}`;
+  const sec=k=>{const it=P.items[k];return `<div class="c-sec"><div class="c-h"><b>${PLAN.NAMES[k]}</b><a href="${PLAN.href(k)}" data-html2canvas-ignore>다시 고르기</a></div>
+    <div class="c-row"><img src="${it.img}"><div><div class="c-n">${it.n}</div><div class="c-s">${it.sub||''}</div>
+    ${(it.rows||[]).map(r=>`<div class="c-r"><span>${r.l}</span>${r.v}</div>`).join('')}
+    <div class="b-chips" style="margin-top:6px">${(it.rows||[]).filter(r=>r.img).map(r=>`<img src="${r.img}">`).join('')}</div></div></div></div>`};
+  const home=[...new Set(L.map(k=>P.items[k].home).filter(Boolean))].join(' / ');
+  w.innerHTML=`<div id="board"><div class="b-top"><div><div class="br">DECO IN HOME</div><b>우리 집 인테리어 선택 (${L.length}개 공사)</b></div><small>${dt}</small></div>
+   ${home?`<div class="c-home">우리 집 · ${home}</div>`:''}${L.map(sec).join('')}
+   <div class="b-foot">영림·한샘 정품 · 화면 색상은 실제와 다를 수 있어 실물 샘플로 확인합니다.<br>데코인홈 상담 010-9582-2143</div></div>
+   <textarea class="txt" id="memo" rows="2" placeholder="메모 (원하는 공사 시기, 궁금한 점)"></textarea>${sendHTML()}
+   <button class="skip" id="cartReset">처음부터 다시 하기</button>`;
+  const text=()=>{let s=`[데코인홈 전체 선택 · ${L.length}개 공사]\n`;L.forEach(k=>{s+=`\n■ ${PLAN.NAMES[k]}\n`+P.items[k].text.split('\n').filter(x=>x.startsWith('·')).join('\n')+'\n'});const m=$('memo').value.trim();if(m)s+=`\n· 메모: ${m}\n`;return s+'\n※ 최종 사이즈·가격은 실측 후 안내'};
+  bindSend(text,'데코인홈_전체선택.png');
+  $('cartReset').onclick=()=>{if(confirm('저장한 선택을 모두 지울까요?')){PLAN.clear();location.href='./'}};
+}
 /* ---------- 대보기 ---------- */
 const TR={r:{x:.1,y:.1,w:.8,h:.7}};
 function tryOn(p){const g=C.groups.find(g=>g.k===C.tryon);const it=g&&pickOf(g);const src=it?it.img:p.img;
@@ -29,9 +69,14 @@ function tryOn(p){const g=C.groups.find(g=>g.k===C.tryon);const it=g&&pickOf(g);
 }
 /* ---------- 허브 ---------- */
 function hub(){
-  document.title='데코인홈 인테리어 셀렉터';
-  $('hub').innerHTML=`<div class="hubq">어떤 공사를 알아보세요?</div><div class="hub">${CATS.map(c=>`<a class="hc${c.soon?' soon':''}" href="${c.href||'?c='+c.k}"><div class="ph"><img src="${c.img}" alt=""></div><div class="bd"><b>${c.n}</b><small>${c.d}</small><div class="bn">${c.br.map(x=>`<span>${x}</span>`).join('')}${c.soon?'<span>준비 중</span>':''}</div></div></a>`).join('')}</div>`;
-  $('src').innerHTML='제품 사진·정보 출처: 영림·한샘 2026 카탈로그<br>데코인홈 · 상담 010-9582-2143';
+  document.title='데코인홈 인테리어 셀렉터';const sel=new Set();const P=PLAN.get();
+  const draw=()=>{
+  $('hub').innerHTML=(P&&Object.keys(P.items||{}).length?`<a class="resume" href="?c=cart">저장한 선택 ${Object.keys(P.items).length}개 보기 ›</a>`:'')+`<div class="hubq">어떤 공사를 알아보세요?</div><p class="hint" style="margin:-6px 0 12px">여러 공사를 하시면 <b>✓ 체크</b>해서 한 번에 차례로 골라 보세요. 마지막에 한 장으로 모아 보낼 수 있어요.</p><div class="hub">${CATS.map(c=>`<div class="hc${c.soon?' soon':''}${sel.has(c.k)?' sel':''}"><a href="${c.href||'?c='+c.k}"><div class="ph"><img src="${c.img}" alt=""></div><div class="bd"><b>${c.n}</b><small>${c.d}</small><div class="bn">${c.br.map(x=>`<span>${x}</span>`).join('')}</div></div></a><button class="hchk" data-k="${c.k}" aria-label="체크">${sel.has(c.k)?'✓':'+'}</button></div>`).join('')}</div>
+  <div class="hubbar${sel.size?' on':''}"><div class="hubbar-in"><span>${sel.size?[...CATS].filter(c=>sel.has(c.k)).map(c=>c.n.replace(/ \(.+\)/,'')).join(' · '):''}</span><button class="btn p" id="planGo">체크한 ${sel.size}개 차례로 고르기 →</button></div></div>`;
+  $('hub').querySelectorAll('.hchk').forEach(b=>b.onclick=e=>{e.preventDefault();const k=b.dataset.k;sel.has(k)?sel.delete(k):sel.add(k);draw()});
+  if($('planGo'))$('planGo').onclick=()=>{const list=CATS.filter(c=>sel.has(c.k)).map(c=>c.k);if(!list.length)return;PLAN.start(list)};};
+  draw();
+  $('src').innerHTML='제품 사진·정보 출처: 영림·한샘 2026 카탈로그, 벽지 각 사 제품 이미지<br>데코인홈 · 상담 010-9582-2143';
 }
 
 /* ---------- 셀렉터 ---------- */
@@ -59,6 +104,7 @@ function boot(key){
 function start(){
   document.title=`데코인홈 ${C.title}`;$('tt').textContent=C.title;$('ts').textContent=C.sub;$('hub').style.display='none';$('app').style.display='';
   $('src').innerHTML=(C.src||'')+'<br>데코인홈 · 상담 010-9582-2143';
+  $('planTop').innerHTML=PLAN.strip(C.key);
   const st=STEPS();
   $('steps').innerHTML=`<button class="back" id="topBack" hidden>‹</button>`+st.map((k,i)=>`<button data-s="${i}"><b>${i+1}</b>${SN(k)}</button>`).join('');
   $('panes').innerHTML=st.map((k,i)=>`<section class="pane" id="pn${i}"></section>`).join('');
@@ -136,26 +182,11 @@ function renderDone(i){const pn=$('pn'+i),p=S.p;if(!p){pn.innerHTML='';return}co
    ${homeTxt()||W()?`<div class="b-row"><div class="l">우리 집</div><div class="v">${homeTxt()||''}${W()||H()?`<small>사이즈 ${W()||'-'} × ${H()||'-'} mm</small>`:''}${j[0]?`<small>${LV[j[0]]}${j[1]?' · '+j[1]:''}</small>`:''}</div></div>`:''}</div></div>
    ${S.photo?`<div class="b-photo"><div class="b-row"><div class="l">우리 집 사진</div></div><img src="${S.photo}"></div>`:''}
    <div class="b-foot">${p.b} 정품 · 화면 색상은 실제와 다를 수 있어 실물 샘플로 확인합니다.<br>데코인홈 상담 010-9582-2143</div></div>
-   <textarea class="txt" id="memo" rows="2" placeholder="메모 (원하는 점, 궁금한 점)"></textarea>
-   <button class="btn kakao" id="bKakao">카카오톡으로 보내기 (사진 + 내용)</button>
-   <p class="hint" style="text-align:center;margin-top:6px">선택 이미지가 내 폰에도 저장되고, 공유 창에서 <b>카카오톡 → 데코인홈</b>을 고르면 바로 전송돼요.</p>
-   <div class="acts"><a class="btn p" id="bSms" href="#">문자 상담</a><a class="btn call2" href="tel:${PHONE}">전화하기</a></div>
-   <a class="kfriend" href="${KAKAO}" target="_blank" rel="noopener">데코인홈 카카오톡 친구 추가하기 ›</a>
-   <div class="acts"><button class="btn s" id="bCopy">내용 복사</button><button class="btn s" id="bSave">이미지 저장</button></div>
-   <div class="note">최종 사이즈와 가격은 실측 후 안내됩니다. 상담 010-9582-2143</div>`;
+   <textarea class="txt" id="memo" rows="2" placeholder="메모 (원하는 점, 궁금한 점)"></textarea>${PLAN.nextBtn(C.key)}${sendHTML()}`;
   if(TRY)tryOn(p);
-  const fname=()=>`데코인홈_${C.key}_${p.n.replace(/[^\w가-힣-]/g,'')}.png`;
-  const make=()=>html2canvas($('board'),{scale:2,backgroundColor:'#fff',useCORS:true});
-  const dl=cv=>{const a=document.createElement('a');a.download=fname();a.href=cv.toDataURL('image/png');document.body.appendChild(a);a.click();a.remove()};
-  $('bCopy').onclick=()=>{const s=selText();navigator.clipboard.writeText(s).then(()=>toast('복사했습니다'),()=>prompt('아래 글을 복사하세요',s))};
-  $('bSave').onclick=()=>{toast('이미지 만드는 중…');make().then(cv=>{dl(cv);toast('저장했습니다')}).catch(()=>toast('저장 실패 — 화면을 캡처해 주세요'))};
-  $('bSms').onclick=e=>{e.preventDefault();const ios=/iPhone|iPad|iPod/i.test(navigator.userAgent);location.href=`sms:${PHONE}${ios?'&':'?'}body=${encodeURIComponent(selText())}`};
-  $('bKakao').onclick=async()=>{toast('이미지 만드는 중…');const txt=selText();
-    try{const cv=await make();dl(cv);const blob=await new Promise(r=>cv.toBlob(r,'image/png'));const file=new File([blob],fname(),{type:'image/png'});
-      try{await navigator.clipboard.writeText(txt)}catch(e){}
-      if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text:txt,title:'데코인홈 선택'});toast('보냈어요')}
-      else{toast('사진 저장·내용 복사 완료 — 카톡에서 붙여넣기 해 주세요');setTimeout(()=>location.href=KAKAO,1200)}
-    }catch(e){if(e&&e.name==='AbortError')return;toast('카톡 보내기가 안 되면 친구 추가 후 사진을 첨부해 주세요')}};
+  bindSend(selText,`데코인홈_${C.key}_${p.n.replace(/[^\w가-힣-]/g,'')}.png`);
+  PLAN.bindNext(C.key,()=>({n:p.n,sub:`${p.b} · ${p.t}`,img:p.img,home:homeTxt(),text:selText(),
+    rows:C.groups.filter(g=>items(g,p).length).map(g=>{const it=pickOf(g);return {l:g.t,v:it?it.n+(it.s?' · '+it.s:''):'상담 때 결정',img:it?it.img:''}})}));
 }
 function upd(){const st=STEPS(),last=st.length-1;
   document.querySelectorAll('#steps button[data-s]').forEach((b,i)=>{b.classList.toggle('on',i===S.step);const k=st[i];const done=k==='home'?!!(S.py||W()||Object.values(S.home).some(Boolean)):k==='prod'?!!S.p:k.startsWith('g:')?!!S.pick[k.slice(2)]:false;b.classList.toggle('done',i!==S.step&&done)});
@@ -172,4 +203,4 @@ function go(i,fromPop){const st=STEPS();if(i>1&&!S.p){toast('먼저 제품을 �
   upd();window.scrollTo({top:0,behavior:'smooth'})}
 
 const key=new URLSearchParams(location.search).get('c');
-if(key)boot(key);else hub();
+if(key==='cart')renderCart();else if(key)boot(key);else hub();
