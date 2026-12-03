@@ -11,8 +11,8 @@ function scaled(img,s){const c=document.createElement('canvas');const k=s/Math.m
 function border(x,img,R,t){const p=x.createPattern(scaled(img,120),'repeat');x.save();x.fillStyle=p;x.globalAlpha=.95;R.forEach(([a,b,c,d])=>{x.fillRect(a,b,c,t);x.fillRect(a,b+d-t,c,t);x.fillRect(a,b,t,d);x.fillRect(a+c-t,b,t,d)});x.restore()}
 function badge(x,img,cx,cy,r,label,col){x.save();x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=r*.35;x.beginPath();x.arc(cx,cy,r,0,7);x.fillStyle='#fff';x.fill();x.restore();
   if(img){x.save();x.beginPath();x.arc(cx,cy,r*.86,0,7);x.clip();const s=Math.max(r*1.72/img.width,r*1.72/img.height);x.drawImage(img,cx-img.width*s/2,cy-img.height*s/2,img.width*s,img.height*s);x.restore()}
-  x.beginPath();x.arc(cx,cy,r,0,7);x.lineWidth=r*.14;x.strokeStyle=col||'#111111';x.stroke();
-  if(label){x.font=`800 ${Math.round(r*.5)}px "Pretendard","Malgun Gothic",sans-serif`;const w=x.measureText(label).width+r*.5;x.fillStyle=col||'#111111';x.beginPath();x.roundRect(cx-w/2,cy+r*.78,w,r*.72,r*.36);x.fill();x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.fillText(label,cx,cy+r*1.15)}}
+  x.beginPath();x.arc(cx,cy,r,0,7);x.lineWidth=r*.14;x.strokeStyle=col||'#1e3a5f';x.stroke();
+  if(label){x.font=`800 ${Math.round(r*.5)}px "Pretendard","Malgun Gothic",sans-serif`;const w=x.measureText(label).width+r*.5;x.fillStyle=col||'#1e3a5f';x.beginPath();x.roundRect(cx-w/2,cy+r*.78,w,r*.72,r*.36);x.fill();x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.fillText(label,cx,cy+r*1.15)}}
 function center(R){let a=0,cx=0,cy=0;R.forEach(([x,y,w,h])=>{const s=w*h;a+=s;cx+=(x+w/2)*s;cy+=(y+h/2)*s});return [cx/a,cy/a]}
 window.PLANVIEW={
   async draw(cv,planId,P){const plan=(window.PLANS||[]).find(p=>p.id===planId);if(!plan)return [];

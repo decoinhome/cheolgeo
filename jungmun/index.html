@@ -7,13 +7,13 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <style>
-:root{--navy:#111111;--gold:#3a3d44;--ink:#16181d;--sub:#6b7280;--line:#e3e5e8;--bg:#f7f7f8}
+:root{--navy:#1e3a5f;--gold:#9fb3cc;--ink:#16181d;--sub:#6b7280;--line:#e3e5e8;--bg:#f7f7f8}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Pretendard,-apple-system,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
 button{font-family:inherit;cursor:pointer;color:inherit}
 img{display:block}
 .top{background:linear-gradient(135deg,#ffffff,#f2f3f5);color:var(--ink);padding:22px 18px 18px;border-bottom:1px solid #e6e7ea}
-.top .br{font-size:11px;letter-spacing:4px;color:#111111;font-weight:700}
+.top .br{font-size:11px;letter-spacing:4px;color:#1e3a5f;font-weight:700}
 .top h1{font-size:22px;font-weight:800;margin-top:6px;letter-spacing:-.4px}
 .top p{font-size:13px;color:#555b66;margin-top:4px}
 .steps{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);display:flex}
@@ -69,7 +69,7 @@ img{display:block}
 /* 요약 보드 */
 #board{background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 2px 14px rgba(0,0,0,.07)}
 .b-top{background:linear-gradient(135deg,#ffffff,#f4e9d6);color:var(--ink);padding:16px 18px;display:flex;justify-content:space-between;align-items:center}
-.b-top .br{font-size:10.5px;letter-spacing:3.5px;color:#111111;font-weight:700}
+.b-top .br{font-size:10.5px;letter-spacing:3.5px;color:#1e3a5f;font-weight:700}
 .b-top b{font-size:17px;display:block;margin-top:3px}
 .b-top small{font-size:11.5px;color:#555b66}
 .b-main{display:grid;grid-template-columns:1.1fr 1fr}
@@ -100,7 +100,7 @@ img{display:block}
 .shp{background:#fff;border:2px solid var(--line);border-radius:14px;padding:8px;text-align:left;display:block;width:100%}
 .shp.on{border-color:var(--gold);background:#fffaf1}
 .shp svg{width:100%;height:auto;display:block}
-.shp svg{background:#fbf7f0;border-radius:10px}.sx{padding:8px 4px 2px}.sx>b{display:block;font-size:15px}.shp small b{color:#1f2937}.shp small{display:block;font-size:12.5px;color:#4b5563;margin-top:4px;line-height:1.5}.shp em{display:block;font-style:normal;font-size:12.5px;color:#111111;font-weight:800;margin-top:6px}
+.shp svg{background:#fbf7f0;border-radius:10px}.sx{padding:8px 4px 2px}.sx>b{display:block;font-size:15px}.shp small b{color:#1f2937}.shp small{display:block;font-size:12.5px;color:#4b5563;margin-top:4px;line-height:1.5}.shp em{display:block;font-style:normal;font-size:12.5px;color:#1e3a5f;font-weight:800;margin-top:6px}
 .rec{background:#fff;border-radius:14px;padding:14px;margin-top:18px;border-left:4px solid var(--gold);font-size:13.5px;line-height:1.6}
 .rec:empty{display:none}
 .rec b.t{display:block;font-size:14.5px;margin-bottom:4px;color:var(--navy)}
@@ -120,7 +120,7 @@ img{display:block}
 .toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:.2s;pointer-events:none;z-index:9}
 .toast.show{opacity:.92}
 .src{font-size:11px;color:#a1a1aa;text-align:center;margin-top:24px;line-height:1.6}
-.top{background:#111!important;color:#fff;border-bottom:0}.top .br{color:#9ca3af!important}.top h1{color:#fff}.top p{color:#b6bac2!important}.b-top{background:#111!important;color:#fff}.b-top b{color:#fff}.b-top small{color:#b6bac2}.plan-strip{background:#111!important;color:#d1d5db!important}.ps-row a{background:#2a2b30!important;color:#d1d5db!important}.ps-row a.on{background:#fff!important;color:#111!important}.ps-row a.done{color:#4ade80!important}.ps-foot a{color:#fff!important}
+.top{background:#fff;border-bottom:1px solid #e6e8ec;color:#16181d}.top .br{color:#1e3a5f}.top h1{color:#16181d}.top p{color:#6b7280}.top a,.top button{color:#1e3a5f}.b-top{background:#fff;color:#16181d;border-bottom:2px solid #1e3a5f}.b-top .br{color:#1e3a5f}.b-top b{color:#16181d}.b-top small{color:#6b7280}.hc{border-radius:14px}.hc .bn span{background:#eef2f7;color:#1e3a5f;font-weight:600}.hchk{background:rgba(255,255,255,.85)!important;color:#1e3a5f!important;border-color:#1e3a5f!important}.hc.sel .hchk{background:#1e3a5f!important;color:#fff!important}.hc.sel{box-shadow:0 0 0 2.5px #1e3a5f}.btn{border-radius:12px;font-weight:700;letter-spacing:-.2px}.note{background:#f1f5fa;border-left:3px solid #1e3a5f;color:#333}.plan-strip{background:#fff!important;color:#374151!important;border:1px solid #e6e8ec!important}.ps-row a{background:#f3f5f8!important;color:#374151!important}.ps-row a.on{background:#1e3a5f!important;color:#fff!important}.ps-row a.done{color:#15803d!important}.ps-foot{border-top-color:#e6e8ec!important}.ps-foot a{color:#1e3a5f!important}
 </style>
 </head>
 <body>
@@ -230,39 +230,39 @@ const W=()=>+($('w').value||0);
 const PY=[['20','20평대 이하','보통 폭 1,000~1,200',1100],['30','30평대','보통 폭 1,200~1,500',1350],['40','40평대 이상','보통 폭 1,500~1,900',1700],['x','잘 모름','폭 직접 입력',0]];
 const WALL='#6b5a44';
 const SVG={
- side:`<svg viewBox="0 0 320 200"><defs><pattern id="tl" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#efe6d6"/><path d="M12 0V12H0" fill="none" stroke="#e2d6c0" stroke-width="1"/></pattern><pattern id="fl" width="40" height="8" patternUnits="userSpaceOnUse"><rect width="40" height="8" fill="#f7f1e7"/><path d="M0 8H40" stroke="#ece2d1"/></pattern><marker id="ar" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="#c0392b"/></marker><marker id="ag" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="#111111"/></marker></defs>
+ side:`<svg viewBox="0 0 320 200"><defs><pattern id="tl" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#efe6d6"/><path d="M12 0V12H0" fill="none" stroke="#e2d6c0" stroke-width="1"/></pattern><pattern id="fl" width="40" height="8" patternUnits="userSpaceOnUse"><rect width="40" height="8" fill="#f7f1e7"/><path d="M0 8H40" stroke="#ece2d1"/></pattern><marker id="ar" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="#c0392b"/></marker><marker id="ag" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="#1e3a5f"/></marker></defs>
   <rect x="112" y="14" width="196" height="66" fill="url(#fl)"/><rect x="112" y="80" width="96" height="88" fill="url(#tl)"/>
   <text x="250" y="30" font-size="11" text-anchor="middle" fill="#555b66" font-weight="700">복도·거실 (집 안)</text>
   <text x="160" y="128" font-size="11" text-anchor="middle" fill="#555b66" font-weight="700">현관</text>
   <path d="M112 10V168M208 80V168M208 80H308" stroke="${WALL}" stroke-width="6" fill="none"/>
   <path d="M112 168H140M180 168H208" stroke="${WALL}" stroke-width="6"/><path d="M140 168A40 40 0 0 1 180 168" fill="none" stroke="#b9ad9a" stroke-dasharray="3 3"/><text x="160" y="190" font-size="10" text-anchor="middle" fill="#555b66">현관문</text>
-  <rect x="212" y="70" width="92" height="7" rx="2" fill="#3a3d44"/><text x="258" y="64" font-size="9" text-anchor="middle" fill="#111111" font-weight="700">열면 문이 여기로</text>
-  <path d="M200 56H124" stroke="#111111" stroke-width="2" marker-end="url(#ag)"/><text x="162" y="50" font-size="9" text-anchor="middle" fill="#111111">닫을 때</text>
+  <rect x="212" y="70" width="92" height="7" rx="2" fill="#3a3d44"/><text x="258" y="64" font-size="9" text-anchor="middle" fill="#1e3a5f" font-weight="700">열면 문이 여기로</text>
+  <path d="M200 56H124" stroke="#1e3a5f" stroke-width="2" marker-end="url(#ag)"/><text x="162" y="50" font-size="9" text-anchor="middle" fill="#1e3a5f">닫을 때</text>
   <path d="M212 92V100H304V92" stroke="#2e7d32" stroke-width="2" fill="none"/><text x="258" y="114" font-size="10" text-anchor="middle" fill="#2e7d32" font-weight="700">문 폭만큼 빈 벽</text>
   <text x="258" y="127" font-size="9" text-anchor="middle" fill="#2e7d32">(신발장·방문·스위치 없음)</text>
-  <path d="M112 80H208" stroke="#111111" stroke-width="2" stroke-dasharray="4 3"/><text x="160" y="96" font-size="9.5" text-anchor="middle" fill="#111111" font-weight="700">중문 자리</text>
+  <path d="M112 80H208" stroke="#1e3a5f" stroke-width="2" stroke-dasharray="4 3"/><text x="160" y="96" font-size="9.5" text-anchor="middle" fill="#1e3a5f" font-weight="700">중문 자리</text>
  </svg>`,
- none:`<svg viewBox="0 0 320 200"><defs><pattern id="tl" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#efe6d6"/><path d="M12 0V12H0" fill="none" stroke="#e2d6c0" stroke-width="1"/></pattern><pattern id="fl" width="40" height="8" patternUnits="userSpaceOnUse"><rect width="40" height="8" fill="#f7f1e7"/><path d="M0 8H40" stroke="#ece2d1"/></pattern><marker id="ar" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="#c0392b"/></marker><marker id="ag" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="#111111"/></marker></defs>
+ none:`<svg viewBox="0 0 320 200"><defs><pattern id="tl" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#efe6d6"/><path d="M12 0V12H0" fill="none" stroke="#e2d6c0" stroke-width="1"/></pattern><pattern id="fl" width="40" height="8" patternUnits="userSpaceOnUse"><rect width="40" height="8" fill="#f7f1e7"/><path d="M0 8H40" stroke="#ece2d1"/></pattern><marker id="ar" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="#c0392b"/></marker><marker id="ag" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="#1e3a5f"/></marker></defs>
   <rect x="112" y="14" width="96" height="66" fill="url(#fl)"/><rect x="112" y="80" width="96" height="88" fill="url(#tl)"/>
   <rect x="214" y="84" width="40" height="80" fill="#ddd3c3"/><text x="234" y="128" font-size="9" text-anchor="middle" fill="#555b66">신발장</text>
   <text x="160" y="40" font-size="11" text-anchor="middle" fill="#555b66" font-weight="700">복도</text>
   <text x="160" y="128" font-size="11" text-anchor="middle" fill="#555b66" font-weight="700">현관</text>
   <path d="M112 10V168M208 10V168" stroke="${WALL}" stroke-width="6" fill="none"/>
   <path d="M112 168H140M180 168H208" stroke="${WALL}" stroke-width="6"/><path d="M140 168A40 40 0 0 1 180 168" fill="none" stroke="#b9ad9a" stroke-dasharray="3 3"/><text x="160" y="190" font-size="10" text-anchor="middle" fill="#555b66">현관문</text>
-  <path d="M112 80H208" stroke="#111111" stroke-width="2" stroke-dasharray="4 3"/>
+  <path d="M112 80H208" stroke="#1e3a5f" stroke-width="2" stroke-dasharray="4 3"/>
   <rect x="116" y="70" width="34" height="5" fill="#3a3d44"/><rect x="118" y="76" width="34" height="5" fill="#3a3d44" opacity=".8"/><rect x="120" y="82" width="34" height="5" fill="#3a3d44" opacity=".6"/>
-  <text x="160" y="58" font-size="9.5" text-anchor="middle" fill="#111111" font-weight="700">3연동은 안에서 겹침</text>
+  <text x="160" y="58" font-size="9.5" text-anchor="middle" fill="#1e3a5f" font-weight="700">3연동은 안에서 겹침</text>
   <path d="M60 56L104 76" stroke="#c0392b" stroke-width="2" marker-end="url(#ar)"/><text x="52" y="46" font-size="10" text-anchor="middle" fill="#c0392b" font-weight="700">비켜설 벽 없음</text>
   <path d="M262 52L216 70" stroke="#c0392b" stroke-width="2" marker-end="url(#ar)"/><text x="270" y="44" font-size="10" text-anchor="middle" fill="#c0392b" font-weight="700">복도 폭 = 중문 폭</text>
  </svg>`,
- corner:`<svg viewBox="0 0 320 200"><defs><pattern id="tl" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#efe6d6"/><path d="M12 0V12H0" fill="none" stroke="#e2d6c0" stroke-width="1"/></pattern><pattern id="fl" width="40" height="8" patternUnits="userSpaceOnUse"><rect width="40" height="8" fill="#f7f1e7"/><path d="M0 8H40" stroke="#ece2d1"/></pattern><marker id="ar" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="#c0392b"/></marker><marker id="ag" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="#111111"/></marker></defs>
+ corner:`<svg viewBox="0 0 320 200"><defs><pattern id="tl" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#efe6d6"/><path d="M12 0V12H0" fill="none" stroke="#e2d6c0" stroke-width="1"/></pattern><pattern id="fl" width="40" height="8" patternUnits="userSpaceOnUse"><rect width="40" height="8" fill="#f7f1e7"/><path d="M0 8H40" stroke="#ece2d1"/></pattern><marker id="ar" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="#c0392b"/></marker><marker id="ag" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="#1e3a5f"/></marker></defs>
   <rect x="112" y="14" width="196" height="66" fill="url(#fl)"/><rect x="208" y="80" width="100" height="88" fill="url(#fl)"/><rect x="112" y="80" width="96" height="88" fill="url(#tl)"/>
   <text x="250" y="34" font-size="11" text-anchor="middle" fill="#555b66" font-weight="700">복도·거실</text>
   <text x="160" y="128" font-size="11" text-anchor="middle" fill="#555b66" font-weight="700">현관</text>
   <path d="M112 10V168" stroke="${WALL}" stroke-width="6"/><path d="M112 168H140M180 168H208V140" stroke="${WALL}" stroke-width="6" fill="none"/>
   <path d="M140 168A40 40 0 0 1 180 168" fill="none" stroke="#b9ad9a" stroke-dasharray="3 3"/><text x="160" y="190" font-size="10" text-anchor="middle" fill="#555b66">현관문</text>
-  <path d="M112 80H208V140" stroke="#111111" stroke-width="3" stroke-dasharray="5 3" fill="none"/>
-  <text x="258" y="118" font-size="9.5" text-anchor="middle" fill="#111111" font-weight="700">앞·옆 두 면이</text><text x="258" y="131" font-size="9.5" text-anchor="middle" fill="#111111" font-weight="700">열려 있음 (ㄱ자)</text>
+  <path d="M112 80H208V140" stroke="#1e3a5f" stroke-width="3" stroke-dasharray="5 3" fill="none"/>
+  <text x="258" y="118" font-size="9.5" text-anchor="middle" fill="#1e3a5f" font-weight="700">앞·옆 두 면이</text><text x="258" y="131" font-size="9.5" text-anchor="middle" fill="#1e3a5f" font-weight="700">열려 있음 (ㄱ자)</text>
  </svg>`};
 const SHAPES=[['side','복도 쪽 옆 벽에 여유 있음','현관에서 집 안으로 들어서는 쪽, 중문 자리 옆 벽에 <b>문 폭만큼 빈 벽</b>이 있어요. 문이 그 벽 쪽으로 비켜서며 열려요.','→ 슬라이딩 중문 가능'],
  ['none','옆 여유 없음 (복도 폭 = 중문 폭)','중문 자리 바로 양옆이 벽·신발장·방문이라 <b>문이 비켜설 자리가 없어요.</b> 복도가 중문 폭 그대로 이어지는 구조예요.','→ 3·4연동, 양개·스윙, 폭이 넓으면 1픽스 1도어'],

@@ -1,6 +1,6 @@
 /* 여러 공사 한 번에 고르기 — 선택 목록 저장 (중문·인테리어 셀렉터 공용) */
 (function(){
-const NAMES={cheolgeo:'철거',curtain:'커튼·블라인드',door:'방문',jungmun:'중문',kitchen:'주방',bath:'욕실',window:'창호',floor:'바닥·벽',wall:'도배',storage:'수납',light:'조명',aircon:'에어컨'};
+const NAMES={cheolgeo:'철거',curtain:'커튼·블라인드',door:'방문',jungmun:'중문',kitchen:'주방',bath:'욕실',window:'창호',floor:'바닥·벽',wall:'도배',storage:'수납',light:'조명',aircon:'에어컨',film:'필름'};
 const ROOT=location.pathname.replace(/(select|jungmun)\/.*$/,'');
 const K='dih_plan_v1';let mem=null;
 function load(){try{const s=localStorage.getItem(K);return s?JSON.parse(s):null}catch(e){return mem}}
@@ -26,6 +26,6 @@ window.PLAN={NAMES,
 };
 const st=document.createElement('style');st.textContent=`.plan-strip{display:flex;flex-wrap:wrap;align-items:center;gap:4px;background:#f4f5f7;border-radius:12px;padding:9px 12px;margin:12px 16px 0;font-size:12.5px;color:#555b66;max-width:728px}
 @media(min-width:792px){.plan-strip{margin:12px auto 0}}
-.plan-strip{display:block}.ps-row{display:flex;flex-wrap:wrap;align-items:center;gap:4px}.plan-strip a{text-decoration:none;color:inherit}.ps-row a{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;background:#fff}.ps-row a img{width:18px;height:18px;border-radius:50%;object-fit:cover}.ps-row a.on{background:#111111;color:#fff;font-weight:800}.ps-row a.done{color:#15803d;font-weight:700}.plan-strip i{font-style:normal;color:#b8bcc4}.ps-foot{display:flex;justify-content:space-between;gap:8px;margin-top:7px;padding-top:7px;border-top:1px dashed #dfe1e6;font-size:12px}.ps-foot a{color:#111111;font-weight:800}
+.plan-strip{display:block}.ps-row{display:flex;flex-wrap:wrap;align-items:center;gap:4px}.plan-strip a{text-decoration:none;color:inherit}.ps-row a{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;background:#fff}.ps-row a img{width:18px;height:18px;border-radius:50%;object-fit:cover}.ps-row a.on{background:#1e3a5f;color:#fff;font-weight:800}.ps-row a.done{color:#15803d;font-weight:700}.plan-strip i{font-style:normal;color:#b8bcc4}.ps-foot{display:flex;justify-content:space-between;gap:8px;margin-top:7px;padding-top:7px;border-top:1px dashed #dfe1e6;font-size:12px}.ps-foot a{color:#1e3a5f;font-weight:800}
 .btn.plan-next{width:100%;margin-top:16px;background:#16181d;color:#fff;height:54px;font-size:15.5px}`;document.head.appendChild(st);
 })();
