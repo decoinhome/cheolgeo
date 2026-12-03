@@ -81,9 +81,10 @@ td small{color:var(--sub);font-size:12px}
 
 <div class="sec">
   <h2>① OMR 판독기 대여 <span class="amt" id="a1"></span></h2>
-  <p class="hint">한 대당 200~250만원</p>
+  <p class="hint">한 대당 250만원 · 500세대 넘으면 2대 권장</p>
+  <div class="row"><label>세대수</label><div class="step" data-k="hh" data-s="50"><button>−</button><input inputmode="numeric" value="300"><button>+</button></div></div>
+  <div class="note" id="rec" style="display:none"></div>
   <div class="row"><label>대수</label><div class="step" data-k="rd"><button>−</button><input inputmode="numeric" value="1"><button>+</button></div></div>
-  <div class="row"><label>대당 금액</label><div class="chips" id="rdp"></div></div>
 </div>
 
 <div class="sec">
@@ -154,15 +155,14 @@ td small{color:var(--sub);font-size:12px}
 <div class="toast" id="toast"></div>
 
 <script>
-const S={rd:1,rdp:2200000,mode:'self',sh:1000,pg:1,ds:1,pp:3,ppp:200000,rnd:100000,vat:'ex'};
+const S={rd:1,rdp:2500000,hh:300,mode:'self',sh:1000,pg:1,ds:1,pp:3,ppp:200000,rnd:100000,vat:'ex'};
 const won=n=>n.toLocaleString('ko-KR')+'원';
 const man=n=>(n%10000===0?(n/10000).toLocaleString()+'만원':won(n));
 function chips(id,key,opts){const el=document.getElementById(id);el.innerHTML='';opts.forEach(([v,t])=>{const b=document.createElement('button');b.className='chip'+(S[key]===v?' on':'');b.textContent=t;b.onclick=()=>{S[key]=v;chips(id,key,opts);calc()};el.appendChild(b)})}
-chips('rdp','rdp',[[2000000,'200만'],[2200000,'220만'],[2500000,'250만']]);
 chips('rnd','rnd',[[10000,'만원'],[100000,'10만원'],[1000000,'100만원'],[0,'안 함']]);
 chips('vat','vat',[['ex','별도'],['in','포함']]);
 document.querySelectorAll('.step').forEach(st=>{const k=st.dataset.k,s=+(st.dataset.s||1),[m,i,p]=st.children;
-  const set=v=>{S[k]=Math.max(0,v|0);i.value=S[k];calc()};
+  const set=v=>{S[k]=Math.max(0,v|0);i.value=S[k];if(k==='hh'){const need=S.hh>500?2:1;if(S.rd<need){S.rd=need;document.querySelector('[data-k=rd] input').value=need}}calc()};
   m.onclick=()=>set(S[k]-s);p.onclick=()=>set(S[k]+s);i.oninput=()=>set(+i.value.replace(/\D/g,''))});
 document.querySelectorAll('#mode button').forEach(b=>b.onclick=()=>{S.mode=b.dataset.v;document.querySelectorAll('#mode button').forEach(x=>x.classList.toggle('on',x===b));calc()});
 ['client','gdate'].forEach(id=>document.getElementById(id).oninput=calc);
@@ -170,11 +170,13 @@ document.querySelectorAll('#mode button').forEach(b=>b.onclick=()=>{S.mode=b.dat
 let LAST=null;
 function calc(){
   const self=S.mode==='self';
+  const rec=document.getElementById('rec');
+  if(S.hh>500){rec.style.display='';rec.innerHTML=S.rd>=2?`${S.hh.toLocaleString()}세대 → <b>판독기 2대 권장</b> (적용됨)`:`${S.hh.toLocaleString()}세대 → <b>판독기 2대 권장</b> (지금 ${S.rd}대)`}else rec.style.display='none';
   document.getElementById('selfBox').style.display=self?'':'none';
   document.getElementById('outNote').style.display=self?'none':'';
   document.getElementById('pdBox').classList.toggle('off',self);
   const items=[];
-  const c1=S.rd*S.rdp; items.push(['OMR 판독기 대여',`${S.rd}대 × ${man(S.rdp)}`,c1]);
+  const c1=S.rd*S.rdp; items.push(['OMR 판독기 대여',`${S.rd}대 × ${man(S.rdp)}`+(S.hh?`<br><small>${S.hh.toLocaleString()}세대 기준</small>`:''),c1]);
   let c2=0,c3=0;
   if(self){c2=S.sh*500;items.push(['OMR 용지 인쇄',`${S.sh.toLocaleString()}장 × 500원<br><small>프로그램·디자인 제작 포함</small>`,c2]);}
   else{const p=S.pg*200000,d=S.ds*50000;c3=p+d;
