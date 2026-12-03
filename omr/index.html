@@ -7,145 +7,205 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <style>
-:root{--blue:#1f7fcf;--navy:#1d3a8a;--ink:#1a1d23;--sub:#6b7280;--line:#e6e8ec;--bg:#f5f7fa;--card:#fff}
+:root{--blue:#1f7fcf;--navy:#1d3a8a;--ink:#1a1d23;--sub:#6b7280;--line:#e6e8ec;--bg:#f5f7fa}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Pretendard,-apple-system,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
-.wrap{max-width:560px;margin:0 auto;padding:20px 16px 120px}
-header{display:flex;align-items:center;gap:12px;margin-bottom:18px}
-.logo{width:46px;height:46px;border:3px solid var(--blue);transform:rotate(45deg);display:flex;align-items:center;justify-content:center;border-radius:4px;flex:none}
-.logo span{transform:rotate(-45deg);font-weight:900;font-size:20px;font-family:serif}
+button{font-family:inherit;cursor:pointer}
+.wrap{max-width:560px;margin:0 auto;padding:20px 16px 140px}
+header{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.logo{width:44px;height:44px;border:3px solid var(--blue);transform:rotate(45deg);display:flex;align-items:center;justify-content:center;border-radius:4px;flex:none}
+.logo span{transform:rotate(-45deg);font-weight:900;font-size:19px;font-family:serif}
 header h1{font-size:19px;font-weight:800;letter-spacing:-.3px}
 header p{font-size:13px;color:var(--sub);margin-top:2px}
-.sec{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+.sec{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
 .sec h2{font-size:15px;font-weight:700;display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
 .sec h2 .amt{color:var(--blue);font-size:15px}
-.hint{font-size:12.5px;color:var(--sub);margin-bottom:12px;line-height:1.5}
+.hint{font-size:12.5px;color:var(--sub);margin-bottom:6px;line-height:1.5}
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px}
 .row label{font-size:14px;color:#374151;white-space:nowrap}
-.step{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.step{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;overflow:hidden;flex:none}
 .step button{width:40px;height:40px;border:0;background:#f3f4f6;font-size:20px;color:var(--ink)}
-.step input{width:64px;height:40px;border:0;text-align:center;font-size:16px;font-weight:700;font-family:inherit}
-.chips{display:flex;gap:6px;flex-wrap:wrap}
-.chip{padding:9px 13px;border:1px solid var(--line);border-radius:999px;background:#fff;font-size:14px;font-family:inherit;color:var(--ink)}
+.step input{width:72px;height:40px;border:0;text-align:center;font-size:16px;font-weight:700;font-family:inherit}
+.chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.chip{padding:9px 13px;border:1px solid var(--line);border-radius:999px;background:#fff;font-size:14px;color:var(--ink)}
 .chip.on{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:700}
-.seg{display:flex;background:#f1f3f6;border-radius:12px;padding:4px;gap:4px}
-.seg button{flex:1;padding:11px 6px;border:0;border-radius:9px;background:transparent;font-size:14px;font-family:inherit;color:var(--sub);line-height:1.35}
+.seg{display:flex;background:#f1f3f6;border-radius:12px;padding:4px;gap:4px;margin-top:8px}
+.seg button{flex:1;padding:10px 4px;border:0;border-radius:9px;background:transparent;font-size:14px;color:var(--sub);line-height:1.35}
+.seg button small{font-size:11.5px}
 .seg button.on{background:#fff;color:var(--ink);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.08)}
 .note{background:#eef6fd;border-radius:10px;padding:10px 12px;font-size:13px;color:#1e4d78;margin-top:10px;line-height:1.5}
-.txt{width:100%;height:42px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:15px;font-family:inherit;margin-top:8px}
-.off{opacity:.38;pointer-events:none}
-/* 견적서 */
-#sheet{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px 20px;margin-top:20px}
-.sh-top{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid var(--ink);padding-bottom:12px}
-.sh-top h3{font-size:22px;font-weight:800;letter-spacing:4px}
-.sh-top .meta{font-size:12.5px;color:var(--sub);text-align:right;line-height:1.6}
-.sh-to{font-size:15px;font-weight:700;margin:14px 0 4px}
-table{width:100%;border-collapse:collapse;margin-top:10px;font-size:13.5px}
-th{background:#f6f7f9;font-weight:600;color:#4b5563;padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
-td{padding:9px 6px;border-bottom:1px solid #f0f1f3;vertical-align:top}
-td.r,th.r{text-align:right;white-space:nowrap}
-td small{color:var(--sub);font-size:12px}
-.tot{display:flex;justify-content:space-between;align-items:baseline;margin-top:14px;padding:14px 12px;background:#f6f9fd;border-radius:10px}
-.tot b{font-size:22px;color:var(--navy)}
-.sub-tot{display:flex;justify-content:space-between;font-size:13.5px;color:#4b5563;padding:4px 12px}
-.remark{font-size:12.5px;color:#4b5563;margin-top:12px;line-height:1.7}
-.sh-foot{display:flex;justify-content:space-between;align-items:flex-end;margin-top:18px;padding-top:12px;border-top:1px solid var(--line)}
-.sh-foot .co{font-size:15px;font-weight:800}
-.sh-foot .info{font-size:12px;color:var(--sub);line-height:1.6;margin-top:4px}
-.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+.note.warn{background:#fff6e6;color:#8a5300}
+.txt{width:100%;height:42px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:15px;font-family:inherit;margin-top:8px;background:#fff}
+.tog{display:flex;align-items:center;gap:8px;font-size:14px}
+.tog input{width:20px;height:20px;accent-color:var(--navy)}
+.sub-box{padding-left:28px}
+.off{display:none}
+details.set{background:#fff;border:1px dashed #cfd5de;border-radius:16px;padding:14px 16px;margin-bottom:12px}
+details.set summary{font-size:14px;font-weight:700;color:#4b5563;list-style:none}
+details.set summary::after{content:' ▾';color:var(--sub)}
+.set-grid{display:grid;grid-template-columns:1fr 120px;gap:8px 10px;margin-top:12px;align-items:center;font-size:13.5px}
+.set-grid input{height:36px;border:1px solid var(--line);border-radius:8px;text-align:right;padding:0 8px;font-size:14px;font-family:inherit}
+.set-grid .h{grid-column:1/3;font-weight:700;color:var(--navy);margin-top:6px}
+.reset{margin-top:12px;border:0;background:#f1f3f6;border-radius:8px;padding:8px 12px;font-size:13px}
+
+/* ===== 견적서 (엑셀 양식) ===== */
+.sheet-wrap{margin-top:20px;overflow:hidden;border-radius:12px;box-shadow:0 2px 12px rgba(0,0,0,.06)}
+#sheet{width:760px;background:#fff;padding:30px 34px 34px;font-family:'Batang','Nanum Myeongjo','Noto Serif KR',serif;color:#111;transform-origin:0 0}
+#sheet *{font-family:inherit}
+.s-head{color:#e8892b;font-size:13px;font-weight:700;text-align:center;letter-spacing:.2px}
+.s-bar{background:#8c8c8c;height:40px;margin-top:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:22px;font-weight:700;letter-spacing:22px;padding-left:22px}
+.s-mid{display:flex;justify-content:space-between;margin-top:12px}
+.s-to{width:330px;padding-top:24px}
+.s-to .nm{display:flex;align-items:flex-end;gap:14px}
+.s-to .nm b{flex:1;border-bottom:1px solid #111;text-align:center;font-size:14.5px;padding-bottom:4px}
+.s-to .nm span{font-size:13.5px}
+.s-to .ln{border-bottom:1px solid #111;height:28px;width:262px}
+.s-to .dt{font-size:13px;margin-top:22px}
+.s-sup{width:300px;border-top:1px solid #111;border-right:1px solid #111;font-size:13.5px}
+.s-sup div{display:flex;border-bottom:1px solid #111;min-height:30px;align-items:center}
+.s-sup .bn{justify-content:center;font-size:16px;font-weight:700;letter-spacing:.5px;border-left:1px solid #111}
+.s-sup .c2 span{flex:1;text-align:center;padding:5px 0}
+.s-sup .c2 span+span{border-left:1px solid #111}
+.s-sup .ad{justify-content:center;padding:8px 0;border-left:1px solid #111;border-bottom:2px solid #111}
+.s-sup .c2{border-left:1px solid #111}
+.s-sum{display:flex;align-items:center;border-top:2px solid #111;border-bottom:1px solid #111;margin-top:14px;padding:8px 4px;font-size:14px}
+.s-sum .l{font-weight:700;width:90px;letter-spacing:3px}
+.s-sum .k{flex:1;text-align:center;font-weight:700}
+.s-sum .n{font-weight:700;width:150px;text-align:right}
+.s-sum .v{font-size:11.5px;width:100px;text-align:right}
+.s-tb{width:100%;border-collapse:collapse;font-size:13px;margin-top:0}
+.s-tb th{background:#ccffcc;font-weight:400;border:1px solid #111;padding:6px 2px;text-align:center;letter-spacing:2px}
+.s-tb td{border:1px solid #111;height:27px;padding:0 6px;white-space:nowrap}
+.s-tb .c{text-align:center}.s-tb .r{text-align:right}
+.s-tb tr.tot td{border-top:3px double #111;height:30px}
+.s-foot{display:flex;border:1px solid #111;border-top:0;font-size:13px;min-height:80px}
+.s-foot .a{width:54%;border-right:1px solid #111;padding:8px 4px;line-height:2}
+.s-foot .a span{display:inline-block}
+.s-foot .b{flex:1;padding:8px 6px;display:flex;flex-direction:column;justify-content:space-between;line-height:1.6}
+
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));z-index:9}
 .bar-in{max-width:560px;margin:0 auto}
 .bar-sum{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
 .bar-sum span{font-size:13px;color:var(--sub)}
 .bar-sum b{font-size:20px;color:var(--navy)}
 .btns{display:flex;gap:6px}
-.btns button{flex:1;height:46px;border:0;border-radius:12px;font-size:14.5px;font-weight:700;font-family:inherit}
+.btns button{flex:1;height:46px;border:0;border-radius:12px;font-size:14.5px;font-weight:700}
 .b1{background:var(--navy);color:#fff}.b2{background:#eef1f6;color:var(--ink)}
-.toast{position:fixed;left:50%;bottom:130px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:.2s;pointer-events:none}
+.toast{position:fixed;left:50%;bottom:140px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:.2s;pointer-events:none;z-index:10}
 .toast.show{opacity:.92}
-@media print{body{background:#fff}.ctrl,.bar,header{display:none}#sheet{border:0;margin:0}}
+@media print{
+  @page{size:A4;margin:10mm}
+  body{background:#fff}.ctrl,.bar,header,.toast{display:none!important}
+  .wrap{padding:0;max-width:none}.sheet-wrap{margin:0;box-shadow:none;height:auto!important}
+  #sheet{transform:none!important;margin:0 auto;padding:0}
+}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header>
   <div class="logo"><span>正</span></div>
-  <div><h1>OMR 총회 견적 계산기</h1><p>(주)바른정기획 · 항목만 고르면 견적서가 바로 나옵니다</p></div>
+  <div><h1>OMR 총회 견적 계산기</h1><p>(주)바른정기획 · 지역·조합원 수만 넣으면 견적서 완성</p></div>
 </header>
 
 <div class="ctrl">
 <div class="sec">
-  <h2>견적 받는 곳</h2>
-  <input class="txt" id="client" placeholder="예) ○○구역 재개발조합 정기총회">
-  <input class="txt" id="gdate" type="date">
+  <h2>기본 정보</h2>
+  <input class="txt" id="client" placeholder="조합명 (예: 하안9단지)">
+  <div class="row"><label>총회 지역</label></div>
+  <div class="seg" id="region">
+    <button data-v="seoul">서울<br><small>저렴하게</small></button>
+    <button data-v="metro" class="on">수도권<br><small>기준 (하안9단지)</small></button>
+    <button data-v="local">지방<br><small>조금 높게</small></button>
+  </div>
+  <div class="row"><label>조합원 수</label><div class="step" data-k="hh" data-s="50"><button>−</button><input inputmode="numeric"><button>+</button></div></div>
+  <p class="hint" style="margin-top:6px">용지 매수와 판독기 대수가 조합원 수에 맞춰 자동으로 바뀝니다.</p>
 </div>
 
 <div class="sec">
-  <h2>① OMR 판독기 대여 <span class="amt" id="a1"></span></h2>
-  <p class="hint">한 대당 250만원 · 500세대 넘으면 2대 권장</p>
-  <div class="row"><label>세대수</label><div class="step" data-k="hh" data-s="50"><button>−</button><input inputmode="numeric" value="300"><button>+</button></div></div>
+  <h2>① OMR기기 대여료 <span class="amt" id="a1"></span></h2>
+  <p class="hint" id="h1"></p>
+  <div class="row"><label>대수</label><div class="step" data-k="rd"><button>−</button><input inputmode="numeric"><button>+</button></div></div>
   <div class="note" id="rec" style="display:none"></div>
-  <div class="row"><label>대수</label><div class="step" data-k="rd"><button>−</button><input inputmode="numeric" value="1"><button>+</button></div></div>
 </div>
 
 <div class="sec">
-  <h2>② OMR 용지 인쇄 방식</h2>
-  <p class="hint">누가 용지를 인쇄하는지에 따라 ③④가 달라집니다</p>
+  <h2>② 서면결의 및 투표용지 <span class="amt" id="a2"></span></h2>
   <div class="seg" id="mode">
-    <button data-v="self" class="on">우리가 인쇄<br><small>장당 500원 (프로그램·디자인 포함)</small></button>
+    <button data-v="self" class="on">우리가 인쇄<br><small>프로그램·디자인 포함</small></button>
     <button data-v="out">총회 책자 인쇄소<br><small>프로그램·디자인만 청구</small></button>
   </div>
   <div id="selfBox">
-    <div class="row"><label>용지 매수</label><div class="step" data-k="sh" data-s="100"><button>−</button><input inputmode="numeric" value="1000"><button>+</button></div></div>
+    <div class="row"><label>용지 매수</label><div class="step" data-k="sh" data-s="100"><button>−</button><input inputmode="numeric"><button>+</button></div></div>
+    <p class="hint" id="h2" style="margin-top:6px"></p>
   </div>
-  <div class="note" id="outNote" style="display:none">인쇄소에 <b>인쇄한 용지 각 20매</b>를 요청하세요. 금액은 협의 가능합니다.</div>
-</div>
-
-<div class="sec" id="pdBox">
-  <h2>③ 프로그램·디자인 제작 <span class="amt" id="a3"></span></h2>
-  <p class="hint">프로그램 1개당 20만원 · OMR 디자인 1장당 5만원</p>
-  <div class="row"><label>프로그램 수</label><div class="step" data-k="pg"><button>−</button><input inputmode="numeric" value="1"><button>+</button></div></div>
-  <div class="row"><label>디자인 장수</label><div class="step" data-k="ds"><button>−</button><input inputmode="numeric" value="1"><button>+</button></div></div>
+  <div id="outBox" class="off">
+    <div class="row"><label>프로그램 수</label><div class="step" data-k="pg"><button>−</button><input inputmode="numeric"><button>+</button></div></div>
+    <div class="row"><label>디자인 장수</label><div class="step" data-k="ds"><button>−</button><input inputmode="numeric"><button>+</button></div></div>
+    <div class="note">인쇄소에 <b>인쇄한 용지 각 20매</b>를 요청하세요. 금액은 협의 가능합니다.</div>
+  </div>
 </div>
 
 <div class="sec">
-  <h2>④ 인건비 <span class="amt" id="a4"></span></h2>
-  <p class="hint">보통 3~4명 · 1인당 20만원</p>
-  <div class="row"><label>인원</label><div class="step" data-k="pp"><button>−</button><input inputmode="numeric" value="3"><button>+</button></div></div>
+  <h2>③ 개표인원 <span class="amt" id="a3"></span></h2>
+  <p class="hint" id="h3"></p>
+  <div class="row"><label>인원</label><div class="step" data-k="pp"><button>−</button><input inputmode="numeric"><button>+</button></div></div>
 </div>
 
 <div class="sec">
-  <h2>⑤ 기타경비 (단수정리) <span class="amt" id="a5"></span></h2>
-  <p class="hint">합계가 딱 떨어지도록 자동으로 맞춥니다</p>
-  <div class="row"><label>맞출 단위</label><div class="chips" id="rnd"></div></div>
-  <div class="row"><label>부가세</label><div class="chips" id="vat"></div></div>
-</div>
+  <h2>④ 추가 항목 <span class="amt" id="a4"></span></h2>
+  <p class="hint">필요할 때만 체크하세요</p>
+  <label class="tog" style="margin-top:8px"><input type="checkbox" id="xRes"> 서면관리 상주</label>
+  <div class="sub-box off" id="resBox"><div class="row"><label id="hRes"></label><div class="step" data-k="rs"><button>−</button><input inputmode="numeric"><button>+</button></div></div></div>
+  <label class="tog" style="margin-top:12px"><input type="checkbox" id="xVid"> 총회 비디오 촬영</label>
+  <div class="sub-box off" id="vidBox"><div class="row"><label id="hVid"></label><div class="step" data-k="vd"><button>−</button><input inputmode="numeric"><button>+</button></div></div></div>
 </div>
 
-<div id="sheet">
-  <div class="sh-top">
-    <h3>견 적 서</h3>
-    <div class="meta" id="mDate"></div>
-  </div>
-  <div class="sh-to" id="mTo"></div>
-  <table>
-    <thead><tr><th>항목</th><th>내역</th><th class="r">금액</th></tr></thead>
-    <tbody id="tb"></tbody>
-  </table>
-  <div class="sub-tot" id="vatLine"></div>
-  <div class="tot"><span>합계</span><b id="tot"></b></div>
-  <div class="remark" id="remark"></div>
-  <div class="sh-foot">
-    <div>
-      <div class="co">(주)바른정기획</div>
-      <div class="info">담당 박정언 이사 · 010-9599-2143<br>decoinhomekr@gmail.com · F. 0504-161-7905<br>서울 동작구 상도로15길 143 창건빌딩 215호<br>광주 서구 풍금로23번길 7, 302호</div>
+<div class="sec">
+  <h2>⑤ 단수정리 <span class="amt" id="a5"></span></h2>
+  <p class="hint">합계 금액을 딱 떨어지게 맞춥니다</p>
+  <div class="row"><label>단위</label><div class="chips" id="rnd"></div></div>
+  <div class="row"><label>방향</label><div class="chips" id="dir"></div></div>
+</div>
+
+<details class="set">
+  <summary>단가 설정 (바꾸면 이 기기에 저장)</summary>
+  <div class="set-grid" id="setGrid"></div>
+  <button class="reset" id="reset">처음 단가로 되돌리기</button>
+</details>
+</div>
+
+<div class="sheet-wrap" id="sw"><div id="sheet">
+  <div class="s-head">주식회사 바른정기획&nbsp;&nbsp;광주 서구 풍금로 23번길 7, 302호&nbsp;&nbsp;/ Tel) 010-5657-7905 Fax)0504-161-7905</div>
+  <div class="s-bar">견적서</div>
+  <div class="s-mid">
+    <div class="s-to">
+      <div class="nm"><b id="sTo"></b><span>귀하</span></div>
+      <div class="ln"></div>
+      <div class="dt" id="sDate"></div>
     </div>
-    <div class="logo" style="width:38px;height:38px;border-width:2.5px"><span style="font-size:17px">正</span></div>
+    <div class="s-sup">
+      <div class="bn">716-88-02756</div>
+      <div class="c2"><span>㈜바른정기획</span><span>유영무</span></div>
+      <div class="ad">광주 서구 풍금로23번길 7,&nbsp;&nbsp;302호</div>
+      <div class="c2"><span>서비스업 외</span><span>행사대행 외</span></div>
+    </div>
   </div>
-</div>
+  <div class="s-sum"><span class="l">합 계 :</span><span class="k" id="sKor"></span><span class="n" id="sNum"></span><span class="v">(부가세액별도)</span></div>
+  <table class="s-tb">
+    <colgroup><col style="width:34px"><col style="width:158px"><col style="width:48px"><col style="width:80px"><col style="width:52px"><col style="width:100px"><col style="width:124px"><col></colgroup>
+    <thead><tr><th>번호</th><th>품 명</th><th>규 격</th><th>수 량</th><th>단위</th><th>단 가</th><th>공 급 가 액</th><th>비 고</th></tr></thead>
+    <tbody id="sBody"></tbody>
+  </table>
+  <div class="s-foot">
+    <div class="a"><span style="width:190px">유 효 기 간 : 내역일로부터</span><span style="width:80px">1개월</span>이내<br><span style="width:190px">지 급 조 건 : 작업일로부터</span><span style="width:80px">협의 가능</span>이내</div>
+    <div class="b"><span>특기사항 : <span id="sNote"></span></span><span>입금계좌: 농협 351-1277-3070-33</span></div>
+  </div>
+</div></div>
 </div>
 
 <div class="bar"><div class="bar-in">
-  <div class="bar-sum"><span id="barLbl">합계</span><b id="barTot"></b></div>
+  <div class="bar-sum"><span>합계 (부가세 별도)</span><b id="barTot"></b></div>
   <div class="btns">
     <button class="b2" id="bCopy">글로 복사</button>
     <button class="b2" id="bPrint">PDF·인쇄</button>
@@ -155,71 +215,113 @@ td small{color:var(--sub);font-size:12px}
 <div class="toast" id="toast"></div>
 
 <script>
-const S={rd:1,rdp:2500000,hh:300,mode:'self',sh:1000,pg:1,ds:1,pp:3,ppp:200000,rnd:100000,vat:'ex'};
-const won=n=>n.toLocaleString('ko-KR')+'원';
-const man=n=>(n%10000===0?(n/10000).toLocaleString()+'만원':won(n));
-function chips(id,key,opts){const el=document.getElementById(id);el.innerHTML='';opts.forEach(([v,t])=>{const b=document.createElement('button');b.className='chip'+(S[key]===v?' on':'');b.textContent=t;b.onclick=()=>{S[key]=v;chips(id,key,opts);calc()};el.appendChild(b)})}
-chips('rnd','rnd',[[10000,'만원'],[100000,'10만원'],[1000000,'100만원'],[0,'안 함']]);
-chips('vat','vat',[['ex','별도'],['in','포함']]);
-document.querySelectorAll('.step').forEach(st=>{const k=st.dataset.k,s=+(st.dataset.s||1),[m,i,p]=st.children;
-  const set=v=>{S[k]=Math.max(0,v|0);i.value=S[k];if(k==='hh'){const need=S.hh>500?2:1;if(S.rd<need){S.rd=need;document.querySelector('[data-k=rd] input').value=need}}calc()};
-  m.onclick=()=>set(S[k]-s);p.onclick=()=>set(S[k]+s);i.oninput=()=>set(+i.value.replace(/\D/g,''))});
-document.querySelectorAll('#mode button').forEach(b=>b.onclick=()=>{S.mode=b.dataset.v;document.querySelectorAll('#mode button').forEach(x=>x.classList.toggle('on',x===b));calc()});
-['client','gdate'].forEach(id=>document.getElementById(id).oninput=calc);
+/* ---------- 단가 (기본값) ---------- */
+const DEF={reader:2500000,seoulAdj:-200000,localAdj:200000,paperMetro:500,paperLocal:1000,prog:200000,design:50000,staff:200000,resident:150000,video:300000,rec2:500};
+const LBL={reader:['OMR기기 1대 (수도권 기준)','원'],seoulAdj:['서울 대당 조정','원'],localAdj:['지방 대당 조정','원'],paperMetro:['용지 장당 (서울·수도권)','원'],paperLocal:['용지 장당 (지방)','원'],prog:['프로그램 1개','원'],design:['디자인 1장','원'],staff:['개표인원 1인','원'],resident:['서면관리 상주 1일','원'],video:['비디오 촬영 1시간','원'],rec2:['2대 권장 기준 (초과)','명']};
+let P={...DEF};
+try{const s=JSON.parse(localStorage.getItem('omrPrice')||'null');if(s)P={...DEF,...s}}catch(e){}
+const S={region:'metro',hh:1000,rd:2,sh:1000,shAuto:true,rdAuto:true,mode:'self',pg:1,ds:1,pp:3,rs:14,vd:2,res:false,vid:false,rnd:100000,dir:'down'};
 
-let LAST=null;
+const won=n=>n.toLocaleString('ko-KR');
+const man=n=>n%10000===0?(n/10000).toLocaleString()+'만':won(n);
+function kor(n){if(!n)return'영';const d=['','일','이','삼','사','오','육','칠','팔','구'],s=['','십','백','천'],b=['','만','억','조'];let r='',i=0;
+  while(n>0){const c=n%10000;if(c){let t='';String(c).padStart(4,'0').split('').forEach((x,j)=>{const v=+x;if(v)t+=d[v]+s[3-j]});r=t+b[i]+r}n=Math.floor(n/10000);i++}return r}
+
+function chips(id,key,opts){const el=document.getElementById(id);el.innerHTML='';opts.forEach(([v,t])=>{const b=document.createElement('button');b.className='chip'+(S[key]===v?' on':'');b.textContent=t;b.onclick=()=>{S[key]=v;chips(id,key,opts);calc()};el.appendChild(b)})}
+chips('rnd','rnd',[[10000,'만원'],[100000,'10만원'],[500000,'50만원'],[1000000,'100만원'],[0,'안 함']]);
+chips('dir','dir',[['down','내림 (빼기)'],['up','올림 (기타경비)']]);
+function seg(id,key){document.querySelectorAll('#'+id+' button').forEach(b=>b.onclick=()=>{S[key]=b.dataset.v;document.querySelectorAll('#'+id+' button').forEach(x=>x.classList.toggle('on',x===b));calc()})}
+seg('region','region');seg('mode','mode');
+
+const inp={};
+document.querySelectorAll('.step').forEach(st=>{const k=st.dataset.k,s=+(st.dataset.s||1),[m,i,p]=st.children;inp[k]=i;
+  const set=v=>{S[k]=Math.max(0,v|0);
+    if(k==='sh')S.shAuto=false; if(k==='rd')S.rdAuto=false;
+    if(k==='hh'){if(S.shAuto)S.sh=S.hh; if(S.rdAuto)S.rd=S.hh>P.rec2?2:1}
+    calc()};
+  m.onclick=()=>set(S[k]-s);p.onclick=()=>set(S[k]+s);i.onchange=i.oninput=()=>set(+i.value.replace(/\D/g,''))});
+document.getElementById('xRes').onchange=e=>{S.res=e.target.checked;calc()};
+document.getElementById('xVid').onchange=e=>{S.vid=e.target.checked;calc()};
+document.getElementById('client').oninput=calc;
+
+/* 단가 설정 */
+function buildSet(){const g=document.getElementById('setGrid');g.innerHTML='';
+  const groups=[['판독기',['reader','seoulAdj','localAdj','rec2']],['용지·제작',['paperMetro','paperLocal','prog','design']],['인원·추가',['staff','resident','video']]];
+  groups.forEach(([h,ks])=>{g.insertAdjacentHTML('beforeend',`<div class="h">${h}</div>`);ks.forEach(k=>{
+    g.insertAdjacentHTML('beforeend',`<span>${LBL[k][0]}</span><input data-p="${k}" inputmode="numeric" value="${won(P[k])}">`)})});
+  g.querySelectorAll('input').forEach(i=>i.onchange=()=>{const neg=i.value.trim().startsWith('-');let v=+i.value.replace(/[^\d]/g,'')||0;P[i.dataset.p]=neg?-v:v;i.value=won(P[i.dataset.p]);
+    try{localStorage.setItem('omrPrice',JSON.stringify(P))}catch(e){};calc()})}
+document.getElementById('reset').onclick=()=>{P={...DEF};try{localStorage.removeItem('omrPrice')}catch(e){};buildSet();calc();toast('처음 단가로 되돌렸습니다')};
+buildSet();
+
+let LAST;
 function calc(){
-  const self=S.mode==='self';
+  const R=S.region,self=S.mode==='self';
+  const unit=P.reader+(R==='seoul'?P.seoulAdj:R==='local'?P.localAdj:0);
+  const paper=R==='local'?P.paperLocal:P.paperMetro;
+  ['hh','rd','sh','pg','ds','pp','rs','vd'].forEach(k=>{if(document.activeElement!==inp[k])inp[k].value=k==='hh'||k==='sh'?won(S[k]):S[k]});
+  document.getElementById('selfBox').classList.toggle('off',!self);
+  document.getElementById('outBox').classList.toggle('off',self);
+  document.getElementById('resBox').classList.toggle('off',!S.res);
+  document.getElementById('vidBox').classList.toggle('off',!S.vid);
+  const rn={seoul:'서울',metro:'수도권',local:'지방'}[R];
+  document.getElementById('h1').textContent=`${rn} 대당 ${man(unit)}원 · 프로그램 포함 · 조합원 ${won(P.rec2)}명 넘으면 2대 권장`;
+  document.getElementById('h2').textContent=`${rn} 장당 ${won(paper)}원 · 디자인 포함 · 기본은 조합원 수와 같게`;
+  document.getElementById('h3').textContent=`1인당 ${man(P.staff)}원 · 보통 3~4명`;
+  document.getElementById('hRes').textContent=`일수 (1일 ${man(P.resident)}원)`;
+  document.getElementById('hVid').textContent=`시간 (1시간 ${man(P.video)}원)`;
   const rec=document.getElementById('rec');
-  if(S.hh>500){rec.style.display='';rec.innerHTML=S.rd>=2?`${S.hh.toLocaleString()}세대 → <b>판독기 2대 권장</b> (적용됨)`:`${S.hh.toLocaleString()}세대 → <b>판독기 2대 권장</b> (지금 ${S.rd}대)`}else rec.style.display='none';
-  document.getElementById('selfBox').style.display=self?'':'none';
-  document.getElementById('outNote').style.display=self?'none':'';
-  document.getElementById('pdBox').classList.toggle('off',self);
-  const items=[];
-  const c1=S.rd*S.rdp; items.push(['OMR 판독기 대여',`${S.rd}대 × ${man(S.rdp)}`+(S.hh?`<br><small>${S.hh.toLocaleString()}세대 기준</small>`:''),c1]);
-  let c2=0,c3=0;
-  if(self){c2=S.sh*500;items.push(['OMR 용지 인쇄',`${S.sh.toLocaleString()}장 × 500원<br><small>프로그램·디자인 제작 포함</small>`,c2]);}
-  else{const p=S.pg*200000,d=S.ds*50000;c3=p+d;
-    items.push(['프로그램 제작',`${S.pg}개 × 20만원`,p]);
-    items.push(['OMR 디자인',`${S.ds}장 × 5만원`,d]);}
-  const c4=S.pp*S.ppp; items.push(['인건비',`${S.pp}명 × ${man(S.ppp)}`,c4]);
-  const sub=c1+c2+c3+c4;
-  const R=S.rnd?Math.ceil(sub/S.rnd)*S.rnd:sub;
-  const etc=R-sub; items.push(['기타경비','단수정리',etc]);
-  const vatAmt=S.vat==='in'?Math.round(R*0.1):0;
-  const total=R+vatAmt;
-  document.getElementById('a1').textContent=man(c1);
-  document.getElementById('a3').textContent=self?'용지값에 포함':man(c3);
-  document.getElementById('a4').textContent=man(c4);
-  document.getElementById('a5').textContent=won(etc);
-  document.getElementById('tb').innerHTML=items.map(([a,b,c])=>`<tr><td>${a}</td><td>${b}</td><td class="r">${won(c)}</td></tr>`).join('');
-  document.getElementById('vatLine').innerHTML=S.vat==='in'?`<span>공급가 ${won(R)}</span><span>부가세 ${won(vatAmt)}</span>`:'';
-  document.getElementById('tot').textContent=won(total)+(S.vat==='ex'?' (VAT 별도)':' (VAT 포함)');
-  document.getElementById('barTot').textContent=won(total);
-  document.getElementById('barLbl').textContent=S.vat==='ex'?'합계 (VAT 별도)':'합계 (VAT 포함)';
-  const cl=document.getElementById('client').value.trim(),gd=document.getElementById('gdate').value;
-  const t=new Date(),today=`${t.getFullYear()}.${String(t.getMonth()+1).padStart(2,'0')}.${String(t.getDate()).padStart(2,'0')}`;
-  document.getElementById('mDate').innerHTML=`견적일 ${today}`+(gd?`<br>총회일 ${gd.replace(/-/g,'.')}`:'');
-  document.getElementById('mTo').textContent=(cl||'○○조합')+' 귀하';
-  const rm=['· 견적 유효기간: 견적일로부터 30일'];
-  if(!self)rm.unshift('· OMR 용지는 총회 책자 인쇄소에서 인쇄 (인쇄한 용지 각 20매 요청), 금액 협의 가능');
-  document.getElementById('remark').innerHTML=rm.join('<br>');
-  LAST={items,R,vatAmt,total,cl,gd,today,self};
+  if(S.hh>P.rec2){rec.style.display='';rec.className='note'+(S.rd<2?' warn':'');rec.innerHTML=`조합원 ${won(S.hh)}명 → <b>판독기 2대 권장</b>`+(S.rd<2?` (지금 ${S.rd}대)`:' (적용됨)')}else rec.style.display='none';
+
+  const it=[];
+  it.push({n:'OMR기기 대여료',q:S.rd,u:'대',p:unit,m:self?'프로그램포함':''});
+  if(self) it.push({n:'서면결의 및 투표용지',q:S.sh,u:'장',p:paper,m:'디자인포함'});
+  else{it.push({n:'프로그램 제작',q:S.pg,u:'개',p:P.prog,m:''});it.push({n:'OMR 디자인',q:S.ds,u:'장',p:P.design,m:'인쇄소 인쇄'});}
+  it.push({n:'개표인원',q:S.pp,u:'인',p:P.staff,m:''});
+  if(S.res) it.push({n:'서면관리 상주',q:S.rs,u:'일',p:P.resident,m:''});
+  if(S.vid) it.push({n:'총회 비디오 촬영',q:S.vd,u:'시간',p:P.video,m:''});
+  it.forEach(x=>x.a=x.q*x.p);
+  const sub=it.reduce((s,x)=>s+x.a,0);
+  let tot=sub;if(S.rnd)tot=S.dir==='down'?Math.floor(sub/S.rnd)*S.rnd:Math.ceil(sub/S.rnd)*S.rnd;
+  const adj=tot-sub;
+
+  const g=(id,t)=>document.getElementById(id).textContent=t;
+  g('a1',man(S.rd*unit)+'원');g('a2',self?man(S.sh*paper)+'원':man(S.pg*P.prog+S.ds*P.design)+'원');
+  g('a3',man(S.pp*P.staff)+'원');g('a4',(S.res||S.vid)?man((S.res?S.rs*P.resident:0)+(S.vid?S.vd*P.video:0))+'원':'없음');
+  g('a5',(adj>0?'+':'')+won(adj)+'원');
+
+  /* 견적서 */
+  const cl=document.getElementById('client').value.trim()||'○○조합';
+  const t=new Date(),dt=`${t.getFullYear()}년 ${String(t.getMonth()+1).padStart(2,'0')}월 ${String(t.getDate()).padStart(2,'0')}일`;
+  g('sTo',cl);g('sDate','작성일: '+dt);g('sKor',`일금 ${kor(tot)}원정`);g('sNum',won(tot));g('barTot',won(tot)+'원');
+  let rows=it.map((x,i)=>`<tr><td class="c">${i+1}</td><td>${x.n}</td><td></td><td class="r">${won(x.q)}</td><td class="c">${x.u}</td><td class="r">${won(x.p)}</td><td class="r">${won(x.a)}</td><td class="c">${x.m}</td></tr>`);
+  rows.push(`<tr><td></td><td>이하여백</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>`);
+  while(rows.length<12)rows.push('<tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>');
+  if(adj) rows.push(`<tr><td></td><td>${adj<0?'단수정리':'기타경비'}</td><td></td><td></td><td></td><td></td><td class="r">${adj<0?'-':''}${won(Math.abs(adj))}</td><td class="c">${adj<0?'':'단수정리'}</td></tr>`);
+  rows.push(`<tr class="tot"><td colspan="6" class="c" style="letter-spacing:8px">합 계</td><td class="r">${won(tot)}</td><td></td></tr>`);
+  document.getElementById('sBody').innerHTML=rows.join('');
+  g('sNote',self?'':'용지는 총회 책자 인쇄소 인쇄 (인쇄 용지 각 20매 요청)');
+  LAST={it,adj,tot,cl,dt,self,rn};
+  fit();
 }
-calc();
+function fit(){const sw=document.getElementById('sw'),sh=document.getElementById('sheet');const s=Math.min(1,sw.clientWidth/760);sh.style.transform=`scale(${s})`;sw.style.height=sh.offsetHeight*s+'px'}
+window.addEventListener('resize',fit);
+// 시작값: 하안9단지 기준 예시
+S.sh=S.hh;S.rd=S.hh>P.rec2?2:1;calc();
+
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1600)}
 document.getElementById('bCopy').onclick=()=>{const L=LAST;
-  let s=`[(주)바른정기획 OMR 총회 견적]\n${L.cl||'○○조합'} 귀하 / 견적일 ${L.today}${L.gd?' / 총회일 '+L.gd.replace(/-/g,'.'):''}\n\n`;
-  L.items.forEach(([a,b,c])=>s+=`· ${a}: ${b.replace(/<br>.*$/,'').replace(/<[^>]+>/g,'')} = ${won(c)}\n`);
-  if(L.vatAmt)s+=`\n공급가 ${won(L.R)} / 부가세 ${won(L.vatAmt)}`;
-  s+=`\n합계 ${won(L.total)} (VAT ${S.vat==='ex'?'별도':'포함'})\n`;
-  if(!L.self)s+='\n※ 용지는 총회 책자 인쇄소 인쇄(인쇄 용지 각 20매 요청), 금액 협의 가능';
-  s+='\n\n담당 박정언 이사 010-9599-2143';
-  navigator.clipboard.writeText(s).then(()=>toast('복사했습니다'),()=>{prompt('아래 글을 복사하세요',s)})};
+  let s=`[(주)바른정기획 견적]\n${L.cl} 귀하 / ${L.dt} / ${L.rn}\n\n`;
+  L.it.forEach((x,i)=>s+=`${i+1}. ${x.n} ${won(x.q)}${x.u} × ${won(x.p)} = ${won(x.a)}원${x.m?' ('+x.m+')':''}\n`);
+  if(L.adj)s+=`${L.adj<0?'단수정리':'기타경비'} ${L.adj<0?'-':'+'}${won(Math.abs(L.adj))}원\n`;
+  s+=`\n합계 ${won(L.tot)}원 (부가세 별도)\n일금 ${kor(L.tot)}원정\n`;
+  if(!L.self)s+='\n※ 용지는 총회 책자 인쇄소 인쇄 (인쇄 용지 각 20매 요청), 금액 협의 가능\n';
+  s+='\n유효기간 1개월 / 지급조건 협의 가능\n입금계좌: 농협 351-1277-3070-33\n(주)바른정기획 Tel 010-5657-7905';
+  navigator.clipboard.writeText(s).then(()=>toast('복사했습니다'),()=>prompt('아래 글을 복사하세요',s))};
 document.getElementById('bPrint').onclick=()=>window.print();
-document.getElementById('bImg').onclick=()=>{toast('이미지 만드는 중…');
-  html2canvas(document.getElementById('sheet'),{scale:2,backgroundColor:'#fff'}).then(c=>{
-    const a=document.createElement('a');a.download=`바른정기획_OMR견적_${(LAST.cl||'견적').replace(/\s/g,'')}.png`;a.href=c.toDataURL('image/png');a.click();toast('저장했습니다')})};
+document.getElementById('bImg').onclick=()=>{toast('이미지 만드는 중…');const sh=document.getElementById('sheet'),old=sh.style.transform;sh.style.transform='none';
+  html2canvas(sh,{scale:2,backgroundColor:'#fff'}).then(c=>{sh.style.transform=old;
+    const a=document.createElement('a');a.download=`바른정기획_견적_${LAST.cl.replace(/\s/g,'')}.png`;a.href=c.toDataURL('image/png');a.click();toast('저장했습니다')}).catch(()=>{sh.style.transform=old;toast('저장 실패 — PDF·인쇄를 써 주세요')})};
 </script>
 </body>
 </html>
