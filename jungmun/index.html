@@ -107,6 +107,12 @@ img{display:block}
 .st{position:absolute;top:8px;left:8px;font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;background:rgba(255,255,255,.94)}
 .st.a{color:#15803d}.st.b{color:#1d4ed8}.st.c{color:#b45309}.st.d{color:#b91c1c}
 .card .why{font-size:11.5px;margin-top:5px;line-height:1.4;color:#374151;background:#f6f4ef;border-radius:6px;padding:4px 6px}
+.upbtn{display:flex;align-items:center;justify-content:center;gap:8px;height:54px;border-radius:14px;border:2px dashed var(--gold);background:#fffaf1;color:#7a5d2e;font-weight:800;font-size:15px;cursor:pointer}
+.upbtn:before{content:'';width:20px;height:16px;border:2px solid currentColor;border-radius:4px;box-shadow:inset 0 0 0 3px #fffaf1,inset 0 0 0 8px currentColor;opacity:.85}
+#phPrev{width:100%;max-height:220px;object-fit:cover;border-radius:12px;margin-top:10px}
+.try{margin-bottom:16px}
+.cvwrap{background:#111;border-radius:14px;overflow:hidden;margin-top:10px;touch-action:none}
+#cv{width:100%;display:block;touch-action:none}
 .toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:.2s;pointer-events:none;z-index:9}
 .toast.show{opacity:.92}
 .src{font-size:11px;color:#a1a1aa;text-align:center;margin-top:24px;line-height:1.6}
@@ -127,7 +133,12 @@ img{display:block}
 </nav>
 <div class="wrap">
   <section class="pane on" id="sH">
-    <div class="q">우리 집 평형은?</div>
+    <div class="up" id="upBox">
+      <label class="upbtn"><input type="file" accept="image/*" id="photo" hidden><span id="upTxt">우리 집 현관 사진 올리기</span></label>
+      <p class="hint" style="margin-top:6px;text-align:center">사진을 올리면 마지막에 고른 중문을 사진 위에 대볼 수 있어요.<br>사진은 이 기기 안에서만 쓰이고 어디에도 올라가지 않아요.</p>
+      <img id="phPrev" alt="" style="display:none">
+    </div>
+    <div class="q" style="margin-top:18px">우리 집 평형은?</div>
     <p class="hint">평형을 고르면 보통 현관 폭이 자동으로 들어가요. 실측값을 알면 고쳐 주세요.</p>
     <div class="opts" id="py"></div>
     <div class="wbox">
@@ -163,6 +174,13 @@ img{display:block}
     <div id="glass"></div>
   </section>
   <section class="pane" id="s3">
+    <div class="try" id="tryBox">
+      <div class="q">우리 집에 대보기</div>
+      <p class="hint" id="tryHint">네모의 <b>모서리 동그라미</b>를 끌어서 중문 자리에 맞춰 주세요. 가운데를 끌면 통째로 움직여요.</p>
+      <div class="cvwrap"><canvas id="cv"></canvas></div>
+      <div class="acts" style="margin-top:8px"><label class="btn s" style="display:flex;align-items:center;justify-content:center"><input type="file" accept="image/*" id="photo2" hidden>사진 바꾸기</label><button class="btn s" id="opa">유리 진하게</button></div>
+    </div>
+    <div class="try" id="tryEmpty"><label class="upbtn"><input type="file" accept="image/*" id="photo3" hidden>현관 사진 올리고 대보기</label></div>
     <div id="board">
       <div class="b-top"><div><div class="br">DECO IN HOME</div><b>나의 중문 선택</b></div><small id="bDate"></small></div>
       <div class="b-main"><img id="bImg" alt=""><div class="b-info">
@@ -272,7 +290,7 @@ function renderGlass(){const p=S.p;$('hero2').innerHTML=hero();
 function homeTxt(){return [S.py&&PY.find(p=>p[0]===S.py)[1],S.shape&&SHAPES.find(x=>x[0]===S.shape)[1],S.front&&('앞 공간 '+FRONT.find(x=>x[0]===S.front)[1])].filter(Boolean).join(' · ')}
 function renderBoard(){const p=S.p,c=S.c?D.C[S.c]:null,g=S.g,j=judge(p);
   const t=new Date();$('bDate').textContent=`${t.getFullYear()}.${String(t.getMonth()+1).padStart(2,'0')}.${String(t.getDate()).padStart(2,'0')}`;
-  $('bImg').src=`img/p${p.id}.jpg`;
+  if(!T.img)$('bImg').src=`img/p${p.id}.jpg`;
   $('bName').innerHTML=`${p.n}<small>${p.cat} · ${p.t.join(' · ')}</small>`;
   $('bCol').innerHTML=c?`${c[0]}<small>${c[1]}</small>`:'<small>아직 안 고름</small>';
   $('bGl').innerHTML=g?`${g.n}<small>${g.cat}</small>`:'<small>아직 안 고름</small>';
@@ -292,7 +310,7 @@ function upd(){
   $('next').disabled=(S.step===1&&!S.p)||(S.step===2&&!S.c)||(S.step===3&&!S.g);}
 function go(i){if(i>1&&!S.p){toast('먼저 중문을 골라 주세요');i=1}
   S.step=i;PANES.forEach((id,k)=>$(id).classList.toggle('on',k===i));
-  if(i===1)renderGrid();if(i===2)renderCols();if(i===3)renderGlass();if(i===4)renderBoard();upd();window.scrollTo({top:0,behavior:'smooth'})}
+  if(i===1)renderGrid();if(i===2)renderCols();if(i===3)renderGlass();if(i===4){renderBoard();renderTry()}upd();window.scrollTo({top:0,behavior:'smooth'})}
 document.querySelectorAll('#steps button').forEach(b=>b.onclick=()=>go(+b.dataset.s));
 $('prev').onclick=()=>go(S.step-1);
 $('next').onclick=()=>{if(S.step===4){S.p=S.c=S.g=null;go(0)}else go(S.step+1)};
@@ -301,6 +319,57 @@ $('bCopy').onclick=()=>{const p=S.p,c=S.c?D.C[S.c]:null,g=S.g,w=$('w').value,h=$
   const s=`[데코인홈 중문 선택]\n· 우리 집: ${homeTxt()||'-'}\n· 현장: ${w||'-'} × ${h||'-'} mm\n· 중문: ${p.n} (${p.cat})${j[0]?' — '+LV[j[0]]:''}\n· 프레임: ${c?c[0]+' / '+c[1]:'미정'}\n· 유리: ${g?g.n+' ('+g.cat+')':'미정'}\n· 규격: ${rtxt(p)}`+(m?`\n· 메모: ${m}`:'')+`\n\n※ 최종 사이즈·가격은 실측 후 안내`;
   navigator.clipboard.writeText(s).then(()=>toast('복사했습니다'),()=>prompt('아래 글을 복사하세요',s))};
 $('bSave').onclick=()=>{toast('이미지 만드는 중…');html2canvas($('board'),{scale:2,backgroundColor:'#fff',useCORS:true}).then(cv=>{const a=document.createElement('a');a.download=`데코인홈_중문선택_${S.p.n.replace(/\s/g,'')}.png`;a.href=cv.toDataURL('image/png');a.click();toast('저장했습니다')}).catch(()=>toast('저장 실패 — 화면을 캡처해 주세요'))};
+
+/* ---- 우리 집 사진 대보기 ---- */
+const T={img:null,r:{x:.3,y:.18,w:.4,h:.68},alpha:.55,pat:{},col:{}};
+function avgColor(src){return new Promise(res=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=8;const x=c.getContext('2d');x.drawImage(im,0,0,8,8);const d=x.getImageData(0,0,8,8).data;let r=0,g=0,b=0;for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2]}const n=d.length/4;res(`rgb(${r/n|0},${g/n|0},${b/n|0})`)};im.src=src})}
+function loadImg(src){return new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.src=src})}
+function readPhoto(f){if(!f)return;const rd=new FileReader();rd.onload=e=>{const im=new Image();im.onload=()=>{T.img=im;$('phPrev').src=e.target.result;$('phPrev').style.display='';$('upTxt').textContent='사진 바꾸기';if(S.step===4)renderTry();toast('사진을 넣었어요')};im.src=e.target.result};rd.readAsDataURL(f)}
+['photo','photo2','photo3'].forEach(id=>$(id).onchange=e=>readPhoto(e.target.files[0]));
+$('opa').onclick=()=>{T.alpha=T.alpha>.7?.35:T.alpha+.2;$('opa').textContent=T.alpha>.7?'유리 연하게':'유리 진하게';drawTry()};
+function panels(p){if(p.s==='link')return /4연동/.test(p.n)?4:(/6도어|양개/.test(p.n)?4:3);
+  if(p.s==='swing')return W()>1050||/양개/.test(p.n)?2:1; if(p.s==='fold'||p.s==='corner')return 2;
+  if(p.id==='103'&&W()>=1300)return 2; return 1}
+async function renderTry(){const has=!!T.img;$('tryBox').style.display=has?'':'none';$('tryEmpty').style.display=has?'none':'';if(!has)return;
+  const p=S.p;const ck=S.c||'black';T.col.f=await avgColor(`col/${ck}.jpg`);
+  T.gimg=S.g?await loadImg(`gl/${S.g.f}`):null;drawTry();setTimeout(snap,50)}
+function drawTry(){const cv=$('cv'),im=T.img;if(!im||!S.p)return;
+  const maxW=1200,sc=Math.min(1,maxW/im.width);cv.width=im.width*sc;cv.height=im.height*sc;
+  const x=cv.getContext('2d');x.drawImage(im,0,0,cv.width,cv.height);
+  const R={x:T.r.x*cv.width,y:T.r.y*cv.height,w:T.r.w*cv.width,h:T.r.h*cv.height};
+  const p=S.p,n=panels(p),fw=Math.max(3,R.w*.018),arch=/아치/.test(p.n);
+  const pw=R.w/n;
+  for(let i=0;i<n;i++){const px=R.x+i*pw;
+    x.save();x.beginPath();
+    if(arch&&(n<=2)){const rr=Math.min(pw/2,R.h/3);x.moveTo(px,R.y+R.h);x.lineTo(px,R.y+rr);x.arc(px+pw/2,R.y+rr,pw/2,Math.PI,0);x.lineTo(px+pw,R.y+R.h);x.closePath()}
+    else x.rect(px,R.y,pw,R.h);
+    x.clip();
+    if(T.gimg){x.globalAlpha=T.alpha;const ptn=x.createPattern(T.gimg,'repeat');const s2=Math.max(1,pw/320);x.setTransform(s2,0,0,s2,0,0);x.fillStyle=ptn;x.fillRect(px/s2,R.y/s2,pw/s2,R.h/s2);x.setTransform(1,0,0,1,0,0)}
+    else{x.globalAlpha=.12;x.fillStyle='#dfe7ee';x.fillRect(px,R.y,pw,R.h)}
+    x.globalAlpha=1;
+    if(p.cat==='간살'){x.strokeStyle=T.col.f;x.lineWidth=Math.max(2,fw*.5);const k=Math.max(6,Math.round(pw/(fw*3.2)));for(let j=1;j<k;j++){const lx=px+pw*j/k;x.beginPath();x.moveTo(lx,R.y);x.lineTo(lx,R.y+R.h);x.stroke()}}
+    x.restore();
+    x.strokeStyle=T.col.f;x.lineWidth=fw;x.beginPath();
+    if(arch&&n<=2){const rr=Math.min(pw/2,R.h/3);x.moveTo(px+fw/2,R.y+R.h);x.lineTo(px+fw/2,R.y+rr);x.arc(px+pw/2,R.y+rr,pw/2-fw/2,Math.PI,0);x.lineTo(px+pw-fw/2,R.y+R.h)}
+    else x.rect(px+fw/2,R.y+fw/2,pw-fw,R.h-fw);
+    x.stroke();
+    if(p.g!=='basic'&&p.cat!=='간살'&&p.s!=='part'){x.lineWidth=fw*.6;x.beginPath();x.moveTo(px,R.y+R.h*.72);x.lineTo(px+pw,R.y+R.h*.72);x.stroke()}
+    if(p.s!=='part'){x.fillStyle=T.col.f;const hx=(i===n-1&&n>1)?px+fw*2.2:px+pw-fw*3;x.fillRect(hx,R.y+R.h*.42,fw*.9,R.h*.16)}
+  }
+  x.strokeStyle='rgba(255,255,255,.9)';x.setLineDash([8,6]);x.lineWidth=2;x.strokeRect(R.x,R.y,R.w,R.h);x.setLineDash([]);
+  if(!T.hideHandles){[[R.x,R.y],[R.x+R.w,R.y],[R.x,R.y+R.h],[R.x+R.w,R.y+R.h]].forEach(([a,b])=>{x.beginPath();x.arc(a,b,Math.max(10,cv.width*.018),0,7);x.fillStyle='#b8955a';x.fill();x.lineWidth=3;x.strokeStyle='#fff';x.stroke()})}}
+(function(){const cv=$('cv');let mode=null,st=null;
+  const pos=e=>{const b=cv.getBoundingClientRect();return{x:(e.clientX-b.left)/b.width,y:(e.clientY-b.top)/b.height}};
+  cv.addEventListener('pointerdown',e=>{const q=pos(e),r=T.r,tol=.06;
+    const c=[['tl',r.x,r.y],['tr',r.x+r.w,r.y],['bl',r.x,r.y+r.h],['br',r.x+r.w,r.y+r.h]].find(([k,a,b])=>Math.abs(q.x-a)<tol&&Math.abs(q.y-b)<tol*cv.width/cv.height);
+    mode=c?c[0]:(q.x>r.x&&q.x<r.x+r.w&&q.y>r.y&&q.y<r.y+r.h?'mv':null);st={q,r:{...r}};if(mode){cv.setPointerCapture(e.pointerId);e.preventDefault()}});
+  cv.addEventListener('pointermove',e=>{if(!mode)return;const q=pos(e),dx=q.x-st.q.x,dy=q.y-st.q.y,o=st.r,r=T.r;
+    if(mode==='mv'){r.x=o.x+dx;r.y=o.y+dy}
+    if(mode[1]==='l'){r.x=Math.min(o.x+dx,o.x+o.w-.05);r.w=o.w-(r.x-o.x)} if(mode[1]==='r'){r.w=Math.max(.05,o.w+dx)}
+    if(mode[0]==='t'){r.y=Math.min(o.y+dy,o.y+o.h-.05);r.h=o.h-(r.y-o.y)} if(mode[0]==='b'){r.h=Math.max(.05,o.h+dy)}
+    drawTry()});
+  const end=()=>{if(mode){mode=null;snap()}};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end)})();
+function snap(){if(!T.img)return;T.hideHandles=true;drawTry();$('bImg').src=$('cv').toDataURL('image/jpeg',.88);$('bImg').style.objectFit='contain';$('bImg').style.background='#111';T.hideHandles=false;drawTry()}
 renderCats();renderHome();renderGrid();upd();
 </script>
 </body>
