@@ -69,7 +69,8 @@ function renderProd(){
   const pn=$('pn1');const brands=['전체',...new Set(C.products.map(p=>p.b))];
   const types=['전체',...new Set(C.products.filter(p=>S.b==='전체'||p.b===S.b).map(p=>p.t))];if(!types.includes(S.t))S.t='전체';
   const rank={a:0,b:1,null:2,c:3,d:4};
-  let L=C.products.filter(p=>(S.b==='전체'||p.b===S.b)&&(S.t==='전체'||p.t===S.t)).map((p,i)=>({p,i,j:judge(p)})).sort((x,y)=>(rank[x.j[0]]-rank[y.j[0]])||x.i-y.i);
+  const RT=homeTags().rec;const sc=p=>(p.tags||[]).filter(t=>RT.includes(t)).length;
+  let L=C.products.filter(p=>(S.b==='전체'||p.b===S.b)&&(S.t==='전체'||p.t===S.t)).map((p,i)=>({p,i,j:judge(p),m:sc(p)})).sort((x,y)=>(rank[x.j[0]]-rank[y.j[0]])||(y.m-x.m)||x.i-y.i);
   const tot=L.length;L=L.slice(0,S.show);
   pn.innerHTML=`<div class="q">${C.prodQ||'어떤 제품이 좋으세요?'}</div><p class="hint">${C.prodHint||'사진을 눌러 고르세요.'} (${tot}개)</p>
   ${brands.length>2?`<div class="brands">${brands.map(b=>`<button class="cat${S.b===b?' on':''}" data-b="${b}">${b}</button>`).join('')}</div>`:''}
