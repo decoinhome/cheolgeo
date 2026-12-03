@@ -209,7 +209,7 @@ img{display:block}
     <div class="acts"><button class="btn s" id="bCopy">내용 복사</button><button class="btn s" id="bSave">이미지 저장</button></div>
     <div class="note">최종 사이즈와 가격은 실측 후 안내됩니다. 상담 010-9582-2143</div>
   </section>
-  <p class="src">제품 사진·색상·유리 정보 출처: 영림 2026-27 종합 카탈로그, 한샘 도어·중문 카탈로그<br>데코인홈 · 상담 1566-2143</p>
+  <p class="src">제품 사진·색상·유리 정보 출처: 영림 2026-27 종합 카탈로그, 한샘 도어·중문 카탈로그<br>데코인홈 · 상담 010-9582-2143</p>
 </div>
 <div class="bar"><div class="bar-in">
   <div class="mini" id="mini"><b>중문을 골라 주세요</b>1단계 / 4</div>
@@ -345,7 +345,7 @@ function renderBoard(){const p=S.p,c=S.c?D.C[S.c]:null,g=S.g,j=judge(p);
   $('bHome').innerHTML=(homeTxt()||'<small>입력 안 함</small>')+(j[0]?`<small>${LV[j[0]]} · ${j[1]}</small>`:'');
   const w=$('w').value,h=$('h').value;
   $('bSize').innerHTML=(w||h)?`${w?fmt(+w):'-'} × ${h?fmt(+h):'-'} mm<small>규격 ${rtxt(p)} · 실측 후 확정</small>`:`<small>규격 ${rtxt(p)} · 실측 후 확정</small>`;
-  $('bFoot').innerHTML='영림 정품 중문 · 화면 색상은 실제와 다를 수 있어 실물 샘플로 확인합니다.<br>데코인홈 상담 1566-2143';
+  $('bFoot').innerHTML='영림 정품 중문 · 화면 색상은 실제와 다를 수 있어 실물 샘플로 확인합니다.<br>데코인홈 상담 010-9582-2143';
   $('planBox').innerHTML=PLAN.nextBtn('jungmun');
   PLAN.bindNext('jungmun',()=>{const c=S.c?D.C[S.c]:null;return {n:p.n,sub:`${p.b||'영림'} · ${p.cat}`,img:T.img?$('bImg').src:`img/p${p.id}.jpg`,home:homeTxt(),text:selText(),
     rows:[{l:'프레임 색상',v:c?c[0]+' · '+c[1]:'상담 때 결정',img:S.c?`col/${S.c}.jpg`:''},{l:'유리',v:S.g?S.g.n:'상담 때 결정',img:S.g?`gl/${S.g.f}`:''}]}});}
