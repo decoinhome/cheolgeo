@@ -37,6 +37,14 @@ const swOf=it=>{const r=(it.rows||[]).find(x=>x.img);return r?r.img:it.img};
 function avgColor(src){return new Promise(res=>{const i=new Image();i.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=24;const x=c.getContext('2d');x.drawImage(i,0,0,24,24);const d=x.getImageData(0,0,24,24).data;let r=0,g=0,b=0,n=0;for(let k=0;k<d.length;k+=4){r+=d[k];g+=d[k+1];b+=d[k+2];n++}res([r/n,g/n,b/n])}catch(e){res(null)}};i.onerror=()=>res(null);i.src=src})}
 function moodOf(cols){const C=cols.filter(Boolean);if(!C.length)return 'warm';const m=C.reduce((a,c)=>[a[0]+c[0]/C.length,a[1]+c[1]/C.length,a[2]+c[2]/C.length],[0,0,0]);const l=(Math.max(...m)+Math.min(...m))/510,warm=m[0]-m[2];
   return l<.38?'dark':l>.8&&warm<28?'white':warm>16?'warm':'gray'}
+
+const SCN={};
+function curOpt(I){const c=I.curtain;if(!c)return null;const n=(c.n||'')+(c.sub||'');const kind=/블라인드|롤|우드|알루미늄|허니콤|콤비/.test(n)?'blind':/쉬폰|린넨|속지|시어/.test(n)?'sheer':'solid';const r=(c.rows||[]).find(x=>x.img);return {kind,src:r?r.img:null}}
+async function scene(key,I){if(SCN[key])return SCN[key];if(!window.ROOMVIZ||!ROOMVIZ.SC[key])return '';
+  const o={floor:I.floor?swOf(I.floor):null,wall:I.wall?swOf(I.wall):null};
+  if(/kit/.test(key)){const k=I.kitchen&&(I.kitchen.rows||[]).find(r=>r.img);o.cab=k?k.img:I.film?swOf(I.film):null}
+  else{const c=curOpt(I);if(c){const im=await ROOMVIZ.ld(c.src);o.curtain={kind:c.kind,col:im?ROOMVIZ.avg(im).map(v=>Math.min(250,v*1.05)):c.kind==='sheer'?[242,238,230]:[214,204,190]}}}
+  const cv=document.createElement('canvas');const ok=await ROOMVIZ.render(cv,key,o);if(!ok)return '';return SCN[key]=cv.toDataURL('image/jpeg',.86)}
 function renderCart(){
   document.title='데코인홈 우리 집 룩';$('tt').textContent='우리 집 룩';$('ts').textContent='고른 그대로, 우리 집이 이렇게 바뀌어요';$('hub').style.display='none';$('app').style.display='none';
   const P=PLAN.get();const L=P?P.list.filter(k=>P.items[k]):[];const R=P?P.list.filter(k=>!P.items[k]):[];const w=$('cart');w.style.display='';
@@ -46,24 +54,28 @@ function renderCart(){
   const MAT=['floor','wall','film','curtain','door','kitchen','bath','storage','window'].filter(k=>I[k]);
   const sp=SPACES.map(s=>({...s,ks:s.c.filter(k=>I[k])})).filter(s=>s.ks.length);
   const etc=L.filter(k=>!SPACES.some(s=>s.c.includes(k))&&k!=='cheolgeo');if(etc.length)sp.push({k:'etc',n:'그 외',ks:etc});
-  const scImg=s=>s.k==='living'?(I.light&&I.light.sub&&/데코브라이트/.test(I.light.sub)?I.light.img:I.curtain?I.curtain.img:'curtain/main.jpg'):I[s.ks[0]].img;
+  const LK=(window.ROOMVIZ&&ROOMVIZ.LIV[P.plan||'84A'])||'l-84A';const SK={living:LK,kitchen:['84A','84B','114','161'].includes(P.plan)?'r-kitB':'r-kitA',room:'r-bed2'};
+  const scImg=s=>SK[s.k]?'room/'+SK[s.k]+'.jpg':s.k==='living'?(I.light&&I.light.sub&&/데코브라이트/.test(I.light.sub)?I.light.img:I.curtain?I.curtain.img:'curtain/main.jpg'):I[s.ks[0]].img;
   const row=k=>{const it=I[k];return `<div class="lk-row"><img src="${swOf(it)}" alt=""><div><small>${PLAN.NAMES[k]}</small><b>${it.n}</b>${it.sub?`<span>${it.sub}</span>`:''}${(it.rows||[]).filter(r=>!r.img&&r.v).slice(0,2).map(r=>`<span>${r.l} · ${r.v}</span>`).join('')}</div><a href="${PLAN.href(k)}" data-html2canvas-ignore>바꾸기</a></div>`};
-  const scene=s=>`<div class="lk-scene"><img src="${scImg(s)}" alt="${s.n}"><span>${s.n} · ${s.ks.length}개</span></div>${s.ks.map(row).join('')}`;
+  const scene_=s=>`<div class="lk-scene"><img src="${scImg(s)}" alt="${s.n}" data-scn="${SK[s.k]||''}"><span>${s.n} · ${s.ks.length}개</span></div>${s.ks.map(row).join('')}`;
   let cur=0;
   w.innerHTML=`<div id="board" class="lk">
-   <div class="lk-hero"><img id="lkHero" src="${MOODS.warm.img}" alt="데코인홈 시공 사례"><div class="lk-ov"></div>
+   <div class="lk-hero"><img id="lkHero" src="room/${LK}.jpg" alt="우리 집 입혀보기"><button type="button" class="lk-ba" id="lkBA" data-html2canvas-ignore>입히기 전</button><div class="lk-ov"></div>
     <div class="lk-top"><span>DECO IN HOME</span><span>${plan?plan.g+' · ':''}${L.length}개 공사</span></div>
     <div class="lk-tt"><small>MY HOME LOOK · ${dt}</small><h2 id="lkT">우리 집 룩</h2><p id="lkS">${I.cheolgeo?'철거부터 마감까지 · ':''}고른 자재로 맞춘 분위기</p></div></div>
    ${MAT.length?`<div class="lk-sec"><div class="lk-h">고른 재질</div><div class="lk-sw">${MAT.map(k=>`<div><img src="${swOf(I[k])}" alt=""><span>${PLAN.NAMES[k].replace('·블라인드','').replace('바닥·벽','바닥')}</span></div>`).join('')}</div><div class="lk-pal" id="lkPal"></div></div>`:''}
-   <div class="lk-sec"><div class="lk-h">공간별로 보기</div><div class="lk-tabs" data-html2canvas-ignore>${sp.map((s,i)=>`<button type="button" data-sp="${i}" class="${i?'':'on'}">${s.n}</button>`).join('')}</div><div id="lkScene">${sp.length?scene(sp[0]):''}</div></div>
+   <div class="lk-sec"><div class="lk-h">공간별로 보기</div><div class="lk-tabs" data-html2canvas-ignore>${sp.map((s,i)=>`<button type="button" data-sp="${i}" class="${i?'':'on'}">${s.n}</button>`).join('')}</div><div id="lkScene">${sp.length?scene_(sp[0]):''}</div></div>
    ${I.cheolgeo?`<div class="lk-sec">${row('cheolgeo')}</div>`:''}
    <div class="lk-sec pv"><div class="lk-h">평면도로 보기 <small id="pvUsed"></small></div><div class="plpick sm" data-html2canvas-ignore>${(window.PLANS||[]).map(p=>`<button class="plb${P.plan===p.id?' on':''}" data-pl="${p.id}"><b>${p.g}</b></button>`).join('')}</div>${P.plan?'<canvas id="pvCv" style="width:100%;display:block;border-radius:12px;margin-top:8px"></canvas>':'<div class="note" style="margin:8px 0 0" data-html2canvas-ignore>우리 집과 비슷한 평면을 고르면 고른 바닥·타일·벽지와 천장 배치가 평면도에 들어가요.</div>'}</div>
    ${R.length?`<div class="lk-sec" data-html2canvas-ignore><div class="lk-h">아직 안 골랐어요</div>${R.map(k=>`<a class="lk-todo" href="${PLAN.href(k)}">${PLAN.NAMES[k]} 고르러 가기 →</a>`).join('')}</div>`:''}
    <div class="b-foot">각 브랜드 정품 · 사진은 데코인홈 시공 사례로, 실제와 다를 수 있어 실물 샘플로 확인합니다.<br>데코인홈 상담 010-9582-2143</div></div>
    <textarea class="txt" id="memo" rows="2" placeholder="메모 (원하는 공사 시기, 궁금한 점)"></textarea>${sendHTML()}
    <button class="skip" id="cartReset">처음부터 다시 하기</button>`;
-  w.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{cur=+b.dataset.sp;w.querySelectorAll('[data-sp]').forEach(x=>x.classList.toggle('on',x===b));$('lkScene').innerHTML=scene(sp[cur])});
-  Promise.all(['floor','wall','film'].filter(k=>I[k]).map(k=>avgColor(swOf(I[k])))).then(cols=>{const m=MOODS[moodOf(cols)];$('lkT').innerHTML=m.t;$('lkS').textContent=(I.cheolgeo?'철거부터 마감까지 · ':'')+m.s;$('lkHero').src=m.img;
+  const fillScn=()=>w.querySelectorAll('img[data-scn]').forEach(im=>{const k=im.dataset.scn;if(k)scene(k,I).then(u=>{if(u)im.src=u})});
+  w.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{cur=+b.dataset.sp;w.querySelectorAll('[data-sp]').forEach(x=>x.classList.toggle('on',x===b));$('lkScene').innerHTML=scene_(sp[cur]);fillScn()});
+  let after='';scene(LK,I).then(u=>{if(u){after=u;$('lkHero').src=u}});fillScn();
+  $('lkBA').onclick=()=>{const h=$('lkHero');if(!after)return;const b4=h.src===after;h.src=b4?'room/'+LK+'.jpg':after;$('lkBA').textContent=b4?'입힌 후 보기':'입히기 전'};
+  Promise.all(['floor','wall','film'].filter(k=>I[k]).map(k=>avgColor(swOf(I[k])))).then(cols=>{const m=MOODS[moodOf(cols)];$('lkT').innerHTML=m.t;$('lkS').textContent=(I.cheolgeo?'철거부터 마감까지 · ':'')+m.s;
     Promise.all(MAT.map(k=>avgColor(swOf(I[k])))).then(cs=>{const pal=$('lkPal');if(!pal)return;const ok=cs.filter(Boolean).sort((a,b)=>(b[0]+b[1]+b[2])-(a[0]+a[1]+a[2]));pal.innerHTML=ok.map(c=>`<i style="background:rgb(${c.map(Math.round).join(',')})"></i>`).join('')})});
   const text=()=>{let s=`[데코인홈 우리 집 룩 · ${L.length}개 공사]\n`;L.forEach(k=>{s+=`\n■ ${PLAN.NAMES[k]}\n`+P.items[k].text.split('\n').filter(x=>x.startsWith('·')).join('\n')+'\n'});const m=$('memo').value.trim();if(m)s+=`\n· 메모: ${m}\n`;return s+'\n※ 최종 사이즈·가격은 실측 후 안내'};
   w.querySelectorAll('.plb').forEach(b=>b.onclick=()=>{PLAN.setPlan(P.plan===b.dataset.pl?'':b.dataset.pl);renderCart()});

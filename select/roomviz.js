@@ -1,0 +1,83 @@
+/* 사진에 입혀보기 — 빈 집 사진(데코인홈 제공)에 고른 바닥·벽지·커튼·주방색을 원근 맞춰 입힘 */
+(function(){
+// 좌표: 사진 가로·세로를 0~1000으로 본 값
+const SC={
+ 'l-59A':{back:[331,400,656,657],fb:[28,973],ct:[150,150],win:[385,422,610,642]},
+ 'l-59B':{back:[319,300,700,666],fb:[41,1009],ct:[22,22],win:[362,338,635,647]},
+ 'l-72': {back:[328,385,660,625],fb:[-5,1038],ct:[131,131],win:[388,403,606,600]},
+ 'l-84A':{back:[338,394,650,629],fb:[-158,1138],ct:[178,178],win:[375,416,613,597]},
+ 'l-84B':{back:[300,385,700,647],fb:[-76,1212],ct:[160,160],win:[347,403,606,619]},
+ 'l-114':{back:[300,403,706,647],fb:[-144,1365],ct:[160,160],win:[310,416,690,619]},
+ 'l-161':{back:[290,400,700,625],fb:[-377,1480],ct:[234,234],win:[348,413,610,610]},
+ 'r-bed1':{back:[290,310,700,653],fb:[-74,1137],ct:[28,28],win:[344,341,540,647],door:1},
+ 'r-bed2':{back:[300,343,660,657],fb:[-5,971],ct:[10,10],win:[390,366,605,619]},
+ 'r-bed3':{back:[323,347,675,685],fb:[55,946],ct:[0,0],win:[381,366,619,666]},
+ 'r-kitA':{floor:[[100,835],[900,835],[1060,1000],[-60,1000]],walls:[[[0,0],[100,90],[100,835],[-60,1000],[0,1000]],[[900,90],[1000,0],[1000,1000],[1060,1000],[900,835]]],
+   cab:[[[119,221],[885,221],[885,447],[119,447]],[[98,615],[903,615],[903,826],[98,826]]],skip:[[[290,580],[400,580],[400,820],[290,820]]]},
+ 'r-kitB':{floor:[[240,769],[700,769],[1003,1000],[28,1000]],walls:[[[0,0],[265,281],[265,769],[240,769],[28,1000],[0,1000]]],
+   cab:[[[240,591],[698,591],[698,769],[240,769]],[[698,591],[1000,657],[1000,957],[831,938],[698,769]],[[700,291],[938,53],[1000,53],[1000,432],[750,460],[700,450]]],skip:[[[288,591],[378,591],[378,755],[288,755]]]},
+ 'r-dress':{},'r-util':{}
+};
+const LIV={'59A':'l-59A','59B':'l-59B','72':'l-72','72B':'l-72','84A':'l-84A','84B':'l-84B','114':'l-114','161':'l-161'};
+function geom(s){if(s.floor)return s;const [x1,y1,x2,y2]=s.back,[fl,fr]=s.fb,[cl,cr]=s.ct;
+  const L=[[0,cl],[x1,y1],[x1,y2],[fl,1000],[0,1000]],R=[[x2,y1],[1000,cr],[1000,1000],[fr,1000],[x2,y2]];
+  const B=[[x1,y1],[x2,y1],[x2,y2],[x1,y2]];return {...s,floor:[[x1,y2],[x2,y2],[fr,1000],[fl,1000]],walls:[L,R,B],backQ:B}}
+const ld=src=>new Promise(r=>{if(!src)return r(null);const i=new Image();i.crossOrigin='anonymous';i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
+// 텍스처 타일 캔버스 (n×m 반복)
+function tileCanvas(img,n,m,px,rot){const c=document.createElement('canvas');c.width=px*n;c.height=px*m;const x=c.getContext('2d');
+  const s=Math.min(img.width,img.height)*.66,sx=(img.width-s)/2,sy=(img.height-s)/2;
+  for(let i=0;i<n;i++)for(let j=0;j<m;j++){x.save();x.translate(i*px+px/2,j*px+px/2);if(rot)x.rotate(Math.PI/2);if((i+j)%2)x.scale(-1,1);x.drawImage(img,sx,sy,s,s,-px/2-1,-px/2-1,px+2,px+2);x.restore()}return c}
+// 사각형(q: 4점, 좌상·우상·우하·좌하)에 텍스처를 원근으로 매핑
+function H(src,dst){const A=[],b=[];for(let i=0;i<4;i++){const [x,y]=src[i],[u,v]=dst[i];A.push([x,y,1,0,0,0,-u*x,-u*y]);b.push(u);A.push([0,0,0,x,y,1,-v*x,-v*y]);b.push(v)}
+  for(let i=0;i<8;i++){let p=i;for(let k=i+1;k<8;k++)if(Math.abs(A[k][i])>Math.abs(A[p][i]))p=k;[A[i],A[p]]=[A[p],A[i]];[b[i],b[p]]=[b[p],b[i]];
+    for(let k=i+1;k<8;k++){const f=A[k][i]/A[i][i];for(let j=i;j<8;j++)A[k][j]-=f*A[i][j];b[k]-=f*b[i]}}
+  const h=Array(8);for(let i=7;i>=0;i--){let s=b[i];for(let j=i+1;j<8;j++)s-=A[i][j]*h[j];h[i]=s/A[i][i]}return [...h,1]}
+function warp(ctx,tex,q,N){const w=tex.width,h=tex.height;const M=H([[0,0],[1,0],[1,1],[0,1]],q);
+  const P=(u,v)=>{const d=M[6]*u+M[7]*v+1;return [(M[0]*u+M[1]*v+M[2])/d,(M[3]*u+M[4]*v+M[5])/d]};
+  for(let i=0;i<N;i++)for(let j=0;j<N;j++){const u0=i/N,u1=(i+1)/N,v0=j/N,v1=(j+1)/N;const p00=P(u0,v0),p10=P(u1,v0),p11=P(u1,v1),p01=P(u0,v1);
+    tri(ctx,tex,[u0*w,v0*h],[u1*w,v0*h],[u0*w,v1*h],p00,p10,p01);tri(ctx,tex,[u1*w,v0*h],[u1*w,v1*h],[u0*w,v1*h],p10,p11,p01)}}
+function tri(ctx,img,s0,s1,s2,d0,d1,d2){ctx.save();ctx.beginPath();const cx=(d0[0]+d1[0]+d2[0])/3,cy=(d0[1]+d1[1]+d2[1])/3;const g=p=>[p[0]+(p[0]-cx)*.02,p[1]+(p[1]-cy)*.02];
+  const a=g(d0),b=g(d1),c=g(d2);ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.lineTo(c[0],c[1]);ctx.closePath();ctx.clip();
+  const [x0,y0]=s0,[x1,y1]=s1,[x2,y2]=s2,[u0,v0]=d0,[u1,v1]=d1,[u2,v2]=d2;const den=(x1-x0)*(y2-y0)-(x2-x0)*(y1-y0);if(!den){ctx.restore();return}
+  const a11=((u1-u0)*(y2-y0)-(u2-u0)*(y1-y0))/den,a12=((u2-u0)*(x1-x0)-(u1-u0)*(x2-x0))/den,a21=((v1-v0)*(y2-y0)-(v2-v0)*(y1-y0))/den,a22=((v2-v0)*(x1-x0)-(v1-v0)*(x2-x0))/den;
+  ctx.transform(a11,a21,a12,a22,u0-a11*x0-a12*y0,v0-a21*x0-a22*y0);ctx.drawImage(img,0,0);ctx.restore()}
+function poly(ctx,pts,W,Hh){ctx.beginPath();pts.forEach(([x,y],i)=>i?ctx.lineTo(x*W/1000,y*Hh/1000):ctx.moveTo(x*W/1000,y*Hh/1000));ctx.closePath()}
+// 사진의 밝기(그림자·반사)를 살려서 텍스처를 합성
+function shade(base,layer,mask,mix,W,Hh){const B=base.getImageData(0,0,W,Hh),L=layer.getImageData(0,0,W,Hh).data,Mk=mask.getImageData(0,0,W,Hh).data,d=B.data;
+  let s=0,n=0;for(let i=0;i<d.length;i+=16){if(Mk[i+3]>128){s+=d[i]*.3+d[i+1]*.59+d[i+2]*.11;n++}}const mean=n?s/n:200;
+  for(let i=0;i<d.length;i+=4){const a=Mk[i+3]/255;if(!a)continue;const lum=(d[i]*.3+d[i+1]*.59+d[i+2]*.11)/mean;const k=a*mix;
+    for(let c=0;c<3;c++){const v=Math.min(255,L[i+c]*Math.pow(lum,1.1));d[i+c]=d[i+c]*(1-k)+v*k}}
+  base.putImageData(B,0,0)}
+function avg(img){const c=document.createElement('canvas');c.width=c.height=16;const x=c.getContext('2d');x.drawImage(img,0,0,16,16);const d=x.getImageData(0,0,16,16).data;let r=0,g=0,b=0;for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2]}const n=d.length/4;return [r/n,g/n,b/n]}
+function curtain(ctx,s,W,Hh,cur){if(!cur||!s.win)return;const [x1,y1,x2,y2]=s.back,[wx1,wy1,wx2,wy2]=s.win;const col=cur.col||[236,232,224];
+  const X=v=>v*W/1000,Y=v=>v*Hh/1000;
+  if(cur.kind==='blind'){const top=Y(wy1)-Y(8),bot=Y(wy1)+(Y(wy2)-Y(wy1))*.62;ctx.save();for(let y=top;y<bot;y+=Math.max(4,Hh*.012)){const g=ctx.createLinearGradient(0,y,0,y+Hh*.012);g.addColorStop(0,`rgba(${col.map(v=>v*1.04|0)},.97)`);g.addColorStop(1,`rgba(${col.map(v=>v*.82|0)},.97)`);ctx.fillStyle=g;ctx.fillRect(X(wx1)-W*.006,y,X(wx2)-X(wx1)+W*.012,Hh*.011)}ctx.restore();return}
+  const sheer=cur.kind==='sheer',pad=(wx2-wx1)*.16;const L=Math.max(x1+4,wx1-pad),R=Math.min(x2-4,wx2+pad);
+  const top=Y(y1)+2,bot=Y(y2);const panels=sheer?[[L,R]]:[[L,wx1+(wx2-wx1)*.08],[wx2-(wx2-wx1)*.08,R]];
+  panels.forEach(([a,b])=>{const xa=X(a),xb=X(b),pw=xb-xa,folds=Math.max(6,Math.round(pw/(W*.012)));
+    for(let f=0;f<folds;f++){const fx=xa+pw*f/folds,fw=pw/folds+1;const g=ctx.createLinearGradient(fx,0,fx+fw,0);const al=sheer?.55:.96;
+      g.addColorStop(0,`rgba(${col.map(v=>v*.78|0)},${al})`);g.addColorStop(.5,`rgba(${col.map(v=>Math.min(255,v*1.06)|0)},${al})`);g.addColorStop(1,`rgba(${col.map(v=>v*.86|0)},${al})`);
+      ctx.fillStyle=g;ctx.fillRect(fx,top,fw,bot-top)}
+    const sh=ctx.createLinearGradient(0,bot-Hh*.04,0,bot);sh.addColorStop(0,'rgba(0,0,0,0)');sh.addColorStop(1,'rgba(0,0,0,.08)');ctx.fillStyle=sh;ctx.fillRect(xa,bot-Hh*.04,pw,Hh*.04)});
+  const cb=ctx.createLinearGradient(0,top,0,top+Hh*.03);cb.addColorStop(0,'rgba(255,214,150,.55)');cb.addColorStop(1,'rgba(255,214,150,0)');ctx.fillStyle=cb;ctx.fillRect(X(L),top,X(R)-X(L),Hh*.03)}
+/* opt: {floor:src, wall:src, cab:src, curtain:{col:[r,g,b],kind:'sheer'|'solid'|'blind'}} */
+async function render(cv,key,opt){const s0=SC[key];if(!s0)return false;const s=geom(s0);const base=await ld('room/'+key+'.jpg');if(!base)return false;
+  const W=Math.min(1400,base.width),Hh=Math.round(W*base.height/base.width);cv.width=W;cv.height=Hh;const x=cv.getContext('2d',{willReadFrequently:true});x.drawImage(base,0,0,W,Hh);
+  const [fl,wl,cb]=await Promise.all([ld(opt.floor),ld(opt.wall),ld(opt.cab)]);
+  const layer=document.createElement('canvas');layer.width=W;layer.height=Hh;const lx=layer.getContext('2d');
+  const mask=document.createElement('canvas');mask.width=W;mask.height=Hh;const mx=mask.getContext('2d',{willReadFrequently:true});
+  const pt=p=>[p[0]*W/1000,p[1]*Hh/1000];
+  if(fl&&s.floor){lx.clearRect(0,0,W,Hh);mx.clearRect(0,0,W,Hh);const t=tileCanvas(fl,8,12,200,1);const q=s.floor.map(pt);warp(lx,t,[q[0],q[1],q[2],q[3]],14);
+    poly(mx,s.floor,W,Hh);mx.fillStyle='#000';mx.fill();(s.skip||[]).forEach(p=>{mx.globalCompositeOperation='destination-out';poly(mx,p,W,Hh);mx.fill();mx.globalCompositeOperation='source-over'});
+    shade(x,lx,mx,.9,W,Hh)}
+  if(wl&&s.walls){lx.clearRect(0,0,W,Hh);mx.clearRect(0,0,W,Hh);const t=tileCanvas(wl,3,3,220);
+    s.walls.forEach(p=>{const q=p.map(pt);const qq=q.length===4?q:[q[0],q[1],q[2],q[q.length-1]];if(q.length===5){const [a,b,c,d,e]=q;warp(lx,t,p===s.walls[0]?[a,b,c,[a[0],e[1]]]:[a,b,[b[0],c[1]],e],10)}else warp(lx,t,qq,10);poly(mx,p,W,Hh);mx.fillStyle='#000';mx.fill()});
+    if(s.win){mx.globalCompositeOperation='destination-out';const [a,b,c,d]=s.win;poly(mx,[[a-6,b-6],[c+6,b-6],[c+6,d+6],[a-6,d+6]],W,Hh);mx.fill();mx.globalCompositeOperation='source-over'}
+    (s.cab||[]).forEach(p=>{mx.globalCompositeOperation='destination-out';poly(mx,p,W,Hh);mx.fill();mx.globalCompositeOperation='source-over'});
+    shade(x,lx,mx,.55,W,Hh)}
+  if(cb&&s.cab){lx.clearRect(0,0,W,Hh);mx.clearRect(0,0,W,Hh);const c=avg(cb);lx.fillStyle=`rgb(${c.map(v=>v|0)})`;lx.fillRect(0,0,W,Hh);
+    s.cab.forEach(p=>{poly(mx,p,W,Hh);mx.fillStyle='#000';mx.fill()});(s.skip||[]).forEach(p=>{mx.globalCompositeOperation='destination-out';poly(mx,p,W,Hh);mx.fill();mx.globalCompositeOperation='source-over'});shade(x,lx,mx,.8,W,Hh)}
+  if(opt.curtain)curtain(x,s,W,Hh,opt.curtain);
+  return true}
+window.ROOMVIZ={render,SC,LIV,avg,ld};
+})();
