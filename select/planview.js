@@ -36,7 +36,7 @@ window.PLANVIEW={
     if(items.aircon){const t=await thumb(items.aircon);const ans=(items.aircon.ans||{}).room;const keys=Array.isArray(ans)&&ans.length?ans:['living'];const seen=new Set();
       keys.forEach(k=>{const re=ROOMMAP[k];if(!re)return;let rs=R(re);if(k==='small'||k==='entry')rs=rs.filter(r=>!seen.has(r.n)).slice(0,1);rs.forEach(r=>{if(!seen.has(r.n)){seen.add(r.n);put(r,t,'에어컨','#0891b2')}})});used.push('에어컨')}
     // 배지 그리기
-    const rr=W*.04;rooms.forEach(room=>{const s=slots[room.n];if(!s)return;const [cx,cy]=center(rects(room,W,H));const n=s.length,gap=rr*2.4;s.forEach(([img,l,c],i)=>badge(x,img,cx+(i-(n-1)/2)*gap,cy-rr*.6,rr,l,c))});
+    rooms.forEach(room=>{const s=slots[room.n];if(!s)return;const RR=rects(room,W,H);const [cx,cy]=center(RR);const bw=Math.max(...RR.map(r=>r[2]));let rr=W*.04;let per=Math.max(1,Math.floor(bw*.92/(rr*2.4)));if(s.length>per*2){rr=W*.03;per=Math.max(1,Math.floor(bw*.92/(rr*2.4)))}const gap=rr*2.4,rows=Math.ceil(s.length/per),vg=rr*3.1;s.forEach(([img,l,c],i)=>{const row=Math.floor(i/per),n=Math.min(per,s.length-row*per),col=i-row*per;badge(x,img,cx+(col-(n-1)/2)*gap,cy-rr*.6+(row-(rows-1)/2)*vg,rr,l,c)})});
     if(items.cheolgeo){x.save();x.font=`900 ${Math.round(W*.022)}px "Pretendard","Malgun Gothic",sans-serif`;const t='철거 포함';const w=x.measureText(t).width+W*.03;x.fillStyle='#c2410c';x.beginPath();x.roundRect(W*.82-w,H*.035,w,W*.04,W*.02);x.fill();x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.fillText(t,W*.82-w/2,H*.035+W*.02);x.restore();used.push('철거')}
     return used}
 };
