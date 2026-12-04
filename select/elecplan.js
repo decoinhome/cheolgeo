@@ -11,7 +11,7 @@ const ICO={
 const NM={down:'다운라이트',fan:'실링팬',well:'우물',cbox:'커튼박스'};
 const CSS=`.ep{margin:0 0 16px}.ep .q{margin-bottom:4px}.ep-plans{display:flex;gap:6px;overflow-x:auto;padding:8px 0 2px}.ep-plans button{flex:none;height:34px;padding:0 12px;border-radius:999px;border:1px solid #dfe3e8;background:#fff;font:inherit;font-size:13px}.ep-plans button.on{background:#1e3a5f;border-color:#1e3a5f;color:#fff;font-weight:700}
 .ep-tools{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:10px}.ep-tools button{height:58px;border-radius:12px;border:1px solid #e3e6ea;background:#fff;font:inherit;font-size:11.5px;font-weight:700;color:#3b414b;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:0}.ep-tools button.on{border:1.5px solid #1e3a5f;background:#eef2f7;color:#1e3a5f}.ep-i{display:block;box-sizing:border-box;flex:none}
-.ep-wrap{margin-top:10px;border-radius:12px;overflow:auto;-webkit-overflow-scrolling:touch;background:#fff}.ep-wrap.z .ep-map{width:230%}.ep-map{position:relative;border-radius:12px;overflow:hidden;background:#fff;cursor:crosshair;touch-action:manipulation}.ep-map img{width:100%;display:block;opacity:.92}.ep-map .it{position:absolute;box-sizing:border-box}
+.ep-wrap{margin-top:10px;border-radius:12px;overflow:auto;-webkit-overflow-scrolling:touch;background:#fff}.ep-wrap.z{max-height:400px}.ep-wrap.z .ep-map{width:230%}.ep-map{position:relative;border-radius:12px;overflow:hidden;background:#fff;cursor:crosshair;touch-action:manipulation}.ep-map img{width:100%;display:block;opacity:.92}.ep-map .it{position:absolute;box-sizing:border-box}
 .ep-cnt{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}.ep-cnt div{background:#fff;border:1px solid #eef0f3;border-radius:12px;padding:8px 4px;text-align:center;font-size:11.5px;color:#3b414b}.ep-cnt b{display:block;font-size:19px;color:#1e3a5f}
 .ep-row{display:flex;gap:8px;margin-top:10px}.ep-row button{flex:1;height:42px;border-radius:10px;border:1px solid #dfe3e8;background:#fff;font:inherit;font-size:13.5px;font-weight:700}.ep-row button.p{background:#1e3a5f;border-color:#1e3a5f;color:#fff}`;
 const ST={down:'width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:#f5b301;border:1.5px solid #fff;box-shadow:0 0 6px rgba(245,179,1,.9)',
@@ -25,7 +25,7 @@ function suggest(plan,pkgId){const L=[];const lv=room(plan,/거실/);if(!lv)retu
   const well=!/^e-each$/.test(pkgId||'');const fan=/e-fan|e-full|e-vip/.test(pkgId||'');const ww=b.w*.62,wh=b.h*.56;
   if(well)L.push({t:'well',x:cx,y:cy,w:ww,h:wh});
   const n=/e-fan|e-full|e-vip/.test(pkgId||'')?12:8;const per=n/2;
-  const dw=b.w*.84;for(let i=0;i<per;i++){const x=cx-dw/2+dw*(i+.5)/per;L.push({t:'down',x,y:b.y+b.h*.09});L.push({t:'down',x,y:b.y+b.h*.91})}
+  const dw=b.w*.84;for(let i=0;i<per;i++){const x=cx-dw/2+dw*(i+.5)/per;L.push({t:'down',x,y:b.y+b.h*.09});L.push({t:'down',x,y:b.y+b.h*.82})}
   if(fan)L.push({t:'fan',x:cx,y:cy});
   if(/e-indirect|e-fan|e-full|e-vip/.test(pkgId||''))L.push({t:'cbox',x:cx,y:b.y+b.h-2,w:b.w*.86});
   if(/e-vip/.test(pkgId||''))[/안방/,/침실 2/,/침실 3/].forEach(re=>{const r=room(plan,re);if(r){const c=box(r);L.push({t:'cbox',x:c.x+c.w/2,y:c.y+c.h-2,w:c.w*.8})}});
@@ -54,7 +54,7 @@ function mount(host,opt){
      <div class="ep-row"><button type="button" id="epZoom">${zoom?'전체 보기':'크게 보기'}</button><button type="button" id="epSug">추천 배치로</button><button type="button" id="epClr">모두 비우기</button></div></div>`;
     host.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>{st.plan=b.dataset.pl;st.items=suggest(plans.find(p=>p.id===st.plan),opt.pkg);draw();ch()});
     host.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tool=b.dataset.t;draw()});
-    host.querySelector('#epZoom').onclick=()=>{zoom=!zoom;draw();if(zoom){const w=host.querySelector('#epWrap');const lv=room(plan,/거실/);if(lv){const bx=box(lv);w.scrollLeft=w.scrollWidth*(bx.x+bx.w/2)/100-w.clientWidth/2}}};
+    host.querySelector('#epZoom').onclick=()=>{zoom=!zoom;draw();if(zoom){const w=host.querySelector('#epWrap');const lv=room(plan,/거실/);const go=()=>{if(!lv)return;const bx=box(lv);w.scrollLeft=w.scrollWidth*(bx.x+bx.w/2)/100-w.clientWidth/2;w.scrollTop=w.scrollHeight*(bx.y+bx.h/2)/100-w.clientHeight/2};const im=w.querySelector('img');im.complete?requestAnimationFrame(go):im.onload=go}};
     host.querySelector('#epSug').onclick=()=>{st.items=suggest(plan,opt.pkg);draw();ch()};
     host.querySelector('#epClr').onclick=()=>{st.items=[];draw();ch()};
     const m=host.querySelector('#epMap');
