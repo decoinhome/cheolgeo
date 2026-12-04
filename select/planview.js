@@ -32,7 +32,7 @@ window.PLANVIEW={
     if(items.storage){const t=await thumb(items.storage);(R(/드레스룸/).length?R(/드레스룸/):R(/안방/)).forEach(r=>put(r,t,'수납','#222222'));used.push('수납')}
     if(items.curtain){const t=await thumb(items.curtain);const ans=(items.curtain.ans||{}).room;const keys=Array.isArray(ans)&&ans.length?ans:['living'];const seen=new Set();keys.forEach(k=>{const re=ROOMMAP[k]||(k==='kitchen'?/주방/:null);if(!re)return;R(re).forEach(r=>{if(!seen.has(r.n)){seen.add(r.n);put(r,t,'커튼','#be185d')}})});used.push('커튼')}
     if(items.window){const t=await thumb(items.window);R(/거실/).forEach(r=>put(r,t,'창호','#2563eb'));used.push('창호')}
-    if(items.light){const t=await thumb(items.light);R(/거실/).forEach(r=>put(r,t,'조명','#ca8a04'));used.push('조명')}
+    if(items.light){const lay=items.light.layout;if(lay&&lay.plan===planId&&window.ELEC&&lay.items.length){ELEC.drawOn(x,W,H,lay.items);used.push('천장 배치')}else{const t=await thumb(items.light);R(/거실/).forEach(r=>put(r,t,'조명','#ca8a04'));used.push('조명')}}
     if(items.aircon){const t=await thumb(items.aircon);const ans=(items.aircon.ans||{}).room;const keys=Array.isArray(ans)&&ans.length?ans:['living'];const seen=new Set();
       keys.forEach(k=>{const re=ROOMMAP[k];if(!re)return;let rs=R(re);if(k==='small'||k==='entry')rs=rs.filter(r=>!seen.has(r.n)).slice(0,1);rs.forEach(r=>{if(!seen.has(r.n)){seen.add(r.n);put(r,t,'에어컨','#0891b2')}})});used.push('에어컨')}
     // 배지 그리기
