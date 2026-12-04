@@ -63,6 +63,7 @@ function renderCart(){
    <div class="lk-hero"><img id="lkHero" src="room/${LK}.jpg" alt="우리 집 입혀보기"><button type="button" class="lk-ba" id="lkBA" data-html2canvas-ignore>입히기 전</button><div class="lk-ov"></div>
     <div class="lk-top"><span>DECO IN HOME</span><span>${plan?plan.g+' · ':''}${L.length}개 공사</span></div>
     <div class="lk-tt"><small>MY HOME LOOK · ${dt}</small><h2 id="lkT">우리 집 룩</h2><p id="lkS">${I.cheolgeo?'철거부터 마감까지 · ':''}고른 자재로 맞춘 분위기</p></div></div>
+   <div class="lk-sec" data-html2canvas-ignore><button type="button" class="w3go" id="w3go"><b>3D로 걸어보기</b><span>${plan?plan.g:'34평 A'} 구조에 고른 바닥·벽·커튼·조명을 입혀서 걸어 다녀요</span></button></div>
    <div class="lk-sec"><div class="lk-h">선택 요약 <small style="color:#1e3a5f">${L.length}개 공사</small></div><table class="lk-sum"><tbody>${L.map((k,i)=>{const it=I[k];const rs=(it.rows||[]).filter(r=>r.v);return `<tr><td class="c"><b>${i+1}</b>${PLAN.NAMES[k]}</td><td><img src="${swOf(it)}" alt=""></td><td class="d"><b>${it.n}</b>${it.sub?`<i>${it.sub}</i>`:''}${rs.map(r=>`<span>${r.img?`<em style="background-image:url('${r.img}')"></em>`:''}${r.l} · <u>${r.v}</u></span>`).join('')}</td></tr>`}).join('')}</tbody></table></div>
    ${MAT.length?`<div class="lk-sec"><div class="lk-h">고른 재질</div><div class="lk-sw">${MAT.map(k=>`<div><img src="${swOf(I[k])}" alt=""><span>${PLAN.NAMES[k].replace('·블라인드','').replace('바닥·벽','바닥')}</span></div>`).join('')}</div><div class="lk-pal" id="lkPal"></div></div>`:''}
    <div class="lk-sec"><div class="lk-h">공간별로 보기</div><div class="lk-tabs" data-html2canvas-ignore>${sp.map((s,i)=>`<button type="button" data-sp="${i}" class="${i?'':'on'}">${s.n}</button>`).join('')}</div><div id="lkScene">${sp.length?scene_(sp[0]):''}</div></div>
@@ -82,6 +83,8 @@ function renderCart(){
   w.querySelectorAll('.plb').forEach(b=>b.onclick=()=>{PLAN.setPlan(P.plan===b.dataset.pl?'':b.dataset.pl);renderCart()});
   if(P.plan&&$('pvCv'))PLANVIEW.draw($('pvCv'),P.plan,P).then(u=>{$('pvUsed').textContent=u.length?u.join(' · '):''});
   bindSend(text,'데코인홈_우리집룩.png');
+  $('w3go').onclick=async()=>{const b=$('w3go');b.classList.add('ld');const pl=(window.PLANS||[]).find(x=>x.id===(P.plan||'84A'))||PLANS[0];const c=curOpt(I);let cur=null;if(c){const im=await ROOMVIZ.ld(c.src);cur={kind:c.kind,col:im?ROOMVIZ.avg(im).map(v=>Math.min(250,v*1.05)):c.kind==='sheer'?[242,238,230]:[214,204,190]}}
+    try{const m=await import('./walk3d.js');await m.open({plan:pl,floor:I.floor?swOf(I.floor):null,wall:I.wall?swOf(I.wall):null,panel:I.panel?swOf(I.panel):null,curtain:cur,layout:I.light&&I.light.layout})}catch(e){toast('3D를 열 수 없어요: '+e.message)}b.classList.remove('ld')};
   $('cartReset').onclick=()=>{if(confirm('저장한 선택을 모두 지울까요?')){PLAN.clear();location.href='./'}};
 }
 /* ---------- 대보기 ---------- */
