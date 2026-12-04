@@ -31,7 +31,7 @@ function bindSend(getText,fname){
     else fallback(prepared.cv)};
 }
 /* ---------- 전체 모아보기 ---------- */
-const SPACES=[{k:'living',n:'거실',c:['curtain','light','window','aircon','floor','wall']},{k:'kitchen',n:'주방',c:['kitchen','film']},{k:'bath',n:'욕실',c:['bath']},{k:'room',n:'방',c:['door','storage']},{k:'entry',n:'현관',c:['jungmun']}];
+const SPACES=[{k:'living',n:'거실',c:['curtain','light','window','aircon','floor','wall','panel']},{k:'kitchen',n:'주방',c:['kitchen','film']},{k:'bath',n:'욕실',c:['bath']},{k:'room',n:'방',c:['door','storage']},{k:'entry',n:'현관',c:['jungmun']}];
 const MOODS={warm:{t:'웜 내추럴,<br>빛이 머무는 집',s:'따뜻한 우드와 부드러운 빛',img:'curtain/main.jpg'},white:{t:'화이트 미니멀,<br>넓고 환한 집',s:'밝은 화이트와 깔끔한 선',img:'elec/u3.jpg'},gray:{t:'모던 그레이,<br>차분한 집',s:'그레이 톤과 간결한 디테일',img:'elec/u1.jpg'},dark:{t:'딥 우드,<br>깊이 있는 집',s:'짙은 우드와 은은한 간접등',img:'curtain/main.jpg'}};
 const swOf=it=>{const r=(it.rows||[]).find(x=>x.img);return r?r.img:it.img};
 function avgColor(src){return new Promise(res=>{const i=new Image();i.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=24;const x=c.getContext('2d');x.drawImage(i,0,0,24,24);const d=x.getImageData(0,0,24,24).data;let r=0,g=0,b=0,n=0;for(let k=0;k<d.length;k+=4){r+=d[k];g+=d[k+1];b+=d[k+2];n++}res([r/n,g/n,b/n])}catch(e){res(null)}};i.onerror=()=>res(null);i.src=src})}
@@ -41,7 +41,7 @@ function moodOf(cols){const C=cols.filter(Boolean);if(!C.length)return 'warm';co
 const SCN={};
 function curOpt(I){const c=I.curtain;if(!c)return null;const n=(c.n||'')+(c.sub||'');const kind=/블라인드|롤|우드|알루미늄|허니콤|콤비/.test(n)?'blind':/쉬폰|린넨|속지|시어/.test(n)?'sheer':'solid';const r=(c.rows||[]).find(x=>x.img);return {kind,src:r?r.img:null}}
 async function scene(key,I){if(SCN[key])return SCN[key];if(!window.ROOMVIZ||!ROOMVIZ.SC[key])return '';
-  const o={floor:I.floor?swOf(I.floor):null,wall:I.wall?swOf(I.wall):null};
+  const o={floor:I.floor?swOf(I.floor):null,wall:I.wall?swOf(I.wall):null,panel:I.panel&&/^l-/.test(key)?swOf(I.panel):null,door:I.door&&/bed/.test(key)?I.door.img:null};
   if(/kit/.test(key)){const k=I.kitchen&&(I.kitchen.rows||[]).find(r=>r.img);o.cab=k?k.img:I.film?swOf(I.film):null}
   else{const c=curOpt(I);if(c){const im=await ROOMVIZ.ld(c.src);o.curtain={kind:c.kind,col:im?ROOMVIZ.avg(im).map(v=>Math.min(250,v*1.05)):c.kind==='sheer'?[242,238,230]:[214,204,190]}}}
   const cv=document.createElement('canvas');const ok=await ROOMVIZ.render(cv,key,o);if(!ok)return '';return SCN[key]=cv.toDataURL('image/jpeg',.86)}
@@ -51,7 +51,7 @@ function renderCart(){
   if(!L.length){w.innerHTML='<div class="note">아직 저장된 선택이 없어요. 첫 화면에서 공사를 체크해 시작해 주세요.</div><a class="btn p" style="margin-top:12px" href="./">첫 화면으로</a>';return}
   const t=new Date(),dt=`${t.getFullYear()}.${String(t.getMonth()+1).padStart(2,'0')}.${String(t.getDate()).padStart(2,'0')}`;
   const I=P.items,plan=(window.PLANS||[]).find(x=>x.id===P.plan);
-  const MAT=['floor','wall','film','curtain','door','kitchen','bath','storage','window'].filter(k=>I[k]);
+  const MAT=['floor','wall','panel','film','curtain','door','kitchen','bath','storage','window'].filter(k=>I[k]);
   const sp=SPACES.map(s=>({...s,ks:s.c.filter(k=>I[k])})).filter(s=>s.ks.length);
   const etc=L.filter(k=>!SPACES.some(s=>s.c.includes(k))&&k!=='cheolgeo');if(etc.length)sp.push({k:'etc',n:'그 외',ks:etc});
   const LK=(window.ROOMVIZ&&ROOMVIZ.LIV[P.plan||'84A'])||'l-84A';const SK={living:LK,kitchen:(I.kitchen&&I.kitchen.ans&&I.kitchen.ans.shape)?(I.kitchen.ans.shape==='I'?'r-kitA':'r-kitB'):['84A','84B','114','161'].includes(P.plan)?'r-kitB':'r-kitA',room:'r-bed2'};

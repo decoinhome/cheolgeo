@@ -4,18 +4,19 @@ const T=[
  {k:'down',n:'다운라이트'},{k:'fan',n:'실링팬'},{k:'well',n:'우물'},{k:'cbox',n:'커튼박스'},{k:'erase',n:'지우기'}];
 const ICO={
  down:'<span class="ep-i" style="width:14px;height:14px;border-radius:50%;background:#f5b301;box-shadow:0 0 0 3px rgba(245,179,1,.3)"></span>',
- fan:'<span class="ep-i" style="width:18px;height:18px;border-radius:50%;border:3px solid #1e3a5f"></span>',
+ fan:'<span class="ep-i" style="width:20px;height:20px">'+"<svg viewBox='-50 -50 100 100' width='20' height='20'><g fill='#1e3a5f'><ellipse cx='0' cy='-25' rx='9' ry='24'/><ellipse cx='0' cy='-25' rx='9' ry='24' transform='rotate(120)'/><ellipse cx='0' cy='-25' rx='9' ry='24' transform='rotate(240)'/></g><circle r='11' fill='#fff' stroke='#1e3a5f' stroke-width='5'/></svg>"+'</span>',
  well:'<span class="ep-i" style="width:22px;height:14px;border:2px dashed #b45309;border-radius:4px"></span>',
  cbox:'<span class="ep-i" style="width:24px;height:5px;border-radius:3px;background:#be185d"></span>',
  erase:'<svg class="ep-i" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5b6370" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>'};
+const FANSVG="<svg viewBox='-50 -50 100 100' width='100%' height='100%'><g fill='#1e3a5f'><ellipse cx='0' cy='-25' rx='9' ry='24'/><ellipse cx='0' cy='-25' rx='9' ry='24' transform='rotate(120)'/><ellipse cx='0' cy='-25' rx='9' ry='24' transform='rotate(240)'/></g><circle r='11' fill='#fff' stroke='#1e3a5f' stroke-width='5'/></svg>";
 const NM={down:'다운라이트',fan:'실링팬',well:'우물',cbox:'커튼박스'};
 const CSS=`.ep{margin:0 0 16px}.ep .q{margin-bottom:4px}.ep-plans{display:flex;gap:6px;overflow-x:auto;padding:8px 0 2px}.ep-plans button{flex:none;height:34px;padding:0 12px;border-radius:999px;border:1px solid #dfe3e8;background:#fff;font:inherit;font-size:13px}.ep-plans button.on{background:#1e3a5f;border-color:#1e3a5f;color:#fff;font-weight:700}
 .ep-tools{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:10px}.ep-tools button{height:58px;border-radius:12px;border:1px solid #e3e6ea;background:#fff;font:inherit;font-size:11.5px;font-weight:700;color:#3b414b;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:0}.ep-tools button.on{border:1.5px solid #1e3a5f;background:#eef2f7;color:#1e3a5f}.ep-i{display:block;box-sizing:border-box;flex:none}
-.ep-wrap{margin-top:10px;border-radius:12px;overflow:auto;-webkit-overflow-scrolling:touch;background:#fff}.ep-wrap.z{max-height:400px}.ep-wrap.z .ep-map{width:230%}.ep-map{position:relative;border-radius:12px;overflow:hidden;background:#fff;cursor:crosshair;touch-action:manipulation}.ep-map img{width:100%;display:block;opacity:.92}.ep-map .it{position:absolute;box-sizing:border-box}
+.ep-wrap{margin-top:10px;border-radius:12px;overflow:auto;-webkit-overflow-scrolling:touch;background:#fff}.ep-wrap.z{max-height:400px}.ep-wrap.z .ep-map{width:230%}.ep-map{position:relative;border-radius:12px;overflow:hidden;background:#fff;cursor:crosshair;touch-action:manipulation}.ep-map img{width:100%;display:block;opacity:.92}.ep-map .it{position:absolute;box-sizing:border-box}.ep-map .it svg{display:block}
 .ep-cnt{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}.ep-cnt div{background:#fff;border:1px solid #eef0f3;border-radius:12px;padding:8px 4px;text-align:center;font-size:11.5px;color:#3b414b}.ep-cnt b{display:block;font-size:19px;color:#1e3a5f}
-.ep-row{display:flex;gap:8px;margin-top:10px}.ep-row button{flex:1;height:42px;border-radius:10px;border:1px solid #dfe3e8;background:#fff;font:inherit;font-size:13.5px;font-weight:700}.ep-row button.p{background:#1e3a5f;border-color:#1e3a5f;color:#fff}`;
+.ep-row{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}.ep-row button:disabled{opacity:.4}.ep-row button{flex:1;height:42px;border-radius:10px;border:1px solid #dfe3e8;background:#fff;font:inherit;font-size:13.5px;font-weight:700}.ep-row button.p{background:#1e3a5f;border-color:#1e3a5f;color:#fff}`;
 const ST={down:'width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:#f5b301;border:1.5px solid #fff;box-shadow:0 0 6px rgba(245,179,1,.9)',
- fan:'width:9%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:4px solid #1e3a5f;background:radial-gradient(circle,#1e3a5f 0 18%,rgba(255,255,255,.7) 22%)',
+ fan:'width:5.5%;aspect-ratio:1;transform:translate(-50%,-50%);filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))',
  well:'transform:translate(-50%,-50%);border:2.5px dashed #b45309;border-radius:10px;background:rgba(245,179,1,.10);box-shadow:inset 0 0 18px rgba(245,179,1,.45)',
  cbox:'height:6px;transform:translate(-50%,-50%);border-radius:3px;background:#be185d;box-shadow:0 0 10px rgba(190,24,93,.45)'};
 function room(plan,re){return (plan.rooms||[]).find(r=>re.test(r.n))}
@@ -37,30 +38,31 @@ function itemStyle(it,plan){const s=ST[it.t];if(it.t==='well')return `left:${it.
 function drawOn(x,W,H,L){(L||[]).forEach(it=>{const X=it.x*W/100,Y=it.y*H/100;x.save();
   if(it.t==='well'){const w=(it.w||14)*W/100,h=(it.h||18)*H/100;x.fillStyle='rgba(245,179,1,.14)';x.strokeStyle='#b45309';x.lineWidth=W*.004;x.setLineDash([W*.01,W*.007]);x.beginPath();x.roundRect(X-w/2,Y-h/2,w,h,W*.01);x.fill();x.stroke()}
   else if(it.t==='cbox'){const w=(it.w||18)*W/100;x.shadowColor='rgba(190,24,93,.5)';x.shadowBlur=W*.01;x.fillStyle='#be185d';x.beginPath();x.roundRect(X-w/2,Y-W*.004,w,W*.008,W*.004);x.fill()}
-  else if(it.t==='fan'){const r=W*.04;x.fillStyle='rgba(255,255,255,.75)';x.strokeStyle='#1e3a5f';x.lineWidth=W*.006;x.beginPath();x.arc(X,Y,r,0,7);x.fill();x.stroke();x.fillStyle='#1e3a5f';for(let a=0;a<3;a++){x.save();x.translate(X,Y);x.rotate(a*2.094);x.beginPath();x.ellipse(0,-r*.5,r*.16,r*.42,0,0,7);x.fill();x.restore()}x.beginPath();x.arc(X,Y,r*.18,0,7);x.fill()}
+  else if(it.t==='fan'){const r=W*.026;x.fillStyle='#1e3a5f';for(let a=0;a<3;a++){x.save();x.translate(X,Y);x.rotate(a*2.094);x.beginPath();x.ellipse(0,-r*.5,r*.18,r*.48,0,0,7);x.fill();x.restore()}x.fillStyle='#fff';x.strokeStyle='#1e3a5f';x.lineWidth=W*.004;x.beginPath();x.arc(X,Y,r*.22,0,7);x.fill();x.stroke()}
   else{const r=W*.008;x.shadowColor='rgba(245,179,1,.9)';x.shadowBlur=W*.015;x.fillStyle='#f5b301';x.beginPath();x.arc(X,Y,r,0,7);x.fill()}
   x.restore()})}
 function mount(host,opt){
   if(!document.getElementById('epCss')){const s=document.createElement('style');s.id='epCss';s.textContent=CSS;document.head.appendChild(s)}
   const plans=window.PLANS||[];let st=opt.state||{};if(!st.plan)st.plan=(plans.find(p=>p.id===opt.plan)||plans.find(p=>p.id==='84A')||plans[0]||{}).id;
-  if(!st.items)st.items=suggest(plans.find(p=>p.id===st.plan),opt.pkg);let tool='down',zoom=false;
+  if(!st.items)st.items=suggest(plans.find(p=>p.id===st.plan),opt.pkg);let tool='down',zoom=false;const hist=[];const snap=()=>{hist.push(JSON.stringify(st.items));if(hist.length>50)hist.shift()};
   const ch=()=>opt.onChange&&opt.onChange(st);
   function draw(){const plan=plans.find(p=>p.id===st.plan);if(!plan){host.innerHTML='';return}const c=counts(st.items);
     host.innerHTML=`<div class="ep"><div class="q">천장 배치도 꾸미기</div><p class="hint">아래에서 고르고 평면도를 누르면 그 자리에 놓여요. 지우기를 고르고 누르면 빠져요.</p>
      <div class="ep-plans">${plans.map(p=>`<button type="button" data-pl="${p.id}" class="${p.id===st.plan?'on':''}">${p.g}</button>`).join('')}</div>
      <div class="ep-tools">${T.map(t=>`<button type="button" data-t="${t.k}" class="${t.k===tool?'on':''}">${ICO[t.k]}<span>${t.n}</span></button>`).join('')}</div>
-     <div class="ep-wrap${zoom?' z':''}" id="epWrap"><div class="ep-map" id="epMap"><img src="${plan.img}" alt="${plan.g} 평면도">${st.items.map((it,i)=>`<span class="it" data-i="${i}" style="${itemStyle(it)}"></span>`).join('')}</div></div>
+     <div class="ep-wrap${zoom?' z':''}" id="epWrap"><div class="ep-map" id="epMap"><img src="${plan.img}" alt="${plan.g} 평면도">${st.items.map((it,i)=>`<span class="it" data-i="${i}" style="${itemStyle(it)}">${it.t==='fan'?FANSVG:''}</span>`).join('')}</div></div>
      <div class="ep-cnt">${Object.keys(NM).map(k=>`<div><b>${c[k]}</b>${NM[k]}</div>`).join('')}</div>
-     <div class="ep-row"><button type="button" id="epZoom">${zoom?'전체 보기':'크게 보기'}</button><button type="button" id="epSug">추천 배치로</button><button type="button" id="epClr">모두 비우기</button></div></div>`;
+     <div class="ep-row"><button type="button" id="epZoom">${zoom?'전체 보기':'크게 보기'}</button><button type="button" id="epUndo"${hist.length?'':' disabled'}>↶ 되돌리기</button><button type="button" id="epSug">추천 배치로</button><button type="button" id="epClr">모두 비우기</button></div></div>`;
     host.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>{st.plan=b.dataset.pl;st.items=suggest(plans.find(p=>p.id===st.plan),opt.pkg);draw();ch()});
     host.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tool=b.dataset.t;draw()});
     host.querySelector('#epZoom').onclick=()=>{zoom=!zoom;draw();if(zoom){const w=host.querySelector('#epWrap');const lv=room(plan,/거실/);const go=()=>{if(!lv)return;const bx=box(lv);w.scrollLeft=w.scrollWidth*(bx.x+bx.w/2)/100-w.clientWidth/2;w.scrollTop=w.scrollHeight*(bx.y+bx.h/2)/100-w.clientHeight/2};const im=w.querySelector('img');im.complete?requestAnimationFrame(go):im.onload=go}};
-    host.querySelector('#epSug').onclick=()=>{st.items=suggest(plan,opt.pkg);draw();ch()};
-    host.querySelector('#epClr').onclick=()=>{st.items=[];draw();ch()};
+    host.querySelector('#epUndo').onclick=()=>{if(!hist.length)return;st.items=JSON.parse(hist.pop());draw();ch()};
+    host.querySelector('#epSug').onclick=()=>{snap();st.items=suggest(plan,opt.pkg);draw();ch()};
+    host.querySelector('#epClr').onclick=()=>{snap();st.items=[];draw();ch()};
     const m=host.querySelector('#epMap');
-    m.onclick=e=>{const it=e.target.closest('.it');if(tool==='erase'){if(it){st.items.splice(+it.dataset.i,1);draw();ch()}return}
+    m.onclick=e=>{const it=e.target.closest('.it');if(tool==='erase'){if(it){snap();st.items.splice(+it.dataset.i,1);draw();ch()}return}
       const r=m.getBoundingClientRect();const x=Math.round((e.clientX-r.left)/r.width*1000)/10,y=Math.round((e.clientY-r.top)/r.height*1000)/10;
-      const o={t:tool,x,y};if(tool==='well'){o.w=14;o.h=18}if(tool==='cbox')o.w=18;st.items.push(o);draw();ch()}}
+      const o={t:tool,x,y};if(tool==='well'){o.w=14;o.h=18}if(tool==='cbox')o.w=18;snap();st.items.push(o);draw();ch()}}
   draw();ch();return st}
 async function snapshot(st){const plan=(window.PLANS||[]).find(p=>p.id===st.plan);if(!plan)return '';const img=await new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=plan.img});if(!img)return '';
   const W=1100,H=Math.round(W*img.height/img.width);const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(img,0,0,W,H);drawOn(x,W,H,st.items);return c.toDataURL('image/jpeg',.85)}

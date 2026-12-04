@@ -1,6 +1,6 @@
 /* 여러 공사 한 번에 고르기 — 선택 목록 저장 (중문·인테리어 셀렉터 공용) */
 (function(){
-const NAMES={cheolgeo:'철거',curtain:'커튼·블라인드',door:'방문',jungmun:'중문',kitchen:'주방',bath:'욕실',window:'창호',floor:'바닥·벽',wall:'도배',storage:'수납',light:'조명·실링팬',aircon:'에어컨',film:'필름'};
+const NAMES={cheolgeo:'철거',curtain:'커튼·블라인드',door:'방문',jungmun:'중문',kitchen:'주방',bath:'욕실',window:'창호',floor:'바닥',panel:'아트월·벽패널',wall:'도배',storage:'수납',light:'조명·실링팬',aircon:'에어컨',film:'필름'};
 const ROOT=location.pathname.replace(/(select|jungmun)\/.*$/,'');
 const K='dih_plan_v1';let mem=null;
 function load(){try{const s=localStorage.getItem(K);return s?JSON.parse(s):null}catch(e){return mem}}
