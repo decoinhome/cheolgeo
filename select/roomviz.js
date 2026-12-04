@@ -67,7 +67,7 @@ function trim(img){const c=document.createElement('canvas');const w=c.width=Math
 function doorOnLeft(ctx,s,W,Hh,img){if(!s.back||!s.fb)return;const [x1,y1,,y2]=s.back,cl=s.ct[0],fl=s.fb[0];
   const lerp=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];const top=t=>lerp([0,cl],[x1,y1],t),bot=t=>lerp([fl,1000],[x1,y2],t);
   const at=(t,h)=>{const b=bot(t),u=top(t);return [(b[0]+(u[0]-b[0])*h)*W/1000,(b[1]+(u[1]-b[1])*h)*Hh/1000]};
-  const t0=.5,t1=.78,hh=.74;const fr=[at(t0-.025,hh+.03),at(t1+.02,hh+.03),at(t1+.02,0),at(t0-.025,0)];
+  const t0=.16,t1=.4,hh=.76;const fr=[at(t0-.025,hh+.03),at(t1+.02,hh+.03),at(t1+.02,0),at(t0-.025,0)];
   ctx.save();ctx.beginPath();fr.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fillStyle='#f4f1ec';ctx.fill();ctx.strokeStyle='rgba(0,0,0,.18)';ctx.lineWidth=1.5;ctx.stroke();ctx.restore();
   const q=[at(t0,hh),at(t1,hh),at(t1,0),at(t0,0)];const t=trim(img);warp(ctx,t,q,8);
   ctx.save();ctx.strokeStyle='rgba(0,0,0,.25)';ctx.lineWidth=1.2;ctx.beginPath();q.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.stroke();ctx.restore()}
