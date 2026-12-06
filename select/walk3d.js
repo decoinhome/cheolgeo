@@ -153,7 +153,7 @@ export async function open(opt) {
   const labels = new THREE.Group(); labels.visible = false; sc.add(labels);
   plan.rooms.forEach(rm => { if (/수납|팬트리|펜트리/.test(rm.n)) return; const q = rm.r.slice().sort((a, b) => b[2] * b[3] - a[2] * a[3])[0]; const [x, z] = toM(q[0] + q[2] / 2, q[1] + q[3] / 2);
     const c = document.createElement('canvas'); c.width = 256; c.height = 80; const g = c.getContext('2d'); g.font = '700 38px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; const tw = Math.min(250, g.measureText(rm.n).width + 30);
-    g.fillStyle = 'rgba(30,58,95,.88)'; g.beginPath(); g.roundRect((256 - tw) / 2, 12, tw, 56, 28); g.fill(); g.fillStyle = '#fff'; g.fillText(rm.n, 128, 41);
+    g.fillStyle = 'rgba(107,84,64,.88)'; g.beginPath(); g.roundRect((256 - tw) / 2, 12, tw, 56, 28); g.fill(); g.fillStyle = '#fff'; g.fillText(rm.n, 128, 41);
     const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false })); s.scale.set(1.6, .5, 1); s.position.set(x, WALL_H + .6, z); s.renderOrder = 9; labels.add(s) });
   // 이동
   const cell = (x, z) => at(Math.floor((x - minX) / G) + 1, Math.floor((z - minZ) / G) + 1);

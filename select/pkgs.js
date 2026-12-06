@@ -6,7 +6,7 @@
     gray: { n: '모던 그레이', s: '차분한 그레이 · 호텔 같은 집', c: ['#ecebe9', '#b9b7b3', '#5f6267'] }
   };
   const SETS = [
-    { id: 'living', n: '거실 분위기 세트', d: '간접조명·실링팬 + 아트월 + 커튼 + 도배', cats: ['light', 'panel', 'curtain', 'wall'], img: 'elec/p-trend.jpg', tag: '가장 많이 찾는' },
+    { id: 'living', n: '거실 분위기 세트', d: '간접조명·실링팬 + 아트월 + 커튼 + 도배', cats: ['light', 'panel', 'curtain', 'wall'], img: 'elec/p-trend.jpg', tag: '거실이 확 바뀌는' },
     { id: 'refresh', n: '기본 새단장 세트', d: '도배 + 바닥 + 조명 — 이사 전 기본', cats: ['wall', 'floor', 'light'], img: 'room/l-84A.jpg' },
     { id: 'kitchen', n: '주방 새단장 세트', d: '주방 교체 + 필름 + 조명', cats: ['kitchen', 'film', 'light'], img: 'kitchen/H-오리진내추럴오크.jpg' },
     { id: 'full', n: '데코인홈 추천 전체 세트', d: '바닥·도배·방문·주방·조명·아트월·커튼·필름', cats: ['floor', 'wall', 'door', 'kitchen', 'light', 'panel', 'curtain', 'film'], img: 'elec/u1.jpg', tag: '풀 패키지' }
@@ -51,22 +51,32 @@
 
   // 세미 인테리어 등급 (2026-12 시세 정리·34평 커튼 패키지 기준). 가격 표시는 대표 확정 후 SHOW_PRICE로 켬
   const SHOW_PRICE = false;
+  const LSET = { n: '데코브라이트 거실 기본 세트', total: 155, items: [['우물 (PVC몰드)', 55], ['TV·소파 다운라이트 6개', 18], ['커튼박스', 10], ['실링팬', 32], ['배선', 10], ['우물 도배', 30]] };
   const TIERS = [
-    { id: 'eco', n: '가성비', c: '#6b7280', d: '꼭 필요한 것만, 깔끔하게', curtain: ['도톰 차르르 쉬폰 나비주름', '기본 암막 평주름', '기본 콤비 블라인드'], wall: '전체 합지', bath: '실속형 덧방', kitchen: '실속형 (사제 PET 도어)', light: '개별 시공 (다운라이트·메인등)', cp: 68,
-      over: { light: [/e-each/], kitchen: [/ML100/], bath: [/H-이지바스3/], wall: [/개나리 프리모|카라/] } },
-    { id: 'mid', n: '중급', c: '#a07a52', d: '많이 고르는 기본 + 간접조명', curtain: ['도톰 촘촘 차르르 쉬폰 나비주름', '친환경 암막 평주름', '기본 콤비 블라인드'], wall: '거실 실크 + 방 합지', bath: '표준형 덧방 (젠다이·파티션)', kitchen: '표준형 (인조대리석 상판)', light: '우물 간접조명', cp: 76,
-      over: { light: [/e-well/], kitchen: [/EO300/], bath: [/H-이지바스5/], wall: [/LX 디아망/] } },
-    { id: 'high', n: '고급', c: '#9a5b44', d: '브랜드 자재 + 요즘 트렌드 천장', curtain: ['도톰 촘촘 차르르 쉬폰 나비주름', '프리미엄 암막 평주름', '고급 항균 콤비 블라인드'], wall: '전체 실크', bath: '브랜드 패키지 (한샘·대림 등)', kitchen: '브랜드 (한샘·리바트·LX 등)', light: '요즘 트렌드 시공 (무몰딩·간접 2줄·실링팬)', cp: 93,
-      over: { light: [/e-trend/], kitchen: [/EO700/], bath: [/영림 바스/], wall: [/LX 디아망/] } },
-    { id: 'prem', n: '프리미엄', c: '#23262c', d: '올철거·브랜드 상위, 호텔 같은 마감', curtain: ['쉬폰 나비주름 + 친환경 암막 평주름', '프리미엄 암막 평주름', '고급 항균 콤비 블라인드'], wall: '전체 실크 (보수 포함 검토)', bath: '올철거 방수 시공', kitchen: '브랜드 + 상판 업그레이드', light: '풀 패키지 (간접·실링팬·다운라이트 12)', cp: 136,
-      over: { light: [/e-full/], kitchen: [/하이엔드/], bath: [/영림 아펠 바스|H-에디트/], wall: [/LX 디아망/] } }
+    { id: 'eco', n: '가성비', c: '#6b7280', d: '꼭 필요한 것만, 깔끔하게', curtain: ['도톰 차르르 쉬폰 나비주름', '기본 암막 평주름', '기본 콤비 블라인드'], wall: '전체 실크 (기본)', bath: '실속형 덧방', kitchen: '실속형 (사제 PET 도어)', light: '거실 기본 세트 (우물·다운라이트 6·커튼박스·실링팬)', cp: 68,
+      over: { light: [/e-set/], kitchen: [/ML100/], bath: [/H-이지바스3/], wall: [/LX 디아망/] } },
+    { id: 'mid', n: '중급', c: '#a07a52', d: '균형 잡힌 기본 + 간접조명', curtain: ['도톰 촘촘 차르르 쉬폰 나비주름', '친환경 암막 평주름', '기본 콤비 블라인드'], wall: '전체 실크 (거실 포인트)', bath: '표준형 덧방 (젠다이·파티션)', kitchen: '표준형 (인조대리석 상판)', light: '거실 기본 세트 (우물·다운라이트 6·커튼박스·실링팬)', cp: 76,
+      over: { light: [/e-set/], kitchen: [/EO300/], bath: [/H-이지바스5/], wall: [/LX 디아망/] } },
+    { id: 'high', n: '고급', c: '#9a5b44', d: '브랜드 자재 + 요즘 트렌드 천장', curtain: ['도톰 촘촘 차르르 쉬폰 나비주름', '프리미엄 암막 평주름', '고급 항균 콤비 블라인드'], wall: '전체 실크 (LX 디아망)', bath: '브랜드 패키지 (한샘·대림 등)', kitchen: '브랜드 (한샘·리바트·LX 등)', light: '거실 기본 세트 (우물·다운라이트 6·커튼박스·실링팬)', cp: 93,
+      over: { light: [/e-set/], kitchen: [/EO700/], bath: [/영림 바스/], wall: [/LX 디아망/] } },
+    { id: 'prem', n: '프리미엄', c: '#23262c', d: '올철거·브랜드 상위, 호텔 같은 마감', curtain: ['쉬폰 나비주름 + 친환경 암막 평주름', '프리미엄 암막 평주름', '고급 항균 콤비 블라인드'], wall: '전체 실크 (LX 디아망) + 벽 보수', bath: '올철거 방수 시공', kitchen: '브랜드 + 상판 업그레이드', light: '거실 기본 세트 (우물·다운라이트 6·커튼박스·실링팬)', cp: 136,
+      over: { light: [/e-set/], kitchen: [/하이엔드/], bath: [/영림 아펠 바스|H-에디트/], wall: [/LX 디아망/] } }
   ];
+
+  // 예상 금액대 (만 원): 도배(전체 실크)·욕실 1칸·주방 시세(2026-12 내부 정리) + 조명 세트 155 + 커튼(34평 기존가). 실측 후 최종 확정
+  const PYG = id => /^59/.test(id) ? 25 : /^72/.test(id) ? 29 : /^84/.test(id) ? 34 : 40;
+  const MK = { 25: { wall: [150, 210], kit: [[180, 250], [260, 350], [350, 480], [430, 660]] }, 29: { wall: [170, 240], kit: [[250, 330], [350, 450], [480, 650], [560, 830]] }, 34: { wall: [195, 260], kit: [[250, 330], [350, 450], [480, 650], [560, 830]] }, 40: { wall: [220, 280], kit: [[350, 450], [480, 620], [650, 900], [730, 1080]] } };
+  const BATH = [[160, 220], [220, 290], [330, 450], [450, 650]], WALLADD = [[0, 0], [0, 0], [0, 0], [10, 30]];
+  function estimate(planId, tierId) { const g = PYG(planId || '84A'), i = TIERS.findIndex(t => t.id === tierId), m = MK[g]; if (i < 0) return null; const cur = g === 34 ? TIERS[i].cp : 0;
+    const lo = m.wall[0] + WALLADD[i][0] + BATH[i][0] + m.kit[i][0] + LSET.total + cur, hi = m.wall[1] + WALLADD[i][1] + BATH[i][1] + m.kit[i][1] + LSET.total + cur;
+    const r10 = v => Math.round(v / 10) * 10; return { lo: r10(lo), hi: r10(hi), py: g, curtain: g === 34 } }
   const TIER_CATS = ['curtain', 'wall', 'bath', 'kitchen', 'light'];
   async function applyTier(tierId, planId, mood, onStep) {
     const T = TIERS.find(x => x.id === tierId); mood = mood || 'wood'; const items = {};
     for (const k of TIER_CATS) { onStep && onStep(k); const C = await load(k); const ch = choose(C, k, mood, (T.over || {})[k]); if (!ch) continue; const it = item(C, k, ch, mood);
       it.home = `세미 인테리어 ${T.n}`; it.text = it.text.replace(`${MOODS[mood].n} 추천`, `세미 인테리어 ${T.n}`);
       if (k === 'curtain') it.rows = [{ l: '거실', v: T.curtain[0] }, { l: '안방', v: T.curtain[1] }, { l: '작은방 2곳', v: T.curtain[2] }, ...it.rows.filter(r => r.img)];
+      if (k === 'light') it.rows.unshift({ l: '세트 구성 (' + LSET.total + '만 원)', v: LSET.items.map(x => x[0] + ' ' + x[1] + '만').join(' · ') });
       const add = { wall: T.wall, bath: T.bath, kitchen: T.kitchen, light: T.light }[k]; if (add) it.rows.unshift({ l: T.n + ' 구성', v: add });
       if (k === 'light' && window.ELEC && window.PLANS) { const pl = PLANS.find(x => x.id === planId) || PLANS.find(x => x.id === '84A'); if (pl) { const L = ELEC.suggest(pl, ch.p.id); it.layout = { plan: pl.id, items: L }; it.rows.push({ l: '천장 배치', v: ELEC.text(L) }) } }
       const abs = u => u ? new URL(u, location.href).href : ''; it.k = k; it.img = abs(it.img); it.rows.forEach(r => { if (r.img) r.img = abs(r.img) }); items[k] = it }
@@ -74,5 +84,5 @@
     try { localStorage.setItem('dih_plan_v1', JSON.stringify(P)) } catch (e) { }
     return P;
   }
-  window.PKG = { MOODS, SETS, R, choose, item, apply, TIERS, TIER_CATS, applyTier, SHOW_PRICE };
+  window.PKG = { MOODS, SETS, R, choose, item, apply, TIERS, TIER_CATS, applyTier, SHOW_PRICE, LSET, estimate };
 })();
