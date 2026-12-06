@@ -25,10 +25,10 @@
   const hay = x => [x.id, x.n, x.s, x.t, x.cat, x.d, x.code, ...(x.tags || [])].filter(Boolean).join(' ');
   const first = (L, res) => { for (const re of res || []) { const f = L.find(x => re.test(hay(x))); if (f) return f } return null };
   const itemsOf = (g, p) => { const sel = p.g && p.g[g.k]; if (sel === null || sel === false) return []; return g.items.filter(it => (!it.b || it.b === p.b) && (!Array.isArray(sel) || sel.includes(it.id)) && (!it.only || it.only.includes(p.t) || it.only.includes(p.id))) };
-  function choose(C, k, mood) {
-    const r = (R[k] || {})[mood] || { p: [], g: {} };
+  function choose(C, k, mood, over) {
+    const r0 = (R[k] || {})[mood] || { p: [], g: {} }; const r = over ? { p: [...over, ...r0.p], g: r0.g } : r0;
     // 제품: 규칙 순서대로, 옵션까지 잘 맞는 제품을 먼저
-    const cands = []; for (const re of r.p) C.products.forEach(p => { if (re.test(hay(p)) && !cands.includes(p)) cands.push(p) }); if (!cands.length) cands.push(C.products[0]);
+    const cands = []; for (const re of r.p) C.products.forEach(p => { if (re.test(hay(p)) && !cands.includes(p)) cands.push(p) }); if (over) { const oc = C.products.filter(p => over.some(re => re.test(hay(p)))); if (oc.length) cands.splice(0, cands.length, ...oc) } if (!cands.length) cands.push(C.products[0]);
     let best = null, bs = -1;
     for (const p of cands.slice(0, 40)) { let s = 0; const pick = {}; C.groups.forEach(g => { const L = itemsOf(g, p); if (!L.length) return; const res = (r.g || {})[g.k]; let it = null; if (res) for (let i = 0; i < res.length && !it; i++) { it = L.find(x => res[i].test(hay(x))); if (it && i === 0 && !res[0].test('.')) s += 2 } if (!it) it = (p.def && L.find(x => x.id === p.def[g.k])) || L[0]; pick[g.k] = it }); s -= cands.indexOf(p) * .01; if (s > bs) { bs = s; best = { p, pick } } }
     return best;
@@ -48,5 +48,31 @@
     try { localStorage.setItem('dih_plan_v1', JSON.stringify(P)) } catch (e) { }
     return P;
   }
-  window.PKG = { MOODS, SETS, R, choose, item, apply };
+
+  // 세미 인테리어 등급 (2026-12 시세 정리·34평 커튼 패키지 기준). 가격 표시는 대표 확정 후 SHOW_PRICE로 켬
+  const SHOW_PRICE = false;
+  const TIERS = [
+    { id: 'eco', n: '가성비', c: '#6b7280', d: '꼭 필요한 것만, 깔끔하게', curtain: ['도톰 차르르 쉬폰 나비주름', '기본 암막 평주름', '기본 콤비 블라인드'], wall: '전체 합지', bath: '실속형 덧방', kitchen: '실속형 (사제 PET 도어)', light: '개별 시공 (다운라이트·메인등)', cp: 68,
+      over: { light: [/e-each/], kitchen: [/ML100/], bath: [/H-이지바스3/], wall: [/개나리 프리모|카라/] } },
+    { id: 'mid', n: '중급', c: '#a07a52', d: '많이 고르는 기본 + 간접조명', curtain: ['도톰 촘촘 차르르 쉬폰 나비주름', '친환경 암막 평주름', '기본 콤비 블라인드'], wall: '거실 실크 + 방 합지', bath: '표준형 덧방 (젠다이·파티션)', kitchen: '표준형 (인조대리석 상판)', light: '우물 간접조명', cp: 76,
+      over: { light: [/e-well/], kitchen: [/EO300/], bath: [/H-이지바스5/], wall: [/LX 디아망/] } },
+    { id: 'high', n: '고급', c: '#9a5b44', d: '브랜드 자재 + 요즘 트렌드 천장', curtain: ['도톰 촘촘 차르르 쉬폰 나비주름', '프리미엄 암막 평주름', '고급 항균 콤비 블라인드'], wall: '전체 실크', bath: '브랜드 패키지 (한샘·대림 등)', kitchen: '브랜드 (한샘·리바트·LX 등)', light: '요즘 트렌드 시공 (무몰딩·간접 2줄·실링팬)', cp: 93,
+      over: { light: [/e-trend/], kitchen: [/EO700/], bath: [/영림 바스/], wall: [/LX 디아망/] } },
+    { id: 'prem', n: '프리미엄', c: '#23262c', d: '올철거·브랜드 상위, 호텔 같은 마감', curtain: ['쉬폰 나비주름 + 친환경 암막 평주름', '프리미엄 암막 평주름', '고급 항균 콤비 블라인드'], wall: '전체 실크 (보수 포함 검토)', bath: '올철거 방수 시공', kitchen: '브랜드 + 상판 업그레이드', light: '풀 패키지 (간접·실링팬·다운라이트 12)', cp: 136,
+      over: { light: [/e-full/], kitchen: [/하이엔드/], bath: [/영림 아펠 바스|H-에디트/], wall: [/LX 디아망/] } }
+  ];
+  const TIER_CATS = ['curtain', 'wall', 'bath', 'kitchen', 'light'];
+  async function applyTier(tierId, planId, mood, onStep) {
+    const T = TIERS.find(x => x.id === tierId); mood = mood || 'wood'; const items = {};
+    for (const k of TIER_CATS) { onStep && onStep(k); const C = await load(k); const ch = choose(C, k, mood, (T.over || {})[k]); if (!ch) continue; const it = item(C, k, ch, mood);
+      it.home = `세미 인테리어 ${T.n}`; it.text = it.text.replace(`${MOODS[mood].n} 추천`, `세미 인테리어 ${T.n}`);
+      if (k === 'curtain') it.rows = [{ l: '거실', v: T.curtain[0] }, { l: '안방', v: T.curtain[1] }, { l: '작은방 2곳', v: T.curtain[2] }, ...it.rows.filter(r => r.img)];
+      const add = { wall: T.wall, bath: T.bath, kitchen: T.kitchen, light: T.light }[k]; if (add) it.rows.unshift({ l: T.n + ' 구성', v: add });
+      if (k === 'light' && window.ELEC && window.PLANS) { const pl = PLANS.find(x => x.id === planId) || PLANS.find(x => x.id === '84A'); if (pl) { const L = ELEC.suggest(pl, ch.p.id); it.layout = { plan: pl.id, items: L }; it.rows.push({ l: '천장 배치', v: ELEC.text(L) }) } }
+      const abs = u => u ? new URL(u, location.href).href : ''; it.k = k; it.img = abs(it.img); it.rows.forEach(r => { if (r.img) r.img = abs(r.img) }); items[k] = it }
+    const P = { list: TIER_CATS.slice(), items, plan: planId || '84A', t: Date.now(), pkg: { set: 'tier', mood }, tier: tierId };
+    try { localStorage.setItem('dih_plan_v1', JSON.stringify(P)) } catch (e) { }
+    return P;
+  }
+  window.PKG = { MOODS, SETS, R, choose, item, apply, TIERS, TIER_CATS, applyTier, SHOW_PRICE };
 })();
