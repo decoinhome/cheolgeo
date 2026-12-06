@@ -76,7 +76,7 @@
     for (const k of TIER_CATS) { onStep && onStep(k); const C = await load(k); const ch = choose(C, k, mood, (T.over || {})[k]); if (!ch) continue; const it = item(C, k, ch, mood);
       it.home = `세미 인테리어 ${T.n}`; it.text = it.text.replace(`${MOODS[mood].n} 추천`, `세미 인테리어 ${T.n}`);
       if (k === 'curtain') it.rows = [{ l: '거실', v: T.curtain[0] }, { l: '안방', v: T.curtain[1] }, { l: '작은방 2곳', v: T.curtain[2] }, ...it.rows.filter(r => r.img)];
-      if (k === 'light') it.rows.unshift({ l: '세트 구성 (' + LSET.total + '만 원)', v: LSET.items.map(x => x[0] + ' ' + x[1] + '만').join(' · ') });
+      if (k === 'light') it.rows.unshift({ l: '세트 구성', v: LSET.items.map(x => x[0]).join(' · ') });
       const add = { wall: T.wall, bath: T.bath, kitchen: T.kitchen, light: T.light }[k]; if (add) it.rows.unshift({ l: T.n + ' 구성', v: add });
       if (k === 'light' && window.ELEC && window.PLANS) { const pl = PLANS.find(x => x.id === planId) || PLANS.find(x => x.id === '84A'); if (pl) { const L = ELEC.suggest(pl, ch.p.id); it.layout = { plan: pl.id, items: L }; it.rows.push({ l: '천장 배치', v: ELEC.text(L) }) } }
       const abs = u => u ? new URL(u, location.href).href : ''; it.k = k; it.img = abs(it.img); it.rows.forEach(r => { if (r.img) r.img = abs(r.img) }); items[k] = it }
