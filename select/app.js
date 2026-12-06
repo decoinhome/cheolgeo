@@ -135,7 +135,7 @@ function renderCart(){
   const row=k=>{const it=I[k];return `<div class="lk-row"><img src="${swOf(it)}" alt=""><div><small>${PLAN.NAMES[k]}</small><b>${it.n}</b>${it.sub?`<span>${it.sub}</span>`:''}${(it.rows||[]).filter(r=>!r.img&&r.v).slice(0,2).map(r=>`<span>${r.l} · ${r.v}</span>`).join('')}</div><a data-chg="${k}" href="${PLAN.href(k)}" data-html2canvas-ignore>바꾸기</a></div>`};
   const scene_=s=>`<div class="lk-scene"><img src="${scImg(s)}" alt="${s.n}" data-scn="${SK[s.k]||''}"><span>${s.n} · ${s.ks.length}개</span></div>${s.ks.map(row).join('')}`;
   let cur=0;
-  const STAFF=(()=>{try{if(/[?&]staff=1/.test(location.search))localStorage.setItem('dih_staff','1');return !!localStorage.getItem('dih_staff')}catch(e){return false}})();
+  const STAFF=(()=>{try{if(/[?&]staff=1/.test(location.search)&&!localStorage.getItem('dih_staff')){const v=(prompt('직원 모드 비밀번호')||'').trim();let h=5381;for(const c of v)h=((h*33)^c.charCodeAt(0))>>>0;if(h===2085918529)localStorage.setItem('dih_staff','1');else alert('비밀번호가 맞지 않아요')}return !!localStorage.getItem('dih_staff')}catch(e){return false}})();
   w.innerHTML=(STAFF?staffHTML():'')+`<div id="board" class="lk">
    <div class="lk-hero" id="lkH"><img id="lkHero" src="room/${LK}.jpg" alt="우리 집 입혀보기"><img id="lkB4" class="lk-b4" src="room/${LK}.jpg" alt="입히기 전" hidden><div class="lk-sl" id="lkSl" hidden data-html2canvas-ignore><i></i><b>‹ ›</b><span class="l">기본 모델</span><span class="r">고른 자재</span></div><button type="button" class="lk-ba" id="lkBA" data-html2canvas-ignore>입히기 전</button><div class="lk-ov"></div>
     <div class="lk-top"><span>DECO IN HOME</span><span>${plan?plan.g+' · ':''}${L.length}개 공사</span></div>

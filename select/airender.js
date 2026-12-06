@@ -40,13 +40,18 @@ window.AIR = (() => {
     return { prompt: L.join('\n'), refs };
   }
 
+  const PWK = 'dih_air_pw';
   async function run(dataURL, P, mode) {
     if (!RENDER_URL) throw new Error('AI 실사 서버 연결 전이에요 (설정 대기)');
+    let pw = ''; try { pw = sessionStorage.getItem(PWK) || ''; } catch (e) {}
+    if (!pw) { pw = (prompt('AI 실사 비밀번호를 넣어 주세요') || '').trim(); if (!pw) throw new Error('비밀번호를 넣어야 그릴 수 있어요'); }
     const im = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = dataURL; });
     const { prompt, refs } = build(P, mode);
-    const r = await fetch(RENDER_URL, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ image: dataURL, refs, prompt, wh: { w: im.width, h: im.height } }) });
+    const r = await fetch(RENDER_URL, { method: 'POST', headers: { 'content-type': 'application/json', 'x-pw': pw }, body: JSON.stringify({ image: dataURL, refs, prompt, wh: { w: im.width, h: im.height } }) });
     const d = await r.json().catch(() => ({}));
+    if (d.pw) { try { sessionStorage.removeItem(PWK); } catch (e) {} throw new Error('비밀번호가 맞지 않아요'); }
     if (!r.ok || !d.url) throw new Error(d.err || ('오류 ' + r.status));
+    try { sessionStorage.setItem(PWK, pw); } catch (e) {}
     return d.url;
   }
   return { run, build, ready: () => !!RENDER_URL };

@@ -2,7 +2,7 @@
 // FAL_KEY 는 Cloudflare 비밀값(Secret)으로만 넣는다. 코드에 넣지 않는다.
 const ALLOW = ['https://decoinhome.github.io', 'http://localhost:8765'];
 const MODEL = 'https://fal.run/bytedance/seedream/v5.5/edit';
-const cors = o => ({ 'Access-Control-Allow-Origin': o, 'Access-Control-Allow-Methods': 'POST,OPTIONS', 'Access-Control-Allow-Headers': 'content-type', 'Vary': 'Origin' });
+const cors = o => ({ 'Access-Control-Allow-Origin': o, 'Access-Control-Allow-Methods': 'POST,OPTIONS', 'Access-Control-Allow-Headers': 'content-type,x-pw', 'Vary': 'Origin' });
 
 export default {
   async fetch(req, env) {
@@ -11,6 +11,7 @@ export default {
     if (req.method === 'OPTIONS') return new Response(null, { headers: cors(o) });
     if (req.method !== 'POST') return new Response('no', { status: 405, headers: cors(o) });
     if (!env.FAL_KEY) return json({ err: 'FAL_KEY 비밀값이 없어요' }, 500, o);
+    if (!env.RENDER_PW || req.headers.get('x-pw') !== env.RENDER_PW) return json({ err: '비밀번호가 맞지 않아요', pw: 1 }, 401, o);
 
     // 하루 사용 한도 (KV 연결 시에만)
     const day = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
