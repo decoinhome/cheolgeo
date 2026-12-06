@@ -36,7 +36,7 @@
   function item(C, k, ch, mood) {
     const { p, pick } = ch; const rows = C.groups.filter(g => pick[g.k]).map(g => ({ l: g.t, v: pick[g.k].n + (pick[g.k].s ? ' / ' + pick[g.k].s : ''), img: pick[g.k].img }));
     let text = `[데코인홈 ${C.title.replace(' 셀렉터', '')} 선택 · ${MOODS[mood].n} 추천]\n· ${C.prodLabel || '제품'}: ${p.b} ${p.n} (${p.t})\n` + rows.map(r => `· ${r.l}: ${r.v}`).join('\n') + `\n\n※ 최종 사이즈·가격은 실측 후 안내`;
-    return { n: p.n, sub: `${p.b} · ${p.t}`, img: p.img, home: `${MOODS[mood].n} 추천 세트`, text, ans: {}, rows, pkg: true };
+    return { n: (/^\d{4,}$/.test(p.n) && p.t ? p.t + " " + p.n : p.n), sub: `${p.b} · ${p.t}`, img: p.img, home: `${MOODS[mood].n} 추천 세트`, text, ans: {}, rows, pkg: true };
   }
   const load = k => new Promise((ok, no) => { window.CFG = null; const s = document.createElement('script'); s.src = `data/${k}.js?v=pk`; s.onload = () => { const C = window.CFG; s.remove(); ok(C) }; s.onerror = no; document.body.appendChild(s) });
   async function apply(setId, mood, planId, onStep) {

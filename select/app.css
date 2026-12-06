@@ -251,3 +251,6 @@ body.has-hubcta{padding-bottom:84px}
 .lk-b4{filter:saturate(.6) brightness(.9) contrast(.95)}
 .biz{margin:18px 0 6px;padding:14px 4px 0;border-top:1px solid #eee6dc;font-size:13px;line-height:1.7;color:#6b6258;text-align:center}.biz b{color:#3e342a}
 .acts:has(#bKakao){align-items:stretch}.acts #bKakao,.acts .call2{margin:0!important;min-height:52px;display:flex;align-items:center;justify-content:center}
+[data-pkpl]{min-height:44px!important;font-size:15px!important;padding:0 14px!important}
+.lk-sum td.c{word-break:keep-all}
+.lk-row>a{font-size:14px!important;padding:10px 12px!important;min-height:40px;display:inline-flex;align-items:center}
