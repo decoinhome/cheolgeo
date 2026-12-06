@@ -71,6 +71,21 @@ const MYPH={src:null,mode:'liv',b:[330,380,670,640],w:[380,400,620,620],
      ok=await ROOMVIZ.renderQuads(cv,self.src,jobs)}
     if(!ok)throw 0;$('myphOut').src=cv.toDataURL('image/jpeg',.88);$('myphB4').src=self.src;const O=$('myphO');O.hidden=false;
     const b4=$('myphB4'),sl=$('myphSl');const put=v=>{v=Math.max(.04,Math.min(.96,v));b4.style.clipPath=`inset(0 ${(1-v)*100}% 0 0)`;sl.style.left=v*100+'%'};put(.5);O.onpointerdown=O.onpointermove=e=>{if(e.type==='pointermove'&&!e.buttons)return;const r=O.getBoundingClientRect();put((e.clientX-r.left)/r.width)};O.scrollIntoView({behavior:'smooth',block:'center'})}catch(e){toast('사진에 입히지 못했어요. 다른 사진으로 해 볼까요?')}g.disabled=false;g.textContent='다시 입혀 보기'}}};
+/* 바꾸기 빠른 창 — 카탈로그 사진 보고 그 자리에서 제품·색만 바꿈 */
+const QSW={K:['aircon','bath','curtain','door','film','floor','kitchen','light','panel','storage','wall','window'],
+ async open(k){if(!this.K.includes(k)||!window.PKG)return false;const P=PLAN.get();if(!P)return false;const cur=P.items[k]||{};const mood=(P.pkg&&P.pkg.mood)||'wood';
+  let sh=$('qsw');if(!sh){sh=document.createElement('div');sh.id='qsw';document.body.append(sh)}sh.innerHTML='<div class="qsw-bg"></div><div class="qsw-in"><div class="qsw-h"><b>'+(PLAN.NAMES[k]||'')+' 바꾸기</b><button type="button" class="qsw-x" aria-label="닫기">✕</button></div><div class="qsw-b"><p class="qsw-l">불러오는 중…</p></div></div>';sh.hidden=false;document.documentElement.style.overflow='hidden';
+  const close=()=>{sh.hidden=true;document.documentElement.style.overflow=''};sh.querySelector('.qsw-bg').onclick=close;sh.querySelector('.qsw-x').onclick=close;
+  let C;try{C=await PKG.load(k)}catch(e){close();return false}
+  const body=sh.querySelector('.qsw-b');let sel=C.products.find(p=>p.n===cur.n)||null,col=null;
+  const opts=p=>{const g=C.groups.find(g=>PKG.itemsOf(g,p).length>1)||C.groups.find(g=>PKG.itemsOf(g,p).length);return g?{g,L:PKG.itemsOf(g,p)}:null};
+  const draw=()=>{const o=sel&&opts(sel);body.innerHTML=(sel?`<div class="qsw-sel"><img src="${sel.img}" alt=""><div><small>${sel.b} · ${sel.t||''}</small><b>${sel.n}</b>${o?`<div class="qsw-ct">${o.g.t}</div><div class="qsw-cs">${o.L.slice(0,24).map(x=>`<button type="button" data-co="${x.id}" class="${col&&col.id===x.id?'on':''}" title="${x.n}">${x.img?`<img src="${x.img}" alt="">`:''}<span>${x.n}</span></button>`).join('')}</div>`:''}<button type="button" class="qsw-ok">이걸로 바꾸기</button></div></div>`:'<p class="qsw-l">사진을 눌러 고르세요. 영림·한샘 카탈로그 실제 제품이에요.</p>')
+   +`<div class="qsw-g">${C.products.map((p,i)=>`<button type="button" data-qp="${i}" class="${sel===p?'on':''}${cur.n===p.n?' cur':''}"><img loading="lazy" src="${p.img}" alt=""><small>${p.b}</small><b>${p.n}</b>${cur.n===p.n?'<i>지금</i>':''}</button>`).join('')}</div>`;
+   body.querySelectorAll('[data-qp]').forEach(b=>b.onclick=()=>{sel=C.products[+b.dataset.qp];col=null;draw();body.scrollTop=0});
+   body.querySelectorAll('[data-co]').forEach(b=>b.onclick=()=>{const o=opts(sel);col=o.L.find(x=>x.id===b.dataset.co);draw()});
+   const ok=body.querySelector('.qsw-ok');if(ok)ok.onclick=()=>{const esc=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');const ch=PKG.choose(C,k,mood,[new RegExp(esc(sel.id))])||{p:sel,pick:{}};ch.p=sel;const o=opts(sel);if(o&&col)ch.pick[o.g.k]=col;
+     const it=PKG.item(C,k,ch,mood);const abs=u=>u?new URL(u,location.href).href:'';it.k=k;it.img=abs(it.img);it.rows.forEach(r=>{if(r.img)r.img=abs(r.img)});if(cur.layout)it.layout=cur.layout;it.home='직접 고름';PLAN.save(k,it);close();toast(PLAN.NAMES[k]+' 바꿨어요');renderCart()}};
+  draw();return true}};
 const TRUST=`<div class="trust"><div><b>13,000건</b><span>2019년부터 누적 시공</span></div><div><b>KCBA</b><span>2022 한국소비자선정 브랜드 커튼·블라인드 부문</span></div><div><b>실제 사진</b><span>데코인홈 시공 사례로 보여드려요</span></div></div>`;
 const SPACES=[{k:'living',n:'거실',c:['curtain','light','window','aircon','floor','wall','panel']},{k:'kitchen',n:'주방',c:['kitchen','film']},{k:'master',n:'안방',c:['curtain','floor','wall']},{k:'bath',n:'욕실',c:['bath']},{k:'room',n:'작은방',c:['door','storage','floor','wall']},{k:'entry',n:'현관',c:['jungmun']}];
 const MOODS={warm:{t:'웜 내추럴,<br>빛이 머무는 집',s:'따뜻한 우드와 부드러운 빛',img:'curtain/main.jpg'},white:{t:'화이트 미니멀,<br>넓고 환한 집',s:'밝은 화이트와 깔끔한 선',img:'elec/u3.jpg'},gray:{t:'모던 그레이,<br>차분한 집',s:'그레이 톤과 간결한 디테일',img:'elec/u1.jpg'},dark:{t:'딥 우드,<br>깊이 있는 집',s:'짙은 우드와 은은한 간접등',img:'curtain/main.jpg'}};
@@ -149,7 +164,7 @@ function renderCart(){
   bindSend(text,'데코인홈_우리집룩.png');
   if($('w3go'))$('w3go').onclick=async()=>{const b=$('w3go');b.classList.add('ld');
     try{await DECO3D.open(P)}catch(e){try{const pl=(window.PLANS||[]).find(x=>x.id===(P.plan||'84A'))||PLANS[0];const m=await import('./walk3d.js');await m.open({plan:pl,floor:I.floor?swOf(I.floor):null,wall:I.wall?swOf(I.wall):null,panel:I.panel?swOf(I.panel):null,curtain:null,kitchen:I.kitchen?swOf(I.kitchen):null,layout:I.light&&I.light.layout})}catch(e2){toast('3D를 열 수 없어요: '+e2.message)}}b.classList.remove('ld')};
-  w.querySelectorAll('[data-chg]').forEach(x=>x.onclick=()=>{try{sessionStorage.setItem('dih_ret','cart')}catch(e){}});
+  w.querySelectorAll('[data-chg]').forEach(x=>x.onclick=e=>{if(QSW.K.includes(x.dataset.chg)){e.preventDefault();QSW.open(x.dataset.chg).then(ok=>{if(!ok){try{sessionStorage.setItem('dih_ret','cart')}catch(e){}location.href=x.href}});return}try{sessionStorage.setItem('dih_ret','cart')}catch(e){}});
   {const ans={};w.querySelectorAll('[data-rq]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.onclick=()=>{ans[g.dataset.rq]=b.dataset.v;g.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));cnt()}));
    const cnt=()=>{$('rqCnt').textContent=`고른 공사 ${L.length}개 · 답한 항목 ${Object.keys(ans).length+($('rqDate').value?1:0)}/4`};$('rqDate').onchange=cnt;cnt();
    $('rqGo').onclick=()=>{if(!$('rqOk').checked){toast('동의에 체크해 주세요');$('rqOk').parentNode.classList.add('need');return}

@@ -84,5 +84,5 @@
     try { localStorage.setItem('dih_plan_v1', JSON.stringify(P)) } catch (e) { }
     return P;
   }
-  window.PKG = { MOODS, SETS, R, choose, item, apply, TIERS, TIER_CATS, applyTier, SHOW_PRICE, LSET, estimate };
+  window.PKG = { MOODS, SETS, R, choose, item, apply, load, itemsOf, TIERS, TIER_CATS, applyTier, SHOW_PRICE, LSET, estimate };
 })();
