@@ -1,0 +1,11 @@
+name = "decoinhome-render"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+DAILY_CAP = "60"
+
+# 하루 한도를 쓰려면 KV를 만들고 아래 주석을 풀어 id를 넣으세요
+# [[kv_namespaces]]
+# binding = "CNT"
+# id = "여기에_KV_ID"
