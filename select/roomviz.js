@@ -72,7 +72,7 @@ function doorOnLeft(ctx,s,W,Hh,img){if(!s.back||!s.fb)return;const [x1,y1,,y2]=s
   const q=[at(t0,hh),at(t1,hh),at(t1,0),at(t0,0)];const t=trim(img);warp(ctx,t,q,8);
   ctx.save();ctx.strokeStyle='rgba(0,0,0,.25)';ctx.lineWidth=1.2;ctx.beginPath();q.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.stroke();ctx.restore()}
 /* opt: {floor:src, wall:src, cab:src, curtain:{col:[r,g,b],kind:'sheer'|'solid'|'blind'}} */
-async function render(cv,key,opt){const s0=SC[key];if(!s0)return false;const s=geom(s0);const base=await ld('room/'+key+'.jpg');if(!base)return false;
+async function render(cv,key,opt){const s0=(opt&&opt.sc)||SC[key];if(!s0)return false;const s=geom(s0);const base=await ld((opt&&opt.base)||('room/'+key+'.jpg'));if(!base)return false;
   const W=Math.min(1400,base.width),Hh=Math.round(W*base.height/base.width);cv.width=W;cv.height=Hh;const x=cv.getContext('2d',{willReadFrequently:true});x.drawImage(base,0,0,W,Hh);
   const [fl,wl,cb]=await Promise.all([ld(opt.floor),ld(opt.wall),ld(opt.cab)]);
   const layer=document.createElement('canvas');layer.width=W;layer.height=Hh;const lx=layer.getContext('2d');
@@ -92,5 +92,7 @@ async function render(cv,key,opt){const s0=SC[key];if(!s0)return false;const s=g
   if(opt.door&&/^r-bed/.test(key)){const di=await ld(opt.door);if(di)doorOnLeft(x,s,W,Hh,di)}
   if(opt.curtain)curtain(x,s,W,Hh,opt.curtain);
   return true}
-window.ROOMVIZ={render,SC,LIV,avg,ld};
+function fromBack(b,w){const [x1,y1,x2,y2]=b,vx=(x1+x2)/2,vy=(y1+y2)/2;const ex=(x,y,ty)=>vx+(x-vx)*(ty-vy)/((y-vy)||1),ey=(x,y,tx)=>vy+(y-vy)*(tx-vx)/((x-vx)||1);
+  return {back:b,fb:[Math.round(ex(x1,y2,1000)),Math.round(ex(x2,y2,1000))],ct:[Math.round(ey(x1,y1,0)),Math.round(ey(x2,y1,1000))],win:w||null}}
+window.ROOMVIZ={render,SC,LIV,avg,ld,fromBack};
 })();
