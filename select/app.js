@@ -119,7 +119,7 @@ async function scene(key,I){if(SCN[key])return SCN[key];if(!window.ROOMVIZ||!ROO
   else{const c=curOpt(I);if(c){const im=await ROOMVIZ.ld(c.src);o.curtain={kind:c.kind,col:im?ROOMVIZ.avg(im).map(v=>Math.min(250,v*1.05)):c.kind==='sheer'?[242,238,230]:[214,204,190]}}}
   const cv=document.createElement('canvas');const ok=await ROOMVIZ.render(cv,key,o);if(!ok)return '';return SCN[key]=cv.toDataURL('image/jpeg',.86)}
 function renderCart(){
-  document.title='데코인홈 우리 집 제안서';$('tt').textContent='우리 집 제안서';$('ts').textContent='고른 자재 그대로 — 우리 집 룩, 마감재 리스트, 3D까지 한 장에';$('hub').style.display='none';$('app').style.display='none';
+  document.title='데코인홈 우리 집 제안서';$('tt').textContent='우리 집 제안서';$('ts').textContent='고른 자재 그대로 — 우리 집 룩, 사진에 입혀 보기, 마감재 리스트까지 한 장에';$('hub').style.display='none';$('app').style.display='none';
   const P=PLAN.get();const L=P?P.list.filter(k=>P.items[k]):[];const R=P?P.list.filter(k=>!P.items[k]):[];const w=$('cart');w.style.display='';
   if(!L.length){w.innerHTML='<div class="note">아직 저장된 선택이 없어요. 첫 화면에서 공사를 체크해 시작해 주세요.</div><a class="btn p" style="margin-top:12px" href="./">첫 화면으로</a>';return}
   const t=new Date(),dt=`${t.getFullYear()}.${String(t.getMonth()+1).padStart(2,'0')}.${String(t.getDate()).padStart(2,'0')}`;
