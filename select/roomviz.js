@@ -92,7 +92,16 @@ async function render(cv,key,opt){const s0=(opt&&opt.sc)||SC[key];if(!s0)return 
   if(opt.door&&/^r-bed/.test(key)){const di=await ld(opt.door);if(di)doorOnLeft(x,s,W,Hh,di)}
   if(opt.curtain)curtain(x,s,W,Hh,opt.curtain);
   return true}
+// 고객 사진의 사각형(4점, 0~1000)마다 자재를 입힘: shade=사진 명암 살려 텍스처, paste=제품 사진 그대로 붙이기
+async function renderQuads(cv,src,jobs){const base=await ld(src);if(!base)return false;const W=Math.min(1400,base.width),Hh=Math.round(W*base.height/base.width);cv.width=W;cv.height=Hh;
+  const x=cv.getContext('2d',{willReadFrequently:true});x.drawImage(base,0,0,W,Hh);
+  for(const j of jobs){const im=await ld(j.img);if(!im)continue;const q=j.q.map(([a,b])=>[a*W/1000,b*Hh/1000]);
+    if(j.mode==='paste'){const sw=im.width,sh=im.height,cw=Math.min(sw,sh*j.ar),ch=cw/j.ar,c=document.createElement('canvas');c.width=Math.round(cw);c.height=Math.round(ch);c.getContext('2d').drawImage(im,(sw-cw)/2,(sh-ch)/2,cw,ch,0,0,c.width,c.height);warp(x,c,q,8);continue}
+    const wq=Math.hypot(q[1][0]-q[0][0],q[1][1]-q[0][1]),hq=Math.hypot(q[3][0]-q[0][0],q[3][1]-q[0][1]);const n=Math.max(1,Math.round(wq/(j.px||220))),m=Math.max(1,Math.round(hq/(j.px||220)));
+    const t=tileCanvas(im,n,m,128,false);const layer=document.createElement('canvas');layer.width=W;layer.height=Hh;const lx=layer.getContext('2d',{willReadFrequently:true});warp(lx,t,q,10);
+    const mask=document.createElement('canvas');mask.width=W;mask.height=Hh;const mx=mask.getContext('2d',{willReadFrequently:true});mx.fillStyle='#000';poly(mx,j.q,W,Hh);mx.fill();shade(x,lx,mx,j.mix||.85,W,Hh)}
+  return true}
 function fromBack(b,w){const [x1,y1,x2,y2]=b,vx=(x1+x2)/2,vy=(y1+y2)/2;const ex=(x,y,ty)=>vx+(x-vx)*(ty-vy)/((y-vy)||1),ey=(x,y,tx)=>vy+(y-vy)*(tx-vx)/((x-vx)||1);
   return {back:b,fb:[Math.round(ex(x1,y2,1000)),Math.round(ex(x2,y2,1000))],ct:[Math.round(ey(x1,y1,0)),Math.round(ey(x2,y1,1000))],win:w||null}}
-window.ROOMVIZ={render,SC,LIV,avg,ld,fromBack};
+window.ROOMVIZ={render,renderQuads,SC,LIV,avg,ld,fromBack};
 })();
