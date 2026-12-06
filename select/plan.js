@@ -14,14 +14,14 @@ window.PLAN={NAMES,
   href(k){return k==='cart'?ROOT+'select/?c=cart':k==='jungmun'?ROOT+'jungmun/':k==='cheolgeo'?ROOT:ROOT+'select/?c='+k},
   active(k){const p=load();return p&&p.list&&p.list.includes(k)?p:null},
   save(k,item){const p=load();if(!p)return;item.k=k;item.img=abs(item.img);(item.rows||[]).forEach(r=>{if(r.img)r.img=abs(r.img)});p.items[k]=item;store(p)},
-  nextOf(k){const p=load();if(!p)return 'cart';const i=p.list.indexOf(k);return i>=0&&i<p.list.length-1?p.list[i+1]:'cart'},
+  nextOf(k){try{if(sessionStorage.getItem('dih_ret')==='cart')return 'cart'}catch(e){}const p=load();if(!p)return 'cart';const i=p.list.indexOf(k);return i>=0&&i<p.list.length-1?p.list[i+1]:'cart'},
   strip(k){const p=this.active(k);if(!p)return '';const i=p.list.indexOf(k);const n=p.list.filter(x=>p.items[x]).length;
     return `<div class="plan-strip"><div class="ps-row">${p.list.map((x,m)=>{const it=p.items[x];return `<a href="${this.href(x)}" class="${m===i?'on':it?'done':''}" title="${it?it.n:''}">${it&&m!==i?`<img src="${it.img}" alt="">`:''}${it&&m!==i?'✓ ':''}${NAMES[x]||x}</a>`}).join('<i>›</i>')}</div>
       <div class="ps-foot"><span>저장 <b>${n}</b> / ${p.list.length}개 공사</span>${n?`<a href="${this.href('cart')}">지금까지 고른 것 한 장으로 보기 →</a>`:''}</div></div>`},
   nextBtn(k){const p=this.active(k);if(!p)return '';const nx=this.nextOf(k);
     return `<button class="btn plan-next" id="planNext">${nx==='cart'?'저장하고 전체 선택 한 장으로 보기 →':`저장하고 다음 공사(${NAMES[nx]}) 고르기 →`}</button><button class="skip" id="planSkip">이 공사는 빼고 넘어가기</button>`},
   bindNext(k,makeItem){const b=document.getElementById('planNext'),s=document.getElementById('planSkip');
-    if(b)b.onclick=()=>{this.save(k,makeItem());location.href=this.href(this.nextOf(k))};
+    if(b)b.onclick=()=>{this.save(k,makeItem());const n=this.nextOf(k);try{sessionStorage.removeItem('dih_ret')}catch(e){}location.href=this.href(n)};
     if(s)s.onclick=()=>{const p=load();if(p){delete p.items[k];store(p)}location.href=this.href(this.nextOf(k))}}
 };
 const st=document.createElement('style');st.textContent=`.plan-strip{display:flex;flex-wrap:wrap;align-items:center;gap:4px;background:#f4f5f7;border-radius:12px;padding:9px 12px;margin:12px 16px 0;font-size:12.5px;color:#555b66;max-width:728px}
