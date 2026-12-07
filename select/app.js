@@ -457,3 +457,24 @@ document.addEventListener('click',e=>{const z=e.target.closest('.zbtn');if(z){e.
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ov)ov.hidden=true});
 const tag=()=>{document.querySelectorAll('[data-qp]').forEach(c=>{if(c.querySelector('.zbtn')||!c.querySelector('img'))return;const b=document.createElement('span');b.className='zbtn';b.setAttribute('role','button');b.setAttribute('aria-label','크게 보기');b.textContent='🔍';c.appendChild(b)})};
 let q=0;new MutationObserver(()=>{if(q)return;q=1;requestAnimationFrame(()=>{q=0;tag()})}).observe(document.documentElement,{childList:true,subtree:true})})();
+/* 간단 보기 — 기본 흐름만 남기고 나머지는 '더 보기'로 접기 (기능은 그대로) */
+(()=>{const on=()=>{try{const q=location.search;if(/[?&]simple=0/.test(q))return false;return /[?&]simple=1/.test(q)||localStorage.getItem('dih_simple')==='1'}catch(e){return false}};
+const mk=(cls,label,sub)=>{const d=document.createElement('details');d.className='simp '+cls;d.innerHTML=`<summary><b>${label}</b>${sub?`<small>${sub}</small>`:''}</summary><div class="simp-b"></div>`;return d};
+const hub=()=>{const h=document.getElementById('hub');if(!h||h.querySelector('.simp'))return;const grid=h.querySelector(':scope>.hub');if(!grid)return;const d=mk('simp-hub','직접 골라 볼래요','공사 14가지 하나씩 고르기');const b=d.querySelector('.simp-b');let n=grid.previousElementSibling;const pre=[];while(n&&(n.classList.contains('hint')||n.classList.contains('hubq'))){pre.unshift(n);n=n.previousElementSibling}grid.before(d);pre.forEach(x=>b.appendChild(x));b.appendChild(grid)};
+const cart=()=>{const c=document.getElementById('cart');if(!c||c.querySelector('.simp'))return;const bd=c.querySelector('#board');const rq=c.querySelector('#rq');if(!bd||!rq)return;
+ const secs=[...bd.querySelectorAll(':scope>.lk-sec')];const viz=secs.find(s=>/입혀 보기/.test((s.querySelector('.lk-h')||{}).textContent||''));
+ const mood=bd.querySelector('.pk-on .pk-mood,.pk-on .mood,.pk-on [data-mood]')&&bd.querySelector('.pk-on');
+ const d1=mk('simp-viz','📷 공간별로 보기 · 우리 집 사진에 입혀 보기','거실·주방·안방·욕실, 내 사진으로도');if(viz){viz.before(d1);d1.querySelector('.simp-b').appendChild(viz)}
+ const more=mk('simp-more','더 보기','평면도 · 왜 데코인홈 · 진행 순서 · 자주 묻는 질문 · 공유·인쇄');const mb=more.querySelector('.simp-b');
+ const why=c.querySelector(':scope>.lk-sec.why');
+ const pick=[bd.querySelector(':scope>.more-sec'),why,...[...c.querySelectorAll(':scope>.lk-sec')].filter(s=>/진행 순서|자주 묻는/.test((s.querySelector('.lk-h')||{}).textContent||'')),c.querySelector(':scope>.share'),c.querySelector(':scope>#memo'),c.querySelector(':scope>.acts'),c.querySelector(':scope>.sendmore'),c.querySelector(':scope>.note')].filter(Boolean);
+ const anchor=c.querySelector(':scope>#cartReset');(anchor||c.lastChild).before?((anchor||c.lastElementChild).before(more)):c.appendChild(more);pick.forEach(x=>mb.appendChild(x));
+ // 쇼룸 예약은 접고, 아래 '쇼룸 예약' 버튼으로 펼치기
+ const bk=c.querySelector(':scope>.bk');if(bk){const db=mk('simp-bk','🏠 쇼룸에서 실물로 보기','방문 예약 · 가까운 쇼룸 지도');bk.before(db);db.querySelector('.simp-b').appendChild(bk);const cb=document.getElementById('ctaBk');if(cb)cb.onclick=()=>{db.open=true;db.scrollIntoView({behavior:'smooth',block:'start'})}}
+ // 마감재 리스트: 항목마다 3줄까지만, 나머지는 '구성 더 보기'
+ bd.querySelectorAll('.lk-sum td.d').forEach(td=>{const sp=[...td.querySelectorAll(':scope>span')];if(sp.length<=3)return;sp.slice(3).forEach(x=>x.classList.add('simp-hide'));const bt=document.createElement('button');bt.type='button';bt.className='simp-row';bt.textContent='＋ 구성 더 보기 ('+(sp.length-3)+')';bt.onclick=()=>{sp.forEach(x=>x.classList.remove('simp-hide'));bt.remove()};td.appendChild(bt)});
+ // 견적 요청: 위에서 고른 예산과 같은 질문은 숨김
+ const qs=[...rq.querySelectorAll('.rq-q')];const bq=qs.find(q=>q.textContent.trim()==='예산');if(bq){bq.hidden=true;const o=bq.nextElementSibling;if(o)o.classList.add('simp-hide')}
+ // 분위기 다시 채우기 줄은 접기
+ const pk=bd.querySelector('.pk-on');if(pk){const lab=[...pk.querySelectorAll('*')].find(x=>x.children.length===0&&/분위기만 바꿔/.test(x.textContent));if(lab){const box=lab.nextElementSibling;const dm=mk('simp-mood','분위기 바꿔 다시 채우기','');lab.before(dm);dm.querySelector('.simp-b').append(lab,...(box?[box]:[]))}}};
+let q=0;const run=()=>{if(!on())return;document.body.classList.add('simple');hub();cart()};new MutationObserver(()=>{if(q)return;q=1;requestAnimationFrame(()=>{q=0;run()})}).observe(document.documentElement,{childList:true,subtree:true});document.addEventListener('DOMContentLoaded',run)})();
