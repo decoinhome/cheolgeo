@@ -395,3 +395,20 @@ body:has(#gback){padding-top:54px}
 .plb,.lt-tabs button,.bud button,.rq-o button,.lk-tabs button,.rc-chip,.qsw-ty button{border-radius:10px!important}
 .w3go{background:#167a8c!important}
 .lk-hero .lk-ov{background:linear-gradient(180deg,rgba(0,0,0,.12) 0%,rgba(0,0,0,0) 22%,rgba(0,0,0,0) 50%,rgba(0,0,0,.42) 100%)!important}
+/* 느낌 → 범위 → 수준 */
+.sc-step{margin:18px 0 8px}.sc-step b{font-size:16px;color:#1e2327}
+.sc-mood{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.sc-mood button,.sc-scope button,.sc-lv button{border:2px solid #e3eaed;background:#fff;border-radius:14px;padding:0;overflow:hidden;font:inherit;text-align:left;color:#1e2327;cursor:pointer}
+.sc-mood button.on,.sc-scope button.on,.sc-lv button.on{border-color:#167a8c;box-shadow:0 0 0 3px rgba(22,122,140,.12)}
+.sc-mood img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover}
+.sc-mood span{display:block;padding:8px 9px 10px}.sc-mood b{display:block;font-size:14px}.sc-mood small{display:block;font-size:12px;color:#5f6b74;line-height:1.4;margin-top:2px}
+.sc-scope{display:grid;gap:8px}
+.sc-scope button{display:grid;grid-template-columns:96px 1fr;align-items:stretch}
+.sc-scope img{width:96px;height:100%;min-height:92px;object-fit:cover;display:block}
+.sc-scope span{padding:10px 12px}.sc-scope b{display:block;font-size:16px}.sc-scope small{display:block;font-size:13px;color:#5f6b74;margin-top:2px}.sc-scope em{display:block;font-style:normal;font-size:12.5px;color:#167a8c;margin-top:5px}
+.sc-lv{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sc-lv button{padding:12px 14px;min-height:64px}.sc-lv b{display:block;font-size:15px}.sc-lv small{display:block;font-size:12.5px;color:#5f6b74;margin-top:2px}
+.sc-go{display:block;width:100%;height:56px;margin-top:16px;border:0;border-radius:14px;background:#167a8c;color:#fff;font:inherit;font-size:17px;font-weight:800}
+.sc-sum{text-align:center;font-size:13px;color:#5f6b74;margin:8px 0 0}
+.sc-mood button:focus-visible,.sc-scope button:focus-visible,.sc-lv button:focus-visible,.sc-go:focus-visible{outline:3px solid #167a8c;outline-offset:2px}
+.pk-pl button{border-radius:10px!important}

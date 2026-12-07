@@ -84,5 +84,43 @@
     try { localStorage.setItem('dih_plan_v1', JSON.stringify(P)) } catch (e) { }
     return P;
   }
-  window.PKG = { MOODS, SETS, R, choose, item, apply, load, itemsOf, TIERS, TIER_CATS, applyTier, SHOW_PRICE, LSET, estimate };
+
+  // 범위 × 자재 수준 (2026-12 대표 승인: 등급 대신 '어디까지 바꿀지'로 고르기)
+  const SCOPES = [
+    { id: 'mood', n: '분위기 체인지', d: '조명, 도배, 커튼만 바꿔도 집이 달라 보여요', cats: ['light', 'wall', 'curtain'], ph: 'real/daesang51-a0-t.jpg' },
+    { id: 'half', n: '반 리모델링', d: '분위기 체인지에 필름, 중문, 바닥까지', cats: ['light', 'wall', 'curtain', 'film', 'jungmun', 'floor'], ph: 'real/gamgye-a0-t.jpg' },
+    { id: 'full', n: '주방·욕실까지', d: '반 리모델링에 주방, 욕실까지 새로', cats: ['light', 'wall', 'curtain', 'film', 'jungmun', 'floor', 'kitchen', 'bath'], ph: 'real/daesang-bath-a0-t.jpg' }
+  ];
+  const LEVELS = { b: '기본', u: '한 단계 위' };
+  const SOV = {
+    wall: { u: [/부클/] },
+    floor: { b: { white: [/143 프리미엄 강마루/], wood: [/165 프리미엄 강마루/], gray: [/마블스퀘어 강마루/] }, u: { white: [/디앤메종 텐우드/], wood: [/원목마루 프리미엄/], gray: [/강마루 스퀘어 렉토/] } },
+    kitchen: { b: [/EO300/], u: [/EO700/] },
+    bath: { b: [/이지바스 5/], u: { white: [/뮤트/], wood: [/시에나/], gray: [/타임리스/] } },
+    light: { b: [/e-full/], u: [/e-trend/] }
+  };
+  const SCUR = { b: ['도톰 촘촘 차르르 쉬폰 나비주름', '친환경 암막 평주름', '기본 콤비 블라인드'], u: ['쉬폰 나비주름 + 친환경 암막 평주름', '프리미엄 암막 평주름', '고급 항균 콤비 블라인드'] };
+  const SJM = { b: { id: '116', n: '초슬림 3연동 도어', g: '모루' }, u: { id: '108', n: '상부구동형 슬림 슬라이딩', g: '플루트' } };
+  const SJMC = { white: '화이트', wood: '영림155 (우드)', gray: '웜그레이' };
+  const SRANGE = { film: { b: '방문 4짝 + 문틀', u: '방문 4짝 + 문틀 + 몰딩·걸레받이' }, bath: { b: '공용 욕실 1칸, 기존 타일 위 시공', u: '공용 욕실 1칸 패키지' }, kitchen: { b: '도어·상판 교체', u: '도어·상판 교체' } };
+  const DARK = /블랙|다크|에스프레소|스모키|차콜/;
+  async function applyScope(scopeId, lv, planId, mood, onStep) {
+    const S = SCOPES.find(x => x.id === scopeId); mood = mood || 'wood'; lv = lv === 'u' ? 'u' : 'b'; const items = {};
+    const abs = u => u ? new URL(u, location.href).href : '';
+    for (const k of S.cats) { onStep && onStep(k);
+      if (k === 'jungmun') { const J = SJM[lv]; items[k] = { k, n: J.n, sub: '영림 · 중문', img: abs(`../jungmun/img/p${J.id}.jpg`), home: `${S.n} ${LEVELS[lv]}`, pkg: true, ans: {}, rows: [{ l: '프레임', v: SJMC[mood] }, { l: '유리', v: J.g }, { l: '범위', v: '현관 1곳' }], text: `[데코인홈 중문 선택 · ${MOODS[mood].n}]\n· 제품: 영림 ${J.n}\n· 프레임: ${SJMC[mood]}\n· 유리: ${J.g}\n\n※ 최종 사이즈·가격은 실측 후 안내` }; continue }
+      const C = await load(k); let o = (SOV[k] || {})[lv]; if (o && !Array.isArray(o)) o = o[mood];
+      const ch = choose(C, k, mood, o || undefined); if (!ch) continue;
+      if (mood !== 'gray') C.groups.forEach(g => { const cur = ch.pick[g.k]; if (cur && DARK.test(cur.n || '')) { const alt = itemsOf(g, ch.p).find(x => !DARK.test(x.n || '')); if (alt) ch.pick[g.k] = alt } });
+      const it = item(C, k, ch, mood); it.home = `${S.n} ${LEVELS[lv]}`; it.text = it.text.replace(`${MOODS[mood].n} 추천`, `${S.n} · ${LEVELS[lv]}`);
+      if (k === 'curtain') it.rows = [{ l: '거실', v: SCUR[lv][0] }, { l: '안방', v: SCUR[lv][1] }, { l: '작은방 2곳', v: SCUR[lv][2] }, ...it.rows.filter(r => r.img)];
+      if (k === 'light') it.rows.unshift({ l: '세트 구성', v: (ch.p.d || '').replace(/ · /g, ', ') });
+      if (SRANGE[k]) it.rows.push({ l: '범위', v: SRANGE[k][lv] });
+      if (k === 'light' && window.ELEC && window.PLANS) { const pl = PLANS.find(x => x.id === planId) || PLANS.find(x => x.id === '84A'); if (pl) { const L = ELEC.suggest(pl, ch.p.id); it.layout = { plan: pl.id, items: L }; it.rows.push({ l: '천장 배치', v: ELEC.text(L) }) } }
+      it.k = k; it.img = abs(it.img); it.rows.forEach(r => { if (r.img) r.img = abs(r.img) }); items[k] = it }
+    const P = { list: S.cats.slice(), items, plan: planId || '84A', t: Date.now(), pkg: { set: 'scope', mood }, scope: scopeId, lv };
+    try { localStorage.setItem('dih_plan_v1', JSON.stringify(P)) } catch (e) { }
+    return P;
+  }
+  window.PKG = { SCOPES, LEVELS, applyScope, MOODS, SETS, R, choose, item, apply, load, itemsOf, TIERS, TIER_CATS, applyTier, SHOW_PRICE, LSET, estimate };
 })();
