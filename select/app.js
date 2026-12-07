@@ -458,7 +458,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ov)ov.hidden=true})
 const tag=()=>{document.querySelectorAll('[data-qp]').forEach(c=>{if(c.querySelector('.zbtn')||!c.querySelector('img'))return;const b=document.createElement('span');b.className='zbtn';b.setAttribute('role','button');b.setAttribute('aria-label','크게 보기');b.textContent='🔍';c.appendChild(b)})};
 let q=0;new MutationObserver(()=>{if(q)return;q=1;requestAnimationFrame(()=>{q=0;tag()})}).observe(document.documentElement,{childList:true,subtree:true})})();
 /* 간단 보기 — 기본 흐름만 남기고 나머지는 '더 보기'로 접기 (기능은 그대로) */
-(()=>{const on=()=>{try{const q=location.search;if(/[?&]simple=0/.test(q))return false;return /[?&]simple=1/.test(q)||localStorage.getItem('dih_simple')==='1'}catch(e){return false}};
+(()=>{const on=()=>{try{const q=location.search;if(/[?&]simple=0/.test(q)){localStorage.setItem('dih_simple','0');return false}if(/[?&]simple=1/.test(q))localStorage.removeItem('dih_simple');return localStorage.getItem('dih_simple')!=='0'}catch(e){return false}};
 const mk=(cls,label,sub)=>{const d=document.createElement('details');d.className='simp '+cls;d.innerHTML=`<summary><b>${label}</b>${sub?`<small>${sub}</small>`:''}</summary><div class="simp-b"></div>`;return d};
 const hub=()=>{const h=document.getElementById('hub');if(!h||h.querySelector('.simp'))return;const grid=h.querySelector(':scope>.hub');if(!grid)return;const d=mk('simp-hub','직접 골라 볼래요','공사 14가지 하나씩 고르기');const b=d.querySelector('.simp-b');let n=grid.previousElementSibling;const pre=[];while(n&&(n.classList.contains('hint')||n.classList.contains('hubq'))){pre.unshift(n);n=n.previousElementSibling}grid.before(d);pre.forEach(x=>b.appendChild(x));b.appendChild(grid)};
 const cart=()=>{const c=document.getElementById('cart');if(!c||c.querySelector('.simp'))return;const bd=c.querySelector('#board');const rq=c.querySelector('#rq');if(!bd||!rq)return;
@@ -478,3 +478,9 @@ const cart=()=>{const c=document.getElementById('cart');if(!c||c.querySelector('
  // 분위기 다시 채우기 줄은 접기
  const pk=bd.querySelector('.pk-on');if(pk){const lab=[...pk.querySelectorAll('*')].find(x=>x.children.length===0&&/분위기만 바꿔/.test(x.textContent));if(lab){const box=lab.nextElementSibling;const dm=mk('simp-mood','분위기 바꿔 다시 채우기','');lab.before(dm);dm.querySelector('.simp-b').append(lab,...(box?[box]:[]))}}};
 let q=0;const run=()=>{if(!on())return;document.body.classList.add('simple');hub();cart()};new MutationObserver(()=>{if(q)return;q=1;requestAnimationFrame(()=>{q=0;run()})}).observe(document.documentElement,{childList:true,subtree:true});document.addEventListener('DOMContentLoaded',run)})();
+
+/* 제안서 맨 위 사진을 AI 실사로 (직원 모드 · 비밀번호) */
+(()=>{const staff=()=>{try{return localStorage.getItem('dih_staff')==='1'}catch(e){return false}};
+const put=()=>{const h=document.getElementById('lkH');if(!h||!staff()||h.querySelector('.air-btn'))return;const b=document.createElement('button');b.type='button';b.className='air-btn';b.setAttribute('data-html2canvas-ignore','');b.textContent='✨ AI 실사로 보기';
+b.onclick=async e=>{e.stopPropagation();if(!window.AIR)return;const b4=h.querySelector('.lk-b4');const src=(b4&&b4.getAttribute('src'))||'';b.disabled=true;b.textContent='AI가 그리는 중… 30초~1분';try{const u=await AIR.runSrc(src,PLAN.get(),'liv');const hero=document.getElementById('lkHero');hero.src=u;h.classList.add('air-on');b.textContent='✨ AI 실사 · 다시 그리기';toast('AI 실사 예시예요 — 실물은 쇼룸 샘플로 확인해 주세요')}catch(err){b.textContent='✨ AI 실사로 보기';toast(err.message||'안 됐어요')}b.disabled=false};h.appendChild(b)};
+let q=0;new MutationObserver(()=>{if(q)return;q=1;requestAnimationFrame(()=>{q=0;put()})}).observe(document.documentElement,{childList:true,subtree:true})})();
