@@ -523,3 +523,17 @@ document.addEventListener('click',e=>{const b=e.target.closest('#bXls');if(!b)re
  L.forEach((k,i)=>{const it=IT[k];rows.push([i+1,PLAN.NAMES[k]||k,it.home||'',it.n||'',it.sub||'',(it.rows||[]).map(r=>r.l+': '+r.v).join(' / '),'샘플 확인 전'])});
  rows.push([],['※ 최종 사이즈·가격은 실측 후 안내 · 데코인홈 010-9582-2143']);if(window.__shLink)rows.push(['제안서 링크',window.__shLink]);
  const csv='\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n');const bl=new Blob([csv],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='데코인홈_고른자재_'+(P.plan||'')+'_'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);toast('엑셀 파일로 저장했어요')},true);
+/* 데코인홈 시공 현장 — 현장명 그대로, 시공 전·후 */
+(()=>{const RC=()=>window.REALCASES||[];let ov;
+const card=c=>`<button type="button" class="rc-c" data-rc="${c.id}"><span class="rc-im"><img loading="lazy" src="${c.a[0]}" alt="${c.n} 시공 후">${c.b.length?'<i>전·후</i>':''}</span><b>${c.n}${c.py?' '+c.py+'평':''}</b><small>${c.t.slice(0,3).join(', ')}</small></button>`;
+const sec=id=>`<section class="rc" id="${id}" data-html2canvas-ignore><div class="rc-h"><b>데코인홈 시공 현장</b><span>현장 이름 그대로, 시공 전과 후 사진이에요</span></div><div class="rc-row">${RC().map(card).join('')}</div></section>`;
+const open=id=>{const c=RC().find(x=>x.id===id);if(!c)return;if(!ov){ov=document.createElement('div');ov.className='rc-ov';ov.setAttribute('data-html2canvas-ignore','');document.body.appendChild(ov);ov.addEventListener('click',e=>{if(e.target===ov||e.target.closest('.rc-x'))ov.hidden=true})}
+ const ph=(src,l)=>`<figure><img src="${src}" alt="${c.n} ${l}"><figcaption>${l}</figcaption></figure>`;
+ ov.innerHTML=`<div class="rc-b"><div class="rc-t"><div><b>${c.n}${c.py?' '+c.py+'평':''}</b><small>${c.t.join(' · ')}</small></div><button type="button" class="rc-x" aria-label="닫기">✕</button></div>
+ ${c.b.map(s=>ph(s,'시공 전')).join('')}${c.a.map((s,i)=>ph(s,i?'완성':'시공 후')).join('')}
+ <p class="rc-n">${c.r} 현장 · 데코인홈 직접 시공 사진이에요. 같은 구성으로 상담받을 수 있어요.</p></div>`;ov.hidden=false;ov.scrollTop=0};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-rc]');if(b){e.preventDefault();open(b.dataset.rc)}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ov)ov.hidden=true});
+const put=()=>{if(!RC().length)return;const hr=document.getElementById('hubRP');if(hr&&!document.getElementById('rcHub'))hr.insertAdjacentHTML('afterend',sec('rcHub'));
+ const bd=document.getElementById('board');if(bd&&!document.getElementById('rcCart')){const pk=bd.querySelector('.pk-on')||bd.querySelector('.lk-sec');if(pk)pk.insertAdjacentHTML('afterend',sec('rcCart'))}};
+let q=0;new MutationObserver(()=>{if(q)return;q=1;requestAnimationFrame(()=>{q=0;put()})}).observe(document.documentElement,{childList:true,subtree:true});document.addEventListener('DOMContentLoaded',put)})();

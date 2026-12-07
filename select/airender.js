@@ -42,7 +42,9 @@ window.AIR = (() => {
       const dim = (t.match(/(\d{3,4})\s*[×x]\s*(\d{2,4})/) || []);
       if (/메인등|거실등|스키니|스윙엣지|수퍼슬림|셀레네/.test(t) && !/시공 패키지/.test(t)) P.push(`a slim flat LED ceiling panel light${dim[1] ? ` about ${dim[1]}×${dim[2]} mm` : ''} as the main light` + ((k2 = add(I.light.img)) ? `, design like image ${k2}` : ''));
       if (/B2400|B1200|B600|라인/.test(t)) P.push('a long slim linear LED bar light');
-      if (!k2 && (k2 = add(I.light.img))) P.push(`overall ceiling lighting style like image ${k2}`);
+      const REF = /무몰딩/.test(t) && /라운드/.test(t) ? 'real/tongyeong-a1.jpg' : /무몰딩/.test(t) ? 'real/sacheon-mm-a0.jpg' : /우물/.test(t) ? 'real/gamgye-a0.jpg' : '';
+      let k3; if (REF && (k3 = add(REF))) P.push(`ceiling shape and indirect lighting finished like the real DECO IN HOME project photo in image ${k3}`);
+      else if (!k2 && (k2 = add(I.light.img))) P.push(`overall ceiling lighting style like image ${k2}`);
       L.push(`Lighting (all turned on, ${k} light): ` + (P.length ? P.join('; ') : 'recessed cove lighting with slim downlights') + '. Keep the light realistic and soft, no glare, no flares.');
     }
     if (I.kitchen && mode === 'kit') {
