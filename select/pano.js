@@ -30,5 +30,5 @@ export function open(box, src, opt) {
   const rs = () => { ren.setSize(W(), H()); cam.aspect = W() / H(); draw(); };
   addEventListener('resize', rs);
   loop();
-  return () => { alive = false; cancelAnimationFrame(raf); removeEventListener('resize', rs); tex.dispose(); geo.dispose(); ren.dispose(); el.remove(); };
+  return () => { alive = false; cancelAnimationFrame(raf); removeEventListener('resize', rs); tex.dispose(); geo.dispose(); ren.forceContextLoss(); ren.dispose(); el.remove(); };
 }

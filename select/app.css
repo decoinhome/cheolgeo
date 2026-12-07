@@ -364,3 +364,11 @@ body:has(#gback){padding-top:54px}
 .qmenu b{font-size:16px}.qmenu span{font-size:13px;color:#5f6b74}.qmenu button:first-child span{color:#d9eef2}
 .qmenu button:focus-visible{outline:3px solid #167a8c;outline-offset:2px}
 @media(min-width:720px){.qmenu{grid-template-columns:repeat(4,1fr)}}
+/* 검수 반영 */
+.hb-hero[data-v]>img{visibility:visible}.hb-hero[data-v="1"]>img{visibility:hidden}
+.hb-hero .lk-ov{background:linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(0,0,0,.42) 100%)!important}
+.hb-pp{position:absolute;right:64px;top:12px;z-index:3;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.85);color:#167a8c;font-size:13px;font-weight:700}
+.rc-ov{background:rgba(236,241,243,.94)!important}
+.rc-b{box-shadow:0 10px 40px rgba(30,45,52,.18)}
+.lt-tabs button{height:44px}
+.fm-360 .fm-im::after{display:none}

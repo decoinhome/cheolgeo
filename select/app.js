@@ -10,7 +10,7 @@ let C=null;const S={step:0,b:'전체',t:'전체',p:null,pick:{},home:{},py:null,
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1700)}
 
 /* ---------- 보내기 공용 ---------- */
-function sendHTML(){return `<div class="acts"><button class="btn kakao" id="bKakao" style="flex:2">카카오톡으로 보내기</button><a class="btn call2" href="tel:${PHONE}" style="flex:1">전화하기</a></div><button type="button" class="btn s xls-btn" id="bXls">고른 자재 엑셀로 저장</button>
+function sendHTML(){return `<div class="acts"><button class="btn kakao" id="bKakao" style="flex:2">카카오톡으로 보내기</button><a class="btn call2" href="tel:${PHONE}" style="flex:1">전화하기</a></div><button type="button" class="btn s xls-btn" id="bXls">고른 자재 엑셀(CSV)로 저장</button>
    <details class="sendmore"><summary>다른 방법으로 보내기</summary><div class="acts"><a class="btn p" id="bSms" href="#">문자 상담</a><button class="btn s" id="bCopy">내용 복사</button><button class="btn s" id="bSave">이미지 저장</button></div><a class="kfriend" href="${KAKAO}" target="_blank" rel="noopener">데코인홈 카카오톡 친구 추가하기 ›</a></details>
    <div class="note">최종 사이즈와 가격은 실측 후 안내됩니다. 상담 010-9582-2143</div>`}
 function bindSend(getText,fname){
@@ -18,7 +18,7 @@ function bindSend(getText,fname){
   const dl=cv=>{const a=document.createElement('a');a.download=fname;a.href=cv.toDataURL('image/png');document.body.appendChild(a);a.click();a.remove()};
   $('bCopy').onclick=()=>{const s=getText();navigator.clipboard.writeText(s).then(()=>toast('복사했습니다'),()=>prompt('아래 글을 복사하세요',s))};
   $('bSave').onclick=()=>{toast('이미지 만드는 중…');make().then(cv=>{dl(cv);toast('저장했습니다')}).catch(()=>toast('저장 실패 — 화면을 캡처해 주세요'))};
-  $('bSms').onclick=e=>{e.preventDefault();const ios=/iPhone|iPad|iPod/i.test(navigator.userAgent);goSMS(getText())};
+  $('bSms').onclick=e=>{e.preventDefault();const t0=getText();goSMS(t0+(window.__shLink&&!t0.includes(window.__shLink)?'\n\n▶ 제가 고른 제안서: '+window.__shLink:''))};
   let prepared=null,ready=null;const btn=$('bKakao'),label=btn.textContent;
   const prep=()=>{prepared=null;const imgs=[...$('board').querySelectorAll('img')];ready=Promise.all(imgs.map(i=>i.complete?1:new Promise(r=>{i.onload=i.onerror=r})))
     .then(make).then(cv=>new Promise(r=>cv.toBlob(b=>r({cv,file:new File([b],fname,{type:'image/png'})}),'image/png'))).then(x=>{prepared=x;btn.textContent=label;return x});ready.catch(()=>{})};
@@ -180,7 +180,7 @@ function renderCart(){
   $('lkBA').onclick=()=>{const h=$('lkHero');if(!after)return;const b4=h.src===after;h.src=b4?'room/'+LK+'.jpg':after;$('lkBA').textContent=b4?'입힌 후 보기':'입히기 전'};
   Promise.all(['floor','wall','film'].filter(k=>I[k]).map(k=>avgColor(swOf(I[k])))).then(cols=>{const m=MOODS[P.pkg?({wood:'warm',white:'white',gray:'gray'}[P.pkg.mood]||moodOf(cols)):moodOf(cols)];$('lkT').innerHTML=m.t;$('lkS').textContent=(I.cheolgeo?'철거부터 마감까지 · ':'')+m.s;
     Promise.all(MAT.map(k=>avgColor(swOf(I[k])))).then(cs=>{const pal=$('lkPal');if(!pal)return;const ok=cs.filter(Boolean).sort((a,b)=>(b[0]+b[1]+b[2])-(a[0]+a[1]+a[2]));pal.innerHTML=ok.map(c=>`<i style="background:rgb(${c.map(Math.round).join(',')})"></i>`).join('')})});
-  const text=()=>{let s=`[데코인홈 우리 집 룩 · ${L.length}개 공사]\n`;L.forEach(k=>{{const it=P.items[k],base=it.text.split('\n').filter(x=>x.startsWith('·'));const ex=(it.rows||[]).filter(r=>!r.img&&r.v&&r.l!=='천장 배치'&&!base.some(x=>x.includes(r.v))).map(r=>`· ${r.l}: ${r.v}`);s+=`\n■ ${PLAN.NAMES[k]}\n`+ex.concat(base).join('\n')+'\n'}});const m=$('memo').value.trim();if(m)s+=`\n· 메모: ${m}\n`;return (s+'\n※ 최종 사이즈·가격은 실측 후 안내').replace(/([A-Za-z0-9-]{4,}) \/ \1(?![A-Za-z0-9])/g,'$1')};
+  const text=()=>{const pl=(window.PLANS||[]).find(x=>x.id===P.plan),tr=window.PKG&&P.tier?(PKG.TIERS.find(t=>t.id===P.tier)||{}).n:'';let s=`[데코인홈 우리 집 룩 · ${L.length}개 공사]\n`+(pl||tr?`· 우리 집: ${pl?pl.g:''}${tr?' / '+tr:''}${P.bud?' / 예산 '+P.bud:''}\n`:'');L.forEach(k=>{{const it=P.items[k],base=it.text.split('\n').filter(x=>x.startsWith('·'));const ex=(it.rows||[]).filter(r=>!r.img&&r.v&&r.l!=='천장 배치'&&!base.some(x=>x.includes(r.v))).map(r=>`· ${r.l}: ${r.v}`);s+=`\n■ ${PLAN.NAMES[k]}\n`+ex.concat(base).join('\n')+'\n'}});const m=$('memo').value.trim();if(m)s+=`\n· 메모: ${m}\n`;return (s+'\n※ 최종 사이즈·가격은 실측 후 안내').replace(/([A-Za-z0-9-]{4,}) \/ \1(?![A-Za-z0-9])/g,'$1')};
   w.querySelectorAll('.plb').forEach(b=>b.onclick=()=>{PLAN.setPlan(P.plan===b.dataset.pl?'':b.dataset.pl);renderCart()});
   if(P.plan&&$('pvCv'))PLANVIEW.draw($('pvCv'),P.plan,P).then(u=>{$('pvUsed').textContent=u.length?u.join(' · '):''});
   bindSend(text,'데코인홈_우리집룩.png');
@@ -525,7 +525,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('#bXls');if(!b)re
  const csv='\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n');const bl=new Blob([csv],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='데코인홈_고른자재_'+(P.plan||'')+'_'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);toast('엑셀 파일로 저장했어요')},true);
 /* 데코인홈 시공 현장 — 현장명 그대로, 시공 전·후 */
 (()=>{const RC=()=>window.REALCASES||[];let ov;
-const card=c=>`<button type="button" class="rc-c" data-rc="${c.id}"><span class="rc-im"><img loading="lazy" src="${c.a[0]}" alt="${c.n} 시공 후">${c.b.length?'<i>전·후</i>':''}</span><b>${c.n}${c.py?' '+c.py+'평':''}</b><small>${c.t.slice(0,3).join(', ')}</small></button>`;
+const card=c=>`<button type="button" class="rc-c" data-rc="${c.id}"><span class="rc-im"><img loading="lazy" src="${c.th||c.a[0]}" alt="${c.n} 시공 후">${c.b.length?'<i>전·후</i>':''}</span><b>${c.n}${c.py?' '+c.py+'평':''}</b><small>${c.t.slice(0,3).join(', ')}</small></button>`;
 const sec=id=>`<section class="rc" id="${id}" data-html2canvas-ignore><div class="rc-h"><b>데코인홈 시공 현장</b><span>현장 이름 그대로, 시공 전과 후 사진이에요</span></div><div class="rc-row">${RC().map(card).join('')}</div></section>`;
 const open=id=>{const c=RC().find(x=>x.id===id);if(!c)return;if(!ov){ov=document.createElement('div');ov.className='rc-ov';ov.setAttribute('data-html2canvas-ignore','');document.body.appendChild(ov);ov.addEventListener('click',e=>{if(e.target===ov||e.target.closest('.rc-x')){ov.hidden=true;ov.querySelectorAll('video').forEach(v=>v.pause())}})}
  const ph=(src,l)=>`<figure><img src="${src}" alt="${c.n} ${l}"><figcaption>${l}</figcaption></figure>`;
@@ -559,13 +559,13 @@ let q=0;new MutationObserver(()=>{if(q)return;q=1;requestAnimationFrame(()=>{q=0
 (()=>{const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 window.DIHBA=(b,a,cap)=>`<div class="ba" style="--p:50%"><img src="${a}" alt="시공 후"><img class="ba-bf" src="${b}" alt="시공 전"><i class="ba-h"><b></b></i><span class="ba-l">시공 전</span><span class="ba-r">시공 후</span><input type="range" min="0" max="100" value="50" aria-label="시공 전후 비교 — 밀어서 보기"></div>${cap?`<p class="ba-c">${cap}</p>`:''}`;
 document.addEventListener('input',e=>{const r=e.target;if(r.matches('.ba input'))r.parentNode.style.setProperty('--p',r.value+'%')});
-const FEAT=['gamgye','sacheon-mm','hyeoksin','seokjeon','sapa'];
+const FEAT=['sacheon-mm','hyeoksin','seokjeon','sapa','gamgye'];
 const RC=()=>(window.REALCASES||[]).filter(c=>c.ba);
 const baSec=(id,k)=>{const L=FEAT.map(f=>RC().find(c=>c.id===f)).filter(Boolean);if(!L.length)return'';const c=L.find(x=>x.id===k)||L[0];
  return `<section class="bah" id="${id}" data-html2canvas-ignore><div class="rc-h"><b>시공 전과 후</b><span>가운데 손잡이를 좌우로 밀어 보세요</span></div><div class="lt-tabs">${L.map(x=>`<button type="button" data-bak="${x.id}" class="${x===c?'on':''}">${x.n.replace(/^(창원|진주|부산|사천|대구|고성) /,'')}</button>`).join('')}</div>${DIHBA(c.ba[0],c.ba[1])}<button type="button" class="bah-go" data-rc="${c.id}">${c.n} 현장 사진 더 보기</button></section>`};
-const FILMS=[['f-seokjeon','창원 석전 메트로시티, 집 한 바퀴','3분 · 설명 음성',1],['f-daesin','부산 대신 해모로, 우물 간접조명','1분 · 설명 음성',1],['f-mmliving','무몰딩 라운드 거실','40초'],['f-masan','마산 롯데, 조명 색 바꿔 보기','20초'],['f-view','PVC 우물과 다운라이트','10초'],['f-airatron','무몰딩 천장, 욕실까지','50초',0,1],['f-sahwa','창원 사화 롯데캐슬','50초',0,1],['f-sahwapvc','PVC 우물·실링팬 패키지','40초'],['f-sahwadown','우물 안 다운라이트','50초'],['f-360room','작은방 360° 영상','18초']];
+const FILMS=[['f-seokjeon','창원 석전 메트로시티, 집 한 바퀴','3분 · 설명 음성',1],['f-daesin','부산 대신 해모로, 우물 간접조명','1분 · 설명 음성',1],['f-mmliving','무몰딩 라운드 거실','40초'],['f-masan','마산 롯데, 조명 색 바꿔 보기','20초'],['f-view','PVC 우물과 다운라이트','8초'],['f-airatron','무몰딩 천장, 욕실까지','50초',0,1],['f-sahwa','창원 사화 롯데캐슬','50초',0,1],['f-sahwapvc','PVC 우물·실링팬 패키지','40초'],['f-sahwadown','우물 안 다운라이트','50초'],['f-360room','작은방 360° 영상','18초']];
 const fmSec=id=>`<section class="fm" id="${id}" data-html2canvas-ignore><div class="rc-h"><b>현장 영상과 360° 둘러보기</b><span>데코인홈이 시공한 집을 직접 걸어 보듯 보세요</span></div><div class="rc-row fm-row">
- <button type="button" class="fm-c fm-360" data-pano="real/p360-sacheon.jpg"><span class="fm-im"><img loading="lazy" src="real/p360-sacheon-t.jpg" alt=""><i>360°</i></span><b>사천 스카이마리나 침실·욕실</b><small>돌려 보기</small></button>
+ <button type="button" class="fm-c fm-360" data-pano="real/p360-sacheon.jpg"><span class="fm-im"><img loading="lazy" src="real/p360-sacheon-t2.jpg" alt=""><i>360°</i></span><b>사천 스카이마리나 침실·욕실</b><small>돌려 보기</small></button>
  ${FILMS.map(f=>`<button type="button" class="fm-c${f[4]?' tall':''}" data-film="${f[0]}"><span class="fm-im"><img loading="lazy" src="real/${f[0]}.jpg" alt=""><i>${f[3]?'음성':'영상'}</i></span><b>${f[1]}</b><small>${f[2]}</small></button>`).join('')}</div></section>`;
 let ov,close3=null;const shut=()=>{if(!ov)return;ov.hidden=true;ov.querySelectorAll('video').forEach(v=>v.pause());if(close3){close3();close3=null}};
 const mk=()=>{if(ov)return;ov=document.createElement('div');ov.className='rc-ov';ov.setAttribute('data-html2canvas-ignore','');document.body.appendChild(ov);ov.addEventListener('click',e=>{if(e.target===ov||e.target.closest('.rc-x'))shut()})};
@@ -586,3 +586,13 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-qgo]');if(
 const put=()=>{const h=document.querySelector('#hub .hb-hero');if(!h||document.getElementById('qmenu'))return;if(!document.getElementById('pkg'))return;
  h.insertAdjacentHTML('afterend',`<nav class="qmenu" id="qmenu" aria-label="바로 가기" data-html2canvas-ignore>${M.map(m=>`<button type="button" data-qgo="${m[0]}"><b>${m[1]}</b><span>${m[2]}</span></button>`).join('')}</nav>`)};
 let q=0;new MutationObserver(()=>{if(q)return;q=1;requestAnimationFrame(()=>{q=0;put()})}).observe(document.documentElement,{childList:true,subtree:true});document.addEventListener('DOMContentLoaded',put)})();
+
+/* 창(현장·영상·360) 접근성: 대화상자 표시, 열면 닫기 버튼으로 초점, 닫으면 원래 버튼으로 */
+(()=>{let last=null;document.addEventListener('click',e=>{const t=e.target.closest('[data-rc],[data-film],[data-pano],[data-ltm]');if(t)last=t},true);
+new MutationObserver(ms=>{ms.forEach(m=>{const o=m.target;if(!(o instanceof HTMLElement)||!o.classList.contains('rc-ov'))return;o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');
+ if(!o.hidden){const x=o.querySelector('.rc-x');if(x&&document.activeElement!==x)setTimeout(()=>x.focus({preventScroll:true}),30)}else if(last&&document.contains(last)){last.focus({preventScroll:true})}})}).observe(document.body||document.documentElement,{attributes:true,attributeFilter:['hidden'],subtree:true,childList:true});})();
+/* 첫 화면 영상 멈춤 버튼, 데이터 절약 모드면 영상 안 받음 */
+(()=>{const put=()=>{const h=document.querySelector('.hb-hero[data-v]');if(!h||h.querySelector('.hb-pp'))return;const v=h.querySelector('.hb-v');if(!v)return;
+ if(navigator.connection&&navigator.connection.saveData){v.remove();h.dataset.v='0';return}
+ const b=document.createElement('button');b.type='button';b.className='hb-pp';b.setAttribute('aria-label','영상 멈춤');b.textContent='❚❚';b.onclick=()=>{if(v.paused){v.play();b.textContent='❚❚';b.setAttribute('aria-label','영상 멈춤')}else{v.pause();b.textContent='▶';b.setAttribute('aria-label','영상 재생')}};h.appendChild(b)};
+ let q=0;new MutationObserver(()=>{if(q)return;q=1;requestAnimationFrame(()=>{q=0;put()})}).observe(document.documentElement,{childList:true,subtree:true})})();
