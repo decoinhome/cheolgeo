@@ -372,3 +372,26 @@ body:has(#gback){padding-top:54px}
 .rc-b{box-shadow:0 10px 40px rgba(30,45,52,.18)}
 .lt-tabs button{height:44px}
 .fm-360 .fm-im::after{display:none}
+/* 제안서 정리 */
+.simfold{margin:22px 0 6px;border:1px solid #dfe8eb;border-radius:16px;background:#fff;overflow:hidden}
+.simfold>summary{list-style:none;cursor:pointer;padding:14px 16px 16px;display:block}
+.simfold>summary::-webkit-details-marker{display:none}
+.sf-im{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}
+.sf-im img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:10px;display:block}
+.simfold>summary b{display:block;font-size:18px;color:#1e2327}
+.simfold>summary b::after{content:"열기";float:right;font-size:14px;color:#167a8c;font-weight:700;margin-top:3px}
+.simfold[open]>summary b::after{content:"접기"}
+.simfold>summary small{display:block;font-size:14px;color:#5f6b74;margin-top:3px;line-height:1.5}
+.sf-b{padding:0 14px 14px}
+.sf-b .bah,.sf-b .fm,.sf-b>section{margin-top:18px}
+.ctabar{display:grid!important;grid-template-columns:1fr 1fr 1.5fr}
+.ctabar .sub{height:50px;border-radius:14px;border:1px solid #cfe1e5;background:#f2f9fa;color:#167a8c;font:inherit;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;text-decoration:none}
+.ctabar button.main,.ctabar #ctaRq{background:#167a8c!important;color:#fff!important}
+@media print{.ctabar{display:none!important}}
+.lk-sum tr.flash td{animation:rowflash 2.2s ease-out}
+@keyframes rowflash{0%,40%{background:#e3f3f6}100%{background:transparent}}
+@media (prefers-reduced-motion:reduce){.lk-sum tr.flash td{animation:none;background:#e3f3f6}}
+/* 템플릿 느낌 줄이기 */
+.plb,.lt-tabs button,.bud button,.rq-o button,.lk-tabs button,.rc-chip,.qsw-ty button{border-radius:10px!important}
+.w3go{background:#167a8c!important}
+.lk-hero .lk-ov{background:linear-gradient(180deg,rgba(0,0,0,.12) 0%,rgba(0,0,0,0) 22%,rgba(0,0,0,0) 50%,rgba(0,0,0,.42) 100%)!important}
