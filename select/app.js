@@ -537,3 +537,16 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ov)ov.hidden=true})
 const put=()=>{if(!RC().length)return;const hr=document.getElementById('hubRP');if(hr&&!document.getElementById('rcHub'))hr.insertAdjacentHTML('afterend',sec('rcHub'));
  const bd=document.getElementById('board');if(bd&&!document.getElementById('rcCart')){const pk=bd.querySelector('.pk-on')||bd.querySelector('.lk-sec');if(pk)pk.insertAdjacentHTML('afterend',sec('rcCart'))}};
 let q=0;new MutationObserver(()=>{if(q)return;q=1;requestAnimationFrame(()=>{q=0;put()})}).observe(document.documentElement,{childList:true,subtree:true});document.addEventListener('DOMContentLoaded',put)})();
+/* 조명 시공 종류 — 데코브라이트 실제 현장 사진·영상 */
+(()=>{const T=()=>window.LIGHTTYPES||[];let ov;
+const th=s=>s.startsWith('v:')?`<span class="lt-v"><img loading="lazy" src="${s.slice(2)}.jpg" alt=""><i>영상</i></span>`:`<img loading="lazy" src="${s}" alt="">`;
+const sec=(id,k)=>{const L=T();const cur=L.find(x=>x.k===k)||L[0];return `<section class="lt" id="${id}" data-html2canvas-ignore><div class="rc-h"><b>조명은 이렇게 시공돼요</b><span>데코브라이트가 직접 시공한 현장 사진과 영상이에요</span></div>
+ <div class="lt-tabs">${L.map(x=>`<button type="button" data-ltk="${x.k}" class="${x===cur?'on':''}">${x.n}</button>`).join('')}</div>
+ <p class="lt-d">${cur.d}</p><div class="lt-g">${cur.m.map((s,i)=>`<button type="button" data-ltm="${cur.k}:${i}">${th(s)}</button>`).join('')}</div></section>`};
+const show=(k,i)=>{const c=T().find(x=>x.k===k);if(!c)return;const s=c.m[i];if(!ov){ov=document.createElement('div');ov.className='rc-ov';ov.setAttribute('data-html2canvas-ignore','');document.body.appendChild(ov);ov.addEventListener('click',e=>{if(e.target===ov||e.target.closest('.rc-x')){ov.hidden=true;const v=ov.querySelector('video');if(v)v.pause()}})}
+ ov.innerHTML=`<div class="rc-b"><div class="rc-t"><div><b>${c.n}</b><small>${c.d}</small></div><button type="button" class="rc-x" aria-label="닫기">✕</button></div>${s.startsWith('v:')?`<video src="${s.slice(2)}.mp4" poster="${s.slice(2)}.jpg" controls autoplay muted loop playsinline style="width:100%;border-radius:10px;background:#000"></video>`:`<img src="${s}" alt="${c.n}" style="width:100%;border-radius:10px">`}<p class="rc-n">데코브라이트 직접 시공 현장이에요.</p></div>`;ov.hidden=false};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-ltk]');if(t){const s=t.closest('.lt');s.outerHTML=sec(s.id,t.dataset.ltk);return}const m=e.target.closest('[data-ltm]');if(m){const [k,i]=m.dataset.ltm.split(':');show(k,+i)}});
+const put=()=>{if(!T().length)return;const P=(window.PLAN&&PLAN.get())||{};const bd=document.getElementById('board');
+ if(bd&&P.items&&P.items.light&&!document.getElementById('ltCart')){const a=document.getElementById('rcCart');if(a)a.insertAdjacentHTML('afterend',sec('ltCart'))}
+ if(/[?&]c=light/.test(location.search)&&!document.getElementById('ltSel')){const p=document.getElementById('pn0');if(p)p.insertAdjacentHTML('beforebegin',sec('ltSel'))}};
+let q=0;new MutationObserver(()=>{if(q)return;q=1;requestAnimationFrame(()=>{q=0;put()})}).observe(document.documentElement,{childList:true,subtree:true});document.addEventListener('DOMContentLoaded',put)})();
