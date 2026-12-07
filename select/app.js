@@ -10,7 +10,7 @@ let C=null;const S={step:0,b:'전체',t:'전체',p:null,pick:{},home:{},py:null,
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1700)}
 
 /* ---------- 보내기 공용 ---------- */
-function sendHTML(){return `<div class="acts"><button class="btn kakao" id="bKakao" style="flex:2">카카오톡으로 보내기</button><a class="btn call2" href="tel:${PHONE}" style="flex:1">전화하기</a></div>
+function sendHTML(){return `<div class="acts"><button class="btn kakao" id="bKakao" style="flex:2">카카오톡으로 보내기</button><a class="btn call2" href="tel:${PHONE}" style="flex:1">전화하기</a></div><button type="button" class="btn s xls-btn" id="bXls">📥 고른 자재 엑셀로 저장</button>
    <details class="sendmore"><summary>다른 방법으로 보내기</summary><div class="acts"><a class="btn p" id="bSms" href="#">문자 상담</a><button class="btn s" id="bCopy">내용 복사</button><button class="btn s" id="bSave">이미지 저장</button></div><a class="kfriend" href="${KAKAO}" target="_blank" rel="noopener">데코인홈 카카오톡 친구 추가하기 ›</a></details>
    <div class="note">최종 사이즈와 가격은 실측 후 안내됩니다. 상담 010-9582-2143</div>`}
 function bindSend(getText,fname){
@@ -22,9 +22,10 @@ function bindSend(getText,fname){
   let prepared=null,ready=null;const btn=$('bKakao'),label=btn.textContent;
   const prep=()=>{prepared=null;const imgs=[...$('board').querySelectorAll('img')];ready=Promise.all(imgs.map(i=>i.complete?1:new Promise(r=>{i.onload=i.onerror=r})))
     .then(make).then(cv=>new Promise(r=>cv.toBlob(b=>r({cv,file:new File([b],fname,{type:'image/png'})}),'image/png'))).then(x=>{prepared=x;btn.textContent=label;return x});ready.catch(()=>{})};
-  const fallback=cv=>{if(cv)dl(cv);toast('사진 저장·내용 복사 완료 — 카톡 채널에서 사진 첨부 + 붙여넣기 해 주세요');setTimeout(()=>window.open(KAKAO,'_blank'),1300)};
-  setTimeout(prep,500);try{new MutationObserver(()=>{prepared=null;ready=null}).observe($('board'),{childList:true,subtree:true,characterData:true})}catch(e){}
-  btn.onclick=()=>{const txt=getText();try{navigator.clipboard.writeText(txt).catch(()=>{})}catch(e){}
+  const fallback=cv=>{if(cv)dl(cv);toast(cv?'사진 저장·내용 복사 완료 — 카톡 채널에서 사진 첨부 + 붙여넣기 해 주세요':'내용을 복사했어요 — 열리는 카카오톡 채널 창에 붙여넣기만 해 주세요');setTimeout(()=>window.open(KAKAO,'_blank'),1300)};
+  setTimeout(prep,500);try{new MutationObserver(()=>{prepared=null;ready=null}).observe($('board'),{childList:true,subtree:true})}catch(e){}
+  btn.onclick=()=>{const t0=getText();const txt=t0+(window.__shLink&&!t0.includes(window.__shLink)?'\n\n▶ 제가 고른 제안서: '+window.__shLink:'');try{navigator.clipboard.writeText(txt).catch(()=>{})}catch(e){}
+    if(!prepared){if(IS_MOB&&navigator.share){navigator.share({title:'데코인홈 제안서',text:txt}).then(()=>toast('보냈어요')).catch(e=>{if(!e||e.name!=='AbortError')fallback(null)});return}fallback(null);return}
     if(!prepared){toast('사진 준비 중이에요… 잠시 후 한 번 더 눌러 주세요');btn.textContent='사진 준비 중…';if(!ready)prep();ready.then(()=>{btn.textContent='준비 완료 — 눌러서 카카오톡 보내기'}).catch(()=>{btn.textContent=label;fallback(null)});return}
     const f=prepared.file;
     if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],text:txt,title:'데코인홈 선택'}).then(()=>toast('보냈어요')).catch(e=>{if(e&&e.name==='AbortError')return;fallback(prepared.cv)})}
@@ -143,7 +144,7 @@ function renderCart(){
     <div class="lk-tt"><small>MY HOME LOOK · ${dt}</small><h2 id="lkT">우리 집 룩</h2><p id="lkS">${I.cheolgeo?'철거부터 마감까지 · ':''}고른 자재로 맞춘 분위기</p></div></div>
    ${P.pkg&&window.PKG?`<div class="lk-sec pk-on" data-html2canvas-ignore><b>${P.tier?'세미 인테리어 '+((PKG.TIERS.find(t=>t.id===P.tier)||{}).n||''):(PKG.SETS.find(s=>s.id===P.pkg.set)||{}).n||'추천 세트'} · ${PKG.MOODS[P.pkg.mood].n}</b>${P.tier&&PKG.SHOW_PRICE?(()=>{const e=PKG.estimate(P.plan,P.tier);return `<span class="est">예상 금액대 <b>${e.lo.toLocaleString()}~${e.hi.toLocaleString()}만 원</b> (${e.py}평 기준${e.curtain?', 커튼 포함':', 커튼 별도'} · 실측 후 확정)</span><span class="est-b">도배(전체 실크)·욕실 1칸·주방 시세와 조명 세트를 더한 범위예요. 바꾼 제품에 따른 차이는 상담 때 항목별로 안내해요.</span>`})():''}${PKG.SHOW_PRICE?'':`<div class="bud"><span>생각하는 예산대를 알려 주시면 그에 맞춰 구성을 조정해 제안드려요</span><div>${RQ[0][2].map(b=>`<button type="button" data-bud="${b}" class="${P.bud===b?'on':''}">${b}</button>`).join('')}</div></div>`}<span>분위기만 바꿔 다시 채우기</span><div>${Object.entries(PKG.MOODS).map(([k,m])=>`<button type="button" data-remood="${k}" class="${k===P.pkg.mood?'on':''}"><i>${m.c.map(c=>`<em style="background:${c}"></em>`).join('')}</i>${m.n}</button>`).join('')}</div></div>`:''}
    <div class="lk-sec"><div class="lk-h">우리 집 사진에 입혀 보기 <small>공간을 눌러 보세요</small></div><div class="lk-tabs" data-html2canvas-ignore>${sp.map((s,i)=>`<button type="button" data-sp="${i}" class="${i?'':'on'}">${s.n}</button>`).join('')}<button type="button" data-myph class="myph-tab">📷 우리 집 사진</button></div><div id="lkScene">${sp.length?scene_(sp[0]):''}</div></div>
-   ${STAFF?`<div class="lk-sec" data-html2canvas-ignore><button type="button" class="w3go" id="w3go"><b>3D로 걸어보기</b><span>${plan?plan.g:'34평 A'} 구조에 고른 바닥·벽·커튼·조명을 입혀서 걸어 다녀요</span></button></div>`:''}
+   <div class="lk-sec" data-html2canvas-ignore><button type="button" class="w3go" id="w3go"><b>3D로 걸어보기</b><span>${plan?plan.g:'34평 A'} 구조에 고른 바닥·벽·커튼·조명을 입혀서 걸어 다녀요</span></button></div>
    <div class="lk-sec"><div class="lk-h">마감재 리스트 <small style="color:#6b5440">${L.length}개 공사 · 공간·위치·제품·품번</small></div><table class="lk-sum"><tbody>${L.map((k,i)=>{const it=I[k];const rs=(it.rows||[]).filter(r=>r.v);return `<tr><td class="c"><b>${i+1}</b>${PLAN.NAMES[k]}<small class="pos">${POS[k]||''}</small><a class="chg" data-chg="${k}" href="${PLAN.href(k)}" data-html2canvas-ignore>바꾸기</a></td><td><img src="${swOf(it)}" alt=""></td><td class="d"><b>${it.n}</b>${it.sub?`<i>${it.sub}</i>`:''}<mark class="stt">샘플 확인 전</mark>${rs.map(r=>`<span>${r.img?`<em style="background-image:url('${r.img}')"></em>`:''}${r.l} · <u>${r.v}</u></span>`).join('')}</td></tr>`}).join('')}</tbody></table></div>
    ${R.length?`<div class="lk-sec" data-html2canvas-ignore><div class="lk-h">아직 안 골랐어요</div>${R.map(k=>`<a class="lk-todo" href="${PLAN.href(k)}">${PLAN.NAMES[k]} 고르러 가기 →</a>`).join('')}</div>`:''}
    <details class="more-sec" data-html2canvas-ignore><summary>자세히 보기 <small>평면도</small></summary>
@@ -458,13 +459,17 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ov)ov.hidden=true})
 const tag=()=>{document.querySelectorAll('[data-qp]').forEach(c=>{if(c.querySelector('.zbtn')||!c.querySelector('img'))return;const b=document.createElement('span');b.className='zbtn';b.setAttribute('role','button');b.setAttribute('aria-label','크게 보기');b.textContent='🔍';c.appendChild(b)})};
 let q=0;new MutationObserver(()=>{if(q)return;q=1;requestAnimationFrame(()=>{q=0;tag()})}).observe(document.documentElement,{childList:true,subtree:true})})();
 /* 간단 보기 — 기본 흐름만 남기고 나머지는 '더 보기'로 접기 (기능은 그대로) */
-(()=>{const on=()=>{try{const q=location.search;if(/[?&]simple=0/.test(q)){localStorage.setItem('dih_simple','0');return false}if(/[?&]simple=1/.test(q))localStorage.removeItem('dih_simple');return localStorage.getItem('dih_simple')!=='0'}catch(e){return false}};
+(()=>{const on=()=>{try{const q=location.search;if(/[?&]simple=0/.test(q)){localStorage.removeItem('dih_simple');return false}if(/[?&]simple=1/.test(q)){localStorage.setItem('dih_simple','1');return true}return localStorage.getItem('dih_simple')==='1'}catch(e){return false}};
 const mk=(cls,label,sub)=>{const d=document.createElement('details');d.className='simp '+cls;d.innerHTML=`<summary><b>${label}</b>${sub?`<small>${sub}</small>`:''}</summary><div class="simp-b"></div>`;return d};
-const hub=()=>{const h=document.getElementById('hub');if(!h||h.querySelector('.simp'))return;const grid=h.querySelector(':scope>.hub');if(!grid)return;const d=mk('simp-hub','직접 골라 볼래요','공사 14가지 하나씩 고르기');const b=d.querySelector('.simp-b');let n=grid.previousElementSibling;const pre=[];while(n&&(n.classList.contains('hint')||n.classList.contains('hubq'))){pre.unshift(n);n=n.previousElementSibling}grid.before(d);pre.forEach(x=>b.appendChild(x));b.appendChild(grid)};
+const hub=()=>{const h=document.getElementById('hub');if(!h)return;const grid=h.querySelector(':scope>.hub');if(!grid||grid.dataset.simp)return;grid.dataset.simp='1';grid.id='pick';
+ const P=(window.PLAN&&PLAN.get())||{};const IT=P.items||{};let n=0;
+ grid.querySelectorAll('.hc').forEach(c=>{const b=c.querySelector('.hchk');const k=b&&b.dataset.k;if(k&&IT[k]){c.classList.add('saved');n++;const a=c.querySelector('.bd');if(a&&!a.querySelector('.svd'))a.insertAdjacentHTML('afterbegin','<span class="svd">✓ 저장됨 · '+(IT[k].n||'')+'</span>')}});
+ let x=grid.previousElementSibling;while(x&&x.tagName==='P'){if(/체크/.test(x.textContent))x.innerHTML='공사 카드를 눌러 고르고 <b>✓ 저장하고 더 고르기</b>로 이어서 고르세요. 다 고르면 <b>제안서 보기</b>로 한 장에 모아 드려요.';x=x.previousElementSibling}
+ if(n&&!h.querySelector('.pick-bar')){grid.insertAdjacentHTML('afterend','<a class="pick-bar" href="?c=cart">고른 공사 <b>'+n+'개</b> · 제안서 보기 →</a>')}
+ if(location.hash==='#pick'&&!window.__pk){window.__pk=1;setTimeout(()=>grid.scrollIntoView({block:'start'}),60)}};
 const cart=()=>{const c=document.getElementById('cart');if(!c||c.querySelector('.simp'))return;const bd=c.querySelector('#board');const rq=c.querySelector('#rq');if(!bd||!rq)return;
  const secs=[...bd.querySelectorAll(':scope>.lk-sec')];const viz=secs.find(s=>/입혀 보기/.test((s.querySelector('.lk-h')||{}).textContent||''));
  const mood=bd.querySelector('.pk-on .pk-mood,.pk-on .mood,.pk-on [data-mood]')&&bd.querySelector('.pk-on');
- const d1=mk('simp-viz','📷 공간별로 보기 · 우리 집 사진에 입혀 보기','거실·주방·안방·욕실, 내 사진으로도');if(viz){viz.before(d1);d1.querySelector('.simp-b').appendChild(viz)}
  const more=mk('simp-more','더 보기','평면도 · 왜 데코인홈 · 진행 순서 · 자주 묻는 질문 · 공유·인쇄');const mb=more.querySelector('.simp-b');
  const why=c.querySelector(':scope>.lk-sec.why');
  const pick=[bd.querySelector(':scope>.more-sec'),why,...[...c.querySelectorAll(':scope>.lk-sec')].filter(s=>/진행 순서|자주 묻는/.test((s.querySelector('.lk-h')||{}).textContent||'')),c.querySelector(':scope>.share'),c.querySelector(':scope>#memo'),c.querySelector(':scope>.acts'),c.querySelector(':scope>.sendmore'),c.querySelector(':scope>.note')].filter(Boolean);
@@ -477,10 +482,44 @@ const cart=()=>{const c=document.getElementById('cart');if(!c||c.querySelector('
  const qs=[...rq.querySelectorAll('.rq-q')];const bq=qs.find(q=>q.textContent.trim()==='예산');if(bq){bq.hidden=true;const o=bq.nextElementSibling;if(o)o.classList.add('simp-hide')}
  // 분위기 다시 채우기 줄은 접기
  const pk=bd.querySelector('.pk-on');if(pk){const lab=[...pk.querySelectorAll('*')].find(x=>x.children.length===0&&/분위기만 바꿔/.test(x.textContent));if(lab){const box=lab.nextElementSibling;const dm=mk('simp-mood','분위기 바꿔 다시 채우기','');lab.before(dm);dm.querySelector('.simp-b').append(lab,...(box?[box]:[]))}}};
-let q=0;const run=()=>{if(!on())return;document.body.classList.add('simple');hub();cart()};new MutationObserver(()=>{if(q)return;q=1;requestAnimationFrame(()=>{q=0;run()})}).observe(document.documentElement,{childList:true,subtree:true});document.addEventListener('DOMContentLoaded',run)})();
+let q=0;const run=()=>{hub();if(!on())return;document.body.classList.add('simple');cart()};new MutationObserver(()=>{if(q)return;q=1;requestAnimationFrame(()=>{q=0;run()})}).observe(document.documentElement,{childList:true,subtree:true});document.addEventListener('DOMContentLoaded',run)})();
 
 /* 제안서 맨 위 사진을 AI 실사로 (직원 모드 · 비밀번호) */
 (()=>{const staff=()=>{try{return localStorage.getItem('dih_staff')==='1'}catch(e){return false}};
 const put=()=>{const h=document.getElementById('lkH');if(!h||!staff()||h.querySelector('.air-btn'))return;const b=document.createElement('button');b.type='button';b.className='air-btn';b.setAttribute('data-html2canvas-ignore','');b.textContent='✨ AI 실사로 보기';
 b.onclick=async e=>{e.stopPropagation();if(!window.AIR)return;const b4=h.querySelector('.lk-b4');const src=(b4&&b4.getAttribute('src'))||'';b.disabled=true;b.textContent='AI가 그리는 중… 30초~1분';try{const u=await AIR.runSrc(src,PLAN.get(),'liv');const hero=document.getElementById('lkHero');hero.src=u;h.classList.add('air-on');b.textContent='✨ AI 실사 · 다시 그리기';toast('AI 실사 예시예요 — 실물은 쇼룸 샘플로 확인해 주세요')}catch(err){b.textContent='✨ AI 실사로 보기';toast(err.message||'안 됐어요')}b.disabled=false};h.appendChild(b)};
 let q=0;new MutationObserver(()=>{if(q)return;q=1;requestAnimationFrame(()=>{q=0;put()})}).observe(document.documentElement,{childList:true,subtree:true})})();
+/* 뒤로가기 버튼 (첫 화면 빼고) */
+(()=>{const put=()=>{const onHub=!/[?&]c=/.test(location.search);let b=document.getElementById('gback');if(onHub){if(b)b.remove();return}if(b)return;b=document.createElement('button');b.id='gback';b.type='button';b.className='gback';b.setAttribute('data-html2canvas-ignore','');b.textContent='‹ 뒤로';b.onclick=()=>{if(history.length>1&&document.referrer&&new URL(document.referrer).origin===location.origin)history.back();else location.href=location.pathname};document.body.appendChild(b)};document.addEventListener('DOMContentLoaded',put);window.addEventListener('popstate',put);setTimeout(put,300)})();
+/* 중문: 결과 화면에서 프레임 색상·유리 바로 바꾸기 */
+(()=>{let D=null,sh=null;const ROOTJ=new URL('../jungmun/',location.href).href;
+const load=async()=>{if(D)return D;const t=await (await fetch(ROOTJ+'data.js')).text();D=new Function(t+';return D')();return D};
+const close=()=>{if(sh)sh.hidden=true};
+async function open(){const P=PLAN.get()||{};const it=(P.items||{}).jungmun;if(!it)return false;await load();
+ const pr=D.P.find(p=>p.n===it.n);const cols=(pr&&pr.c||Object.keys(D.C)).filter(k=>D.C[k]);
+ const rf=(it.rows||[]).find(r=>r.l==='프레임 색상')||{},rg=(it.rows||[]).find(r=>r.l==='유리')||{};
+ let fc=cols.find(k=>D.C[k][0]+' · '+D.C[k][1]===rf.v)||'',gl=rg.v||'';
+ if(!sh){sh=document.createElement('div');sh.className='zoomov gls';sh.setAttribute('data-html2canvas-ignore','');document.body.appendChild(sh);sh.addEventListener('click',e=>{if(e.target===sh)close()})}
+ const cats=[...new Set(D.G.map(g=>g.cat))];
+ const draw=()=>{sh.innerHTML=`<div class="gls-b"><div class="gls-h"><b>중문 · ${it.n}</b><button type="button" class="gls-x" aria-label="닫기">✕</button></div>
+  <div class="gls-t">프레임 색상</div><div class="gls-c">${cols.map(k=>`<button type="button" data-fc="${k}" class="${k===fc?'on':''}"><img src="${ROOTJ}col/${k}.jpg" alt="" onerror="this.style.visibility='hidden'"><span>${D.C[k][0]}</span></button>`).join('')}</div>
+  <div class="gls-t">유리</div>${cats.map(c=>`<div class="gls-s">${c}</div><div class="gls-g">${D.G.filter(g=>g.cat===c).map(g=>`<button type="button" data-gl="${g.n}" class="${g.n===gl?'on':''}"><img loading="lazy" src="${ROOTJ}gl/${g.f}" alt=""><span>${g.n}</span></button>`).join('')}</div>`).join('')}
+  <div class="gls-f"><a href="${ROOTJ}">중문 모델부터 다시 고르기</a><button type="button" class="gls-ok">이걸로 바꾸기</button></div></div>`;
+  sh.querySelector('.gls-x').onclick=close;
+  sh.querySelectorAll('[data-fc]').forEach(b=>b.onclick=()=>{fc=b.dataset.fc;draw()});
+  sh.querySelectorAll('[data-gl]').forEach(b=>b.onclick=()=>{gl=b.dataset.gl;sh.querySelectorAll('[data-gl]').forEach(x=>x.classList.toggle('on',x===b))});
+  sh.querySelector('.gls-ok').onclick=()=>{const g=D.G.find(x=>x.n===gl);const rows=(it.rows||[]).filter(r=>r.l!=='프레임 색상'&&r.l!=='유리');
+   if(fc)rows.unshift({l:'프레임 색상',v:D.C[fc][0]+' · '+D.C[fc][1],img:ROOTJ+'col/'+fc+'.jpg'});if(g)rows.push({l:'유리',v:g.n,img:ROOTJ+'gl/'+g.f});
+   it.rows=rows;it.text=(it.text||'').replace(/· 프레임: [^\n]*/,fc?'· 프레임: '+D.C[fc][0]+' / '+D.C[fc][1]:'$&').replace(/· 유리: [^\n]*/,g?'· 유리: '+g.n+' ('+g.cat+')':'$&');
+   PLAN.save('jungmun',it);close();if(typeof toast==='function')toast('중문 색상·유리 바꿨어요');if(typeof renderCart==='function')renderCart()}};
+ draw();sh.hidden=false;return true}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-chg="jungmun"]');if(!a)return;e.preventDefault();e.stopPropagation();open().then(ok=>{if(!ok)location.href=a.href}).catch(()=>{location.href=a.href})},true);
+window.JMSHEET={open}})();
+
+/* 고른 자재 엑셀(CSV) 저장 */
+document.addEventListener('click',e=>{const b=e.target.closest('#bXls');if(!b)return;e.preventDefault();const P=PLAN.get()||{};const IT=P.items||{};const L=(P.list||[]).filter(k=>IT[k]);if(!L.length){toast('아직 고른 자재가 없어요');return}
+ const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';const T=(window.PKG&&PKG.TIERS||[]).find(t=>t.id===P.tier);
+ const rows=[['데코인홈 고른 자재 리스트'],['작성일',new Date().toLocaleDateString('ko-KR')],['평면',P.plan||'-'],['등급',T?T.n:'직접 고름'],['예산대',P.bud||'-'],[],['번호','공사','공간·위치','제품','브랜드·구분','세부 구성','상태']];
+ L.forEach((k,i)=>{const it=IT[k];rows.push([i+1,PLAN.NAMES[k]||k,it.home||'',it.n||'',it.sub||'',(it.rows||[]).map(r=>r.l+': '+r.v).join(' / '),'샘플 확인 전'])});
+ rows.push([],['※ 최종 사이즈·가격은 실측 후 안내 · 데코인홈 010-9582-2143']);if(window.__shLink)rows.push(['제안서 링크',window.__shLink]);
+ const csv='\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n');const bl=new Blob([csv],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='데코인홈_고른자재_'+(P.plan||'')+'_'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);toast('엑셀 파일로 저장했어요')},true);
