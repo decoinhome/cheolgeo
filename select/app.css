@@ -358,3 +358,9 @@ body:has(#gback){padding-top:54px}
 /* 첫 화면 시공 영상 */
 .hb-v{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .hb-hero[data-v]>img{visibility:hidden}
+.qmenu{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:-6px 0 22px}
+.qmenu button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:68px;padding:12px 14px;border:1px solid #dfe8eb;border-radius:14px;background:#fff;font:inherit;text-align:left;color:#1e2327}
+.qmenu button:first-child{background:#167a8c;border-color:#167a8c;color:#fff}
+.qmenu b{font-size:16px}.qmenu span{font-size:13px;color:#5f6b74}.qmenu button:first-child span{color:#d9eef2}
+.qmenu button:focus-visible{outline:3px solid #167a8c;outline-offset:2px}
+@media(min-width:720px){.qmenu{grid-template-columns:repeat(4,1fr)}}

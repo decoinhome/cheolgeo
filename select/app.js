@@ -579,3 +579,10 @@ const put=()=>{const hr=document.getElementById('rcHub');if(hr&&!document.getEle
  const rc=document.getElementById('rcCart');if(rc&&!document.getElementById('baCart')){rc.insertAdjacentHTML('beforebegin',baSec('baCart'));rc.insertAdjacentHTML('afterend',fmSec('fmCart'))}
  const h=document.querySelector('.hb-hero:not([data-v])');if(h&&!RM){h.dataset.v=1;const im=h.querySelector('img');const v=document.createElement('video');v.className='hb-v';v.muted=true;v.loop=true;v.autoplay=true;v.playsInline=true;v.setAttribute('playsinline','');v.poster='real/f-hero.jpg';v.src='real/f-hero.mp4';v.setAttribute('aria-hidden','true');if(im)im.after(v);else h.prepend(v);v.play&&v.play().catch(()=>{})}};
 let q=0;new MutationObserver(()=>{if(q)return;q=1;requestAnimationFrame(()=>{q=0;put()})}).observe(document.documentElement,{childList:true,subtree:true});document.addEventListener('DOMContentLoaded',put)})();
+/* 첫 화면 바로 가기 — 길게 내려가지 않고 원하는 곳으로 */
+(()=>{const go=id=>{const t=id==='hub'?document.querySelector('#hub .hub'):document.getElementById(id);if(t){const y=t.getBoundingClientRect().top+scrollY-(id==='hub'?120:12);scrollTo({top:y,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}};
+const M=[['pkg','제안서 받기','평형과 등급만 고르면 끝'],['baHub','시공 전·후','손잡이를 밀어서 비교'],['fmHub','현장 영상·360°','걸어 보듯 둘러보기'],['hub','직접 고르기','공사별로 하나씩']];
+document.addEventListener('click',e=>{const b=e.target.closest('[data-qgo]');if(b){e.preventDefault();go(b.dataset.qgo)}});
+const put=()=>{const h=document.querySelector('#hub .hb-hero');if(!h||document.getElementById('qmenu'))return;if(!document.getElementById('pkg'))return;
+ h.insertAdjacentHTML('afterend',`<nav class="qmenu" id="qmenu" aria-label="바로 가기" data-html2canvas-ignore>${M.map(m=>`<button type="button" data-qgo="${m[0]}"><b>${m[1]}</b><span>${m[2]}</span></button>`).join('')}</nav>`)};
+let q=0;new MutationObserver(()=>{if(q)return;q=1;requestAnimationFrame(()=>{q=0;put()})}).observe(document.documentElement,{childList:true,subtree:true});document.addEventListener('DOMContentLoaded',put)})();
