@@ -9,18 +9,19 @@ const isOpen = n => /거실|복도|주방|가족실/.test(n);
 const toM = (px, py) => [px / 100 * 923 * PXM, py / 100 * 676 * PXM];
 
 const STYLES = {
-  wood: { n: '웜 내추럴', floor: '#c9a37b', wall: '#f3eee6', fabric: '#e6dccd', wood: '#b48a62', cab: '#efe8dc', counter: '#f4f1ec', rug: '#d9ccb8', accent: '#9aa58a', tile: '#e9e4dc', sky: '#f4f1ec' },
-  white: { n: '화이트 미니멀', floor: '#e6ddd0', wall: '#fbfaf8', fabric: '#f6f3ee', wood: '#dccbb3', cab: '#fbfaf8', counter: '#ffffff', rug: '#efe9df', accent: '#b8c2b0', tile: '#f4f3f0', sky: '#f7f6f3' },
-  gray: { n: '모던 그레이', floor: '#c9c9c6', wall: '#e9e7e3', fabric: '#c8c9c8', wood: '#d6d2cb', cab: '#eeedea', counter: '#f2f2f0', rug: '#d6d6d3', accent: '#a9b2aa', tile: '#dcdcd9', sky: '#f1f1ef' }
+  wood: { cur: '#e9dfcf', door: '#c9a57f', n: '웜 내추럴', floor: '#c9a37b', wall: '#f3eee6', fabric: '#e6dccd', wood: '#b48a62', cab: '#efe8dc', counter: '#f4f1ec', rug: '#d9ccb8', accent: '#9aa58a', tile: '#e9e4dc', sky: '#f4f1ec' },
+  white: { cur: '#f6f3ee', door: '#f3efe8', n: '화이트 미니멀', floor: '#e6ddd0', wall: '#fbfaf8', fabric: '#f6f3ee', wood: '#dccbb3', cab: '#fbfaf8', counter: '#ffffff', rug: '#efe9df', accent: '#b8c2b0', tile: '#f4f3f0', sky: '#f7f6f3' },
+  gray: { cur: '#d9d8d4', door: '#e6e4df', n: '모던 그레이', floor: '#c9c9c6', wall: '#e9e7e3', fabric: '#c8c9c8', wood: '#d6d2cb', cab: '#eeedea', counter: '#f2f2f0', rug: '#d6d6d3', accent: '#a9b2aa', tile: '#dcdcd9', sky: '#f1f1ef' }
 };
 const TEX = { wood: 'tex/floor-wood.jpg', white: 'tex/floor-white.jpg', gray: 'tex/floor-gray.jpg', 'w-wood': 'tex/wall-wood.jpg', 'w-white': 'tex/wall-white.jpg', 'w-gray': 'tex/wall-gray.jpg' };
 
 export async function open(opt) {
-  const plan = opt.plan; let style = STYLES[opt.mood] ? opt.mood : 'wood';
+  const plan = opt.plan; const I = opt.items || {}; const mine = !!(I.floor || I.wall || I.film || I.kitchen || I.curtain); let style = mine ? 'mine' : STYLES[opt.mood] ? opt.mood : 'wood'; const base = STYLES[opt.mood] ? opt.mood : 'wood';
+  const swatch = it => { if (!it) return null; const r = (it.rows || []).find(x => x.img && /색상|컬러|패턴|타일|상판/.test(x.l)) || (it.rows || []).find(x => x.img); return r ? r.img : it.img };
   const ov = document.createElement('div'); ov.id = 'h3d';
   ov.innerHTML = `<canvas></canvas>
   <div class="h3-top"><b>3D 하우스 · ${plan.g}</b><button type="button" class="h3-x" aria-label="닫기">닫기</button></div>
-  <div class="h3-sty">${Object.entries(STYLES).map(([k, s]) => `<button type="button" data-st="${k}" class="${k === style ? 'on' : ''}"><i class="mw-${k}"></i>${s.n}</button>`).join('')}</div>
+  <div class="h3-sty">${mine ? `<button type="button" data-st="mine" class="${style === 'mine' ? 'on' : ''}"><i style="background:${'#eee'}"></i>고른 자재</button>` : ''}${Object.entries(STYLES).map(([k, s]) => `<button type="button" data-st="${k}" class="${k === style ? 'on' : ''}"><i class="mw-${k}"></i>${s.n}</button>`).join('')}</div>
   <div class="h3-big" hidden></div><div class="h3-fade"></div>
   <div class="h3-room" hidden></div>
   <div class="h3-pad" hidden><button type="button" data-mv="1" aria-label="앞으로">▲</button><button type="button" data-mv="-1" aria-label="뒤로">▼</button></div>
@@ -34,21 +35,29 @@ export async function open(opt) {
   const mob = matchMedia('(pointer:coarse)').matches;
   const rd = new THREE.WebGLRenderer({ canvas: cv, antialias: true }); rd.setPixelRatio(Math.min(mob ? 1.75 : 2, devicePixelRatio));
   rd.outputColorSpace = THREE.SRGBColorSpace; rd.toneMapping = THREE.ACESFilmicToneMapping; rd.toneMappingExposure = 1.18; rd.shadowMap.enabled = true; rd.shadowMap.type = THREE.PCFSoftShadowMap;
-  const sc = new THREE.Scene(); sc.background = new THREE.Color(STYLES[style].sky);
+  const sc = new THREE.Scene(); sc.background = new THREE.Color(STYLES[base].sky);
   const cam = new THREE.PerspectiveCamera(45, 1, .05, 200); cam.rotation.order = 'YXZ';
   const size = () => { const w = innerWidth, h = innerHeight; rd.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix() }; size(); addEventListener('resize', size);
 
   // ── 재질 (스타일 바뀌면 색만 바꿈)
   const M = {}; const mk = (k, o) => M[k] = new THREE.MeshStandardMaterial(Object.assign({ roughness: .8 }, o));
   mk('floor', { roughness: .55 }); mk('wall', { roughness: .92 }); mk('fabric', { roughness: .97 }); mk('wood', { roughness: .55 }); mk('cab', { roughness: .45 }); mk('counter', { roughness: .25 }); mk('rug', { roughness: 1 }); mk('accent', { roughness: .9 }); mk('tile', { roughness: .35 });
-  mk('white', { color: '#fbfbfa', roughness: .4 }); mk('dark', { color: '#2a2c30', roughness: .35 }); mk('metal', { color: '#c9ccd0', roughness: .25, metalness: .7 }); mk('leaf', { color: '#7f9c6c', roughness: .9 }); mk('pot', { color: '#efe9e0', roughness: .6 });
+  mk('white', { color: '#fbfbfa', roughness: .4 }); mk('dark', { color: '#3a3e44', roughness: .3, metalness: .2 }); mk('metal', { color: '#c9ccd0', roughness: .25, metalness: .7 }); mk('leaf', { color: '#7f9c6c', roughness: .9 }); mk('pot', { color: '#efe9e0', roughness: .6 });
   mk('bed', { color: '#f7f5f1', roughness: .97 }); mk('glass', { color: '#e8f3f7', roughness: .05, transparent: true, opacity: .28 }); mk('frame', { color: '#f2f0ec', roughness: .5 }); mk('slab', { color: '#f3f1ed', roughness: .9 });
-  mk('lamp', { color: '#fff4df', emissive: '#ffe6bd', emissiveIntensity: .9 }); mk('book', { color: '#d9c7a8', roughness: .8 });
+  mk('door', { roughness: .5 }); mk('cur', { roughness: .95, side: THREE.DoubleSide }); mk('sheer', { color: '#fbf9f5', roughness: .9, transparent: true, opacity: .55, side: THREE.DoubleSide }); mk('lamp', { color: '#fff4df', emissive: '#ffe6bd', emissiveIntensity: .9 }); mk('book', { color: '#d9c7a8', roughness: .8 });
   const texCache = {}; const tl = new THREE.TextureLoader();
   const getTex = k => texCache[k] !== undefined ? Promise.resolve(texCache[k]) : new Promise(r => tl.load(TEX[k], t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; texCache[k] = t; r(t) }, undefined, () => { texCache[k] = null; r(null) }));
+  const imgCache = {};
+  const loadImg = u => imgCache[u] || (imgCache[u] = new Promise(r => { if (!u) return r(null); const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => r(im); im.onerror = () => r(null); im.src = u }));
+  const cropTex = async (u, k = .6) => { const im = await loadImg(u); if (!im) return null; const c = document.createElement('canvas'), s = Math.min(im.width, im.height) * k; c.width = c.height = 512; c.getContext('2d').drawImage(im, (im.width - s) / 2, (im.height - s) / 2, s, s, 0, 0, 512, 512); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t };
+  const avg = async u => { const im = await loadImg(u); if (!im) return null; const c = document.createElement('canvas'); c.width = c.height = 16; const x = c.getContext('2d'); x.drawImage(im, im.width * .2, im.height * .2, im.width * .6, im.height * .6, 0, 0, 16, 16); const d = x.getImageData(0, 0, 16, 16).data; let a = [0, 0, 0]; for (let i = 0; i < d.length; i += 4) { a[0] += d[i]; a[1] += d[i + 1]; a[2] += d[i + 2] } return new THREE.Color(`rgb(${a.map(v => Math.round(v / 256)).join(',')})`) };
+  const setMap = (m, t, rx, ry) => { if (t) { const c = t.clone(); c.needsUpdate = true; c.repeat.set(rx, ry); m.map = c; m.color.set('#ffffff') } else m.map = null; m.needsUpdate = true };
   const floorMats = []; // 방마다 반복 크기가 달라서 따로
   async function applyStyle(k) {
-    const s = STYLES[k]; ['wall', 'fabric', 'wood', 'cab', 'counter', 'rug', 'accent', 'tile'].forEach(n => M[n].color.set(s[n])); sc.background.set(s.sky);
+    if (k === 'mine') { await applyStyle(base); const [tf, tw, td, cc, ck, ct, cb] = await Promise.all([cropTex(swatch(I.floor), .5), cropTex(swatch(I.wall), .5), cropTex(swatch(I.film), .5), avg(swatch(I.curtain)), avg(I.kitchen && I.kitchen.img), avg(I.kitchen && (I.kitchen.rows || []).find(r => /상판/.test(r.l)) && I.kitchen.rows.find(r => /상판/.test(r.l)).img), cropTex(swatch(I.bath), .4)]);
+      if (tf) floorMats.forEach(([m, w, d]) => setMap(m, tf, w / 1.2, d / 1.2)); if (tw) setMap(M.wall, tw, 2, 1); if (td) { setMap(M.door, td, 1, 2) } if (cc) M.cur.color.copy(cc); if (ck) { M.cab.map = null; M.cab.color.copy(ck) } if (ct) M.counter.color.copy(ct); if (cb) setMap(M.tile, cb, 2, 2); return }
+    M.tile.map = null; M.tile.needsUpdate = true; M.door.map = null; M.door.needsUpdate = true;
+    const s = STYLES[k]; M.cur.color.set(s.cur); M.door.color.set(s.door); ['wall', 'fabric', 'wood', 'cab', 'counter', 'rug', 'accent', 'tile'].forEach(n => M[n].color.set(s[n])); sc.background.set(s.sky);
     const t = await getTex(k); const wt = await getTex('w-' + k);
     if (wt) { const c = wt.clone(); c.needsUpdate = true; c.repeat.set(2, 1); M.wall.map = c; M.wall.color.set('#ffffff') } else { M.wall.map = null } M.wall.needsUpdate = true;
     floorMats.forEach(([m, w, d]) => { if (t) { const c = t.clone(); c.needsUpdate = true; c.repeat.set(w / 2.0, d / 2.0); m.map = c; m.color.set('#ffffff') } else { m.map = null; m.color.set(s.floor) } m.needsUpdate = true });
@@ -70,15 +79,15 @@ export async function open(opt) {
   const W2 = (x, z) => [minX + (x - 1) * G, minZ + (z - 1) * G];
   const walls = new THREE.Group(); sc.add(walls); const doors = [];
   const box = (vert, k, s, e, y0, y1, mat, T, grp) => { const len = (e - s) * G; if (len < .04 || y1 - y0 < .01) return; const m = new THREE.Mesh(new THREE.BoxGeometry(vert ? T : len, y1 - y0, vert ? len : T), mat); const [x, z] = vert ? W2(k, s) : W2(s, k); m.position.set(vert ? x : x + len / 2, (y0 + y1) / 2, vert ? z + len / 2 : z); m.castShadow = m.receiveShadow = true; (grp || walls).add(m); return m };
-  const winRoom = n => isLiving(n) || isBed(n) || isKitchen(n) || isFamily(n);
+  const wins = []; const winRoom = n => isLiving(n) || isBed(n) || isKitchen(n) || isFamily(n);
   segs.forEach(sg => {
     const ext = sg.p < 0 || sg.q < 0, T = ext ? .2 : .12, own = sg.p >= 0 ? sg.p : sg.q;
     const mat = (sg.p >= 0 && isWet(rn[sg.p])) || (sg.q >= 0 && isWet(rn[sg.q])) ? M.tile : M.wall;
     if (best[sg.key] === sg) {
       const m = Math.round((sg.s + sg.e) / 2), h = 4.5, d0 = m - h, d1 = m + h;
       box(sg.vert, sg.k, sg.s, d0, 0, WALL_H, mat, T); box(sg.vert, sg.k, d1, sg.e, 0, WALL_H, mat, T); box(sg.vert, sg.k, d0, d1, 2.1, WALL_H, mat, T);
-      [d0, d1].forEach(dd => box(sg.vert, sg.k, dd - .3, dd + .3, 0, 2.1, M.frame, T + .02));
-      const [hx, hz] = sg.vert ? W2(sg.k, d0) : W2(d0, sg.k); const leaf = new THREE.Mesh(new THREE.BoxGeometry(.86, 2.05, .04), M.frame); leaf.castShadow = true;
+      [d0, d1].forEach(dd => box(sg.vert, sg.k, dd - .3, dd + .3, 0, 2.1, M.door, T + .02));
+      const [hx, hz] = sg.vert ? W2(sg.k, d0) : W2(d0, sg.k); const leaf = new THREE.Mesh(new THREE.BoxGeometry(.86, 2.05, .04), M.door); leaf.castShadow = true;
       const piv = new THREE.Group(); piv.position.set(hx, 0, hz); leaf.position.set(.43, 1.025, 0); piv.add(leaf);
       const inSide = at(sg.vert ? sg.k : d0 + 1, sg.vert ? d0 + 1 : sg.k) === sg.q ? 1 : -1; piv.rotation.y = (sg.vert ? -Math.PI / 2 : 0) - inSide * Math.PI / 2.4 * (sg.vert ? -1 : 1); walls.add(piv);
       const [cx, cz] = sg.vert ? W2(sg.k, m) : W2(m, sg.k); doors.push([cx, cz]);
@@ -86,11 +95,19 @@ export async function open(opt) {
       const a = sg.s + 3, b = sg.e - 3;
       box(sg.vert, sg.k, sg.s, a, 0, WALL_H, mat, T); box(sg.vert, sg.k, b, sg.e, 0, WALL_H, mat, T);
       const low = isLiving(rn[own]) ? .05 : .8; box(sg.vert, sg.k, a, b, 0, low, mat, T); box(sg.vert, sg.k, a, b, 2.15, WALL_H, mat, T);
-      const gl = box(sg.vert, sg.k, a, b, low, 2.15, M.glass, .03); if (gl) { gl.castShadow = false }
+      wins.push({ sg, a, b, own }); const gl = box(sg.vert, sg.k, a, b, low, 2.15, M.glass, .03); if (gl) { gl.castShadow = false }
       const n = Math.max(2, Math.round((b - a) * G / 1.2)); for (let i = 0; i <= n; i++) { const p = a + (b - a) * i / n; box(sg.vert, sg.k, p - .3, p + .3, low, 2.15, M.frame, .06) }
       box(sg.vert, sg.k, a, b, low - .02, low + .02, M.frame, .08);
     } else box(sg.vert, sg.k, sg.s, sg.e, 0, WALL_H, mat, T);
   });
+  // 커튼: 창마다 양쪽 겉커튼 + 거실은 속커튼
+  const curt = new THREE.Group(); sc.add(curt);
+  const drape = (w, mat, wave) => { const segs = Math.max(8, Math.round(w * 22)); const g = new THREE.PlaneGeometry(w, 2.25, segs, 1); const ps = g.attributes.position; for (let i = 0; i < ps.count; i++) ps.setZ(i, Math.sin(ps.getX(i) * wave) * .045); g.computeVertexNormals(); const m = new THREE.Mesh(g, mat); m.castShadow = true; return m };
+  wins.forEach(({ sg, a, b, own }) => { const L = (b - a) * G; const mid = (a + b) / 2; const [mx, mz] = sg.vert ? W2(sg.k, mid) : W2(mid, sg.k);
+    const probe = (o) => sg.vert ? at(sg.k + o, Math.round(mid)) : at(Math.round(mid), sg.k + o); const dir = probe(0) === own ? 1 : -1; // 방 쪽
+    const off = .16 * dir; const put1 = (m, t) => { if (sg.vert) { m.rotation.y = Math.PI / 2; m.position.set(mx + off, 1.18, mz + t) } else m.position.set(mx + t, 1.18, mz + off); curt.add(m) };
+    [-1, 1].forEach(s => put1(drape(.62, M.cur, 26), s * (L / 2 - .2)));
+    if (isLiving(rn[own])) put1(drape(Math.max(.5, L - .9), M.sheer, 30), 0); });
   // 바닥·기단
   const xs = R.map(r => [r.x, r.x + r.w]).flat(), zs = R.map(r => [r.z, r.z + r.d]).flat();
   const X0 = Math.min(...xs), X1 = Math.max(...xs), Z0 = Math.min(...zs), Z1 = Math.max(...zs), CX = (X0 + X1) / 2, CZ = (Z0 + Z1) / 2, SPAN = Math.max(X1 - X0, Z1 - Z0);
@@ -180,7 +197,7 @@ export async function open(opt) {
   const S = .2, SX = Math.ceil((X1 - X0) / S) + 1, SZ = Math.ceil((Z1 - Z0) / S) + 1;
   const ok = new Uint8Array(SX * SZ); for (let j = 0; j < SZ; j++) for (let i = 0; i < SX; i++) ok[j * SX + i] = free(X0 + i * S, Z0 + j * S) ? 1 : 0;
   const crossOK = (x0, z0, x1, z1) => { const a = roomAt(x0, z0), b = roomAt(x1, z1); return a === b || openPair(a, b) || nearDoor((x0 + x1) / 2, (z0 + z1) / 2) };
-  const near = (x, z) => { let best = null, bd = 1e9; for (let j = 0; j < SZ; j++) for (let i = 0; i < SX; i++) if (ok[j * SX + i]) { const d = Math.hypot(X0 + i * S - x, Z0 + j * S - z); if (d < bd) { bd = d; best = [i, j] } } return best };
+  const near = (x, z) => { const want = roomAt(x, z); let best = null, bd = 1e9; for (let pass = 0; pass < 2 && !best; pass++) for (let j = 0; j < SZ; j++) for (let i = 0; i < SX; i++) if (ok[j * SX + i] && (pass || roomAt(X0 + i * S, Z0 + j * S) === want)) { const d = Math.hypot(X0 + i * S - x, Z0 + j * S - z); if (d < bd) { bd = d; best = [i, j] } } return best };
   function bfs(a, b) { const prev = new Int32Array(SX * SZ).fill(-1); const q = [a[1] * SX + a[0]]; prev[q[0]] = q[0]; for (let h = 0; h < q.length; h++) { const c = q[h], i = c % SX, j = (c / SX) | 0; if (i === b[0] && j === b[1]) break; for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const ni = i + di, nj = j + dj; if (ni < 0 || nj < 0 || ni >= SX || nj >= SZ) continue; const n = nj * SX + ni; if (prev[n] >= 0 || !ok[n] || !crossOK(X0 + i * S, Z0 + j * S, X0 + ni * S, Z0 + nj * S)) continue; prev[n] = c; q.push(n) } }
     const t = b[1] * SX + b[0]; if (prev[t] < 0) return null; const out = []; for (let c = t; ; c = prev[c]) { out.push([X0 + (c % SX) * S, Z0 + ((c / SX) | 0) * S]); if (prev[c] === c) break } return out.reverse() }
   const losOK = (a, b) => { const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / .1); for (let k = 1; k <= n; k++) { const x = a[0] + (b[0] - a[0]) * k / n, z = a[1] + (b[1] - a[1]) * k / n; const px = a[0] + (b[0] - a[0]) * (k - 1) / n, pz = a[1] + (b[1] - a[1]) * (k - 1) / n; if (!free(x, z) || !crossOK(px, pz, x, z)) return false } return true };
@@ -220,7 +237,7 @@ export async function open(opt) {
   let busy = false;
   ov.querySelectorAll('[data-st]').forEach(b => b.onclick = async () => { const k = b.dataset.st; if (busy || k === style) return; busy = true; style = k; ov.querySelectorAll('[data-st]').forEach(x => x.classList.toggle('on', x === b));
     const f = $('.h3-fade'), big2 = $('.h3-big'); f.classList.add('on'); await new Promise(r => setTimeout(r, 260)); await applyStyle(k); f.classList.remove('on');
-    big2.textContent = STYLES[k].n; big2.hidden = false; big2.classList.remove('go'); void big2.offsetWidth; big2.classList.add('go'); setTimeout(() => { big2.hidden = true; busy = false }, 2000) });
+    big2.textContent = k === 'mine' ? '고른 자재' : STYLES[k].n; big2.hidden = false; big2.classList.remove('go'); void big2.offsetWidth; big2.classList.add('go'); setTimeout(() => { big2.hidden = true; busy = false }, 2000) });
 
   // ── 반복
   await applyStyle(style); $('.h3-load').remove();
