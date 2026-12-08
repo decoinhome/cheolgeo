@@ -626,7 +626,7 @@ const put=()=>{const bd=document.getElementById('board');if(!bd||!/[?&]c=cart/.t
 let q=0;new MutationObserver(()=>{if(q)return;q=1;requestAnimationFrame(()=>{q=0;put()})}).observe(document.documentElement,{childList:true,subtree:true})})();
 
 /* 완성 예상 이미지 (AI 예시) — 방별 비포/애프터 + 변신 영상 */
-(()=>{const RM={liv:['거실','real/r-base.jpg',k=>`real/r-${k}.jpg`,['white','wood','gray']],kit:['주방','real/k-base.jpg',k=>`real/k-${k}.jpg`,['white','wood','gray']],bed:['침실','real/b-base.jpg',k=>`real/b-${k}.jpg`,['wood']]};
+(()=>{const RM={liv:['거실','real/r-base.jpg',k=>`real/r-${k}.jpg`,['white','wood','gray']],kit:['주방','real/k-base.jpg',k=>`real/k-${k}.jpg`,['white','wood','gray']],bed:['침실','real/b-base.jpg',k=>`real/b-${k}.jpg`,['wood','white']]};
 let cur={m:'wood',r:'liv'};
 const body=()=>{const {m,r}=cur;const R=RM[r];const rooms=Object.keys(RM).filter(x=>RM[x][3].includes(m));
  return `<div class="rd-r" role="tablist">${rooms.map(x=>`<button type="button" role="tab" data-rdr="${x}" aria-selected="${x===r}" class="${x===r?'on':''}">${RM[x][0]}</button>`).join('')}<button type="button" data-rdv="1" class="rd-vb">▶ 변신 영상</button></div>${DIHBA(R[1],R[2](m),'AI가 그린 예시 이미지예요. 실제 자재 색과 가구는 쇼룸 샘플로 확인해요.','지금','완성 예상','wide')}`};
