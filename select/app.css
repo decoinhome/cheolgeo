@@ -426,3 +426,4 @@ body:has(#gback){padding-top:54px}
 .rd-r button.on{border-color:#167a8c;color:#167a8c;font-weight:700}
 .rd-r .rd-vb{margin-left:auto;background:#eaf6f8;border-color:#cfe7ec;color:#167a8c;font-weight:700}
 .rd-vw{margin-top:8px}.rd-vw video{display:block;width:100%;aspect-ratio:16/9;border-radius:10px;background:#eef2f4}.rd-vw small{display:block;margin-top:6px;color:#5b6770;font-size:12px}
+.ai-s{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.ai-s button{flex:0 0 auto}.ai .ba{max-width:440px}

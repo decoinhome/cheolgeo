@@ -626,7 +626,7 @@ const put=()=>{const bd=document.getElementById('board');if(!bd||!/[?&]c=cart/.t
 let q=0;new MutationObserver(()=>{if(q)return;q=1;requestAnimationFrame(()=>{q=0;put()})}).observe(document.documentElement,{childList:true,subtree:true})})();
 
 /* 완성 예상 이미지 (AI 예시) — 방별 비포/애프터 + 변신 영상 */
-(()=>{const RM={liv:['거실','real/r-base.jpg',k=>`real/r-${k}.jpg`,['white','wood','gray']],kit:['주방','real/k-base.jpg',k=>`real/k-${k}.jpg`,['white','wood','gray']],bed:['침실','real/b-base.jpg',k=>`real/b-${k}.jpg`,['wood','white']]};
+(()=>{const RM={liv:['거실','real/r-base.jpg',k=>`real/r-${k}.jpg`,['white','wood','gray']],kit:['주방','real/k-base.jpg',k=>`real/k-${k}.jpg`,['white','wood','gray']],bed:['침실','real/b-base.jpg',k=>`real/b-${k}.jpg`,['wood','white','gray']]};
 let cur={m:'wood',r:'liv'};
 const body=()=>{const {m,r}=cur;const R=RM[r];const rooms=Object.keys(RM).filter(x=>RM[x][3].includes(m));
  return `<div class="rd-r" role="tablist">${rooms.map(x=>`<button type="button" role="tab" data-rdr="${x}" aria-selected="${x===r}" class="${x===r?'on':''}">${RM[x][0]}</button>`).join('')}<button type="button" data-rdv="1" class="rd-vb">▶ 변신 영상</button></div>${DIHBA(R[1],R[2](m),'AI가 그린 예시 이미지예요. 실제 자재 색과 가구는 쇼룸 샘플로 확인해요.','지금','완성 예상','wide')}`};
@@ -638,4 +638,13 @@ document.addEventListener('click',e=>{const s=e.target.closest('#rdCart');if(!s)
  const b=e.target.closest('[data-rdm]');if(b){cur.m=b.dataset.rdm;draw(s);return}
  const r=e.target.closest('[data-rdr]');if(r){cur.r=r.dataset.rdr;draw(s);return}
  const v=e.target.closest('[data-rdv]');if(v){const ba=s.querySelector('.rd-b .ba');if(!ba)return;const w=document.createElement('div');w.className='rd-vw';w.innerHTML=`<video src="real/v-tr-${cur.m}.mp4" poster="real/v-tr-${cur.m}.jpg" autoplay muted playsinline controls preload="none"></video><small>빈 거실이 바뀌는 과정을 AI로 만든 예시 영상이에요.</small>`;ba.replaceWith(w);v.remove()}});
+let q=0;new MutationObserver(()=>{if(q)return;q=1;requestAnimationFrame(()=>{q=0;put()})}).observe(document.documentElement,{childList:true,subtree:true})})();
+
+/* 시공 전 사진 + AI 느낌 바꿔 보기 (Higgsfield) */
+(()=>{const IDS=['seokjeon','sahwa','sapa','gamgye','gajwa'];const MS=['white','wood','gray'];let st={i:'seokjeon',m:'wood'};
+const nm=id=>{const c=(window.REALCASES||[]).find(x=>x.id===id);return c?c.n:id};
+const inner=()=>`<div class="rd-r ai-s" role="tablist">${IDS.map(id=>`<button type="button" role="tab" data-ais="${id}" aria-selected="${id===st.i}" class="${id===st.i?'on':''}">${nm(id).replace(/^(창원|부산|김해|사천|진주|양산|대구)\s*/,'').split(' ')[0]}</button>`).join('')}</div>${DIHBA(`real/ba-${st.i}-b.jpg`,`real/ai-${st.i}-${st.m}.jpg`,`${nm(st.i)} 실제 시공 전 사진에 AI로 마감 느낌만 입혀 본 예시예요. 실제 시공 결과는 위 '시공 전·후'에서 볼 수 있어요.`,'시공 전','AI 예시')}<div class="rd-m">${MS.map(k=>`<button type="button" data-aim="${k}" class="${k===st.m?'on':''}"><img src="real/ai-${st.i}-${k}-t.jpg" alt=""><span>${(window.PKG&&PKG.MOODS[k]||{}).n||k}</span></button>`).join('')}</div>`;
+const sec=id=>`<section class="lk-sec rd ai" id="${id}" data-html2canvas-ignore><div class="lk-h">우리 집도 이렇게 될까? <small>시공 전 사진으로 느낌 바꿔 보기</small></div><div class="ai-b">${inner()}</div></section>`;
+const put=()=>{const a=document.getElementById('baHub');if(a&&!document.getElementById('aiHub'))a.insertAdjacentHTML('afterend',sec('aiHub'));const b=document.getElementById('baCart');if(b&&!document.getElementById('aiCart'))b.insertAdjacentHTML('afterend',sec('aiCart'))};
+document.addEventListener('click',e=>{const s=e.target.closest('.ai');if(!s)return;const a=e.target.closest('[data-ais]'),m=e.target.closest('[data-aim]');if(!a&&!m)return;if(a)st.i=a.dataset.ais;if(m)st.m=m.dataset.aim;s.querySelector('.ai-b').innerHTML=inner()});
 let q=0;new MutationObserver(()=>{if(q)return;q=1;requestAnimationFrame(()=>{q=0;put()})}).observe(document.documentElement,{childList:true,subtree:true})})();
