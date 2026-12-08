@@ -13,7 +13,7 @@ const STYLES = {
   white: { n: '화이트 미니멀', floor: '#e6ddd0', wall: '#fbfaf8', fabric: '#f6f3ee', wood: '#dccbb3', cab: '#fbfaf8', counter: '#ffffff', rug: '#efe9df', accent: '#b8c2b0', tile: '#f4f3f0', sky: '#f7f6f3' },
   gray: { n: '모던 그레이', floor: '#c9c9c6', wall: '#e9e7e3', fabric: '#c8c9c8', wood: '#d6d2cb', cab: '#eeedea', counter: '#f2f2f0', rug: '#d6d6d3', accent: '#a9b2aa', tile: '#dcdcd9', sky: '#f1f1ef' }
 };
-const TEX = { wood: 'tex/floor-wood.jpg', white: 'tex/floor-white.jpg', gray: 'tex/floor-gray.jpg' };
+const TEX = { wood: 'tex/floor-wood.jpg', white: 'tex/floor-white.jpg', gray: 'tex/floor-gray.jpg', 'w-wood': 'tex/wall-wood.jpg', 'w-white': 'tex/wall-white.jpg', 'w-gray': 'tex/wall-gray.jpg' };
 
 export async function open(opt) {
   const plan = opt.plan; let style = STYLES[opt.mood] ? opt.mood : 'wood';
@@ -49,7 +49,8 @@ export async function open(opt) {
   const floorMats = []; // 방마다 반복 크기가 달라서 따로
   async function applyStyle(k) {
     const s = STYLES[k]; ['wall', 'fabric', 'wood', 'cab', 'counter', 'rug', 'accent', 'tile'].forEach(n => M[n].color.set(s[n])); sc.background.set(s.sky);
-    const t = await getTex(k);
+    const t = await getTex(k); const wt = await getTex('w-' + k);
+    if (wt) { const c = wt.clone(); c.needsUpdate = true; c.repeat.set(2, 1); M.wall.map = c; M.wall.color.set('#ffffff') } else { M.wall.map = null } M.wall.needsUpdate = true;
     floorMats.forEach(([m, w, d]) => { if (t) { const c = t.clone(); c.needsUpdate = true; c.repeat.set(w / 2.0, d / 2.0); m.map = c; m.color.set('#ffffff') } else { m.map = null; m.color.set(s.floor) } m.needsUpdate = true });
   }
 
