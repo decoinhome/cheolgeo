@@ -611,7 +611,7 @@ new MutationObserver(ms=>{ms.forEach(m=>{const o=m.target;if(!(o instanceof HTML
 /* 제안서 정리(검수 반영): 마감재 리스트를 대표 이미지 바로 아래로, 사례·영상·조명은 '비슷한 집 보기' 하나로 접기, 하단 버튼 카톡·전화·견적 */
 (()=>{window.__flashRow=k=>setTimeout(()=>{const a=document.querySelector(`.lk-sum [data-chg="${k}"]`);if(!a)return;const tr=a.closest('tr');tr.classList.remove('flash');void tr.offsetWidth;tr.classList.add('flash');tr.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})},450);
 const IDS=['baCart','rcCart','fmCart','ltCart'];
-const put=()=>{const bd=document.getElementById('board');if(!bd)return;
+const put=()=>{const bd=document.getElementById('board');if(!bd||!/[?&]c=cart/.test(location.search))return;
  const sum=bd.querySelector('.lk-sum'),ls=sum&&sum.closest('.lk-sec'),top=bd.querySelector('.pk-on')||document.getElementById('lkH');
  if(ls&&top&&top.nextElementSibling!==ls&&!ls.dataset.up){ls.dataset.up='1';top.after(ls)}
  const host=bd.parentNode;let fd=document.getElementById('simFold');
@@ -626,7 +626,7 @@ const put=()=>{const bd=document.getElementById('board');if(!bd)return;
 let q=0;new MutationObserver(()=>{if(q)return;q=1;requestAnimationFrame(()=>{q=0;put()})}).observe(document.documentElement,{childList:true,subtree:true})})();
 
 /* 완성 예상 이미지 (AI 예시) — 빈 거실 → 고른 느낌 */
-(()=>{const put=()=>{const bd=document.getElementById('board');if(!bd||document.getElementById('rdCart'))return;let P=null;try{P=PLAN.get()}catch(e){}const m=P&&P.pkg&&P.pkg.mood;if(!m||!/^(white|wood|gray)$/.test(m))return;
+(()=>{const put=()=>{const bd=document.getElementById('board');if(!bd||!/[?&]c=cart/.test(location.search)||document.getElementById('rdCart'))return;let P=null;try{P=PLAN.get()}catch(e){}const m=P&&P.pkg&&P.pkg.mood;if(!m||!/^(white|wood|gray)$/.test(m))return;
  const h=document.getElementById('lkH');if(!h)return;const nm=(window.PKG&&PKG.MOODS[m]||{}).n||'';
  h.insertAdjacentHTML('afterend',`<section class="lk-sec rd" id="rdCart" data-html2canvas-ignore><div class="lk-h">완성 예상 이미지 <small>${nm}</small></div>${DIHBA('real/r-base.jpg',`real/r-${m}.jpg`,'AI가 그린 예시 이미지예요. 실제 자재 색과 가구는 쇼룸 샘플로 확인해요.','지금','완성 예상','wide')}<div class="rd-m">${['white','wood','gray'].map(k=>`<button type="button" data-rdm="${k}" class="${k===m?'on':''}"><img src="real/r-${k}-t.jpg" alt=""><span>${(PKG.MOODS[k]||{}).n}</span></button>`).join('')}</div></section>`)};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-rdm]');if(!b)return;const k=b.dataset.rdm;const s=b.closest('.rd');const im=s.querySelector('.ba>img:not(.ba-bf)');im.src=`real/r-${k}.jpg`;s.querySelectorAll('[data-rdm]').forEach(x=>x.classList.toggle('on',x===b));s.querySelector('.lk-h small').textContent=(PKG.MOODS[k]||{}).n+' (미리 보기)'});
