@@ -420,3 +420,9 @@ body:has(#gback){padding-top:54px}
 .rd-m img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}.rd-m span{display:block;padding:5px 0 6px;text-align:center}
 .sc-im{position:relative;display:block}.sc-im i{position:absolute;left:6px;top:6px;font-style:normal;font-size:10.5px;font-weight:700;background:rgba(255,255,255,.92);color:#167a8c;border-radius:5px;padding:1px 5px}
 .sc-mood .sc-im img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover}
+
+.rd-r{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.rd-r button{min-height:40px;padding:0 14px;border:1.5px solid #e3eaed;border-radius:10px;background:#fff;font:inherit;font-size:13.5px;color:#1e2327}
+.rd-r button.on{border-color:#167a8c;color:#167a8c;font-weight:700}
+.rd-r .rd-vb{margin-left:auto;background:#eaf6f8;border-color:#cfe7ec;color:#167a8c;font-weight:700}
+.rd-vw{margin-top:8px}.rd-vw video{display:block;width:100%;aspect-ratio:16/9;border-radius:10px;background:#eef2f4}.rd-vw small{display:block;margin-top:6px;color:#5b6770;font-size:12px}
