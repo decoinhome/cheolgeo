@@ -185,7 +185,7 @@ img{display:block}
       <div class="q">우리 집에 대보기</div>
       <p class="hint" id="tryHint">네모의 <b>모서리 동그라미</b>를 끌어서 중문 자리에 맞춰 주세요. 가운데를 끌면 통째로 움직여요.</p>
       <div class="entx" id="entx"></div><div class="cvwrap"><canvas id="cv"></canvas></div>
-      <div class="acts" style="margin-top:8px"><label class="btn s" style="display:flex;align-items:center;justify-content:center"><input type="file" accept="image/*" id="photo2" hidden>사진 바꾸기</label><button class="btn s" id="opa">유리 진하게</button></div>
+      <div class="acts" style="margin-top:8px"><label class="btn s" style="display:flex;align-items:center;justify-content:center"><input type="file" accept="image/*" id="photo2" hidden>사진 바꾸기</label><button class="btn s" id="opa">유리 진하게</button><button class="btn s" id="lside" style="display:none">꺾임 오른쪽</button></div>
     </div>
     <div class="try" id="tryEmpty"><label class="upbtn"><input type="file" accept="image/*" id="photo3" hidden>현관 사진 올리고 대보기</label></div>
     <div id="board">
@@ -397,18 +397,19 @@ function avgColor(src){return new Promise(res=>{const im=new Image();im.onload=(
 function loadImg(src){return new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.src=src})}
 function readPhoto(f){if(!f)return;const rd=new FileReader();rd.onload=e=>{const im=new Image();im.onload=()=>{T.img=im;$('phPrev').src=e.target.result;$('phPrev').style.display='';$('upTxt').textContent='사진 바꾸기';if(S.step===4)renderTry();toast('사진을 넣었어요')};im.src=e.target.result};rd.readAsDataURL(f)}
 ['photo','photo2','photo3'].forEach(id=>$(id).onchange=e=>readPhoto(e.target.files[0]));
+$('lside').onclick=()=>{T.side=T.side==='l'?'r':'l';$('lside').textContent='꺾임 '+(T.side==='l'?'왼쪽':'오른쪽');drawTry();snap()};
 $('opa').onclick=()=>{T.alpha=T.alpha>.7?.35:T.alpha+.2;$('opa').textContent=T.alpha>.7?'유리 연하게':'유리 진하게';drawTry()};
 function panels(p){if(p.s==='link')return /4연동/.test(p.n)?4:(/6도어|양개/.test(p.n)?4:3);
   if(p.s==='swing')return W()>1050||/양개/.test(p.n)?2:1; if(p.s==='fold'||p.s==='corner')return 2;
   if(p.id==='103'&&W()>=1300)return 2; return 1}
-async function renderTry(){if(!T.img&&ENT.length&&T.ent===null){useEnt(0);return}bindEnt();const has=!!T.img;$('tryBox').style.display=has?'':'none';$('tryEmpty').style.display=has?'none':'';if(!has)return;
+async function renderTry(){{const b=$('lside');if(b)b.style.display=(S.p&&(S.p.s==='corner'||S.shape==='corner'))?'':'none'}if(!T.img&&ENT.length&&T.ent===null){useEnt(0);return}bindEnt();const has=!!T.img;$('tryBox').style.display=has?'':'none';$('tryEmpty').style.display=has?'none':'';if(!has)return;
   const p=S.p;const ck=S.c||'black';T.col.f=await avgColor(`col/${ck}.jpg`);
   T.gimg=S.g?await (async()=>{const im=await loadImg(`gl/${S.g.f}`);if(!im)return null;const c=document.createElement('canvas'),w=im.width,h=im.height,cw=Math.round(w*.5),ch=Math.round(h*.5);c.width=cw;c.height=ch;const x=c.getContext('2d');x.drawImage(im,(w-cw)/2,(h-ch)/2,cw,ch,0,0,cw,ch);x.globalAlpha=.25;x.fillStyle='#fff';x.fillRect(0,0,cw,ch);return c})():null;drawTry();setTimeout(snap,50)}
 function drawTry(){const cv=$('cv'),im=T.img;if(!im||!S.p)return;
   const maxW=1200,sc=Math.min(1,maxW/im.width);cv.width=im.width*sc;cv.height=im.height*sc;
   const x=cv.getContext('2d');x.drawImage(im,0,0,cv.width,cv.height);
   const R={x:T.r.x*cv.width,y:T.r.y*cv.height,w:T.r.w*cv.width,h:T.r.h*cv.height};
-  const p=S.p,n=panels(p),fw=Math.max(3,R.w*.018),arch=/아치/.test(p.n);
+  const p=S.p,L=(p.s==='corner'||S.shape==='corner'),n=L?1:panels(p),fw=Math.max(3,R.w*.018),arch=/아치/.test(p.n);
   const pw=R.w/n;
   for(let i=0;i<n;i++){const px=R.x+i*pw;
     x.save();x.beginPath();
@@ -427,6 +428,18 @@ function drawTry(){const cv=$('cv'),im=T.img;if(!im||!S.p)return;
     if(p.g!=='basic'&&p.cat!=='간살'&&p.s!=='part'){x.lineWidth=fw*.6;x.beginPath();x.moveTo(px,R.y+R.h*.72);x.lineTo(px+pw,R.y+R.h*.72);x.stroke()}
     if(p.s!=='part'){x.fillStyle=T.col.f;const hx=(i===n-1&&n>1)?px+fw*2.2:px+pw-fw*3;x.fillRect(hx,R.y+R.h*.42,fw*.9,R.h*.16)}
   }
+  if(L){const sg=T.side==='l'?-1:1,ex=sg>0?R.x+R.w:R.x,d=R.w*.42*sg,t1=R.h*.06,t2=R.h*.1;
+    const P=[[ex,R.y],[ex+d,R.y-t1],[ex+d,R.y+R.h+t2],[ex,R.y+R.h]];
+    x.save();x.beginPath();P.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.closePath();x.clip();
+    if(T.gimg){x.globalAlpha=T.alpha;const ptn=x.createPattern(T.gimg,'repeat');const s2=Math.max(1,Math.abs(d)/320);x.setTransform(s2,0,0,s2,0,0);x.fillStyle=ptn;x.fillRect(Math.min(ex,ex+d)/s2,(R.y-t1)/s2,Math.abs(d)/s2,(R.h+t1+t2)/s2);x.setTransform(1,0,0,1,0,0)}
+    else{x.globalAlpha=.14;x.fillStyle='#dfe7ee';x.fill()}
+    x.globalAlpha=1;
+    if(p.cat==='간살'||/목재/.test(p.n)){x.strokeStyle=T.col.f;x.lineWidth=Math.max(2,fw*.5);const k=6;for(let j=1;j<k;j++){const f=j/k;x.beginPath();x.moveTo(ex+d*f,R.y-t1*f);x.lineTo(ex+d*f,R.y+R.h+t2*f);x.stroke()}}
+    x.restore();
+    const fw2=fw*1.25;x.strokeStyle=T.col.f;x.lineWidth=fw2;x.lineJoin='round';x.beginPath();P.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.closePath();x.stroke();
+    if(p.g!=='basic'){x.lineWidth=fw*.7;x.beginPath();x.moveTo(ex,R.y+R.h*.72);x.lineTo(ex+d,R.y+R.h*.72+(t1+t2)*.72-t1);x.stroke()}
+    x.lineWidth=fw*1.8;x.beginPath();x.moveTo(ex,R.y);x.lineTo(ex,R.y+R.h);x.stroke();
+    x.fillStyle=T.col.f;const hx=ex+d*.82;x.fillRect(hx-fw*.45,R.y+R.h*.42,fw*.9,R.h*.18)}
   x.strokeStyle='rgba(255,255,255,.9)';x.setLineDash([8,6]);x.lineWidth=2;x.strokeRect(R.x,R.y,R.w,R.h);x.setLineDash([]);
   if(!T.hideHandles){[[R.x,R.y],[R.x+R.w,R.y],[R.x,R.y+R.h],[R.x+R.w,R.y+R.h]].forEach(([a,b])=>{x.beginPath();x.arc(a,b,Math.max(10,cv.width*.018),0,7);x.fillStyle='#b8955a';x.fill();x.lineWidth=3;x.strokeStyle='#fff';x.stroke()})}}
 (function(){const cv=$('cv');let mode=null,st=null;
