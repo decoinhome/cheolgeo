@@ -403,7 +403,7 @@ function panels(p){if(p.s==='link')return /4연동/.test(p.n)?4:(/6도어|양개
   if(p.id==='103'&&W()>=1300)return 2; return 1}
 async function renderTry(){if(!T.img&&ENT.length&&T.ent===null){useEnt(0);return}bindEnt();const has=!!T.img;$('tryBox').style.display=has?'':'none';$('tryEmpty').style.display=has?'none':'';if(!has)return;
   const p=S.p;const ck=S.c||'black';T.col.f=await avgColor(`col/${ck}.jpg`);
-  T.gimg=S.g?await loadImg(`gl/${S.g.f}`):null;drawTry();setTimeout(snap,50)}
+  T.gimg=S.g?await (async()=>{const im=await loadImg(`gl/${S.g.f}`);if(!im)return null;const c=document.createElement('canvas'),w=im.width,h=im.height,cw=Math.round(w*.5),ch=Math.round(h*.5);c.width=cw;c.height=ch;const x=c.getContext('2d');x.drawImage(im,(w-cw)/2,(h-ch)/2,cw,ch,0,0,cw,ch);x.globalAlpha=.25;x.fillStyle='#fff';x.fillRect(0,0,cw,ch);return c})():null;drawTry();setTimeout(snap,50)}
 function drawTry(){const cv=$('cv'),im=T.img;if(!im||!S.p)return;
   const maxW=1200,sc=Math.min(1,maxW/im.width);cv.width=im.width*sc;cv.height=im.height*sc;
   const x=cv.getContext('2d');x.drawImage(im,0,0,cv.width,cv.height);
