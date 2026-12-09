@@ -118,8 +118,8 @@ function moodOf(cols){const C=cols.filter(Boolean);if(!C.length)return 'warm';co
 
 const SCN={};
 function curOpt(I){const c=I.curtain;if(!c)return null;const n=(c.n||'')+(c.sub||'');const kind=/블라인드|롤|우드|알루미늄|허니콤|콤비/.test(n)?'blind':/쉬폰|린넨|속지|시어/.test(n)?'sheer':'solid';const r=(c.rows||[]).find(x=>x.img);return {kind,src:r?r.img:null}}
-async function scene(key,I){const sig=key+'|'+JSON.stringify(Object.keys(I||{}).sort().map(k=>[k,I[k]&&I[k].n,I[k]&&I[k].sub,(I[k]&&I[k].rows||[]).map(r=>r.v).join()]));if(SCN[sig])return SCN[sig];if(!window.ROOMVIZ||!ROOMVIZ.SC[key])return '';
-  const o={floor:I.floor?swOf(I.floor):null,wall:I.wall?swOf(I.wall):null,panel:I.panel&&/^l-/.test(key)?swOf(I.panel):null,door:I.door&&/bed/.test(key)?I.door.img:null};
+async function scene(key,I,base,seg){const sig=key+'|'+(base||'')+'|'+JSON.stringify(Object.keys(I||{}).sort().map(k=>[k,I[k]&&I[k].n,I[k]&&I[k].sub,(I[k]&&I[k].rows||[]).map(r=>r.v).join()]));if(SCN[sig])return SCN[sig];if(!window.ROOMVIZ||!ROOMVIZ.SC[key])return '';
+  const o={base,seg,film:seg&&I.film?swOf(I.film):null,floor:I.floor?swOf(I.floor):null,wall:I.wall?swOf(I.wall):null,panel:I.panel&&/^l-/.test(key)?swOf(I.panel):null,door:I.door&&/bed/.test(key)?I.door.img:null};
   if(/kit/.test(key)){const k=I.kitchen&&(I.kitchen.rows||[]).find(r=>r.img);o.cab=k?k.img:I.film?swOf(I.film):null}
   else{const c=curOpt(I);if(c){const im=await ROOMVIZ.ld(c.src);o.curtain={kind:c.kind,col:im?ROOMVIZ.avg(im).map(v=>Math.min(250,v*1.05)):c.kind==='sheer'?[242,238,230]:[214,204,190]}}}
   const cv=document.createElement('canvas');const ok=await ROOMVIZ.render(cv,key,o);if(!ok)return '';return SCN[sig]=cv.toDataURL('image/jpeg',.86)}
@@ -657,15 +657,21 @@ const pick=c=>{if(!c)return null;const [R,G,B]=c,L=(R+G+B)/3,w=R-B,ch=Math.max(R
 async function calc(){let P=null;try{P=PLAN.get()}catch(e){}if(!P)return 'wood';const I=P.items||{};
  const wl=I.wall?await avgOf(swOf(I.wall)):null;const fl=I.floor?await avgOf(swOf(I.floor)):null;
  let m=pick(wl);if(m==='white'&&fl&&fl[0]-fl[2]>30)m='wood';if(!m&&fl)m=pick(fl);if(!m&&P.pkg&&P.pkg.mood)m=P.pkg.mood;return m||'wood'}
-const has=k=>AIK.includes(k);
+const has=k=>AIK.includes(k);const SEGK=window.SEGK||[];
+const isig=()=>{try{const I=PLAN.get().items||{};return Object.keys(I).sort().map(k=>k+':'+(I[k].n||'')+(I[k].rows||[]).map(r=>r.v).join()).join('|')}catch(e){return ''}};
+const setAI=(im,key)=>{const want=src(key),tag=want+'#'+(SEGK.includes(key)?isig():'');if(im.dataset.isai==='1'&&im.dataset.aik===tag&&im.src===im.dataset.aiu)return;if(im.dataset.isai!=='1')im.dataset.ovl=im.src;im.dataset.isai='1';im.dataset.aik=tag;
+  if(!SEGK.includes(key)){im.dataset.aiu=new URL(want,location.href).href;if(im.src!==im.dataset.aiu)im.src=want;return}
+  if(!im.dataset.aiu||!im.dataset.aiu.startsWith('data:'))im.src=want;im.dataset.aiu=im.src;let I={};try{I=PLAN.get().items||{}}catch(e){}
+  scene(key,I,want,'room/seg/'+key+'.png').then(u=>{if(u&&on&&im.dataset.aik===tag){im.dataset.aiu=u;im.src=u}})};
+const offAI=im=>{if(im.dataset.isai==='1'){im.dataset.isai='';if(im.dataset.ovl)im.src=im.dataset.ovl}};
 const mk=k=>(AIM[k]||[]).includes(mood)?mood:(AIM[k]||['wood'])[0];const src=k=>`room/ai/${k}-${mk(k)}.jpg`;
-const chip=(id,why,key)=>`<div class="ai-tg" data-html2canvas-ignore data-aitg="${id}"><button type="button" data-aim2="0" class="${on?'':'on'}">고른 자재</button><button type="button" data-aim2="1" class="${on?'on':''}">AI 실사</button></div><small class="ai-why" data-html2canvas-ignore>${on?'AI 실사 예시 · '+MN[key?mk(key):mood]+(why?' ('+why+')':''):'고른 벽지·바닥을 사진에 그대로 입힌 모습'}</small>${on&&id==='hero'?mrow():''}`;
+const chip=(id,why,key)=>`<div class="ai-tg" data-html2canvas-ignore data-aitg="${id}"><button type="button" data-aim2="0" class="${on?'':'on'}">고른 자재</button><button type="button" data-aim2="1" class="${on?'on':''}">AI 실사</button></div><small class="ai-why" data-html2canvas-ignore>${on?(key&&SEGK.includes(key)?'AI 실사에 고른 바닥·벽지·커튼·필름 입힘 · '+MN[mk(key)]:'AI 실사 예시 · '+MN[key?mk(key):mood]+(why?' ('+why+')':'')):'고른 벽지·바닥을 사진에 그대로 입힌 모습'}</small>${on&&id==='hero'?mrow():''}`;
 const mrow=()=>`<div class="ai-mr" data-html2canvas-ignore>${['wood','white','gray'].map(k=>`<button type="button" data-aimd="${k}" class="${k===mood?'on':''}"><i class="mw-${k}"></i>${MN[k]}</button>`).join('')}</div>`;
 let why='';
 function apply(){const H=document.getElementById('lkH');if(H&&!H.dataset.aiw){const k=(document.getElementById('lkB4')||{}).getAttribute&&document.getElementById('lkB4').getAttribute('src');const key=k&&(k.match(/room\/([\w-]+)\.jpg/)||[])[1];if(key&&has(key)){H.dataset.aiw=key;H.insertAdjacentHTML('beforeend',`<div class="ai-hw">${chip('hero',why,key)}</div>`)}}
- if(H&&H.dataset.aiw){const hero=document.getElementById('lkHero');const key=H.dataset.aiw;if(on){if(!hero.dataset.ovl&&hero.src&&!/room\/ai\//.test(hero.src))hero.dataset.ovl=hero.src;const s=src(key);if(!hero.src.endsWith(s))hero.src=s}else if(hero.dataset.ovl&&/room\/ai\//.test(hero.src))hero.src=hero.dataset.ovl;const w=H.querySelector('.ai-hw');if(w)w.innerHTML=chip('hero',why,key);const r=H.querySelector('.lk-sl .r');if(r)r.textContent=on?'AI 실사':'고른 자재'}
+ if(H&&H.dataset.aiw){const hero=document.getElementById('lkHero');const key=H.dataset.aiw;if(on)setAI(hero,key);else offAI(hero);const w=H.querySelector('.ai-hw');if(w)w.innerHTML=chip('hero',why,key);const r=H.querySelector('.lk-sl .r');if(r)r.textContent=on?'AI 실사':'고른 자재'}
  p3();document.querySelectorAll('.lk-scene').forEach(sc=>{const im=sc.querySelector('img[data-scn]');if(!im)return;const key=im.dataset.scn;if(!has(key))return;if(!sc.querySelector('.ai-hw'))sc.insertAdjacentHTML('beforeend','<div class="ai-hw s"></div>');
-  if(on){if(!/room\/ai\//.test(im.src))im.dataset.ovl=im.src;const s=src(key);if(!im.src.endsWith(s))im.src=s}else if(im.dataset.ovl&&/room\/ai\//.test(im.src))im.src=im.dataset.ovl;sc.querySelector('.ai-hw').innerHTML=chip('scn',why,key)})}
+  if(on)setAI(im,key);else offAI(im);sc.querySelector('.ai-hw').innerHTML=chip('scn',why,key)})}
 function p3(){const D=window.P3D||{};let P=null;try{P=PLAN.get()}catch(e){}const id=P&&P.plan;const ex=document.getElementById('p3d');const ms=id&&D[id];if(!ms){if(ex)ex.remove();return}const m=ms.includes(mood)?mood:ms[0];const s=`plan/3d/${id}-${m}.jpg`;const pl=(window.PLANS||[]).find(x=>x.id===id)||{};
  if(ex&&ex.dataset.k===s)return;const html=`<div class="lk-h">우리 집 3D 평면도 <small>${pl.g||''} · ${MN[m]}</small></div><div class="p3w">${window.DIHBA(pl.img||'',s,'','2D 평면도','3D 입체','p3ba')}<span class="hb-ai p3b">AI 예시</span><button type="button" class="p3z" data-zoom="${s}" aria-label="3D 평면도 크게 보기">크게 보기</button></div><button type="button" class="p3go" data-h3="${id}">3D 집 둘러보기 <small>투어 · 걷기 · 스타일 3종</small></button>${mrow()}<small class="ai-why">손잡이를 밀면 2D 평면도가 3D로 바뀌어요. 비슷한 평면을 AI가 입체로 그린 예시라 실제 치수·구조는 실측 후 확정합니다.</small>`;
  if(ex){ex.dataset.k=s;ex.innerHTML=html;return}const det=document.querySelector('#lkH')&&document.querySelector('details.more-sec');if(!det)return;det.insertAdjacentHTML('beforebegin',`<div class="lk-sec p3" id="p3d" data-k="${s}">${html}</div>`)}
