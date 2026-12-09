@@ -76,7 +76,7 @@ function segCanvas(img,W,Hh){const c=document.createElement('canvas');c.width=W;
 function segMask(mx,seg,id,W,Hh,usePoly){const ids=[].concat(id);const M=mx.getImageData(0,0,W,Hh),d=M.data;for(let i=0;i<d.length;i+=4){const v=seg[i];const on=ids.some(k=>Math.abs(v-k*50)<25);d[i+3]=on?(usePoly?d[i+3]:255):0}mx.putImageData(M,0,0);mx.filter='blur(1.2px)';const t=document.createElement('canvas');t.width=W;t.height=Hh;t.getContext('2d').drawImage(mx.canvas,0,0);mx.clearRect(0,0,W,Hh);mx.drawImage(t,0,0);mx.filter='none'}
 /* opt: {floor:src, wall:src, cab:src, curtain:{col:[r,g,b],kind:'sheer'|'solid'|'blind'}} */
 async function render(cv,key,opt){const s0=(opt&&opt.sc)||SC[key];if(!s0)return false;const s=geom(s0);const base=await ld((opt&&opt.base)||('room/'+key+'.jpg'));if(!base)return false;
-  const W=Math.min(1400,base.width),Hh=Math.round(W*base.height/base.width);cv.width=W;cv.height=Hh;const x=cv.getContext('2d',{willReadFrequently:true});x.drawImage(base,0,0,W,Hh);
+  const W=Math.min((opt&&opt.maxW)||1400,base.width),Hh=Math.round(W*base.height/base.width);cv.width=W;cv.height=Hh;const x=cv.getContext('2d',{willReadFrequently:true});x.drawImage(base,0,0,W,Hh);
   const [fl,wl,cb,sg,fm]=await Promise.all([ld(opt.floor),ld(opt.wall),ld(opt.cab),ld(opt.seg),ld(opt.film)]);const seg=sg?segCanvas(sg,W,Hh):null;
   const layer=document.createElement('canvas');layer.width=W;layer.height=Hh;const lx=layer.getContext('2d');
   const mask=document.createElement('canvas');mask.width=W;mask.height=Hh;const mx=mask.getContext('2d',{willReadFrequently:true});

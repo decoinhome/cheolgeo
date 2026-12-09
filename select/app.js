@@ -118,8 +118,8 @@ function moodOf(cols){const C=cols.filter(Boolean);if(!C.length)return 'warm';co
 
 const SCN={};
 function curOpt(I){const c=I.curtain;if(!c)return null;const n=(c.n||'')+(c.sub||'');const kind=/블라인드|롤|우드|알루미늄|허니콤|콤비/.test(n)?'blind':/쉬폰|린넨|속지|시어/.test(n)?'sheer':'solid';const r=(c.rows||[]).find(x=>x.img);return {kind,src:r?r.img:null}}
-async function scene(key,I,base,seg){const sig=key+'|'+(base||'')+'|'+JSON.stringify(Object.keys(I||{}).sort().map(k=>[k,I[k]&&I[k].n,I[k]&&I[k].sub,(I[k]&&I[k].rows||[]).map(r=>r.v).join()]));if(SCN[sig])return SCN[sig];if(!window.ROOMVIZ||!ROOMVIZ.SC[key])return '';
-  const o={base,seg,film:seg&&I.film?swOf(I.film):null,floor:I.floor?swOf(I.floor):null,wall:I.wall?swOf(I.wall):null,panel:I.panel&&/^l-/.test(key)?swOf(I.panel):null,door:I.door&&/bed/.test(key)?I.door.img:null};
+async function scene(key,I,base,seg,mw){const sig=key+'|'+(base||'')+'|'+(mw||'')+'|'+JSON.stringify(Object.keys(I||{}).sort().map(k=>[k,I[k]&&I[k].n,I[k]&&I[k].sub,(I[k]&&I[k].rows||[]).map(r=>r.v).join()]));if(SCN[sig])return SCN[sig];if(!window.ROOMVIZ||!ROOMVIZ.SC[key])return '';
+  const o={base,seg,maxW:mw,film:seg&&I.film?swOf(I.film):null,floor:I.floor?swOf(I.floor):null,wall:I.wall?swOf(I.wall):null,panel:I.panel&&/^l-/.test(key)?swOf(I.panel):null,door:I.door&&/bed/.test(key)?I.door.img:null};
   if(/kit/.test(key)){const k=I.kitchen&&(I.kitchen.rows||[]).find(r=>r.img);o.cab=k?k.img:I.film?swOf(I.film):null}
   else{const c=curOpt(I);if(c){const im=await ROOMVIZ.ld(c.src);o.curtain={kind:c.kind,col:im?ROOMVIZ.avg(im).map(v=>Math.min(250,v*1.05)):c.kind==='sheer'?[242,238,230]:[214,204,190]}}}
   const cv=document.createElement('canvas');const ok=await ROOMVIZ.render(cv,key,o);if(!ok)return '';return SCN[sig]=cv.toDataURL('image/jpeg',.86)}
@@ -356,10 +356,11 @@ function renderProd(){
   ${brands.length>2?`<div class="brands">${brands.map(b=>`<button class="cat${S.b===b?' on':''}" data-b="${b}">${b}</button>`).join('')}</div>`:''}
   <div class="cats">${types.map(t=>`<button class="cat${S.t===t?' on':''}" data-t="${t}">${t}</button>`).join('')}</div>
   ${tot&&!S.q&&(L[0].m>0||L[0].j[0]==='a')?`<button type="button" class="quick" id="qBest"><b>고민되면 추천 1순위로</b><span>${L[0].p.n} · 우리 집 답변에 가장 잘 맞아요</span></button>`:''}
-  <div class="grid${C.tall?' tall':''}${C.wide?' wide':''}">${L.map(({p,j,m},ix)=>`<button class="card${(p.tags||[]).includes('pkg')?' pk':''}${S.p===p?' on':''}${j[0]==='d'?' dim':''}${j[0]?' j-'+j[0]:''}" data-id="${p.id}">${j[0]?`<span class="st ${j[0]}">${LV[j[0]]}</span>`:''}${ix<3&&!S.q&&(m>0||j[0]==='a')?`<span class="best">추천 ${ix+1}</span>`:''}<span class="chk">✓</span>
+  ${rvProdHTML()}<div class="grid${C.tall?' tall':''}${C.wide?' wide':''}">${L.map(({p,j,m},ix)=>`<button class="card${(p.tags||[]).includes('pkg')?' pk':''}${S.p===p?' on':''}${j[0]==='d'?' dim':''}${j[0]?' j-'+j[0]:''}" data-id="${p.id}">${j[0]?`<span class="st ${j[0]}">${LV[j[0]]}</span>`:''}${ix<3&&!S.q&&(m>0||j[0]==='a')?`<span class="best">추천 ${ix+1}</span>`:''}<span class="chk">✓</span>
    <div class="ph${C.contain?' ct':''}"><img loading="lazy" src="${p.img}" alt=""></div><div class="bd"><div class="ct">${p.b} · ${p.t}</div><h3>${p.n}</h3>${p.d?`<div class="rg">${p.d}</div>`:''}${j[1]?`<div class="why">${j[1]}</div>`:''}</div></button>`).join('')}</div>
   ${!tot?`<div class="note">${q?`'${S.q}'에 맞는 제품이 없어요. 품번 일부만 넣어 보거나 브랜드를 '전체'로 바꿔 보세요.`:'조건에 맞는 제품이 없어요.'}</div>`:''}
   ${tot>S.show?`<button class="more" id="more">더 보기 (${tot-S.show}개 남음)</button>`:''}`;
+  rvProdFill(L.map(x=>x.p));
   pn.querySelectorAll('.brands .cat').forEach(b=>b.onclick=()=>{S.b=b.dataset.b;S.show=30;renderProd()});
   pn.querySelectorAll('.cats .cat').forEach(b=>b.onclick=()=>{S.t=b.dataset.t;S.show=30;renderProd()});
   if($('more'))$('more').onclick=()=>{S.show+=30;renderProd()};
@@ -373,23 +374,42 @@ function renderProd(){
 }
 function hero(){const p=S.p;return `<div class="sel-hero"><img src="${p.img}"><div><b>${p.n}</b><small>${p.b} · ${p.t}${p.d?' · '+p.d:''}</small>${p.spec?`<small>${p.spec}</small>`:''}</div></div>`}
 const RVK={wall:'벽지',floor:'바닥',film:'필름'};
-let RVBA=true;
-function rvHTML(g){if(!C||!RVK[C.key]||!S.p||!window.ROOMVIZ)return '';const L=g?items(g,S.p):[];return `<div class="rvp" id="rvp"><div class="rvp-h"><span>우리 집 방에 입혀 보기</span><button type="button" class="rvp-ba${RVBA?' on':''}" id="rvBA">${RVBA?'전·후 번갈아 보는 중':'전·후 번갈아 보기'}</button><small>시공 전 사진과 고른 ${RVK[C.key]}를 입힌 사진이 번갈아 나와요</small></div><div class="rvp-row${RVBA?' ba':''}" id="rvpRow"></div>${L.length>1?`<div class="rvg-h">색상 한눈에 비교<small>하나씩 누를 필요 없이 거실에 모두 입혀 봤어요 · 마음에 드는 걸 누르세요</small></div><div class="rvg" id="rvg"></div>`:''}</div>`}
+let RVBA=true,RVR=0;
+const RVROOMS=()=>{const {LK}=rvCtx();return [[LK,'거실'],['r-bed1','안방'],['r-bed2','작은방']].filter(([k])=>(window.SEGK||[]).includes(k))};
+function rvHTML(g){if(!C||!RVK[C.key]||!S.p||!window.ROOMVIZ)return '';const L=g?items(g,S.p):[];const R=RVROOMS();return `<div class="rvp" id="rvp"><div class="rvp-h"><span>우리 집 방에 입혀 보기</span><button type="button" class="rvp-ba${RVBA?' on':''}" id="rvBA">${RVBA?'전·후 번갈아 보는 중':'전·후 번갈아 보기'}</button><small>시공 전 사진과 고른 ${RVK[C.key]}를 입힌 사진이 번갈아 나와요 · 사진을 누르면 손으로 밀어 비교</small></div><div class="rvp-row${RVBA?' ba':''}" id="rvpRow"></div><div class="rvp-act"><button type="button" class="rvp-save" id="rvSave">전후 사진 저장·카톡</button>${g?`<button type="button" class="rvp-go" id="rvGo">이 색으로 상담 받기</button>`:''}</div>${L.length>1?`<div class="rvg-h">색상 한눈에 비교<small>하나씩 누를 필요 없이 모두 입혀 봤어요 · 누르면 선택, 길게 누르면 크게</small></div><div class="rvg-r">${R.map(([k,n],ix)=>`<button type="button" class="rvg-rb${ix===RVR?' on':''}" data-rr="${ix}">${n}</button>`).join('')}</div><div class="rvg" id="rvg"></div>`:''}</div>`}
 function rvCtx(){let P=null;try{P=PLAN.get()}catch(e){}const LK=(ROOMVIZ.LIV&&ROOMVIZ.LIV[(P&&P.plan)||'84A'])||'l-84A';const mood=(P&&P.pkg&&P.pkg.mood)||'wood';const AIM=window.AIM||{};const src=k=>`room/ai/${k}-${(AIM[k]||[]).includes(mood)?mood:'wood'}.jpg`;return {P,LK,src}}
-function rvI(P,g,it){const I=Object.assign({},(P&&P.items)||{});const rows=C.groups.map(G=>{const x=(g&&it&&G.k===g.k)?it:pickOf(G);return x?{l:G.t,v:x.n,img:x.img}:null}).filter(Boolean);I[C.key]={n:S.p.n,img:S.p.img,rows:rows.length?rows:[{l:'색상',v:S.p.n,img:S.p.img}]};return I}
+function rvI(P,g,it,p){p=p||S.p;const I=Object.assign({},(P&&P.items)||{});const rows=C.groups.map(G=>{let x=(g&&it&&G.k===g.k)?it:(p===S.p?pickOf(G):null);if(!x&&p!==S.p){const L=items(G,p);const dv=p.def&&p.def[G.k];x=(dv&&L.find(y=>y.id===dv))||L[0]||null}return x?{l:G.t,v:x.n,img:x.img}:null}).filter(Boolean);I[C.key]={n:p.n,img:p.img,rows:rows.length?rows:[{l:'색상',v:p.n,img:p.img}]};return I}
+function zoomBA(b4,af,cap){const o=document.createElement('div');o.className='zbox zba';o.innerHTML=`<div class="zba-w"><img class="zb-a" src="${af}" alt=""><img class="zb-b" src="${b4}" alt=""><i class="zb-l"></i><span class="zb-t0">시공 전</span><span class="zb-t1">시공 후</span>${cap?`<b class="zb-c">${cap}</b>`:''}</div><p>사진을 좌우로 밀어 보세요 · AI 예시</p><button type="button" aria-label="닫기">닫기</button>`;document.body.appendChild(o);
+  const w=o.querySelector('.zba-w'),b=o.querySelector('.zb-b'),l=o.querySelector('.zb-l');const put=x=>{const r=w.getBoundingClientRect();const v=Math.max(0,Math.min(1,(x-r.left)/r.width));b.style.clipPath=`inset(0 ${(1-v)*100}% 0 0)`;l.style.left=v*100+'%'};
+  let dn=false;w.onpointerdown=e=>{dn=true;w.setPointerCapture(e.pointerId);put(e.clientX)};w.onpointermove=e=>{if(dn)put(e.clientX)};w.onpointerup=()=>{dn=false};w.onclick=e=>e.stopPropagation();
+  requestAnimationFrame(()=>{const r=w.getBoundingClientRect();put(r.left+r.width/2)});o.querySelector('button').onclick=()=>o.remove();o.onclick=e=>{if(e.target===o)o.remove()}}
+async function rvSaveImg(b4src,afsrc,cap){const ld=u=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=u});const [a,b]=await Promise.all([ld(b4src),ld(afsrc)]);if(!a||!b){toast('사진을 아직 그리는 중이에요');return}
+  const W=1080,h=Math.round(W*a.height/a.width),cv=document.createElement('canvas');cv.width=W;cv.height=h*2+190;const x=cv.getContext('2d');x.fillStyle='#fbfaf7';x.fillRect(0,0,cv.width,cv.height);x.drawImage(a,0,70,W,h);x.drawImage(b,0,80+h,W,h);
+  x.fillStyle='#2f3b40';x.font='700 40px sans-serif';x.fillText('데코인홈 · 우리 집에 입혀 보기',36,50);const tag=(t,y,bg,fg)=>{x.font='700 30px sans-serif';const tw=x.measureText(t).width+36;x.fillStyle=bg;x.fillRect(W-tw-24,y+20,tw,50);x.fillStyle=fg;x.fillText(t,W-tw-6,y+56)};tag('시공 전',70,'#ffffff','#5b6469');tag('시공 후',80+h,'#1d8a93','#ffffff');
+  x.fillStyle='#3d4449';x.font='600 30px sans-serif';x.fillText(cap||'',36,h*2+130);x.fillStyle='#7b868d';x.font='500 24px sans-serif';x.fillText('AI 예시 이미지 · 실제와 다를 수 있어요 · 상담 010-9582-2143',36,h*2+172);
+  const u=cv.toDataURL('image/jpeg',.9);const fn=`데코인홈_전후_${(cap||'').replace(/[^\w가-힣-]+/g,'_').slice(0,30)}.jpg`;try{const bl=await (await fetch(u)).blob();const f=new File([bl],fn,{type:'image/jpeg'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'데코인홈 전후 비교'});return}}catch(e){}
+  const el=document.createElement('a');el.href=u;el.download=fn;document.body.appendChild(el);el.click();el.remove();toast('전후 사진을 저장했어요')}
 let RVTK=0;
-function rvFill(g,onPick){const row=$('rvpRow');if(!row)return;const SG=window.SEGK||[];const {P,LK,src}=rvCtx();const tk=++RVTK;
-  const keys=[[LK,'거실'],['r-bed1','안방'],['r-bed2','작은방']].filter(([k])=>SG.includes(k));const I=rvI(P,g,null);
-  row.innerHTML=keys.map(([k,n])=>`<figure><img class="b4" src="${src(k)}" alt=""><img class="af ld" data-rvk="${k}" src="${src(k)}" alt="${n}"><span class="t1">시공 후</span><span class="t0">시공 전</span><figcaption>${n}</figcaption></figure>`).join('');
+function rvFill(g,onPick){const row=$('rvpRow');if(!row)return;const {P,src}=rvCtx();const tk=++RVTK;const keys=RVROOMS();const I=rvI(P,g,null);
+  const cur=g?pickOf(g):null;const nm=cur?cur.n:(S.p&&S.p.n)||'';
+  row.innerHTML=keys.map(([k,n],ix)=>`<figure><img class="b4" src="${src(k)}" alt=""><img class="af ld" data-rvk="${k}" src="${src(k)}" alt="${n}"><span class="t1">시공 후</span><span class="t0">시공 전</span><figcaption>${n}${ix===0&&nm?` · ${nm}`:''}</figcaption></figure>`).join('');
   row.querySelectorAll('img[data-rvk]').forEach(im=>{const k=im.dataset.rvk;scene(k,I,src(k),'room/seg/'+k+'.png').then(u=>{if(u&&im.isConnected)im.src=u;im.classList.remove('ld')})});
-  const zoom=u=>{const o=document.createElement('div');o.className='zbox';o.innerHTML=`<img src="${u}" alt=""><button type="button" aria-label="닫기">닫기</button>`;o.onclick=()=>o.remove();document.body.appendChild(o)};
-  row.onclick=e=>{const im=e.target.closest('figure');if(im)zoom(im.querySelector('.af').src)};
+  row.onclick=e=>{const f=e.target.closest('figure');if(f)zoomBA(f.querySelector('.b4').src,f.querySelector('.af').src,f.querySelector('figcaption').textContent)};
   const bt=$('rvBA');if(bt)bt.onclick=()=>{RVBA=!RVBA;row.classList.toggle('ba',RVBA);bt.classList.toggle('on',RVBA);bt.textContent=RVBA?'전·후 번갈아 보는 중':'전·후 번갈아 보기'};
-  const gr=$('rvg');if(!gr||!g)return;const L=items(g,S.p).slice(0,24);
-  gr.innerHTML=L.map(it=>`<button type="button" class="rvc${S.pick[g.k]===it.id?' on':''}" data-id="${it.id}"><img class="ld" src="${src(LK)}" alt=""><i style="background-image:url('${it.img}')"></i><span>${it.n}</span></button>`).join('');
-  gr.querySelectorAll('.rvc').forEach(b=>b.onclick=()=>onPick&&onPick(b.dataset.id));
-  (async()=>{const bs=[...gr.querySelectorAll('.rvc')];const cur=bs.findIndex(b=>b.classList.contains('on'));if(cur>0)bs.unshift(bs.splice(cur,1)[0]);
-    for(const b of bs){if(tk!==RVTK||!b.isConnected)return;const it=L.find(x=>x.id===b.dataset.id);const u=await scene(LK,rvI(P,g,it),src(LK),'room/seg/'+LK+'.png');const im=b.querySelector('img');if(u&&im.isConnected)im.src=u;im.classList.remove('ld')}})()}
+  const sv=$('rvSave');if(sv)sv.onclick=()=>{const f=row.querySelector('figure');if(f)rvSaveImg(f.querySelector('.b4').src,f.querySelector('.af').src,`${S.p.n}${nm&&nm!==S.p.n?' · '+nm:''} · ${keys[0][1]}`)};
+  const gb=$('rvGo');if(gb)gb.onclick=()=>{if(g&&!S.pick[g.k]){toast('먼저 색을 골라 주세요');return}go(STEPS().length-1)};
+  const gr=$('rvg');if(!gr||!g)return;const L=items(g,S.p).slice(0,24);const R=keys[Math.min(RVR,keys.length-1)]||keys[0];const RK=R[0];
+  document.querySelectorAll('.rvg-rb').forEach(b=>b.onclick=()=>{RVR=+b.dataset.rr;document.querySelectorAll('.rvg-rb').forEach(x=>x.classList.toggle('on',x===b));rvFill(g,onPick)});
+  const dv=S.p.def&&S.p.def[g.k];const rec=id=>id===(dv||L[0].id);
+  gr.innerHTML=L.map(it=>`<button type="button" class="rvc${S.pick[g.k]===it.id?' on':''}" data-id="${it.id}"><img class="ld" src="${src(RK)}" alt=""><i style="background-image:url('${it.img}')"></i>${rec(it.id)?'<em>추천</em>':''}<span>${it.n}</span></button>`).join('');
+  gr.querySelectorAll('.rvc').forEach(b=>{let t=0,lp=false;b.onpointerdown=()=>{lp=false;t=setTimeout(()=>{lp=true;zoomBA(src(RK),b.querySelector('img').src,b.querySelector('span').textContent+' · '+R[1])},480)};b.onpointerup=b.onpointerleave=()=>clearTimeout(t);b.oncontextmenu=e=>e.preventDefault();b.onclick=()=>{if(lp)return;onPick&&onPick(b.dataset.id)}});
+  (async()=>{const bs=[...gr.querySelectorAll('.rvc')];const c=bs.findIndex(b=>b.classList.contains('on'));if(c>0)bs.unshift(bs.splice(c,1)[0]);
+    for(const b of bs){if(tk!==RVTK||!b.isConnected)return;const it=L.find(x=>x.id===b.dataset.id);const u=await scene(RK,rvI(P,g,it),src(RK),'room/seg/'+RK+'.png',560);const im=b.querySelector('img');if(u&&im.isConnected)im.src=u;im.classList.remove('ld')}})()}
+function rvProdHTML(){if(!C||!RVK[C.key]||!window.ROOMVIZ||S.q)return '';return `<div class="rvp rvpd"><div class="rvg-h" style="margin-top:0">디자인 한눈에 비교<small>위쪽 12개 디자인을 우리 집 거실에 입혀 봤어요 · 누르면 선택, 길게 누르면 크게</small></div><div class="rvg" id="rvpg"></div></div>`}
+function rvProdFill(list){const gr=$('rvpg');if(!gr)return;const {P,LK,src}=rvCtx();const tk=++RVTK;const L=list.slice(0,12);
+  gr.innerHTML=L.map(p=>`<button type="button" class="rvc${S.p===p?' on':''}" data-id="${p.id}"><img class="ld" src="${src(LK)}" alt=""><i style="background-image:url('${p.img}')"></i>${(p.tags||[]).includes('pkg')?'<em>추천</em>':''}<span>${p.n}</span></button>`).join('');
+  gr.querySelectorAll('.rvc').forEach(b=>{let t=0,lp=false;b.onpointerdown=()=>{lp=false;t=setTimeout(()=>{lp=true;zoomBA(src(LK),b.querySelector('img').src,b.querySelector('span').textContent+' · 거실')},480)};b.onpointerup=b.onpointerleave=()=>clearTimeout(t);b.oncontextmenu=e=>e.preventDefault();b.onclick=()=>{if(lp)return;const c=document.querySelector(`#pn1 .card[data-id="${CSS.escape(b.dataset.id)}"]`);if(c)c.click()}});
+  (async()=>{for(const b of gr.querySelectorAll('.rvc')){if(tk!==RVTK||!b.isConnected)return;const p=L.find(x=>x.id===b.dataset.id);const u=await scene(LK,rvI(P,null,null,p),src(LK),'room/seg/'+LK+'.png',560);const im=b.querySelector('img');if(u&&im.isConnected)im.src=u;im.classList.remove('ld')}})()}
 function renderGroup(i){
   const g=C.groups[i-2],pn=$('pn'+i),p=S.p;if(!p){pn.innerHTML='';return}
   const L=items(g,p);
