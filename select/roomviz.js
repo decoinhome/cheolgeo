@@ -43,10 +43,12 @@ function tri(ctx,img,s0,s1,s2,d0,d1,d2){ctx.save();ctx.beginPath();const cx=(d0[
   ctx.transform(a11,a21,a12,a22,u0-a11*x0-a12*y0,v0-a21*x0-a22*y0);ctx.drawImage(img,0,0);ctx.restore()}
 function poly(ctx,pts,W,Hh){ctx.beginPath();pts.forEach(([x,y],i)=>i?ctx.lineTo(x*W/1000,y*Hh/1000):ctx.moveTo(x*W/1000,y*Hh/1000));ctx.closePath()}
 // 사진의 밝기(그림자·반사)를 살려서 텍스처를 합성
+let NIGHT=false;
 function shade(base,layer,mask,mix,W,Hh){const B=base.getImageData(0,0,W,Hh),L=layer.getImageData(0,0,W,Hh).data,Mk=mask.getImageData(0,0,W,Hh).data,d=B.data;
-  let s=0,n=0;for(let i=0;i<d.length;i+=16){if(Mk[i+3]>128){s+=d[i]*.3+d[i+1]*.59+d[i+2]*.11;n++}}const mean=n?s/n:200;
+  let s=0,n=0,cr=0,cg=0,cb=0;for(let i=0;i<d.length;i+=16){if(Mk[i+3]>128){s+=d[i]*.3+d[i+1]*.59+d[i+2]*.11;cr+=d[i];cg+=d[i+1];cb+=d[i+2];n++}}const mean=n?s/n:200;
+  let T=[1,1,1];if(NIGHT&&n){const m=[cr/n,cg/n,cb/n],mx=Math.max(...m),br=Math.max(.55,Math.min(1,mean/190));T=m.map(v=>v/mx*br)}
   for(let i=0;i<d.length;i+=4){const a=Mk[i+3]/255;if(!a)continue;const lum=(d[i]*.3+d[i+1]*.59+d[i+2]*.11)/mean;const k=a*mix;
-    for(let c=0;c<3;c++){const v=Math.min(255,L[i+c]*Math.pow(lum,1.1));d[i+c]=d[i+c]*(1-k)+v*k}}
+    for(let c=0;c<3;c++){const v=Math.min(255,L[i+c]*Math.pow(lum,1.1)*T[c]);d[i+c]=d[i+c]*(1-k)+v*k}}
   base.putImageData(B,0,0)}
 function avg(img){const c=document.createElement('canvas');c.width=c.height=16;const x=c.getContext('2d');x.drawImage(img,0,0,16,16);const d=x.getImageData(0,0,16,16).data;let r=0,g=0,b=0;for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2]}const n=d.length/4;return [r/n,g/n,b/n]}
 function curtain(ctx,s,W,Hh,cur){if(!cur||!s.win)return;const [x1,y1,x2,y2]=s.back,[wx1,wy1,wx2,wy2]=s.win;const col=cur.col||[236,232,224];
@@ -77,7 +79,7 @@ function segMask(mx,seg,id,W,Hh,usePoly){const ids=[].concat(id);const M=mx.getI
 /* opt: {floor:src, wall:src, cab:src, curtain:{col:[r,g,b],kind:'sheer'|'solid'|'blind'}} */
 async function applyFan(x,W,Hh,opt){if(!opt.fan||!opt.fanMask)return;const fmI=await ld(opt.fanMask);if(!fmI)return;const mc=document.createElement('canvas');mc.width=W;mc.height=Hh;const m=mc.getContext('2d',{willReadFrequently:true});m.filter='blur(0.8px)';m.drawImage(fmI,0,0,W,Hh);const md=m.getImageData(0,0,W,Hh).data;const id=x.getImageData(0,0,W,Hh),d=id.data,t=opt.fan;
   for(let i=0;i<d.length;i+=4){const a=md[i]/255;if(a<.04)continue;const l=(d[i]*.3+d[i+1]*.59+d[i+2]*.11)/255;const k=Math.min(1.12,.3+l*.85);for(let j=0;j<3;j++)d[i+j]=d[i+j]*(1-a)+Math.min(255,t[j]*k)*a}x.putImageData(id,0,0)}
-async function render(cv,key,opt){const s0=(opt&&opt.sc)||SC[key];if(!s0)return false;const s=geom(s0);const base=await ld((opt&&opt.base)||('room/'+key+'.jpg'));if(!base)return false;
+async function render(cv,key,opt){NIGHT=!!(arguments[2]&&arguments[2].night)||/-n\.jpg/.test(String((arguments[2]||{}).base||''));const s0=(opt&&opt.sc)||SC[key];if(!s0)return false;const s=geom(s0);const base=await ld((opt&&opt.base)||('room/'+key+'.jpg'));if(!base)return false;
   const W=Math.min((opt&&opt.maxW)||1400,base.width),Hh=Math.round(W*base.height/base.width);cv.width=W;cv.height=Hh;const x=cv.getContext('2d',{willReadFrequently:true});x.drawImage(base,0,0,W,Hh);
   const [fl,wl,cb,sg,fm]=await Promise.all([ld(opt.floor),ld(opt.wall),ld(opt.cab),ld(opt.seg),ld(opt.film)]);const seg=sg?segCanvas(sg,W,Hh):null;
   const layer=document.createElement('canvas');layer.width=W;layer.height=Hh;const lx=layer.getContext('2d');
