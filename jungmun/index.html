@@ -112,7 +112,7 @@ img{display:block}
 .upbtn:before{content:'';width:20px;height:16px;border:2px solid currentColor;border-radius:4px;box-shadow:inset 0 0 0 3px #fffaf1,inset 0 0 0 8px currentColor;opacity:.85}
 #phPrev{width:100%;max-height:220px;object-fit:cover;border-radius:12px;margin-top:10px}
 .try{margin-bottom:16px}
-.cvwrap{background:#111;border-radius:14px;overflow:hidden;margin-top:10px;touch-action:none}
+.cvwrap{background:#f6f4f0;border-radius:14px;overflow:hidden;margin-top:10px;touch-action:none}
 #cv{width:100%;display:block;touch-action:none}
 .btn.call,.btn.call2{display:flex;align-items:center;justify-content:center;text-decoration:none}.btn.call2{background:var(--gold);color:#fff;flex:.6}
 .btn.kakao{width:100%;margin-top:14px;background:#fee500;color:#191600;font-size:16px;height:54px}
@@ -122,7 +122,7 @@ img{display:block}
 .src{font-size:11px;color:#a1a1aa;text-align:center;margin-top:24px;line-height:1.6}
 .top{background:#fff;border-bottom:1px solid #e6e8ec;color:#16181d}.top .br{color:#6b5440}.top h1{color:#16181d}.top p{color:#6b7280}.top a,.top button{color:#6b5440}.b-top{background:#fff;color:#16181d;border-bottom:2px solid #6b5440}.b-top .br{color:#6b5440}.b-top b{color:#16181d}.b-top small{color:#6b7280}.hc{border-radius:14px}.hc .bn span{background:#eef2f7;color:#6b5440;font-weight:600}.hchk{background:rgba(255,255,255,.85)!important;color:#6b5440!important;border-color:#6b5440!important}.hc.sel .hchk{background:#6b5440!important;color:#fff!important}.hc.sel{box-shadow:0 0 0 2.5px #6b5440}.btn{border-radius:12px;font-weight:700;letter-spacing:-.2px}.note{background:#f1f5fa;border-left:3px solid #6b5440;color:#333}.plan-strip{background:#fff!important;color:#374151!important;border:1px solid #e6e8ec!important}.ps-row a{background:#f3f5f8!important;color:#374151!important}.ps-row a.on{background:#6b5440!important;color:#fff!important}.ps-row a.done{color:#15803d!important}.ps-foot{border-top-color:#e6e8ec!important}.ps-foot a{color:#6b5440!important}
 </style>
-</head>
+<style>.entx{margin:0 0 10px}.enth{font-weight:800;font-size:14px;margin:4px 0 6px;color:#2f3b40}.enth small{display:block;font-weight:500;font-size:12px;color:#7b868d}.entr{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.ent{border:2px solid transparent;border-radius:10px;padding:0;background:#f6f4f0;overflow:hidden;cursor:pointer;display:flex;flex-direction:column}.ent.on{border-color:#1d8a93}.ent img{width:100%;aspect-ratio:3/2;object-fit:cover;display:block}.ent span{font-size:11px;font-weight:700;padding:3px 4px;color:#3d4449;text-align:center}.ent.up{align-items:center;justify-content:center;border:1px dashed #c9cfd2;min-height:60px}</style></head>
 <body>
 <div class="top">
   <a class="br" href="../select/" style="text-decoration:none">DECO IN HOME · 다른 공사 보기 ›</a>
@@ -184,7 +184,7 @@ img{display:block}
     <div class="try" id="tryBox">
       <div class="q">우리 집에 대보기</div>
       <p class="hint" id="tryHint">네모의 <b>모서리 동그라미</b>를 끌어서 중문 자리에 맞춰 주세요. 가운데를 끌면 통째로 움직여요.</p>
-      <div class="cvwrap"><canvas id="cv"></canvas></div>
+      <div class="entx" id="entx"></div><div class="cvwrap"><canvas id="cv"></canvas></div>
       <div class="acts" style="margin-top:8px"><label class="btn s" style="display:flex;align-items:center;justify-content:center"><input type="file" accept="image/*" id="photo2" hidden>사진 바꾸기</label><button class="btn s" id="opa">유리 진하게</button></div>
     </div>
     <div class="try" id="tryEmpty"><label class="upbtn"><input type="file" accept="image/*" id="photo3" hidden>현관 사진 올리고 대보기</label></div>
@@ -217,7 +217,7 @@ img{display:block}
 </div></div>
 <div class="toast" id="toast"></div>
 <script src="../select/plan.js"></script>
-<script src="data.js"></script>
+<script src="ent/ents.js"></script><script src="data.js"></script>
 <script>
 const S={step:0,br:'전체',cat:'전체',p:null,c:null,g:null,py:null,shape:null,front:null};
 const $=id=>document.getElementById(id);
@@ -389,6 +389,10 @@ KB.onclick=()=>{const txt=selText();try{navigator.clipboard.writeText(txt).catch
 
 /* ---- 우리 집 사진 대보기 ---- */
 const T={img:null,r:{x:.3,y:.18,w:.4,h:.68},alpha:.55,pat:{},col:{}};
+const ENT=window.ENTS||[];T.ent=null;
+function entHTML(){return ENT.length?`<div class="enth">AI 예시 현관에 달아 보기 <small>사진을 누르면 바로 바뀌어요 · AI 예시</small></div><div class="entr">${ENT.map((e,i)=>`<button type="button" class="ent${T.ent===i?' on':''}" data-ent="${i}"><img src="ent/${e.f}" alt=""><span>${e.n}</span></button>`).join('')}<label class="ent up"><input type="file" accept="image/*" id="photo4" hidden><span>우리 집 사진</span></label></div>`:''}
+function useEnt(i){const e=ENT[i];if(!e)return;const im=new Image();im.onload=()=>{T.img=im;T.ent=i;T.r=Object.assign({},e.r);if(S.step===4)renderTry()};im.src='ent/'+e.f}
+function bindEnt(){const box=$('entx');if(!box)return;box.innerHTML=entHTML();box.querySelectorAll('[data-ent]').forEach(b=>b.onclick=()=>useEnt(+b.dataset.ent));const f=$('photo4');if(f)f.onchange=e=>{T.ent=null;readPhoto(e.target.files[0])}}
 function avgColor(src){return new Promise(res=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=8;const x=c.getContext('2d');x.drawImage(im,0,0,8,8);const d=x.getImageData(0,0,8,8).data;let r=0,g=0,b=0;for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2]}const n=d.length/4;res(`rgb(${r/n|0},${g/n|0},${b/n|0})`)};im.src=src})}
 function loadImg(src){return new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.src=src})}
 function readPhoto(f){if(!f)return;const rd=new FileReader();rd.onload=e=>{const im=new Image();im.onload=()=>{T.img=im;$('phPrev').src=e.target.result;$('phPrev').style.display='';$('upTxt').textContent='사진 바꾸기';if(S.step===4)renderTry();toast('사진을 넣었어요')};im.src=e.target.result};rd.readAsDataURL(f)}
@@ -397,7 +401,7 @@ $('opa').onclick=()=>{T.alpha=T.alpha>.7?.35:T.alpha+.2;$('opa').textContent=T.a
 function panels(p){if(p.s==='link')return /4연동/.test(p.n)?4:(/6도어|양개/.test(p.n)?4:3);
   if(p.s==='swing')return W()>1050||/양개/.test(p.n)?2:1; if(p.s==='fold'||p.s==='corner')return 2;
   if(p.id==='103'&&W()>=1300)return 2; return 1}
-async function renderTry(){const has=!!T.img;$('tryBox').style.display=has?'':'none';$('tryEmpty').style.display=has?'none':'';if(!has)return;
+async function renderTry(){if(!T.img&&ENT.length&&T.ent===null){useEnt(0);return}bindEnt();const has=!!T.img;$('tryBox').style.display=has?'':'none';$('tryEmpty').style.display=has?'none':'';if(!has)return;
   const p=S.p;const ck=S.c||'black';T.col.f=await avgColor(`col/${ck}.jpg`);
   T.gimg=S.g?await loadImg(`gl/${S.g.f}`):null;drawTry();setTimeout(snap,50)}
 function drawTry(){const cv=$('cv'),im=T.img;if(!im||!S.p)return;
@@ -436,7 +440,7 @@ function drawTry(){const cv=$('cv'),im=T.img;if(!im||!S.p)return;
     if(mode[0]==='t'){r.y=Math.min(o.y+dy,o.y+o.h-.05);r.h=o.h-(r.y-o.y)} if(mode[0]==='b'){r.h=Math.max(.05,o.h+dy)}
     drawTry()});
   const end=()=>{if(mode){mode=null;snap()}};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end)})();
-function snap(){if(!T.img)return;T.hideHandles=true;drawTry();$('bImg').src=$('cv').toDataURL('image/jpeg',.88);$('bImg').style.objectFit='contain';$('bImg').style.background='#111';T.hideHandles=false;drawTry()}
+function snap(){if(!T.img)return;T.hideHandles=true;drawTry();$('bImg').src=$('cv').toDataURL('image/jpeg',.88);$('bImg').style.objectFit='contain';$('bImg').style.background='#f6f4f0';T.hideHandles=false;drawTry()}
 $('bSms').onclick=e=>{e.preventDefault();const t=selText();const ios=/iPhone|iPad|iPod/i.test(navigator.userAgent);
   location.href=`sms:01095822143${ios?'&':'?'}body=${encodeURIComponent(t)}`};
 $('planTop').innerHTML=PLAN.strip('jungmun');
