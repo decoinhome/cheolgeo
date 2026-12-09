@@ -373,23 +373,31 @@ function renderProd(){
 }
 function hero(){const p=S.p;return `<div class="sel-hero"><img src="${p.img}"><div><b>${p.n}</b><small>${p.b} · ${p.t}${p.d?' · '+p.d:''}</small>${p.spec?`<small>${p.spec}</small>`:''}</div></div>`}
 const RVK={wall:'벽지',floor:'바닥',film:'필름'};
-function rvHTML(){if(!C||!RVK[C.key]||!S.p||!window.ROOMVIZ)return '';return `<div class="rvp" id="rvp"><div class="rvp-h">우리 집 방에 입혀 보기 <small>AI 실사 사진에 고른 ${RVK[C.key]}를 바로 입혀요</small></div><div class="rvp-row" id="rvpRow"></div></div>`}
-function rvFill(){const row=$('rvpRow');if(!row)return;let P=null;try{P=PLAN.get()}catch(e){}const SG=window.SEGK||[],AIM=window.AIM||{};
-  const LK=(ROOMVIZ.LIV&&ROOMVIZ.LIV[(P&&P.plan)||'84A'])||'l-84A';const keys=[[LK,'거실'],['r-bed1','안방'],['r-bed2','작은방']].filter(([k])=>SG.includes(k));
-  const mood=(P&&P.pkg&&P.pkg.mood)||'wood';const I=Object.assign({},(P&&P.items)||{});
-  const rows=C.groups.map(g=>{const it=pickOf(g);return it?{l:g.t,v:it.n,img:it.img}:null}).filter(Boolean);
-  I[C.key]={n:S.p.n,img:S.p.img,rows:rows.length?rows:[{l:'색상',v:S.p.n,img:S.p.img}]};
-  row.innerHTML=keys.map(([k,n])=>{const m=(AIM[k]||[]).includes(mood)?mood:'wood';return `<figure><img data-rvk="${k}" data-zoom="" src="room/ai/${k}-${m}.jpg" alt="${n}"><figcaption>${n}</figcaption></figure>`}).join('');
-  row.querySelectorAll('img[data-rvk]').forEach(im=>{const k=im.dataset.rvk;const base=im.getAttribute('src');im.classList.add('ld');scene(k,I,base,'room/seg/'+k+'.png').then(u=>{if(u&&im.isConnected){im.src=u;im.dataset.zoom=u}im.classList.remove('ld')})});
-  row.onclick=e=>{const im=e.target.closest('img[data-rvk]');if(!im)return;const o=document.createElement('div');o.className='zbox';o.innerHTML=`<img src="${im.src}" alt=""><button type="button" aria-label="닫기">닫기</button>`;o.onclick=()=>o.remove();document.body.appendChild(o)}}
+let RVBA=true;
+function rvHTML(g){if(!C||!RVK[C.key]||!S.p||!window.ROOMVIZ)return '';const L=g?items(g,S.p):[];return `<div class="rvp" id="rvp"><div class="rvp-h"><span>우리 집 방에 입혀 보기</span><button type="button" class="rvp-ba${RVBA?' on':''}" id="rvBA">${RVBA?'전·후 번갈아 보는 중':'전·후 번갈아 보기'}</button><small>시공 전 사진과 고른 ${RVK[C.key]}를 입힌 사진이 번갈아 나와요</small></div><div class="rvp-row${RVBA?' ba':''}" id="rvpRow"></div>${L.length>1?`<div class="rvg-h">색상 한눈에 비교<small>하나씩 누를 필요 없이 거실에 모두 입혀 봤어요 · 마음에 드는 걸 누르세요</small></div><div class="rvg" id="rvg"></div>`:''}</div>`}
+function rvCtx(){let P=null;try{P=PLAN.get()}catch(e){}const LK=(ROOMVIZ.LIV&&ROOMVIZ.LIV[(P&&P.plan)||'84A'])||'l-84A';const mood=(P&&P.pkg&&P.pkg.mood)||'wood';const AIM=window.AIM||{};const src=k=>`room/ai/${k}-${(AIM[k]||[]).includes(mood)?mood:'wood'}.jpg`;return {P,LK,src}}
+function rvI(P,g,it){const I=Object.assign({},(P&&P.items)||{});const rows=C.groups.map(G=>{const x=(g&&it&&G.k===g.k)?it:pickOf(G);return x?{l:G.t,v:x.n,img:x.img}:null}).filter(Boolean);I[C.key]={n:S.p.n,img:S.p.img,rows:rows.length?rows:[{l:'색상',v:S.p.n,img:S.p.img}]};return I}
+let RVTK=0;
+function rvFill(g,onPick){const row=$('rvpRow');if(!row)return;const SG=window.SEGK||[];const {P,LK,src}=rvCtx();const tk=++RVTK;
+  const keys=[[LK,'거실'],['r-bed1','안방'],['r-bed2','작은방']].filter(([k])=>SG.includes(k));const I=rvI(P,g,null);
+  row.innerHTML=keys.map(([k,n])=>`<figure><img class="b4" src="${src(k)}" alt=""><img class="af ld" data-rvk="${k}" src="${src(k)}" alt="${n}"><span class="t1">시공 후</span><span class="t0">시공 전</span><figcaption>${n}</figcaption></figure>`).join('');
+  row.querySelectorAll('img[data-rvk]').forEach(im=>{const k=im.dataset.rvk;scene(k,I,src(k),'room/seg/'+k+'.png').then(u=>{if(u&&im.isConnected)im.src=u;im.classList.remove('ld')})});
+  const zoom=u=>{const o=document.createElement('div');o.className='zbox';o.innerHTML=`<img src="${u}" alt=""><button type="button" aria-label="닫기">닫기</button>`;o.onclick=()=>o.remove();document.body.appendChild(o)};
+  row.onclick=e=>{const im=e.target.closest('figure');if(im)zoom(im.querySelector('.af').src)};
+  const bt=$('rvBA');if(bt)bt.onclick=()=>{RVBA=!RVBA;row.classList.toggle('ba',RVBA);bt.classList.toggle('on',RVBA);bt.textContent=RVBA?'전·후 번갈아 보는 중':'전·후 번갈아 보기'};
+  const gr=$('rvg');if(!gr||!g)return;const L=items(g,S.p).slice(0,24);
+  gr.innerHTML=L.map(it=>`<button type="button" class="rvc${S.pick[g.k]===it.id?' on':''}" data-id="${it.id}"><img class="ld" src="${src(LK)}" alt=""><i style="background-image:url('${it.img}')"></i><span>${it.n}</span></button>`).join('');
+  gr.querySelectorAll('.rvc').forEach(b=>b.onclick=()=>onPick&&onPick(b.dataset.id));
+  (async()=>{const bs=[...gr.querySelectorAll('.rvc')];const cur=bs.findIndex(b=>b.classList.contains('on'));if(cur>0)bs.unshift(bs.splice(cur,1)[0]);
+    for(const b of bs){if(tk!==RVTK||!b.isConnected)return;const it=L.find(x=>x.id===b.dataset.id);const u=await scene(LK,rvI(P,g,it),src(LK),'room/seg/'+LK+'.png');const im=b.querySelector('img');if(u&&im.isConnected)im.src=u;im.classList.remove('ld')}})()}
 function renderGroup(i){
   const g=C.groups[i-2],pn=$('pn'+i),p=S.p;if(!p){pn.innerHTML='';return}
   const L=items(g,p);
   if(!L.length){pn.innerHTML=hero()+`<div class="q">${g.t}</div><p class="hint">이 제품은 ${g.t}을(를) 따로 고르지 않아요. 다음으로 넘어가세요.</p>`;return}
   const cats=[...new Set(L.map(x=>x.cat||''))],GB=L.length>24;
-  pn.innerHTML=hero()+rvHTML()+`<button type="button" class="quick sm" id="qAll${i}"><b>나머지는 추천대로 → 바로 확인</b><span>남은 옵션을 기본·인기 색으로 채워요 (확인 화면에서 바꿀 수 있어요)</span></button><div class="q">${g.t}</div><p class="hint">${g.hint||''}</p>`+(GB?`<div class="srch"><input id="gq${i}" type="search" placeholder="${g.t} ${L.length}개 중 이름·품번으로 찾기"></div><div class="note" id="gn${i}" hidden>맞는 ${g.t}이(가) 없어요.</div>`:'')+cats.map(c=>`${c?`<div class="gcat">${c}</div>`:''}<div class="sw">${L.filter(x=>(x.cat||'')===c).map(x=>`<button class="swb ${g.shape||''}${S.pick[g.k]===x.id?' on':''}" data-id="${x.id}"><img loading="lazy" src="${x.img}"><b>${x.n}</b>${x.s?`<small>${x.s}</small>`:''}</button>`).join('')}</div>`).join('')
+  pn.innerHTML=hero()+rvHTML(g)+`<button type="button" class="quick sm" id="qAll${i}"><b>나머지는 추천대로 → 바로 확인</b><span>남은 옵션을 기본·인기 색으로 채워요 (확인 화면에서 바꿀 수 있어요)</span></button><div class="q">${g.t}</div><p class="hint">${g.hint||''}</p>`+(GB?`<div class="srch"><input id="gq${i}" type="search" placeholder="${g.t} ${L.length}개 중 이름·품번으로 찾기"></div><div class="note" id="gn${i}" hidden>맞는 ${g.t}이(가) 없어요.</div>`:'')+cats.map(c=>`${c?`<div class="gcat">${c}</div>`:''}<div class="sw">${L.filter(x=>(x.cat||'')===c).map(x=>`<button class="swb ${g.shape||''}${S.pick[g.k]===x.id?' on':''}" data-id="${x.id}"><img loading="lazy" src="${x.img}"><b>${x.n}</b>${x.s?`<small>${x.s}</small>`:''}</button>`).join('')}</div>`).join('')
    +(g.note?`<div class="note">${g.note}</div>`:'')+`<button class="skip" id="sk${i}">상담 때 정할게요 (건너뛰기)</button>`;
-  rvFill();pn.querySelectorAll('.swb').forEach(b=>b.onclick=()=>{S.pick[g.k]=b.dataset.id;renderGroup(i);upd();if(!RVK[C.key])setTimeout(()=>go(i+1),180)});
+  rvFill(g,id=>{S.pick[g.k]=id;renderGroup(i);upd();toast('골랐어요 — 다음을 누르면 넘어가요')});pn.querySelectorAll('.swb').forEach(b=>b.onclick=()=>{S.pick[g.k]=b.dataset.id;renderGroup(i);upd();if(!RVK[C.key])setTimeout(()=>go(i+1),180)});
   $('sk'+i).onclick=()=>{S.pick[g.k]='__skip';go(i+1)};
   $('qAll'+i).onclick=()=>{C.groups.forEach(G=>{if(S.pick[G.k])return;const it=items(G,S.p);if(!it.length)return;const dv=S.p.def&&S.p.def[G.k];S.pick[G.k]=(dv&&it.find(x=>x.id===dv)?dv:it[0].id)});go(STEPS().length-1)};
   if(GB)$('gq'+i).oninput=e=>{const q=nq(e.target.value);let n=0;
