@@ -75,6 +75,8 @@ function doorOnLeft(ctx,s,W,Hh,img){if(!s.back||!s.fb)return;const [x1,y1,,y2]=s
 function segCanvas(img,W,Hh){const c=document.createElement('canvas');c.width=W;c.height=Hh;const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingEnabled=false;x.drawImage(img,0,0,W,Hh);return x.getImageData(0,0,W,Hh).data}
 function segMask(mx,seg,id,W,Hh,usePoly){const ids=[].concat(id);const M=mx.getImageData(0,0,W,Hh),d=M.data;for(let i=0;i<d.length;i+=4){const v=seg[i];const on=ids.some(k=>Math.abs(v-k*50)<25);d[i+3]=on?(usePoly?d[i+3]:255):0}mx.putImageData(M,0,0);mx.filter='blur(1.2px)';const t=document.createElement('canvas');t.width=W;t.height=Hh;t.getContext('2d').drawImage(mx.canvas,0,0);mx.clearRect(0,0,W,Hh);mx.drawImage(t,0,0);mx.filter='none'}
 /* opt: {floor:src, wall:src, cab:src, curtain:{col:[r,g,b],kind:'sheer'|'solid'|'blind'}} */
+async function applyFan(x,W,Hh,opt){if(!opt.fan||!opt.fanMask)return;const fmI=await ld(opt.fanMask);if(!fmI)return;const mc=document.createElement('canvas');mc.width=W;mc.height=Hh;const m=mc.getContext('2d',{willReadFrequently:true});m.filter='blur(0.8px)';m.drawImage(fmI,0,0,W,Hh);const md=m.getImageData(0,0,W,Hh).data;const id=x.getImageData(0,0,W,Hh),d=id.data,t=opt.fan;
+  for(let i=0;i<d.length;i+=4){const a=md[i]/255;if(a<.04)continue;const l=(d[i]*.3+d[i+1]*.59+d[i+2]*.11)/255;const k=Math.min(1.12,.3+l*.85);for(let j=0;j<3;j++)d[i+j]=d[i+j]*(1-a)+Math.min(255,t[j]*k)*a}x.putImageData(id,0,0)}
 async function render(cv,key,opt){const s0=(opt&&opt.sc)||SC[key];if(!s0)return false;const s=geom(s0);const base=await ld((opt&&opt.base)||('room/'+key+'.jpg'));if(!base)return false;
   const W=Math.min((opt&&opt.maxW)||1400,base.width),Hh=Math.round(W*base.height/base.width);cv.width=W;cv.height=Hh;const x=cv.getContext('2d',{willReadFrequently:true});x.drawImage(base,0,0,W,Hh);
   const [fl,wl,cb,sg,fm]=await Promise.all([ld(opt.floor),ld(opt.wall),ld(opt.cab),ld(opt.seg),ld(opt.film)]);const seg=sg?segCanvas(sg,W,Hh):null;
@@ -95,10 +97,10 @@ async function render(cv,key,opt){const s0=(opt&&opt.sc)||SC[key];if(!s0)return 
   if(seg){const fillCol=async(src,id,mix)=>{const im=await ld(src);if(!im)return;lx.clearRect(0,0,W,Hh);const c=avg(im);lx.fillStyle=`rgb(${c.map(v=>v|0)})`;lx.fillRect(0,0,W,Hh);mx.fillStyle='#000';mx.fillRect(0,0,W,Hh);segMask(mx,seg,id,W,Hh,0);shade(x,lx,mx,mix,W,Hh)};
     if(/kit/.test(key)&&opt.cab)await fillCol(opt.cab,4,.8);else if(fm)await fillCol(opt.film,4,.75);
     if(opt.curtain&&opt.curtain.col){lx.clearRect(0,0,W,Hh);const cc=opt.curtain.col,cm=(cc[0]+cc[1]+cc[2])/3;lx.fillStyle=`rgb(${cc.map(v=>Math.max(0,Math.min(255,cm+(v-cm)*1.9))|0)})`;lx.fillRect(0,0,W,Hh);mx.fillStyle='#000';mx.fillRect(0,0,W,Hh);segMask(mx,seg,3,W,Hh,0);shade(x,lx,mx,.8,W,Hh)}
-    return true}
+    await applyFan(x,W,Hh,opt);return true}
   if(opt.door&&/^r-bed/.test(key)){const di=await ld(opt.door);if(di)doorOnLeft(x,s,W,Hh,di)}
   if(opt.curtain)curtain(x,s,W,Hh,opt.curtain);
-  return true}
+  await applyFan(x,W,Hh,opt);return true}
 // 고객 사진의 사각형(4점, 0~1000)마다 자재를 입힘: shade=사진 명암 살려 텍스처, paste=제품 사진 그대로 붙이기
 async function renderQuads(cv,src,jobs){const base=await ld(src);if(!base)return false;const W=Math.min(1400,base.width),Hh=Math.round(W*base.height/base.width);cv.width=W;cv.height=Hh;
   const x=cv.getContext('2d',{willReadFrequently:true});x.drawImage(base,0,0,W,Hh);
