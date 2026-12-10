@@ -404,19 +404,19 @@ function houseTour(){const {P,LK,src}=rvCtx();const I=Object.assign({},(P&&P.ite
   const o=document.createElement('div');o.className='ht';const nItems=Object.keys(I).length;
   o.innerHTML=`<div class="ht-top"><div><b>우리 집 한 바퀴</b><small>${(P&&P.plan)||'84A'}형 · 고른 자재 ${nItems}개를 방마다 입혔어요 · AI 예시</small></div><button type="button" class="ht-x" aria-label="닫기">닫기</button></div>
   <div class="ht-mode"><button type="button" data-n="">낮</button><button type="button" data-n="1">밤 (조명 켬)</button></div>
-  <div class="ht-row" id="htRow">${R.map(([k,n],i)=>`<figure data-i="${i}"><div class="ht-img"><img class="b4" alt="" src=""><img class="af ld" data-k="${k}" alt="${n}" src=""><span class="t0">시공 전</span></div><figcaption><b>${n}</b><span>${i+1} / ${R.length}</span></figcaption></figure>`).join('')}</div>
-  <div class="ht-nav"><button type="button" class="ht-p" aria-label="이전">‹</button><div class="ht-dots">${R.map((_,i)=>`<i data-i="${i}"></i>`).join('')}</div><button type="button" class="ht-n" aria-label="다음">›</button></div>
+  <div class="ht-row" id="htRow"><figure class="iso" data-i="0"><div class="ht-img"><img src="room/iso-house.jpg" alt="집 전체 구조 예시"></div><figcaption><b>집 전체</b><span>구조는 예시예요 · 옆으로 넘겨 방마다 보기</span></figcaption></figure>${R.map(([k,n],i)=>`<figure data-i="${i+1}"><div class="ht-img"><img class="b4" alt="" src=""><img class="af ld" data-k="${k}" alt="${n}" src=""><span class="t0">시공 전</span></div><figcaption><b>${n}</b><span>${i+2} / ${R.length+1}</span></figcaption></figure>`).join('')}</div>
+  <div class="ht-nav"><button type="button" class="ht-p" aria-label="이전">‹</button><div class="ht-dots">${[0,...R].map((_,i)=>`<i data-i="${i}"></i>`).join('')}</div><button type="button" class="ht-n" aria-label="다음">›</button></div>
   <p class="ht-tip">사진을 누르고 있으면 시공 전 모습이 보여요 · 상담 1566-2143</p>`;
   document.body.appendChild(o);document.body.style.overflow='hidden';
   const row=o.querySelector('#htRow');const figs=[...row.children];
-  const paint=()=>{o.querySelectorAll('.ht-mode button').forEach(b=>b.classList.toggle('on',(CEIL.night||'')===b.dataset.n));figs.forEach(f=>{const im=f.querySelector('.af'),b4=f.querySelector('.b4');const k=im.dataset.k;b4.src=wellBase(k,src(k))||src(k);im.classList.add('ld');scene(k,I,src(k),'room/seg/'+k+'.png').then(u=>{if(im.isConnected){im.src=u||b4.src;im.classList.remove('ld')}})})};
+  const paint=()=>{o.querySelectorAll('.ht-mode button').forEach(b=>b.classList.toggle('on',(CEIL.night||'')===b.dataset.n));figs.filter(f=>!f.classList.contains('iso')).forEach(f=>{const im=f.querySelector('.af'),b4=f.querySelector('.b4');const k=im.dataset.k;b4.src=wellBase(k,src(k))||src(k);im.classList.add('ld');scene(k,I,src(k),'room/seg/'+k+'.png').then(u=>{if(im.isConnected){im.src=u||b4.src;im.classList.remove('ld')}})})};
   paint();
   o.querySelectorAll('.ht-mode button').forEach(b=>b.onclick=()=>{CEIL.night=b.dataset.n;ceilSave();paint()});
   const cur=()=>Math.round(row.scrollLeft/Math.max(1,row.clientWidth));const goI=i=>{i=Math.max(0,Math.min(figs.length-1,i));figs[i].scrollIntoView({behavior:'smooth',inline:'start',block:'nearest'})};
   const dots=[...o.querySelectorAll('.ht-dots i')];const mark=()=>{const c=cur();dots.forEach((d,i)=>d.classList.toggle('on',i===c))};row.addEventListener('scroll',()=>requestAnimationFrame(mark));mark();
   o.querySelector('.ht-p').onclick=()=>goI(cur()-1);o.querySelector('.ht-n').onclick=()=>goI(cur()+1);dots.forEach(d=>d.onclick=()=>goI(+d.dataset.i));
   const kd=e=>{if(e.key==='ArrowRight')goI(cur()+1);else if(e.key==='ArrowLeft')goI(cur()-1);else if(e.key==='Escape')close()};document.addEventListener('keydown',kd);
-  figs.forEach(f=>{const h=f.querySelector('.ht-img');const on=()=>h.classList.add('pr'),off=()=>h.classList.remove('pr');h.onpointerdown=on;h.onpointerup=off;h.onpointerleave=off;h.oncontextmenu=e=>e.preventDefault()});
+  figs.filter(f=>!f.classList.contains('iso')).forEach(f=>{const h=f.querySelector('.ht-img');const on=()=>h.classList.add('pr'),off=()=>h.classList.remove('pr');h.onpointerdown=on;h.onpointerup=off;h.onpointerleave=off;h.oncontextmenu=e=>e.preventDefault()});
   const close=()=>{document.removeEventListener('keydown',kd);document.body.style.overflow='';o.remove()};o.querySelector('.ht-x').onclick=close}
 let RVTK=0;
 function rvFill(g,onPick){const row=$('rvpRow');if(!row)return;const {P,src}=rvCtx();const tk=++RVTK;const keys=RVROOMS();const I=rvI(P,g,null);

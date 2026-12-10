@@ -505,3 +505,5 @@ body:has(#gback){padding-top:54px}
 .ht-tip{margin:0;padding:0 16px 14px;text-align:center;color:#7b868d;font-size:13px}
 @media(min-width:900px){.ht-row figure{flex-basis:80%;padding:0 10px}.ht-row{padding:0 10%}}
 @media (prefers-reduced-motion:reduce){.ht-img .af,.ht-img .t0{transition:none}}
+
+.ht-row figure.iso .ht-img{background:#f4f4f2}.ht-row figure.iso .ht-img img{object-fit:contain}
