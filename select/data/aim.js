@@ -3,4 +3,4 @@ window.P3D={"114": ["wood", "white", "gray"], "161": ["wood", "white", "gray"], 
 window.SEGK=["l-114", "l-161", "l-59A", "l-59B", "l-72", "l-84A", "l-84B", "r-bed1", "r-bed2", "r-bed3", "r-kitA", "r-kitB"];
 window.ISOK=["59","114"];
 window.ISONK=["84","59","114"];
-window.DETK=["d1","d2","d3","d4"];
+window.DETK=["d1","d2","d3","d4","d5"];
