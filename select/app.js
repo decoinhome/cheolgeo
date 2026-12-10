@@ -399,7 +399,7 @@ async function rvSaveImg(b4src,afsrc,cap){const ld=u=>new Promise(r=>{const i=ne
   const u=cv.toDataURL('image/jpeg',.9);const fn=`데코인홈_전후_${(cap||'').replace(/[^\w가-힣-]+/g,'_').slice(0,30)}.jpg`;try{const bl=await (await fetch(u)).blob();const f=new File([bl],fn,{type:'image/jpeg'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'데코인홈 전후 비교'});return}}catch(e){}
   const el=document.createElement('a');el.href=u;el.download=fn;document.body.appendChild(el);el.click();el.remove();toast('전후 사진을 저장했어요')}
 
-function isoOf(pl){const n=parseInt(pl)||84;const K=window.ISOK||[];const k=n<70?'59':n>=100?'114':'84';return K.includes(k)?`room/iso-${k}.jpg`:'room/iso-house.jpg'}
+function isoOf(pl,nt){const n=parseInt(pl)||84;const K=window.ISOK||[];let k=n<70?'59':n>=100?'114':'84';if(k!=='84'&&!K.includes(k))k='84';const b=k==='84'?'iso-house':'iso-'+k;return nt&&(window.ISONK||[]).includes(k)?`room/${b}-n.jpg`:`room/${b}.jpg`}
 function houseTour(){const {P,LK,src}=rvCtx();const I=Object.assign({},(P&&P.items)||{});const kit=(I.kitchen&&I.kitchen.ans&&I.kitchen.ans.shape)?(I.kitchen.ans.shape==='I'?'r-kitA':'r-kitB'):['84A','84B','114','161'].includes((P&&P.plan)||'84A')?'r-kitB':'r-kitA';
   const R=[[LK,'거실'],[kit,'주방'],['r-bed1','안방'],['r-bed2','작은방'],['r-bed3','작은방 2']].filter(([k])=>(window.SEGK||[]).includes(k));
   const o=document.createElement('div');o.className='ht';const nItems=Object.keys(I).length;
@@ -410,7 +410,7 @@ function houseTour(){const {P,LK,src}=rvCtx();const I=Object.assign({},(P&&P.ite
   <p class="ht-tip">사진을 누르고 있으면 시공 전 모습이 보여요 · 상담 1566-2143</p>`;
   document.body.appendChild(o);document.body.style.overflow='hidden';
   const row=o.querySelector('#htRow');const figs=[...row.children];
-  const paint=()=>{o.querySelectorAll('.ht-mode button').forEach(b=>b.classList.toggle('on',(CEIL.night||'')===b.dataset.n));figs.filter(f=>!f.classList.contains('iso')).forEach(f=>{const im=f.querySelector('.af'),b4=f.querySelector('.b4');const k=im.dataset.k;b4.src=wellBase(k,src(k))||src(k);im.classList.add('ld');scene(k,I,src(k),'room/seg/'+k+'.png').then(u=>{if(im.isConnected){im.src=u||b4.src;im.classList.remove('ld')}})})};
+  const paint=()=>{o.querySelectorAll('.ht-mode button').forEach(b=>b.classList.toggle('on',(CEIL.night||'')===b.dataset.n));{const ii=o.querySelector('figure.iso img');if(ii)ii.src=isoOf((P&&P.plan)||'84A',!!CEIL.night)}figs.filter(f=>!f.classList.contains('iso')).forEach(f=>{const im=f.querySelector('.af'),b4=f.querySelector('.b4');const k=im.dataset.k;b4.src=wellBase(k,src(k))||src(k);im.classList.add('ld');scene(k,I,src(k),'room/seg/'+k+'.png').then(u=>{if(im.isConnected){im.src=u||b4.src;im.classList.remove('ld')}})})};
   paint();
   o.querySelectorAll('.ht-mode button').forEach(b=>b.onclick=()=>{CEIL.night=b.dataset.n;ceilSave();paint()});
   const cur=()=>Math.round(row.scrollLeft/Math.max(1,row.clientWidth));const goI=i=>{i=Math.max(0,Math.min(figs.length-1,i));figs[i].scrollIntoView({behavior:'smooth',inline:'start',block:'nearest'})};
