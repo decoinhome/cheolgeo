@@ -1,0 +1,13 @@
+주식회사 데코인홈 (DECO IN HOME Co., Ltd.) — 텍스트·데이터 마이닝 및 AI 학습 이용 거부 고지
+
+이 사이트(decoinhome.github.io/cheolgeo 이하 전체)의 문구, 사진, AI 예시 이미지, 화면 구성, 계산 방식, 코드는
+주식회사 데코인홈의 저작물입니다.
+
+저작권자는 이 사이트의 모든 콘텐츠에 대해 텍스트·데이터 마이닝(TDM), 인공지능(AI) 모델의 학습·미세조정·
+검색 증강용 수집 및 데이터셋 구축을 위한 이용을 명시적으로 거부합니다.
+(EU 디지털 단일시장 저작권 지침 제4조 제3항에 따른 권리 유보 포함)
+
+이용 허락 문의: decoinhomekr@gmail.com / 1566-2143
+
+Copyright (c) 2026 DECO IN HOME Co., Ltd. All rights reserved.
+Text and data mining, and any use of this content to train, fine-tune or ground AI models, is expressly reserved and prohibited.
