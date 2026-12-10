@@ -399,12 +399,13 @@ async function rvSaveImg(b4src,afsrc,cap){const ld=u=>new Promise(r=>{const i=ne
   const u=cv.toDataURL('image/jpeg',.9);const fn=`데코인홈_전후_${(cap||'').replace(/[^\w가-힣-]+/g,'_').slice(0,30)}.jpg`;try{const bl=await (await fetch(u)).blob();const f=new File([bl],fn,{type:'image/jpeg'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'데코인홈 전후 비교'});return}}catch(e){}
   const el=document.createElement('a');el.href=u;el.download=fn;document.body.appendChild(el);el.click();el.remove();toast('전후 사진을 저장했어요')}
 
+function isoOf(pl){const n=parseInt(pl)||84;const K=window.ISOK||[];const k=n<70?'59':n>=100?'114':'84';return K.includes(k)?`room/iso-${k}.jpg`:'room/iso-house.jpg'}
 function houseTour(){const {P,LK,src}=rvCtx();const I=Object.assign({},(P&&P.items)||{});const kit=(I.kitchen&&I.kitchen.ans&&I.kitchen.ans.shape)?(I.kitchen.ans.shape==='I'?'r-kitA':'r-kitB'):['84A','84B','114','161'].includes((P&&P.plan)||'84A')?'r-kitB':'r-kitA';
   const R=[[LK,'거실'],[kit,'주방'],['r-bed1','안방'],['r-bed2','작은방'],['r-bed3','작은방 2']].filter(([k])=>(window.SEGK||[]).includes(k));
   const o=document.createElement('div');o.className='ht';const nItems=Object.keys(I).length;
   o.innerHTML=`<div class="ht-top"><div><b>우리 집 한 바퀴</b><small>${(P&&P.plan)||'84A'}형 · 고른 자재 ${nItems}개를 방마다 입혔어요 · AI 예시</small></div><button type="button" class="ht-x" aria-label="닫기">닫기</button></div>
   <div class="ht-mode"><button type="button" data-n="">낮</button><button type="button" data-n="1">밤 (조명 켬)</button></div>
-  <div class="ht-row" id="htRow"><figure class="iso" data-i="0"><div class="ht-img"><img src="room/iso-house.jpg" alt="집 전체 구조 예시"></div><figcaption><b>집 전체</b><span>구조는 예시예요 · 옆으로 넘겨 방마다 보기</span></figcaption></figure>${R.map(([k,n],i)=>`<figure data-i="${i+1}"><div class="ht-img"><img class="b4" alt="" src=""><img class="af ld" data-k="${k}" alt="${n}" src=""><span class="t0">시공 전</span></div><figcaption><b>${n}</b><span>${i+2} / ${R.length+1}</span></figcaption></figure>`).join('')}</div>
+  <div class="ht-row" id="htRow"><figure class="iso" data-i="0"><div class="ht-img"><img src="${isoOf((P&&P.plan)||'84A')}" alt="집 전체 구조 예시"></div><figcaption><b>집 전체</b><span>구조는 예시예요 · 옆으로 넘겨 방마다 보기</span></figcaption></figure>${R.map(([k,n],i)=>`<figure data-i="${i+1}"><div class="ht-img"><img class="b4" alt="" src=""><img class="af ld" data-k="${k}" alt="${n}" src=""><span class="t0">시공 전</span></div><figcaption><b>${n}</b><span>${i+2} / ${R.length+1}</span></figcaption></figure>`).join('')}</div>
   <div class="ht-nav"><button type="button" class="ht-p" aria-label="이전">‹</button><div class="ht-dots">${[0,...R].map((_,i)=>`<i data-i="${i}"></i>`).join('')}</div><button type="button" class="ht-n" aria-label="다음">›</button></div>
   <p class="ht-tip">사진을 누르고 있으면 시공 전 모습이 보여요 · 상담 1566-2143</p>`;
   document.body.appendChild(o);document.body.style.overflow='hidden';
