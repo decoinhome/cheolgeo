@@ -531,3 +531,4 @@ body:has(#gback){padding-top:54px}
 .dt-c::before{content:'';position:absolute;inset:50% 0 0 0;background:linear-gradient(transparent,rgba(40,30,20,.45));z-index:1}
 .dt-c.big{position:absolute;inset:0;z-index:5;grid-column:auto}
 .ht-dt:has(.dt-c:only-child) .dt-c{grid-column:1/-1}
+.ht-cta{background:linear-gradient(180deg,rgba(251,246,238,.86),rgba(243,236,225,.96) 55%),url(room/detail/d1.jpg) center top/cover}
