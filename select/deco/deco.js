@@ -306,10 +306,10 @@ const css=`#dk .ksum,#dk #dkLv,#dk #dkAuto,#dk #dkCm,#dk #dkCkb,#dk .pop,#dk tab
 #dk .pick h3{margin:4px 0 4px}#dk .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-top:12px}
 #dk .pc{border:1.5px solid #e4ded6;border-radius:14px;background:#fff;padding:8px;text-align:left}#dk .pc img{width:100%;aspect-ratio:1.24;object-fit:cover;background:#f6f4f0;border-radius:8px;display:block}#dk .pc b{display:block;margin-top:6px}
 #dk .pc.up{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:180px;border-style:dashed;gap:6px;font-weight:700}
-#dk .ahero{display:flex;gap:16px;align-items:stretch;background:linear-gradient(135deg,#6e1f2c,#3f1a20);color:#fff;border-radius:18px;padding:18px;overflow:hidden}#dk .ahx{flex:1;min-width:0}#dk .ahero h3{color:#fff;font-size:21px;margin:0 0 4px}
-#dk .ahimg{width:42%;max-width:420px;object-fit:cover;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.35)}@media(max-width:700px){#dk .ahero{flex-direction:column}#dk .ahimg{width:100%;max-width:none;aspect-ratio:1.5}}
+#dk .ahero{display:flex;gap:16px;align-items:stretch;background:linear-gradient(135deg,#f3fafa,#e6f3f4);color:#23292e;border:1px solid #d6e9ec;border-radius:18px;padding:18px;overflow:hidden}#dk .ahx{flex:1;min-width:0}#dk .ahero h3{color:#1f4f57;font-size:21px;margin:0 0 4px}
+#dk .ahimg{width:42%;max-width:420px;object-fit:cover;border-radius:12px;box-shadow:0 6px 20px rgba(30,80,90,.15)}@media(max-width:700px){#dk .ahero{flex-direction:column}#dk .ahimg{width:100%;max-width:none;aspect-ratio:1.5}}
 #dk .asr{display:flex;gap:8px;margin-top:12px}#dk .asr input{flex:1;min-width:0;font-size:16px;padding:12px 14px;border-radius:12px;border:0}#dk .asr button{padding:0 18px;border-radius:12px;border:0;background:#e2a23b;color:#2a1a10;font-weight:800;font-size:16px}
-#dk .afx{margin:14px 0 0;padding:0;list-style:none;display:grid;gap:6px;font-size:14px;color:#f3e9df}#dk .afx li:before{content:"✓ ";color:#e2a23b;font-weight:800}@media(max-width:700px){#dk .pgrid{grid-template-columns:repeat(2,1fr);gap:8px}#dk .ahimg{aspect-ratio:1.7}}
+#dk .afx{margin:14px 0 0;padding:0;list-style:none;display:grid;gap:6px;font-size:14px;color:#2f3b40}#dk .afx li:before{content:"✓ ";color:#1d8a93;font-weight:800}@media(max-width:700px){#dk .pgrid{grid-template-columns:repeat(2,1fr);gap:8px}#dk .ahimg{aspect-ratio:1.7}}
 #dk .ares{margin-top:12px}#dk .abtn{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;margin:8px 0}#dk .abtn button{padding:10px 8px;border-radius:10px;border:0;background:#fff;color:#2a2a2a;font-weight:800;text-align:left}#dk .abtn small{display:block;font-weight:500;color:#8a817a;font-size:12px}
 #dk .pim{position:relative;display:block}#dk .pim .p2{position:absolute;inset:0;opacity:0;transition:opacity .25s;background:#fff}#dk .pc:hover .pim .p2{opacity:1}
 #dk .rlab .ra{display:block;font-size:10px;font-weight:600;opacity:.65;line-height:1.1}
@@ -480,7 +480,7 @@ function mini(){bpUpdate();const m=$('dkMini');if(!m)return;m.hidden=!walk;if(!w
 function miniDot(){const d=$('dkDot');if(!d||!eye)return;d.style.left=eye.x+'%';d.style.top=eye.y+'%';d.style.transform=`translate(-50%,-50%) rotate(${eye.yaw}deg)`}
 function showPick(on){const k=$('dkPick');k.hidden=!on;if(!on)return;
  const MS=G('S'),a0=aptNow()||(MS&&MS.aptName)||'';
- k.innerHTML=`<div class="ahero"><div class="ahx"><h3>우리 아파트, 3D로 꾸며 보세요</h3><div class="khint" style="color:#efe6dc">아파트 이름과 평형만 고르면 비슷한 평면이 바로 열리고, 고를 때마다 예상 금액이 쌓여요.</div>
+ k.innerHTML=`<div class="ahero"><div class="ahx"><h3>우리 아파트, 3D로 꾸며 보세요</h3><div class="khint" style="color:#4b5563">아파트 이름과 평형만 고르면 비슷한 평면이 바로 열리고, 고를 때마다 예상 금액이 쌓여요.</div>
  <div class="asr"><input id="dkApt" type="search" maxlength="30" placeholder="아파트 이름 (예: 용지 더샵)" value="${esc(a0)}" aria-label="아파트 이름"><button type="button" id="dkAptGo">찾기</button></div><div id="dkAptR"></div><ul class="afx"><li>평형 15종 체험 평면 · 우리 집 평면도 사진도 OK</li><li>바닥·벽·커튼·주방·욕실을 방마다 입혀 보기</li><li>3D로 돌려 보고, 걷기로 집 안을 둘러보기</li></ul></div>
  <img class="ahimg" alt="3D 평면 미리보기 예시" src="${base}img/plan3d/84A.jpg" onerror="this.remove()"></div>
  <h3 style="margin-top:18px">평형으로 바로 고르기</h3><div class="khint">우리 집과 가장 비슷한 평면을 골라 주세요. 실제 평면도 사진을 올리면 그 위에 방을 그려 꾸밀 수도 있어요.</div>
@@ -522,7 +522,7 @@ function dropAt(k,x,y){const t=D.items[k];if(!t)return;snap();x=Math.max(0,Math.
    let r=0;if(mn===dS)r=180;else if(mn===dW)r=270;else if(mn===dE)r=90;const [hw,hd]=hf(r);
    if(r===0){y=ry+hd+pad;x=Math.max(rx+hw+pad,Math.min(rx+rw-hw-pad,x))}else if(r===180){y=ry+rh-hd-pad;x=Math.max(rx+hw+pad,Math.min(rx+rw-hw-pad,x))}else if(r===270){x=rx+hw+pad;y=Math.max(ry+hd+pad,Math.min(ry+rh-hd-pad,y))}else{x=rx+rw-hw-pad;y=Math.max(ry+hd+pad,Math.min(ry+rh-hd-pad,y))}t.r=r}}
  t.x=+x.toFixed(1);t.y=+y.toFixed(1);delete t.auto;armed=null;pick=k;save();render();cheer('여기에 놓았어요 · 끌어서 옮길 수 있어요')}
-document.addEventListener('pointerup',e=>{if(armed==null||mode3)return;const pl=document.getElementById('dkPl');if(!pl||!pl.contains(e.target)||e.target.closest('.ktk'))return;const R=pl.getBoundingClientRect();dropAt(armed,(e.clientX-R.left)/R.width*100,(e.clientY-R.top)/R.height*100)});
+document.addEventListener('pointerdown',e=>{if(armed!=null&&!mode3&&e.target.closest&&e.target.closest('#dkPl .ktk'))e.stopPropagation()},true);document.addEventListener('pointerup',e=>{if(armed==null||mode3)return;const pl=document.getElementById('dkPl');if(!pl||!pl.contains(e.target))return;const R=pl.getBoundingClientRect();dropAt(armed,(e.clientX-R.left)/R.width*100,(e.clientY-R.top)/R.height*100)});
 let drawing=false;
 function fit(){const p=plan(),st=$('dkStage'),pl=$('dkPl');if(!p)return;const W=st.clientWidth-24,H=st.clientHeight-24;let w=W,h=w/p.ratio;if(h>H){h=H;w=h*p.ratio}pl.style.width=w+'px';pl.style.height=h+'px'}
 function render(){if(!plan()){showPick(true);return}const p=plan(),pl=$('dkPl');{const t=document.querySelector('#dk .dtop .t');if(t)t.textContent=D.apt?D.apt+' 꾸미기':'우리 집 꾸미기';const a=$('dkAuto');if(a){a.textContent=hasAuto()?'🛋️ 샘플 가구 빼기':'🛋️ 샘플 가구 놓기';a.onclick=toggleAuto}}
