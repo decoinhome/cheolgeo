@@ -608,5 +608,5 @@ body:has(#gback){padding-top:54px}
 @media (max-width:520px){.rec-th{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* v141 피드백8-6: 조명 패키지 사진(가로로 긴 727x333 등)을 세로 4:5 칸에 꽉 채우느라 가운데만 2~3배 확대돼 깨져 보이던 것 → 원래 비율 칸으로, 배경 밝게 */
 .card.pk .ph,.fit .card.pk .ph{aspect-ratio:2.2/1;background:#f4f5f7}
-.card.pk .ph img,.fit .card.pk .ph img{object-fit:contain!important;width:100%;height:100%}
+.card.pk .ph img,.fit .card.pk .ph img{object-fit:cover!important;width:100%;height:100%}
 #first[hidden]{display:none}
