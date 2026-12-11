@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>데코인홈 토탈 플래너 · 상담 모드</title>
+<style>
+:root{--bg:#faf7f2;--card:#fff;--ink:#3b3530;--sub:#8a7f74;--line:#ece4d8;--accent:#c79a5b;--accent2:#f1e4cf;--soft:#fffaf2}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--ink);font-family:"Pretendard","Noto Sans KR","Apple SD Gothic Neo",sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
+button{font-family:inherit}
+.app{display:grid;grid-template-columns:1fr 27vw;height:100vh;gap:1.4vw;padding:1.4vw}
+.stage{position:relative;border-radius:1.4vw;overflow:hidden;background:#eee6da;box-shadow:0 1vw 3vw rgba(120,90,50,.12);touch-action:none}
+.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.stage .layer{opacity:0;transition:opacity .45s ease}
+.stage .layer.on{opacity:1}
+#before{z-index:20;clip-path:inset(0 100% 0 0);transition:none}
+.split{position:absolute;top:0;bottom:0;z-index:21;width:0;display:none}
+.split::before{content:"";position:absolute;top:0;bottom:0;left:-2px;width:4px;background:#fff;box-shadow:0 0 1vw rgba(0,0,0,.25)}
+.split .knob{position:absolute;top:50%;left:0;transform:translate(-50%,-50%);width:4.6vw;height:4.6vw;border-radius:50%;background:#fff;box-shadow:0 .4vw 1.4vw rgba(0,0,0,.2);display:flex;align-items:center;justify-content:center;font-size:1.5vw;font-weight:800;color:var(--accent);cursor:ew-resize;pointer-events:auto}
+.stage.cmp .split{display:block}
+.tagL,.tagR{position:absolute;top:1.4vw;z-index:22;background:rgba(255,255,255,.92);padding:.6vw 1.1vw;border-radius:99px;font-size:1.05vw;font-weight:800;display:none}
+.tagL{left:1.4vw;color:var(--sub)}.tagR{right:1.4vw;color:var(--accent)}
+.stage.cmp .tagL,.stage.cmp .tagR{display:block}
+.stage.cmp .badge{display:none}
+.badge{position:absolute;left:1.4vw;top:1.4vw;z-index:22;background:rgba(255,255,255,.9);backdrop-filter:blur(6px);padding:.7vw 1.2vw;border-radius:99px;font-size:1.05vw;font-weight:700}
+.pick{position:absolute;left:1.4vw;bottom:1.4vw;z-index:22;display:flex;gap:.6vw;flex-wrap:wrap;max-width:62%}
+.pick span{background:rgba(255,255,255,.92);padding:.55vw 1vw;border-radius:99px;font-size:1vw;font-weight:600}
+.pick b{color:var(--accent);margin-right:.4vw}
+.tools{position:absolute;right:1.4vw;bottom:1.4vw;z-index:22;display:flex;gap:.6vw}
+.tools button{border:0;background:#fff;color:var(--ink);font-size:1.1vw;font-weight:800;padding:.9vw 1.4vw;border-radius:99px;box-shadow:0 .3vw 1vw rgba(0,0,0,.12);cursor:pointer}
+.tools button.on{background:var(--accent);color:#fff}
+.panel{display:flex;flex-direction:column;gap:1vw;min-height:0}
+.brand{display:flex;align-items:baseline;justify-content:space-between}
+.brand h1{font-size:1.7vw;font-weight:800;letter-spacing:-.02em}
+.brand small{font-size:.9vw;color:var(--sub)}
+.lbl{font-size:.95vw;font-weight:800;color:var(--sub);margin-bottom:-.3vw}
+.presets{display:grid;grid-template-columns:repeat(2,1fr);gap:.6vw}
+.pre{border:2px solid var(--line);background:var(--card);border-radius:.9vw;padding:.7vw .8vw;text-align:left;cursor:pointer;display:flex;gap:.6vw;align-items:center;transition:border-color .2s}
+.pre.on{border-color:var(--accent);background:var(--soft)}
+.pre i{display:flex;flex-shrink:0}
+.pre i em{width:1.5vw;height:1.5vw;border-radius:50%;border:2px solid #fff;margin-left:-.5vw;background-size:cover;box-shadow:0 0 0 1px var(--line)}
+.pre i em:first-child{margin-left:0}
+.pre b{font-size:1vw;line-height:1.25}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:.6vw}
+.tab{border:2px solid var(--line);background:var(--card);border-radius:1vw;padding:.9vw 0;font-size:1.3vw;font-weight:800;color:var(--sub);cursor:pointer;transition:all .2s}
+.tab.on{border-color:var(--accent);color:var(--ink);background:var(--soft)}
+.tab small{display:block;font-size:.75vw;font-weight:600;color:var(--sub);margin-top:.15vw}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:.8vw;flex:1;align-content:start;min-height:0}
+.opt{position:relative;border:3px solid transparent;background:var(--card);border-radius:1.1vw;overflow:hidden;cursor:pointer;text-align:left;transition:transform .15s,border-color .2s;box-shadow:0 .3vw 1vw rgba(120,90,50,.08)}
+.opt:active{transform:scale(.97)}
+.opt.on{border-color:var(--accent)}
+.opt.on::after{content:"✓";position:absolute;top:.6vw;right:.6vw;width:1.9vw;height:1.9vw;border-radius:50%;background:var(--accent);color:#fff;font-size:1.1vw;font-weight:800;display:flex;align-items:center;justify-content:center}
+.opt .sw{height:7.2vw;background-size:cover;background-position:center;background-color:var(--accent2)}
+.opt .nm{padding:.6vw .9vw .2vw;font-size:1.08vw;font-weight:800}
+.opt .ds{padding:0 .9vw .7vw;font-size:.85vw;color:var(--sub)}
+.opt.soon{cursor:default;opacity:.62}
+.opt.soon .sw{display:flex;align-items:center;justify-content:center;font-size:1vw;font-weight:800;color:var(--accent)}
+.foot{display:flex;gap:.6vw}
+.foot button{flex:1;border:0;border-radius:1vw;padding:1.05vw 0;font-size:1.15vw;font-weight:800;cursor:pointer}
+.reset{background:var(--accent2);color:var(--ink)}
+.save{background:var(--accent);color:#fff}
+.tel{font-size:.95vw;color:var(--sub);text-align:center}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="stage" id="stage">
+    <img id="base" src="layers/master.jpg" alt="34평 A형 거실">
+    <img id="before" src="layers/master.jpg" alt="">
+    <div class="split" id="split"><div class="knob" id="knob">◀▶</div></div>
+    <div class="badge">34평 A형 · 거실</div>
+    <div class="tagL">지금 우리 집</div><div class="tagR">내가 고른 조합</div>
+    <div class="pick" id="pick"></div>
+    <div class="tools"><button id="cmp">전후 비교</button><button id="full">전체 화면</button></div>
+  </div>
+  <div class="panel">
+    <div class="brand"><h1>나만의 거실 만들기</h1><small>DECO IN HOME</small></div>
+    <div class="lbl">한 번에 고르기</div>
+    <div class="presets" id="presets"></div>
+    <div class="lbl">하나씩 고르기</div>
+    <div class="tabs" id="tabs"></div>
+    <div class="opts" id="opts"></div>
+    <div class="foot"><button class="reset" id="reset">처음으로</button><button class="save" id="save">이 조합 저장</button></div>
+    <div class="tel">상담 문의 010-9582-2143</div>
+  </div>
+</div>
+<script>
+const DATA={
+ floor:{name:'바닥',items:[
+  {id:'f1',nm:'크림 화이트 오크',ds:'밝고 넓어 보이는 톤'},
+  {id:'f2',nm:'허니 내추럴 오크',ds:'따뜻한 원목 느낌'},
+  {id:'f3',nm:'라이트 그레이 오크',ds:'모던하고 깔끔하게'},
+  {id:'f4',nm:'베이지 대리석 타일',ds:'호텔 같은 분위기'}]},
+ wall:{name:'벽지',items:[
+  {id:'w1',nm:'퓨어 화이트',ds:'가장 밝고 깨끗하게'},
+  {id:'w2',nm:'웜 아이보리',ds:'포근한 기본 톤'},
+  {id:'w3',nm:'라이트 그레이지',ds:'차분한 모던'},
+  {id:'w4',nm:'세이지 그린 포인트',ds:'은은한 자연 컬러'}]},
+ curtain:{name:'커튼',items:[
+  {id:'c1',nm:'화이트 쉬폰 속커튼',ds:'햇살이 부드럽게',soon:1},
+  {id:'c2',nm:'베이지 린넨 암막',ds:'호텔식 이중 커튼',soon:1},
+  {id:'c3',nm:'라이트 그레이 암막',ds:'모던 톤 매치',soon:1},
+  {id:'c4',nm:'우드 블라인드',ds:'원목 내추럴 무드',soon:1}]}
+};
+const PRESETS=[
+ {nm:'화사한 화이트',s:{floor:'f1',wall:'w1'}},
+ {nm:'따뜻한 우드',s:{floor:'f2',wall:'w2'}},
+ {nm:'차분한 모던',s:{floor:'f3',wall:'w3'}},
+ {nm:'자연 그린',s:{floor:'f2',wall:'w4'}}];
+const ORDER=['floor','wall','curtain'];
+const $=id=>document.getElementById(id);
+const stage=$('stage');const state={floor:null,wall:null,curtain:null};let tab='floor',cmp=false,pos=50;const imgs={};
+// 층마다 미리 깔아두고 투명도만 바꿔 바로 바뀜 (기다림 없음)
+ORDER.forEach((k,zi)=>DATA[k].items.forEach(it=>{if(it.soon)return;const im=new Image();im.src=`layers/${it.id}.webp`;im.className='layer';im.style.zIndex=2+zi;stage.insertBefore(im,$('before'));imgs[it.id]=im;}));
+const nameOf=(k,id)=>DATA[k].items.find(i=>i.id==id).nm;
+function render(){
+ $('presets').innerHTML=PRESETS.map((p,i)=>{const on=ORDER.every(k=>(p.s[k]||null)==state[k]);return `<button class="pre ${on?'on':''}" data-i="${i}"><i>${Object.values(p.s).map(id=>`<em style="background-image:url(layers/sw-${id}.jpg)"></em>`).join('')}</i><b>${p.nm}</b></button>`}).join('');
+ $('tabs').innerHTML=ORDER.map(k=>`<button class="tab ${k==tab?'on':''}" data-k="${k}">${DATA[k].name}<small>${state[k]?nameOf(k,state[k]):(DATA[k].items[0].soon?'사진 준비 중':'고르기')}</small></button>`).join('');
+ $('opts').innerHTML=DATA[tab].items.map(it=>it.soon?`<div class="opt soon"><div class="sw">사진 준비 중</div><div class="nm">${it.nm}</div><div class="ds">${it.ds}</div></div>`:`<button class="opt ${state[tab]==it.id?'on':''}" data-id="${it.id}"><div class="sw" style="background-image:url(layers/sw-${it.id}.jpg)"></div><div class="nm">${it.nm}</div><div class="ds">${it.ds}</div></button>`).join('');
+ Object.keys(imgs).forEach(id=>imgs[id].classList.toggle('on',ORDER.some(k=>state[k]==id)));
+ $('pick').innerHTML=cmp?'':ORDER.filter(k=>state[k]).map(k=>`<span><b>${DATA[k].name}</b>${nameOf(k,state[k])}</span>`).join('');
+ stage.classList.toggle('cmp',cmp);$('cmp').classList.toggle('on',cmp);$('cmp').textContent=cmp?'비교 끝내기':'전후 비교';
+ setPos(pos);
+}
+function setPos(p){pos=Math.max(0,Math.min(100,p));$('before').style.clipPath=cmp?`inset(0 ${100-pos}% 0 0)`:'inset(0 100% 0 0)';$('split').style.left=pos+'%';}
+$('presets').onclick=e=>{const b=e.target.closest('.pre');if(!b)return;const p=PRESETS[b.dataset.i];ORDER.forEach(k=>state[k]=p.s[k]||null);render();};
+$('tabs').onclick=e=>{const b=e.target.closest('.tab');if(b){tab=b.dataset.k;render();}};
+$('opts').onclick=e=>{const b=e.target.closest('button.opt');if(b){state[tab]=state[tab]==b.dataset.id?null:b.dataset.id;render();}};
+$('reset').onclick=()=>{ORDER.forEach(k=>state[k]=null);tab='floor';cmp=false;render();};
+$('cmp').onclick=()=>{if(!cmp&&!ORDER.some(k=>state[k])){const p=PRESETS[1];ORDER.forEach(k=>state[k]=p.s[k]||null);}cmp=!cmp;pos=50;render();};
+$('full').onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();};
+let drag=false;
+stage.addEventListener('pointerdown',e=>{if(!cmp||e.target.closest('.tools'))return;drag=true;stage.setPointerCapture(e.pointerId);move(e);});
+stage.addEventListener('pointermove',e=>{if(drag)move(e);});
+stage.addEventListener('pointerup',()=>drag=false);
+function move(e){const r=stage.getBoundingClientRect();setPos((e.clientX-r.left)/r.width*100);}
+$('save').onclick=()=>{localStorage.setItem('di_combo',JSON.stringify(state));const s=$('save');s.textContent='저장했어요';setTimeout(()=>s.textContent='이 조합 저장',1500);};
+render();
+</script>
+</body>
+</html>
