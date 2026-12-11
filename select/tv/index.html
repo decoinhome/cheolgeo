@@ -164,7 +164,18 @@ stage.addEventListener('pointerdown',e=>{if(!cmp||e.target.closest('.tools'))ret
 stage.addEventListener('pointermove',e=>{if(drag)move(e);});
 stage.addEventListener('pointerup',()=>drag=false);
 function move(e){const r=stage.getBoundingClientRect();setPos((e.clientX-r.left)/r.width*100);}
-$('save').onclick=()=>{localStorage.setItem('di_combo',JSON.stringify(state));const s=$('save');s.textContent='저장했어요';setTimeout(()=>s.textContent='이 조합 저장',1500);};
+// 저장하면 '우리 집 제안서'(dih_plan_v1)에 바닥·벽지·커튼으로 담기 → 한 번 더 누르면 제안서 열기
+const PK={floor:'floor',wall:'wall',curtain:'curtain'};let goCart=0,gt;
+$('save').onclick=()=>{const s=$('save');
+ if(goCart){location.href='../?c=cart';return;}
+ if(!ORDER.some(k=>state[k])){toast('바닥·벽지·커튼 중 하나를 먼저 골라 주세요');return;}
+ localStorage.setItem('di_combo',JSON.stringify({room,...state}));
+ try{const K='dih_plan_v1';const P=JSON.parse(localStorage.getItem(K)||'null')||{list:[],items:{},plan:'84A',t:Date.now()};P.items=P.items||{};P.list=P.list||[];
+  ORDER.filter(k=>state[k]).forEach(k=>{const it=DATA[k].items.find(i=>i.id==state[k]);const key=PK[k];
+   if(!P.list.includes(key))P.list.push(key);
+   P.items[key]={k:key,n:it.nm,sub:it.ds,img:new URL('layers/'+R().dir+'sw-'+it.id+'.jpg',location.href).href,rows:[{l:'고른 곳',v:'TV 상담 · '+R().nm}]};});
+  localStorage.setItem(K,JSON.stringify(P));}catch(e){}
+ s.textContent='제안서 보기 →';goCart=1;toast('제안서에 담았어요');clearTimeout(gt);gt=setTimeout(()=>{goCart=0;s.textContent='이 조합 저장';},5000);};
 render();
 </script>
 </body>
