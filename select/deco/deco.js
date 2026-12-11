@@ -48,7 +48,7 @@ const ITEMS=[
    데코인홈이 직접 정한 단순 도형(다른 회사 그림·모델 안 씀). */
 const W0='#f1eee9';
 const MD={
- sofa:{w:2.1,d:.9,b:[[0,0,2.1,.9,0,.42,'#b9ad9c'],[0,0,2.1,.22,0,.8,'#a39684'],[0,0,.2,.9,0,.6,'#a39684'],[1.9,0,.2,.9,0,.6,'#a39684'],[.22,.24,.82,.62,.42,.1,'#d3c9ba',.06],[1.06,.24,.82,.62,.42,.1,'#d3c9ba',.06]]},
+ sofa:{w:2.1,d:.9,b:[[.06,.06,.05,.05,0,.1,'#5e4c3a'],[1.99,.06,.05,.05,0,.1,'#5e4c3a'],[.06,.79,.05,.05,0,.1,'#5e4c3a'],[1.99,.79,.05,.05,0,.1,'#5e4c3a'],[0,0,2.1,.9,.1,.3,'#c9bfb1'],[0,0,2.1,.22,.1,.72,'#c2b7a8'],[0,0,.2,.9,.1,.5,'#c2b7a8'],[1.9,0,.2,.9,.1,.5,'#c2b7a8'],[.21,.24,.83,.64,.4,.14,'#ddd5c8'],[1.06,.24,.83,.64,.4,.14,'#ddd5c8'],[.23,.2,.81,.17,.54,.36,'#e2dbcf'],[1.06,.2,.81,.17,.54,.36,'#e2dbcf'],[.5,.4,.3,.12,.55,.28,'#b8c4b0']]},
  chair1:{w:.85,d:.85,b:[[0,0,.85,.85,0,.42,'#c7b9a6'],[0,0,.85,.2,0,.78,'#b5a690'],[.2,.24,.45,.55,.42,.1,'#ddd2c3',.06]]},
  bed:{w:1.6,d:2.1,b:[[0,0,1.6,2.1,0,.3,'#8a6f55'],[0,0,1.6,.1,0,.95,'#6e5643'],[.05,.12,1.5,1.93,.3,.2,'#f6f3ee',.04],[.15,.2,.55,.35,.5,.1,'#ffffff',.12],[.9,.2,.55,.35,.5,.1,'#ffffff',.12],[.05,.95,1.5,1.1,.5,.04,'#c9b8a3',.04]]},
  bed1:{w:1.1,d:2,b:[[0,0,1.1,2,0,.3,'#9a7f63'],[0,0,1.1,.1,0,.9,'#7a624d'],[.05,.12,1,1.83,.3,.2,'#f6f3ee',.04],[.25,.2,.6,.33,.5,.1,'#ffffff',.12],[.05,.9,1,1.05,.5,.04,'#b9c6cf',.04]]},
@@ -385,10 +385,10 @@ function glSync(){const st=$('dkStage');if(!mode3){st.classList.remove('gl');ret
  if(GL===null){glLoad().then(g=>{if(g&&mode3&&!$('dk').hidden)glSync()});return}if(!GL)return;st.classList.add('gl');glBuild();glCam()}
 function glInit(T){const st=$('dkStage'),box=document.createElement('div');box.className='glw';let r;
  try{r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});if(!r.getContext())throw 0}catch(e){return false}
- st.append(box);r.setPixelRatio(Math.min(2,devicePixelRatio||1));r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.05;r.outputColorSpace=T.SRGBColorSpace;box.append(r.domElement);
+ st.append(box);r.setPixelRatio(Math.min(2,devicePixelRatio||1));r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.18;r.outputColorSpace=T.SRGBColorSpace;box.append(r.domElement);
  const sc=new T.Scene();sc.background=new T.Color('#f3f1ed');const cm=new T.PerspectiveCamera(40,1,.05,300);
- sc.add(new T.HemisphereLight('#ffffff','#bfae98',1.15),new T.AmbientLight('#ffffff',.3));const sun=new T.DirectionalLight('#fff0db',2.8);sun.castShadow=true;
- const ms=matchMedia('(max-width:900px)').matches?1024:2048;sun.shadow.mapSize.set(ms,ms);sun.shadow.bias=-.0005;sun.shadow.normalBias=.03;sun.shadow.radius=3;sc.add(sun,sun.target);
+ sc.add(new T.HemisphereLight('#ffffff','#d9cbb6',1.45),new T.AmbientLight('#ffffff',.38));const sun=new T.DirectionalLight('#fff3e3',2.2);sun.castShadow=true;
+ const ms=matchMedia('(max-width:900px)').matches?1024:2048;sun.shadow.mapSize.set(ms,ms);sun.shadow.bias=-.0005;sun.shadow.normalBias=.03;sun.shadow.radius=7;sun.shadow.blurSamples=16;sc.add(sun,sun.target);
  const g={T,r,sc,cm,sun,box,root:null,walls:[],items:[],floors:[],ceil:[],labels:[],ctr:new T.Vector3(),sz:10,tex:{},dirty:true,W:0,H:0,
   glass:new T.MeshStandardMaterial({color:'#cfe3ef',transparent:true,opacity:.28,roughness:.05,metalness:.1,depthWrite:false}),
   frame:new T.MeshStandardMaterial({color:'#f7f7f5',roughness:.5})};
@@ -448,8 +448,11 @@ function glBuild(){const g=GL,T=g.T,p=plan();if(!p)return;
      if(s.win==='bl')bx(l*.96,wh*.5,.03,bl,cx,2.1-wh*.25,zi,G)}
     G.userData.n=new T.Vector3(q==='e'?1:q==='w'?-1:0,0,q==='s'?1:q==='n'?-1:0);root.add(G);g.walls.push(G)}})});
  let nl=0;D.items.forEach((t,k)=>{const it=ITEMS.find(x=>x.id===t.id);if(!it)return;const m=MD[t.id],G=new T.Group();G.position.set(X(t.x),0,Z(t.y));G.rotation.y=-(t.r||0)*Math.PI/180;G.userData.item=k;
+  if(m&&t.id==='plant'){const pot=new T.Mesh(new T.CylinderGeometry(.19,.14,.42,32),mat('#e8e2d8',{roughness:.6}));pot.position.y=.21;pot.castShadow=pot.receiveShadow=true;G.add(pot);
+   const lf=mat('#5d8a4c',{roughness:.75}),lf2=mat('#7aa362',{roughness:.75});for(let i=0;i<9;i++){const a=i*2.4,r=i?.12+(i%3)*.05:0,b=new T.Mesh(new T.IcosahedronGeometry(.16+(i%3)*.04,1),i%2?lf:lf2);b.position.set(Math.cos(a)*r,.62+(i%4)*.12+(i?0:.25),Math.sin(a)*r);b.scale.y=1.25;b.castShadow=true;G.add(b)}
+   const st=new T.Mesh(new T.CylinderGeometry(.015,.02,.4,8),mat('#6b5a44'));st.position.y=.55;G.add(st);root.add(G);g.items.push(G);if(pick===k){root.add(new T.BoxHelper(G,'#e2a23b'))}return}
   if(m){for(const [bx0,by,bw,bd,bz,bh,c,rd] of m.b){const mm=mat(c,m.lt?{emissive:c,emissiveIntensity:1.4}:{roughness:/#(1e|2b|55|9a)/.test(c)?.35:.8});let e;
-    if(rd>=1){e=new T.Mesh(new T.CylinderGeometry(.5,.5,1,28),mm);e.scale.set(bw,Math.max(.005,bh),bd)}else e=new T.Mesh(new T.BoxGeometry(bw,Math.max(.005,bh),bd),mm);
+    if(rd>=1){e=new T.Mesh(new T.CylinderGeometry(.5,.5,1,28),mm);e.scale.set(bw,Math.max(.005,bh),bd)}else e=new T.Mesh(m.lt?new T.BoxGeometry(bw,Math.max(.005,bh),bd):rbox(T,bw,Math.max(.005,bh),bd),mm);
     e.position.set(bx0+bw/2-m.w/2,bz+bh/2,by+bd/2-m.d/2);e.castShadow=!m.lt;e.receiveShadow=true;G.add(e)}
    if(m.ln)for(let u=m.w/3;u<m.w-.01;u+=m.w/3)bx(.012,m.b[0][5]-.06,.01,mat('#b9b0a3'),u-m.w/2,m.b[0][5]/2,m.d/2+.005,G);
    if(m.lt&&nl<8){const L=new T.PointLight('#ffd7a1',5,4.5,1.6);L.position.set(0,Math.min(2.2,m.b[0][4]-.1),0);G.add(L);nl++}}
@@ -515,6 +518,10 @@ const WTX={};function wallTex(T,ty){if(WTX[ty])return WTX[ty];const c=document.c
   d[i*4]=d[i*4+1]=d[i*4+2]=Math.max(0,Math.min(255,v))}
  x.putImageData(id,0,0);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(ty==='silk'?10:2,ty==='silk'?10:1);if(T.SRGBColorSpace)t.colorSpace=T.SRGBColorSpace;return WTX[ty]=t}
 function wallMat(T,mat,col,ty){if(ty==='hap')return mat(col,{roughness:1,map:wallTex(T,'hap')});if(ty==='silk')return mat(col,{roughness:.28,metalness:.06,map:wallTex(T,'silk')});if(ty==='paint')return mat(col,{roughness:1,metalness:0});return mat(col,{roughness:.95})}
+const RBX={};function rbox(T,w,h,d){const r=Math.min(.035,Math.min(w,h,d)*.22);if(r<.006)return new T.BoxGeometry(w,h,d);const key=[w,h,d].map(v=>v.toFixed(3)).join('_');if(RBX[key])return RBX[key];
+ const gm=new T.BoxGeometry(w,h,d,6,6,6),P=gm.attributes.position,v=new T.Vector3(),hw=w/2-r,hh=h/2-r,hd=d/2-r;
+ for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i);const c=new T.Vector3(Math.max(-hw,Math.min(hw,v.x)),Math.max(-hh,Math.min(hh,v.y)),Math.max(-hd,Math.min(hd,v.z)));const n=v.clone().sub(c);if(n.lengthSq()>0)n.normalize().multiplyScalar(r);P.setXYZ(i,c.x+n.x,c.y+n.y,c.z+n.z)}
+ gm.computeVertexNormals();return RBX[key]=gm}
 let armed=null;
 function dropAt(k,x,y){const t=D.items[k];if(!t)return;snap();x=Math.max(0,Math.min(100,x));y=Math.max(0,Math.min(100,y));const ri=roomsOf().findIndex(r=>r.r.some(([a,b,w,h])=>x>=a&&x<=a+w&&y>=b&&y<=b+h));
  if(ri>=0){t.room=ri;const p=plan(),U=p.rooms[ri].r,rx=Math.min(...U.map(q=>q[0])),ry=Math.min(...U.map(q=>q[1])),rw=Math.max(...U.map(q=>q[0]+q[2]))-rx,rh=Math.max(...U.map(q=>q[1]+q[3]))-ry,m=MD[t.id];
