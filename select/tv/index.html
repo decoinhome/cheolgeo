@@ -122,17 +122,18 @@ const ORDER=['floor','wall','curtain'];
 // dir: layers/ 아래 폴더('' = 거실), has: 사진이 준비된 자재(없으면 '사진 준비 중')
 const ROOMS=[
  {id:'living',nm:'거실',ready:1,dir:'',badge:'34평 A형 · 거실',title:'나만의 거실 만들기',has:['f1','f2','f3','f4','w1','w2','w3','w4','c1','c2','c3','c4']},
- {id:'master',nm:'안방',dir:'master/',badge:'34평 A형 · 안방',title:'나만의 안방 만들기',has:[]},
+ {id:'master',nm:'안방',ready:1,dir:'master/',badge:'34평 A형 · 안방',title:'나만의 안방 만들기',orig:['f2','w2','c2'],has:['f1','f2','f3','w2','c2']},
  {id:'kitchen',nm:'주방',dir:'kitchen/',badge:'34평 A형 · 주방',title:'나만의 주방 만들기',has:[]},
  {id:'kids',nm:'아이방',dir:'kids/',badge:'34평 A형 · 아이방',title:'나만의 아이방 만들기',has:[]}];
 let room='living';const R=()=>ROOMS.find(r=>r.id==room);
 const isSoon=it=>it.soon||!R().has.includes(it.id);
+const isOrig=it=>it.orig||(R().orig||[]).includes(it.id); // 원래 사진 그대로인 자재(층 없음)
 const $=id=>document.getElementById(id);
 const stage=$('stage');const state={floor:null,wall:null,curtain:null};let tab='floor',cmp=false,pos=50;const imgs={};
 // 층마다 미리 깔아두고 투명도만 바꿔 바로 바뀜 (기다림 없음)
 function build(){Object.values(imgs).forEach(im=>im.remove());Object.keys(imgs).forEach(k=>delete imgs[k]);const d='layers/'+R().dir;
  $('base').src=d+'master.jpg';$('before').src=d+'master.jpg';$('base').alt=R().badge;$('badge').textContent=R().badge;$('title').textContent=R().title;
- ORDER.forEach((k,zi)=>DATA[k].items.forEach(it=>{if(isSoon(it)||it.orig)return;const im=new Image();im.src=`${d}${it.id}.webp`;im.className='layer';im.style.zIndex=2+zi;stage.insertBefore(im,$('before'));imgs[it.id]=im;}));
+ ORDER.forEach((k,zi)=>DATA[k].items.forEach(it=>{if(isSoon(it)||isOrig(it))return;const im=new Image();im.src=`${d}${it.id}.webp`;im.className='layer';im.style.zIndex=2+zi;stage.insertBefore(im,$('before'));imgs[it.id]=im;}));
  ORDER.forEach(k=>{if(state[k]&&isSoon(DATA[k].items.find(i=>i.id==state[k])))state[k]=null;});}
 build();
 const nameOf=(k,id)=>DATA[k].items.find(i=>i.id==id).nm;
