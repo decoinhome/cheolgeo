@@ -47,7 +47,7 @@ const DECO3D={ok:false,ld(src){return new Promise((y,n)=>{const e=document.creat
  wm(it){const n=(it&&it.n||'')+' '+(it&&it.sub||'');return !it?null:/합지/.test(n)?'hap':/페인트/.test(n)?'paint':'silk'},
  wc(it){const n=(it&&it.n||'')+' '+(it&&it.sub||'');return /그레이지/.test(n)?'greige':/그레이/.test(n)?'lgray':/베이지/.test(n)?'beige':/아이보리/.test(n)?'ivory':'white'},
  async open(P){if(!this.ok){await this.ld('deco/deco_prices.js');await this.ld('deco/deco.js');this.ok=true}if(!window.__decoOpen)throw new Error('3D 준비 안 됨');
-  const I=P.items||{};window.__decoOpen();window.__decoSeed&&window.__decoSeed({plan:P.plan||'84A',floor:this.fl(I.floor),wm:this.wm(I.wall),wc:this.wc(I.wall),win:I.curtain?((curOpt(I)||{}).kind==='blind'?'bl':'cur'):null});window.__decoOpen()}};
+  const I=P.items||{};window.__decoOpen();window.__decoSeed&&window.__decoSeed({jm:I.jungmun?JSON.stringify([I.jungmun.n,I.jungmun.sub,(I.jungmun.rows||[]).map(r=>r.l+' '+r.v)]):'',plan:P.plan||'84A',floor:this.fl(I.floor),wm:this.wm(I.wall),wc:this.wc(I.wall),win:I.curtain?((curOpt(I)||{}).kind==='blind'?'bl':'cur'):null});window.__decoOpen()}};
 /* 우리 집 사진에 입혀 보기 — 고객이 올린 사진(폰 안에서만 사용, 전송 안 함)에 정면 벽·창 위치만 맞추면 바닥·벽·커튼을 입힘 */
 const MYPH={src:null,mode:'liv',b:[330,380,670,640],w:[380,400,620,620],
  Q:{door:[[[360,230],[640,230],[640,930],[360,930]]],kit:[[[80,120],[920,120],[920,380],[80,380]],[[80,600],[920,600],[920,900],[80,900]]],wall:[[[250,80],[750,80],[750,700],[250,700]],[[0,0],[250,80],[250,700],[0,900]]]},
