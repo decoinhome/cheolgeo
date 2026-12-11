@@ -124,7 +124,7 @@ const ROOMS=[
  {id:'living',nm:'거실',ready:1,dir:'',badge:'34평 A형 · 거실',title:'나만의 거실 만들기',has:['f1','f2','f3','f4','w1','w2','w3','w4','c1','c2','c3','c4']},
  {id:'master',nm:'안방',ready:1,dir:'master/',badge:'34평 A형 · 안방',title:'나만의 안방 만들기',orig:['f2','w2','c2'],has:['f1','f2','f3','f4','w1','w2','w3','w4','c1','c2','c3','c4']},
  {id:'kitchen',nm:'주방',ready:1,dir:'kitchen/',badge:'34평 A형 · 주방',title:'나만의 주방 만들기',orig:['f2','w2','c2'],has:['f1','f2','f3','f4','w1','w2','w3','w4','c1','c2','c3','c4']},
- {id:'kids',nm:'아이방',dir:'kids/',badge:'34평 A형 · 아이방',title:'나만의 아이방 만들기',has:[]}];
+ {id:'kids',nm:'아이방',ready:1,dir:'kids/',badge:'34평 A형 · 아이방',title:'나만의 아이방 만들기',orig:['f2','w2','c2'],has:['f1','f2','f3','f4','w1','w2','w3','w4','c1','c2','c3','c4'],mix:['c4-w1','c4-w2','c4-w3','c4-w4']}];
 let room='living';const R=()=>ROOMS.find(r=>r.id==room);
 const isSoon=it=>it.soon||!R().has.includes(it.id);
 const isOrig=it=>it.orig||(R().orig||[]).includes(it.id); // 원래 사진 그대로인 자재(층 없음)
@@ -134,6 +134,8 @@ const stage=$('stage');const state={floor:null,wall:null,curtain:null};let tab='
 function build(){Object.values(imgs).forEach(im=>im.remove());Object.keys(imgs).forEach(k=>delete imgs[k]);const d='layers/'+R().dir;
  $('base').src=d+'master.jpg';$('before').src=d+'master.jpg';$('base').alt=R().badge;$('badge').textContent=R().badge;$('title').textContent=R().title;
  ORDER.forEach((k,zi)=>DATA[k].items.forEach(it=>{if(isSoon(it)||isOrig(it))return;const im=new Image();im.src=`${d}${it.id}.webp`;im.className='layer';im.style.zIndex=2+zi;stage.insertBefore(im,$('before'));imgs[it.id]=im;}));
+ // 블라인드처럼 커튼이 걷히면 창 옆 벽이 드러남: 고른 벽지 색으로 칠한 조각을 맨 위에 (mix: '커튼-벽지')
+ (R().mix||[]).forEach(id=>{const im=new Image();im.src=`${d}${id}.webp`;im.className='layer';im.style.zIndex=2+ORDER.length;stage.insertBefore(im,$('before'));imgs[id]=im;});
  ORDER.forEach(k=>{if(state[k]&&isSoon(DATA[k].items.find(i=>i.id==state[k])))state[k]=null;});}
 build();
 const nameOf=(k,id)=>DATA[k].items.find(i=>i.id==id).nm;
@@ -142,7 +144,8 @@ function render(){
  $('presets').innerHTML=PRESETS.map((p,i)=>{const on=ORDER.every(k=>(p.s[k]||null)==state[k]);return `<button class="pre ${on?'on':''}" data-i="${i}"><i>${Object.values(p.s).map(id=>`<em style="background-image:url(layers/sw-${id}.jpg)"></em>`).join('')}</i><b>${p.nm}</b></button>`}).join('');
  $('tabs').innerHTML=ORDER.map(k=>`<button class="tab ${k==tab?'on':''}" data-k="${k}">${DATA[k].name}<small>${state[k]?nameOf(k,state[k]):(DATA[k].items.every(isSoon)?'사진 준비 중':'고르기')}</small></button>`).join('');
  $('opts').innerHTML=DATA[tab].items.map(it=>isSoon(it)?`<div class="opt soon"><div class="sw">사진 준비 중</div><div class="nm">${it.nm}</div><div class="ds">${it.ds}</div></div>`:`<button class="opt ${state[tab]==it.id?'on':''}" data-id="${it.id}"><div class="sw" style="background-image:url(layers/${R().dir}sw-${it.id}.jpg)"></div><div class="nm">${it.nm}</div><div class="ds">${it.ds}</div></button>`).join('');
- Object.keys(imgs).forEach(id=>imgs[id].classList.toggle('on',ORDER.some(k=>state[k]==id)));
+ const mixId=state.curtain?state.curtain+'-'+(state.wall||'w2'):'';
+ Object.keys(imgs).forEach(id=>imgs[id].classList.toggle('on',ORDER.some(k=>state[k]==id)||id==mixId));
  $('pick').innerHTML=cmp?'':ORDER.filter(k=>state[k]).map(k=>`<span><b>${DATA[k].name}</b>${nameOf(k,state[k])}</span>`).join('');
  stage.classList.toggle('cmp',cmp);$('cmp').classList.toggle('on',cmp);$('cmp').textContent=cmp?'비교 끝내기':'전후 비교';
  setPos(pos);
