@@ -510,11 +510,11 @@ function setJM(t){t=String(t||'');const tp=/스윙|여닫이 1|원스윙/.test(t
  if(tp==='sw')b.push([.8,-.03,.03,.14,1,.25,fc]);MD.middoor.b=b;MD.middoor.w=W;MD.middoor.d=D0}
 const WTX={};function wallTex(T,ty){if(WTX[ty])return WTX[ty];const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,256,256);const id=x.getImageData(0,0,256,256),d=id.data;
  for(let i=0;i<256*256;i++){const px=i%256,py=(i/256)|0;let v=255;
-  if(ty==='hap'){v=246+Math.random()*9;if(px%86<1.2)v-=16;if((px*7+py*13)%23===0)v-=6}
-  else if(ty==='silk'){v=238+((px%3===0)?8:0)+((py%4===0)?6:0)+Math.random()*6;v+=Math.sin(py*.09)*3}
+  if(ty==='hap'){v=238+Math.random()*17;if(px%128<2.2)v-=34;else if(px%128<4)v+=8;v+=Math.sin(px*.21+Math.sin(py*.13)*2)*4}
+  else if(ty==='silk'){v=232+((px%4<1)?16:0)+((py%4<1)?12:0)+Math.random()*5;v+=Math.sin(py*.06+px*.02)*7}
   d[i*4]=d[i*4+1]=d[i*4+2]=Math.max(0,Math.min(255,v))}
- x.putImageData(id,0,0);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(ty==='silk'?6:3,ty==='silk'?6:1);if(T.SRGBColorSpace)t.colorSpace=T.SRGBColorSpace;return WTX[ty]=t}
-function wallMat(T,mat,col,ty){if(ty==='hap')return mat(col,{roughness:.97,map:wallTex(T,'hap')});if(ty==='silk')return mat(col,{roughness:.5,metalness:.02,map:wallTex(T,'silk')});if(ty==='paint')return mat(col,{roughness:1});return mat(col,{roughness:.95})}
+ x.putImageData(id,0,0);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(ty==='silk'?10:2,ty==='silk'?10:1);if(T.SRGBColorSpace)t.colorSpace=T.SRGBColorSpace;return WTX[ty]=t}
+function wallMat(T,mat,col,ty){if(ty==='hap')return mat(col,{roughness:1,map:wallTex(T,'hap')});if(ty==='silk')return mat(col,{roughness:.28,metalness:.06,map:wallTex(T,'silk')});if(ty==='paint')return mat(col,{roughness:1,metalness:0});return mat(col,{roughness:.95})}
 let armed=null;
 function dropAt(k,x,y){const t=D.items[k];if(!t)return;snap();x=Math.max(0,Math.min(100,x));y=Math.max(0,Math.min(100,y));const ri=roomsOf().findIndex(r=>r.r.some(([a,b,w,h])=>x>=a&&x<=a+w&&y>=b&&y<=b+h));
  if(ri>=0){t.room=ri;const p=plan(),U=p.rooms[ri].r,rx=Math.min(...U.map(q=>q[0])),ry=Math.min(...U.map(q=>q[1])),rw=Math.max(...U.map(q=>q[0]+q[2]))-rx,rh=Math.max(...U.map(q=>q[1]+q[3]))-ry,m=MD[t.id];
