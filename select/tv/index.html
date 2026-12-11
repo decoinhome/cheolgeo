@@ -119,30 +119,41 @@ const PRESETS=[
  {nm:'자연 그린',s:{floor:'f2',wall:'w4',curtain:'c1'}}];
 const ORDER=['floor','wall','curtain'];
 // 공간: 사진이 준비되면 ready:1 로 바꾸고 layers/<공간>/ 에 넣기
-const ROOMS=[{id:'living',nm:'거실',ready:1},{id:'master',nm:'안방'},{id:'kitchen',nm:'주방'},{id:'kids',nm:'아이방'}];let room='living';
+// dir: layers/ 아래 폴더('' = 거실), has: 사진이 준비된 자재(없으면 '사진 준비 중')
+const ROOMS=[
+ {id:'living',nm:'거실',ready:1,dir:'',badge:'34평 A형 · 거실',title:'나만의 거실 만들기',has:['f1','f2','f3','f4','w1','w2','w3','w4','c1','c2','c3','c4']},
+ {id:'master',nm:'안방',dir:'master/',badge:'34평 A형 · 안방',title:'나만의 안방 만들기',has:[]},
+ {id:'kitchen',nm:'주방',dir:'kitchen/',badge:'34평 A형 · 주방',title:'나만의 주방 만들기',has:[]},
+ {id:'kids',nm:'아이방',dir:'kids/',badge:'34평 A형 · 아이방',title:'나만의 아이방 만들기',has:[]}];
+let room='living';const R=()=>ROOMS.find(r=>r.id==room);
+const isSoon=it=>it.soon||!R().has.includes(it.id);
 const $=id=>document.getElementById(id);
 const stage=$('stage');const state={floor:null,wall:null,curtain:null};let tab='floor',cmp=false,pos=50;const imgs={};
 // 층마다 미리 깔아두고 투명도만 바꿔 바로 바뀜 (기다림 없음)
-ORDER.forEach((k,zi)=>DATA[k].items.forEach(it=>{if(it.soon||it.orig)return;const im=new Image();im.src=`layers/${it.id}.webp`;im.className='layer';im.style.zIndex=2+zi;stage.insertBefore(im,$('before'));imgs[it.id]=im;}));
+function build(){Object.values(imgs).forEach(im=>im.remove());Object.keys(imgs).forEach(k=>delete imgs[k]);const d='layers/'+R().dir;
+ $('base').src=d+'master.jpg';$('before').src=d+'master.jpg';$('base').alt=R().badge;$('badge').textContent=R().badge;$('title').textContent=R().title;
+ ORDER.forEach((k,zi)=>DATA[k].items.forEach(it=>{if(isSoon(it)||it.orig)return;const im=new Image();im.src=`${d}${it.id}.webp`;im.className='layer';im.style.zIndex=2+zi;stage.insertBefore(im,$('before'));imgs[it.id]=im;}));
+ ORDER.forEach(k=>{if(state[k]&&isSoon(DATA[k].items.find(i=>i.id==state[k])))state[k]=null;});}
+build();
 const nameOf=(k,id)=>DATA[k].items.find(i=>i.id==id).nm;
 function render(){
  $('rooms').innerHTML=ROOMS.map(r=>`<button class="room ${r.id==room?'on':''} ${r.ready?'':'soon'}" data-r="${r.id}">${r.nm}${r.ready?'':'<small>준비 중</small>'}</button>`).join('');
  $('presets').innerHTML=PRESETS.map((p,i)=>{const on=ORDER.every(k=>(p.s[k]||null)==state[k]);return `<button class="pre ${on?'on':''}" data-i="${i}"><i>${Object.values(p.s).map(id=>`<em style="background-image:url(layers/sw-${id}.jpg)"></em>`).join('')}</i><b>${p.nm}</b></button>`}).join('');
- $('tabs').innerHTML=ORDER.map(k=>`<button class="tab ${k==tab?'on':''}" data-k="${k}">${DATA[k].name}<small>${state[k]?nameOf(k,state[k]):(DATA[k].items[0].soon?'사진 준비 중':'고르기')}</small></button>`).join('');
- $('opts').innerHTML=DATA[tab].items.map(it=>it.soon?`<div class="opt soon"><div class="sw">사진 준비 중</div><div class="nm">${it.nm}</div><div class="ds">${it.ds}</div></div>`:`<button class="opt ${state[tab]==it.id?'on':''}" data-id="${it.id}"><div class="sw" style="background-image:url(layers/sw-${it.id}.jpg)"></div><div class="nm">${it.nm}</div><div class="ds">${it.ds}</div></button>`).join('');
+ $('tabs').innerHTML=ORDER.map(k=>`<button class="tab ${k==tab?'on':''}" data-k="${k}">${DATA[k].name}<small>${state[k]?nameOf(k,state[k]):(DATA[k].items.every(isSoon)?'사진 준비 중':'고르기')}</small></button>`).join('');
+ $('opts').innerHTML=DATA[tab].items.map(it=>isSoon(it)?`<div class="opt soon"><div class="sw">사진 준비 중</div><div class="nm">${it.nm}</div><div class="ds">${it.ds}</div></div>`:`<button class="opt ${state[tab]==it.id?'on':''}" data-id="${it.id}"><div class="sw" style="background-image:url(layers/${R().dir}sw-${it.id}.jpg)"></div><div class="nm">${it.nm}</div><div class="ds">${it.ds}</div></button>`).join('');
  Object.keys(imgs).forEach(id=>imgs[id].classList.toggle('on',ORDER.some(k=>state[k]==id)));
  $('pick').innerHTML=cmp?'':ORDER.filter(k=>state[k]).map(k=>`<span><b>${DATA[k].name}</b>${nameOf(k,state[k])}</span>`).join('');
  stage.classList.toggle('cmp',cmp);$('cmp').classList.toggle('on',cmp);$('cmp').textContent=cmp?'비교 끝내기':'전후 비교';
  setPos(pos);
 }
 function setPos(p){pos=Math.max(0,Math.min(100,p));$('before').style.clipPath=cmp?`inset(0 ${100-pos}% 0 0)`:'inset(0 100% 0 0)';$('split').style.left=pos+'%';}
-$('rooms').onclick=e=>{const b=e.target.closest('.room');if(!b)return;const r=ROOMS.find(x=>x.id==b.dataset.r);if(!r.ready){toast(r.nm+' 사진은 준비 중이에요');return;}room=r.id;render();};
+$('rooms').onclick=e=>{const b=e.target.closest('.room');if(!b)return;const r=ROOMS.find(x=>x.id==b.dataset.r);if(!r.ready){toast(r.nm+' 사진은 준비 중이에요');return;}if(r.id==room)return;room=r.id;cmp=false;build();render();toast(r.nm+'에도 같은 조합을 입혀 봤어요');};
 let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1600);}
-$('presets').onclick=e=>{const b=e.target.closest('.pre');if(!b)return;const p=PRESETS[b.dataset.i];ORDER.forEach(k=>state[k]=p.s[k]||null);render();};
+$('presets').onclick=e=>{const b=e.target.closest('.pre');if(!b)return;const p=PRESETS[b.dataset.i];ORDER.forEach(k=>{const id=p.s[k]||null;state[k]=id&&!isSoon(DATA[k].items.find(i=>i.id==id))?id:null;});render();};
 $('tabs').onclick=e=>{const b=e.target.closest('.tab');if(b){tab=b.dataset.k;render();}};
 $('opts').onclick=e=>{const b=e.target.closest('button.opt');if(b){state[tab]=state[tab]==b.dataset.id?null:b.dataset.id;render();}};
 $('reset').onclick=()=>{ORDER.forEach(k=>state[k]=null);tab='floor';cmp=false;render();};
-$('cmp').onclick=()=>{if(!cmp&&!ORDER.some(k=>state[k])){const p=PRESETS[1];ORDER.forEach(k=>state[k]=p.s[k]||null);}cmp=!cmp;pos=50;render();};
+$('cmp').onclick=()=>{if(!cmp&&!ORDER.some(k=>state[k])){const p=PRESETS[1];ORDER.forEach(k=>{const id=p.s[k]||null;state[k]=id&&!isSoon(DATA[k].items.find(i=>i.id==id))?id:null;});}cmp=!cmp;pos=50;render();};
 $('full').onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();};
 let drag=false;
 stage.addEventListener('pointerdown',e=>{if(!cmp||e.target.closest('.tools'))return;drag=true;stage.setPointerCapture(e.pointerId);move(e);});
