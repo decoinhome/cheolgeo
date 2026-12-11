@@ -532,3 +532,4 @@ body:has(#gback){padding-top:54px}
 .dt-c.big{position:absolute;inset:0;z-index:5;grid-column:auto}
 .ht-dt:has(.dt-c:only-child) .dt-c{grid-column:1/-1}
 .ht-cta{background:linear-gradient(180deg,rgba(251,246,238,.86),rgba(243,236,225,.96) 55%),url(room/detail/d1.jpg) center top/cover}
+.ht-mode button.on{background:#1d8a93;border-color:#1d8a93;color:#fff}
