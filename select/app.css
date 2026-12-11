@@ -592,6 +592,7 @@ body:has(#gback){padding-top:54px}
  .rc-b,.qsw-in{max-width:1100px}.pano-b{max-width:1400px}
  .lk-scenes,.lk-sum{font-size:15px}
  .grid{grid-template-columns:repeat(5,1fr)!important}
+ .sw{grid-template-columns:repeat(8,1fr)!important}
  .rv0f img{height:min(30vh,320px)!important}
 }
 @media(min-width:2200px){html{font-size:125%}body{zoom:1.35}}

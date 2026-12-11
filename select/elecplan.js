@@ -28,8 +28,9 @@ function box(r){const xs=r.r.map(a=>a[0]),ys=r.r.map(a=>a[1]),x2=r.r.map(a=>a[0]
 function suggest(plan,pkgId){const L=[];const lv=room(plan,/거실/);if(!lv)return L;const b=box(lv);const cx=b.x+b.w/2,cy=b.y+b.h/2;
   const well=!/^e-each$/.test(pkgId||'');const fan=/e-set|e-trend|e-fan|e-full|e-vip/.test(pkgId||'');const ww=b.w*.62,wh=b.h*.56;
   if(well)L.push({t:'well',x:cx,y:cy,w:ww,h:wh});
-  const n=/e-set/.test(pkgId||'')?6:/e-trend/.test(pkgId||'')?8:/e-fan|e-full|e-vip/.test(pkgId||'')?12:8;const per=n/2;
+  const id=pkgId||'',n=/e-set/.test(id)?6:/e-trend/.test(id)?8:/e-well|e-each/.test(id)?0:6,per=n/2;
   const dw=b.w*.84;for(let i=0;i<per;i++){const x=cx-dw/2+dw*(i+.5)/per;L.push({t:'down',x,y:b.y+b.h*.09});L.push({t:'down',x,y:b.y+b.h*.82})}
+  const wd=/e-well|e-indirect/.test(id)?8:/e-fan|e-full|e-vip/.test(id)?12:0;if(wd){const hw=ww*.42,hh=wh*.36;for(let i=0;i<wd;i++){const a=i/wd*Math.PI*2;L.push({t:'down',x:cx+Math.cos(a)*hw,y:cy+Math.sin(a)*hh})}}
   if(fan)L.push({t:'fan',x:cx,y:cy});
   if(/e-set|e-trend|e-indirect|e-fan|e-full|e-vip/.test(pkgId||''))L.push({t:'cbox',x:cx,y:b.y+b.h-2,w:b.w*.86});
   if(/e-vip/.test(pkgId||''))[/안방/,/침실 2/,/침실 3/].forEach(re=>{const r=room(plan,re);if(r){const c=box(r);L.push({t:'cbox',x:c.x+c.w/2,y:c.y+c.h-2,w:c.w*.8})}});
