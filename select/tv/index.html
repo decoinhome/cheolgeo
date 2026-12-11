@@ -123,7 +123,7 @@ const ORDER=['floor','wall','curtain'];
 const ROOMS=[
  {id:'living',nm:'거실',ready:1,dir:'',badge:'34평 A형 · 거실',title:'나만의 거실 만들기',has:['f1','f2','f3','f4','w1','w2','w3','w4','c1','c2','c3','c4']},
  {id:'master',nm:'안방',ready:1,dir:'master/',badge:'34평 A형 · 안방',title:'나만의 안방 만들기',orig:['f2','w2','c2'],has:['f1','f2','f3','f4','w1','w2','w3','w4','c1','c2','c3','c4']},
- {id:'kitchen',nm:'주방',ready:1,dir:'kitchen/',badge:'34평 A형 · 주방',title:'나만의 주방 만들기',orig:['f2','w2','c2'],has:['f1','f2','f3','f4','w1','w2','w3','w4','c1','c2','c3']},
+ {id:'kitchen',nm:'주방',ready:1,dir:'kitchen/',badge:'34평 A형 · 주방',title:'나만의 주방 만들기',orig:['f2','w2','c2'],has:['f1','f2','f3','f4','w1','w2','w3','w4','c1','c2','c3','c4']},
  {id:'kids',nm:'아이방',dir:'kids/',badge:'34평 A형 · 아이방',title:'나만의 아이방 만들기',has:[]}];
 let room='living';const R=()=>ROOMS.find(r=>r.id==room);
 const isSoon=it=>it.soon||!R().has.includes(it.id);
