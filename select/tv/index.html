@@ -61,6 +61,13 @@ button{font-family:inherit}
 .reset{background:var(--accent2);color:var(--ink)}
 .save{background:var(--accent);color:#fff}
 .tel{font-size:.95vw;color:var(--sub);text-align:center}
+.rooms{display:grid;grid-template-columns:repeat(4,1fr);gap:.5vw}
+.room{border:2px solid var(--line);background:var(--card);border-radius:.9vw;padding:.65vw 0;font-size:1.05vw;font-weight:800;color:var(--ink);cursor:pointer}
+.room.on{border-color:var(--accent);background:var(--accent);color:#fff}
+.room.soon{color:var(--sub);opacity:.7}
+.room small{display:block;font-size:.7vw;font-weight:600;margin-top:.1vw}
+.toast{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:30;background:rgba(255,255,255,.96);padding:1.2vw 2vw;border-radius:1vw;font-size:1.3vw;font-weight:800;box-shadow:0 .6vw 2vw rgba(0,0,0,.15);opacity:0;transition:opacity .3s;pointer-events:none}
+.toast.on{opacity:1}
 </style>
 </head>
 <body>
@@ -69,13 +76,15 @@ button{font-family:inherit}
     <img id="base" src="layers/master.jpg" alt="34평 A형 거실">
     <img id="before" src="layers/master.jpg" alt="">
     <div class="split" id="split"><div class="knob" id="knob">◀▶</div></div>
-    <div class="badge">34평 A형 · 거실</div>
+    <div class="badge" id="badge">34평 A형 · 거실</div>
     <div class="tagL">지금 우리 집</div><div class="tagR">내가 고른 조합</div>
     <div class="pick" id="pick"></div>
+    <div class="toast" id="toast"></div>
     <div class="tools"><button id="cmp">전후 비교</button><button id="full">전체 화면</button></div>
   </div>
   <div class="panel">
-    <div class="brand"><h1>나만의 거실 만들기</h1><small>DECO IN HOME</small></div>
+    <div class="brand"><h1 id="title">나만의 거실 만들기</h1><small>DECO IN HOME</small></div>
+    <div class="rooms" id="rooms"></div>
     <div class="lbl">한 번에 고르기</div>
     <div class="presets" id="presets"></div>
     <div class="lbl">하나씩 고르기</div>
@@ -109,12 +118,15 @@ const PRESETS=[
  {nm:'차분한 모던',s:{floor:'f3',wall:'w3'}},
  {nm:'자연 그린',s:{floor:'f2',wall:'w4'}}];
 const ORDER=['floor','wall','curtain'];
+// 공간: 사진이 준비되면 ready:1 로 바꾸고 layers/<공간>/ 에 넣기
+const ROOMS=[{id:'living',nm:'거실',ready:1},{id:'master',nm:'안방'},{id:'kitchen',nm:'주방'},{id:'kids',nm:'아이방'}];let room='living';
 const $=id=>document.getElementById(id);
 const stage=$('stage');const state={floor:null,wall:null,curtain:null};let tab='floor',cmp=false,pos=50;const imgs={};
 // 층마다 미리 깔아두고 투명도만 바꿔 바로 바뀜 (기다림 없음)
 ORDER.forEach((k,zi)=>DATA[k].items.forEach(it=>{if(it.soon)return;const im=new Image();im.src=`layers/${it.id}.webp`;im.className='layer';im.style.zIndex=2+zi;stage.insertBefore(im,$('before'));imgs[it.id]=im;}));
 const nameOf=(k,id)=>DATA[k].items.find(i=>i.id==id).nm;
 function render(){
+ $('rooms').innerHTML=ROOMS.map(r=>`<button class="room ${r.id==room?'on':''} ${r.ready?'':'soon'}" data-r="${r.id}">${r.nm}${r.ready?'':'<small>준비 중</small>'}</button>`).join('');
  $('presets').innerHTML=PRESETS.map((p,i)=>{const on=ORDER.every(k=>(p.s[k]||null)==state[k]);return `<button class="pre ${on?'on':''}" data-i="${i}"><i>${Object.values(p.s).map(id=>`<em style="background-image:url(layers/sw-${id}.jpg)"></em>`).join('')}</i><b>${p.nm}</b></button>`}).join('');
  $('tabs').innerHTML=ORDER.map(k=>`<button class="tab ${k==tab?'on':''}" data-k="${k}">${DATA[k].name}<small>${state[k]?nameOf(k,state[k]):(DATA[k].items[0].soon?'사진 준비 중':'고르기')}</small></button>`).join('');
  $('opts').innerHTML=DATA[tab].items.map(it=>it.soon?`<div class="opt soon"><div class="sw">사진 준비 중</div><div class="nm">${it.nm}</div><div class="ds">${it.ds}</div></div>`:`<button class="opt ${state[tab]==it.id?'on':''}" data-id="${it.id}"><div class="sw" style="background-image:url(layers/sw-${it.id}.jpg)"></div><div class="nm">${it.nm}</div><div class="ds">${it.ds}</div></button>`).join('');
@@ -124,6 +136,8 @@ function render(){
  setPos(pos);
 }
 function setPos(p){pos=Math.max(0,Math.min(100,p));$('before').style.clipPath=cmp?`inset(0 ${100-pos}% 0 0)`:'inset(0 100% 0 0)';$('split').style.left=pos+'%';}
+$('rooms').onclick=e=>{const b=e.target.closest('.room');if(!b)return;const r=ROOMS.find(x=>x.id==b.dataset.r);if(!r.ready){toast(r.nm+' 사진은 준비 중이에요');return;}room=r.id;render();};
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1600);}
 $('presets').onclick=e=>{const b=e.target.closest('.pre');if(!b)return;const p=PRESETS[b.dataset.i];ORDER.forEach(k=>state[k]=p.s[k]||null);render();};
 $('tabs').onclick=e=>{const b=e.target.closest('.tab');if(b){tab=b.dataset.k;render();}};
 $('opts').onclick=e=>{const b=e.target.closest('button.opt');if(b){state[tab]=state[tab]==b.dataset.id?null:b.dataset.id;render();}};
