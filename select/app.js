@@ -376,7 +376,7 @@ function renderProd(){
   if($('more'))$('more').onclick=()=>{S.show+=30;renderProd()};
   if($('pq')){const el=$('pq');let tm;el.oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{S.q=el.value;S.show=30;renderProd();const e=$('pq');e.focus();e.setSelectionRange(e.value.length,e.value.length)},250)};
     el.onkeydown=e=>{if(e.key==='Enter')el.blur()};if($('pqx'))$('pqx').onclick=()=>{S.q='';S.show=30;renderProd()}}
-  if($('qBest'))$('qBest').onclick=()=>pn.querySelector(`.card[data-id="${CSS.escape(L[0].p.id)}"]`).click();
+  if($('qBest'))$('qBest').onclick=()=>{pn.querySelector(`.card[data-id="${CSS.escape(L[0].p.id)}"]`).click();setTimeout(()=>go(2),250)};
   pn.querySelectorAll('.card').forEach(b=>b.onclick=()=>{const p=C.products.find(x=>x.id===b.dataset.id);
     if(judge(p)[0]==='d')toast('사이즈가 맞지 않을 수 있어요 — 상담 때 확인');
     if(S.p!==p){S.p=p;S.pick={};C.groups.forEach(g=>{const it=items(g,p);const dv=p.def&&p.def[g.k];if(dv&&it.find(x=>x.id===dv))S.pick[g.k]=dv;else if(it.length===1)S.pick[g.k]=it[0].id})}
