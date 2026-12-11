@@ -779,3 +779,5 @@ document.addEventListener('click',e=>{if(e.target.id!=='progX')return;if(!confir
 setTimeout(()=>{try{['white','wood','gray'].forEach(k=>{new Image().src='real/r-'+k+'.jpg'})}catch(e){}},1500);
 
 (()=>{const t=setInterval(()=>{const b=document.getElementById('bootAll');if(!b){clearInterval(t);return}const h=document.getElementById('hub'),ap=document.getElementById('app');if((h&&h.style.display!=='none'&&h.children.length)||(ap&&ap.style.display!=='none'&&ap.offsetHeight>50)){b.remove();clearInterval(t)}},120)})();
+/* 시공 사진 탭 전환 깜빡임 줄이기: 탭마다 앞쪽 사진 미리 받기 */
+setTimeout(()=>{try{const R=window.REALPHOTO||[],seen={};R.forEach(x=>{seen[x.t]=(seen[x.t]||0)+1;if(seen[x.t]<=4&&x.f&&x.f[0])new Image().src=x.f[0]});(window.CASES_TOP||[]).slice(0,6).forEach(c=>{const s=Array.isArray(c)?c[0]:c&&c.img;if(s)new Image().src=s})}catch(e){}},2500);
