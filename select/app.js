@@ -387,7 +387,7 @@ function renderProd(){
     if(S.p!==p){S.p=p;S.pick={};C.groups.forEach(g=>{const it=items(g,p);const dv=p.def&&p.def[g.k];if(dv&&it.find(x=>x.id===dv))S.pick[g.k]=dv;else if(it.length===1)S.pick[g.k]=it[0].id})}
     renderProd();upd();if(RVK[C.key]&&window.ROOMVIZ){const f=$('rv0f');if(f)f.scrollIntoView({block:'nearest',behavior:'smooth'})}else setTimeout(()=>go(2),200)});
 }
-function hero(){const p=S.p;return `<div class="sel-hero"><img src="${p.img}"><div><b>${p.n}</b><small>${p.b} · ${p.t}${p.d?' · '+p.d:''}</small>${p.spec?`<small>${p.spec}</small>`:''}</div></div>`}
+function hero(){const p=S.p;/* v142 직원 피드백-1: 고른 원단·색·옵션 이름을 위쪽 카드에 바로 보여 줌 */const pk=C.groups.map(g=>[g,pickOf(g)]).filter(([g,it])=>it&&items(g,p).some(x=>x.id===it.id));return `<div class="sel-hero"><img src="${p.img}"><div><b>${p.n}</b><small>${p.b} · ${p.t}${p.d?' · '+p.d:''}</small>${p.spec?`<small>${p.spec}</small>`:''}${pk.length?`<div class="hpk">${pk.map(([g,it])=>`<span><img src="${it.img}" alt=""><em>${g.t}</em><strong>${it.n}</strong></span>`).join('')}</div>`:''}</div></div>`}
 const RVK={wall:'벽지',floor:'바닥',film:'필름',light:'조명'};
 let RVBA=true,RVR=0;
 function ceilHTML(){const ch=(k,v,t)=>`<button type="button" class="ceil-c${CEIL[k]===v?' on':''}" data-ck="${k}" data-cv="${v}">${t}</button>`;return `<div class="ceil"><p class="ceil-h">천장 바꿔 보기 <small>아래 사진에 바로 입혀져요</small></p>${Object.keys(window.WELL||{}).length?`<div><b>우물천장</b>${ch('well','','원래대로')}${ch('well','sq','사각')}${ch('well','rd','라운드')}</div>`:''}${Object.keys(window.NIGHTK||{}).length?`<div><b>분위기</b>${ch('night','','낮')}${ch('night','1','밤 (조명 켬)')}</div>`:''}<div><b>실링팬</b>${ch('fan','','원래대로')}${Object.keys(FANN).map(k=>ch('fan',k,`<i style="background:rgb(${FANC[k]})"></i>${FANN[k]}`)).join('')}</div></div>`}
@@ -480,7 +480,7 @@ const isEP=()=>!!(C&&C.key==='light'&&S.p&&S.p.b==='데코브라이트'&&window.
 function renderDone(i){const pn=$('pn'+i),p=S.p;if(!p){pn.innerHTML='';return}const j=judge(p);
   const t=new Date(),dt=`${t.getFullYear()}.${String(t.getMonth()+1).padStart(2,'0')}.${String(t.getDate()).padStart(2,'0')}`;
   const rows=C.groups.filter(g=>items(g,p).length).map(g=>{const it=pickOf(g);return `<div class="b-row"><div class="l">${g.t}</div><div class="v">${it?`${it.n}${it.s?`<small>${it.s}</small>`:''}`:'<small>상담 때 결정</small>'}</div></div>`}).join('');
-  const chips=C.groups.map(pickOf).filter(Boolean).map(it=>`<img src="${it.img}">`).join('');
+  const chips=C.groups.filter(g=>items(g,p).length).map(g=>[g,pickOf(g)]).filter(x=>x[1]).map(([g,it])=>`<span class="b-chip"><img src="${it.img}" alt="${it.n}"><small>${it.n}</small></span>`).join('');
   const TRY=C.tryon&&S.photo;
   const EP=isEP();
   const MYM={wall:'wall',floor:'liv',curtain:'liv',panel:'liv',film:'kit',kitchen:'kit'}[C.key],MYON=!!(S.photo&&!TRY&&MYM&&window.ROOMVIZ);
