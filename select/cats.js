@@ -1,5 +1,5 @@
 const CATS=[
- {k:'cheolgeo',n:'철거',d:'집·가게 철거 예상 금액',br:['데코인홈'],img:'deco/img/before/04.jpg',href:'../'},
+ {k:'cheolgeo',n:'철거',d:'집·가게 철거 예상 금액',br:['데코인홈'],img:'real/cheolgeo-card.jpg',href:'../'},
  {k:'curtain',n:'커튼·블라인드',d:'실제 시공 사진으로 종류·색 고르기',br:['데코인홈'],img:'room/detail/d1.jpg'},
  {k:'door',n:'방문 (도어)',d:'디자인·색상·손잡이까지',br:['영림','한샘'],img:'cover_door.jpg'},
  {k:'jungmun',n:'중문',d:'현관 구조에 맞춰 추천',br:['영림','한샘'],img:'../jungmun/img/p116.jpg',href:'../jungmun/'},
