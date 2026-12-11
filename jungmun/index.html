@@ -190,7 +190,7 @@ img{display:block}
       <div class="q">우리 집에 대보기</div>
       <p class="hint" id="tryHint">네모의 <b>모서리 동그라미</b>를 끌어서 중문 자리에 맞춰 주세요. 가운데를 끌면 통째로 움직여요.</p>
       <div class="entx" id="entx"></div><div class="cvwrap"><canvas id="cv"></canvas></div>
-      <div class="acts" style="margin-top:8px"><label class="btn s" style="display:flex;align-items:center;justify-content:center"><input type="file" accept="image/*" id="photo2" hidden>사진 바꾸기</label><button class="btn s" id="opa">유리 진하게</button><button class="btn s" id="lside" style="display:none">꺾임 오른쪽</button></div>
+      <div class="acts" style="margin-top:8px"><label class="btn s" style="display:flex;align-items:center;justify-content:center"><input type="file" accept="image/*" id="photo2" hidden>사진 바꾸기</label><button class="btn s" id="opa">유리 진하게</button><button class="btn s" id="opn" style="display:none">열어 보기</button><button class="btn s" id="lside" style="display:none">꺾임 오른쪽</button></div>
     </div>
     <div class="try" id="tryEmpty"><label class="upbtn"><input type="file" accept="image/*" id="photo3" hidden>현관 사진 올리고 대보기</label></div>
     <div id="board">
@@ -432,8 +432,9 @@ function drawTry(){const cv=$('cv'),im=T.img;if(!im||!S.p)return;
     const gan=(p.cat==='간살'||/목재/.test(p.n))?8:0,o2={fw:fw2,col:T.col.f,gimg:T.gimg,alpha:T.alpha,rail:p.g!=='basic'&&!gan,gan};
     if(!L){drawFace(x,A,{...o2,panes:Math.max(1,n),handle:.06});return}drawFace(x,A,{...o2,panes:/슬림/.test(p.n)?3:2,handle:.06});drawFace(x,B,{...o2,panes:1,handle:null});
     x.strokeStyle=T.col.f;x.lineWidth=fw2*2.2;x.beginPath();x.moveTo(...A[1]);x.lineTo(...A[2]);x.stroke();return}
-  const pw=R.w/n;
-  for(let i=0;i<n;i++){const px=R.x+i*pw;
+  const pw=R.w/n,sl=(p.s==='slide1'||p.s==='link')&&!L,op=sl?(T.openT||0):0;
+  if(sl&&p.s==='slide1'&&n===1){const wx=R.x+R.w;x.save();x.setLineDash([10,7]);x.strokeStyle='rgba(29,138,147,.9)';x.lineWidth=2.5;x.strokeRect(wx,R.y,pw,R.h);x.setLineDash([]);x.fillStyle='rgba(29,138,147,.10)';x.fillRect(wx,R.y,pw,R.h);x.fillStyle='#167a8c';x.font=`700 ${Math.max(13,cv.width*.016)}px sans-serif`;x.textAlign='center';x.fillText('문이 들어갈',wx+pw/2,R.y+R.h*.46);x.fillText('벽 자리',wx+pw/2,R.y+R.h*.46+Math.max(16,cv.width*.02));x.restore()}
+  for(let i=0;i<n;i++){let px=R.x+i*pw;if(op>0){let tx=px;if(p.s==='link')tx=R.x+R.w-pw-(n-1-i)*fw*1.6;else if(n===1)tx=R.x+R.w;else if(i===0)tx=R.x+pw-fw*1.2;px=px+(tx-px)*op}
     x.save();x.beginPath();
     if(arch&&(n<=2)){const rr=Math.min(pw/2,R.h/3);x.moveTo(px,R.y+R.h);x.lineTo(px,R.y+rr);x.arc(px+pw/2,R.y+rr,pw/2,Math.PI,0);x.lineTo(px+pw,R.y+R.h);x.closePath()}
     else x.rect(px,R.y,pw,R.h);
@@ -481,5 +482,9 @@ $('bSms').onclick=e=>{e.preventDefault();const t=selText();const ios=/iPhone|iPa
 $('planTop').innerHTML=PLAN.strip('jungmun');
 renderCats();renderHome();renderGrid();upd();
 </script>
-</body>
+<script>
+(()=>{const btn=document.getElementById('opn');const sync=()=>{const p=typeof S!=='undefined'&&S.p;const sl=p&&(p.s==='slide1'||p.s==='link')&&!(p.s==='corner'||S.shape==='corner');btn.style.display=sl?'':'none';let nt=document.getElementById('slnote');if(!nt){nt=document.createElement('p');nt.id='slnote';nt.className='hint';nt.style.margin='8px 2px 0';const a=btn.closest('.acts');a&&a.after(nt)}nt.textContent=sl?(p.s==='link'?'연동 중문은 문짝이 한쪽으로 겹쳐 모여요. 열어 보기로 열린 모습을 확인해 보세요.':'슬라이딩 중문은 문이 옆 벽으로 밀려 들어가요. 문 옆에 문 폭만큼 벽 공간이 있어야 해요(점선 자리).'):'';if(!sl){T.openT=0;btn.textContent='열어 보기'}};
+ btn.onclick=()=>{const to=(T.openT||0)>.5?0:1,from=T.openT||0,t0=performance.now();btn.textContent=to?'닫아 보기':'열어 보기';const step=t=>{const k=Math.min(1,(t-t0)/700),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;T.openT=from+(to-from)*e;T.hideHandles=true;drawTry();if(k<1)requestAnimationFrame(step);else{T.hideHandles=false;drawTry()}};requestAnimationFrame(step)};
+ setInterval(sync,400)})();
+</script></body>
 </html>
