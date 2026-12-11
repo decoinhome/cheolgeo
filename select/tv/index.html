@@ -107,23 +107,23 @@ const DATA={
   {id:'w3',nm:'라이트 그레이지',ds:'차분한 모던'},
   {id:'w4',nm:'세이지 그린 포인트',ds:'은은한 자연 컬러'}]},
  curtain:{name:'커튼',items:[
-  {id:'c1',nm:'화이트 쉬폰 속커튼',ds:'햇살이 부드럽게',soon:1},
-  {id:'c2',nm:'베이지 린넨 암막',ds:'호텔식 이중 커튼',soon:1},
-  {id:'c3',nm:'라이트 그레이 암막',ds:'모던 톤 매치',soon:1},
+  {id:'c1',nm:'화이트 쉬폰 속커튼',ds:'햇살이 부드럽게'},
+  {id:'c2',nm:'베이지 린넨 암막',ds:'호텔식 이중 커튼',orig:1},
+  {id:'c3',nm:'라이트 그레이 암막',ds:'모던 톤 매치'},
   {id:'c4',nm:'우드 블라인드',ds:'원목 내추럴 무드',soon:1}]}
 };
 const PRESETS=[
- {nm:'화사한 화이트',s:{floor:'f1',wall:'w1'}},
- {nm:'따뜻한 우드',s:{floor:'f2',wall:'w2'}},
- {nm:'차분한 모던',s:{floor:'f3',wall:'w3'}},
- {nm:'자연 그린',s:{floor:'f2',wall:'w4'}}];
+ {nm:'화사한 화이트',s:{floor:'f1',wall:'w1',curtain:'c1'}},
+ {nm:'따뜻한 우드',s:{floor:'f2',wall:'w2',curtain:'c2'}},
+ {nm:'차분한 모던',s:{floor:'f3',wall:'w3',curtain:'c3'}},
+ {nm:'자연 그린',s:{floor:'f2',wall:'w4',curtain:'c1'}}];
 const ORDER=['floor','wall','curtain'];
 // 공간: 사진이 준비되면 ready:1 로 바꾸고 layers/<공간>/ 에 넣기
 const ROOMS=[{id:'living',nm:'거실',ready:1},{id:'master',nm:'안방'},{id:'kitchen',nm:'주방'},{id:'kids',nm:'아이방'}];let room='living';
 const $=id=>document.getElementById(id);
 const stage=$('stage');const state={floor:null,wall:null,curtain:null};let tab='floor',cmp=false,pos=50;const imgs={};
 // 층마다 미리 깔아두고 투명도만 바꿔 바로 바뀜 (기다림 없음)
-ORDER.forEach((k,zi)=>DATA[k].items.forEach(it=>{if(it.soon)return;const im=new Image();im.src=`layers/${it.id}.webp`;im.className='layer';im.style.zIndex=2+zi;stage.insertBefore(im,$('before'));imgs[it.id]=im;}));
+ORDER.forEach((k,zi)=>DATA[k].items.forEach(it=>{if(it.soon||it.orig)return;const im=new Image();im.src=`layers/${it.id}.webp`;im.className='layer';im.style.zIndex=2+zi;stage.insertBefore(im,$('before'));imgs[it.id]=im;}));
 const nameOf=(k,id)=>DATA[k].items.find(i=>i.id==id).nm;
 function render(){
  $('rooms').innerHTML=ROOMS.map(r=>`<button class="room ${r.id==room?'on':''} ${r.ready?'':'soon'}" data-r="${r.id}">${r.nm}${r.ready?'':'<small>준비 중</small>'}</button>`).join('');
