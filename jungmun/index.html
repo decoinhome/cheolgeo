@@ -385,7 +385,7 @@ $('bSave').onclick=()=>{toast('이미지 만드는 중…');makeImg().then(cv=>{
 let KP=null,KR=null;const KB=$('bKakao'),KL=KB.textContent;
 function kPrep(){KP=null;KR=makeImg().then(cv=>new Promise(r=>cv.toBlob(b=>r({cv,file:new File([b],fname(),{type:'image/png'})}),'image/png'))).then(x=>{KP=x;return x});KR.catch(()=>{});return KR}
 new MutationObserver(()=>{KP=null;KR=null;KB.textContent=KL}).observe($('board'),{childList:true,subtree:true,attributes:true,characterData:true});
-function kFallback(cv){if(cv)download(cv);toast('사진 저장·내용 복사 완료 — 카톡 채널에서 사진 첨부 + 붙여넣기 해 주세요');setTimeout(()=>window.open('https://qr.kakao.com/talk/_aykN_NMcUx10JWBM3V1O8VlkbY-','_blank'),1300)}
+function kFallback(cv){if(cv)download(cv);toast('사진 저장·내용 복사 완료 — 카카오톡 1:1 채팅에서 사진 첨부 + 붙여넣기 해 주세요');setTimeout(()=>window.open('https://qr.kakao.com/talk/_aykN_NMcUx10JWBM3V1O8VlkbY-','_blank'),1300)}
 KB.onclick=()=>{const txt=selText();try{navigator.clipboard.writeText(txt).catch(()=>{})}catch(e){}
   if(!KP){toast('사진 준비 중이에요… 잠시 후 한 번 더 눌러 주세요');KB.textContent='사진 준비 중…';(KR||kPrep()).then(()=>{KB.textContent='준비 완료 — 눌러서 카카오톡 보내기'}).catch(()=>{KB.textContent=KL;kFallback(null)});return}
   const f=KP.file;
