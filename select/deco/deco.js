@@ -158,7 +158,7 @@ function cmpOpen(on){const p=plan();if(!on){cmp=false;cmpDraw();bpUpdate();retur
  let i=D.sel;if(i==null||!bph(p,p.rooms[i]))i=Math.max(0,p.rooms.findIndex(r=>KIND(r.n)==='L'));D.sel=i;
  if(!walk)document.querySelector('#dk [data-m="w"]').click();
  cmp=true;eye=viewAt(i)||eye;save();render()}
-function startEye(){const R=roomsOf();let i=R.findIndex(r=>KIND(r.n)==='E');if(i<0)i=R.findIndex(r=>KIND(r.n)==='L');return eyeAt(Math.max(0,i),true)}
+function startEye(){const R=roomsOf();let i=R.findIndex(r=>KIND(r.n)==='L');if(i<0)i=R.findIndex(r=>KIND(r.n)==='E');D.sel=Math.max(0,i);return eyeAt(Math.max(0,i),true)}
 function step(f,turn){if(!eye)return;if(turn){eye.yaw=(eye.yaw+turn+360)%360;applyCam();return}const p=plan(),kM=mPer(p),T=topo(p),a=eye.yaw*Math.PI/180,st=.3*f;
  const nx=eye.x+Math.sin(a)*st/kM,ny=eye.y-Math.cos(a)*st/(kM/p.ratio),inn=(ex)=>T.Q.find(q=>nx>=q.x-ex&&nx<=q.x+q.w+ex&&ny>=q.y-ex&&ny<=q.y+q.h+ex);
  const s=inn(0),g=s||inn(1.3);if(!g)return;const ri=s?s.ri:null;
