@@ -126,7 +126,7 @@ function marks(p,T,FS){let h='';const rt=p.ratio;
 function freeAt(p,i){const kM=mPer(p),ky=kM/p.ratio,[x,y,w,h]=p.rooms[i].r[0];let best=[x+w/2,y+h/2],bd=1e9;
  const hit=(px,py)=>D.items.some(t=>{const m=MD[t.id];if(!m||m.lt)return false;const sw=(t.r||0)%180===90,hw=(sw?m.d:m.w)/2+.35,hd=(sw?m.w:m.d)/2+.35;return Math.abs(px-t.x)*kM<hw&&Math.abs(py-t.y)*ky<hd});
  for(let a=1;a<8;a++)for(let c=1;c<8;c++){const px=x+w*a/8,py=y+h*c/8;if(hit(px,py))continue;const d=Math.hypot((px-x-w/2)*kM,(py-y-h/2)*ky);if(d<bd){bd=d;best=[px,py]}}return best}
-function eyeAt(i,face){return (cmp&&viewAt(i))||eyeAt0(i,face)}
+function eyeAt(i,face){return viewAt(i)||eyeAt0(i,face)}
 function eyeAt0(i,face){const p=plan(),r=p.rooms[i];if(!r)return null;const [cx,cy]=freeAt(p,i);let yaw=eye?eye.yaw:0;
  if(face){const U=p.rooms.flatMap(q=>q.r),mx=(Math.min(...U.map(q=>q[0]))+Math.max(...U.map(q=>q[0]+q[2])))/2,my=(Math.min(...U.map(q=>q[1]))+Math.max(...U.map(q=>q[1]+q[3])))/2;yaw=Math.atan2(mx-cx,-(my-cy)/p.ratio)*180/Math.PI}
  return {x:cx,y:cy,yaw,p:0,ri:i}}
