@@ -54,7 +54,7 @@ export async function open(opt) {
   const setMap = (m, t, rx, ry) => { if (t) { const c = t.clone(); c.needsUpdate = true; c.repeat.set(rx, ry); m.map = c; m.color.set('#ffffff') } else m.map = null; m.needsUpdate = true };
   const floorMats = []; // 방마다 반복 크기가 달라서 따로
   async function applyStyle(k) {
-    if (k === 'mine') { await applyStyle(base); const [tf, tw, td, cc, ck, ct, cb] = await Promise.all([cropTex(swatch(I.floor), .5), cropTex(swatch(I.wall), .5), cropTex(swatch(I.film), .5), avg(swatch(I.curtain)), avg(I.kitchen && I.kitchen.img), avg(I.kitchen && (I.kitchen.rows || []).find(r => /상판/.test(r.l)) && I.kitchen.rows.find(r => /상판/.test(r.l)).img), cropTex(swatch(I.bath), .4)]);
+    if (k === 'mine') { await applyStyle(base); const [tf, tw, td, cc, ck, ct, cb] = await Promise.all([cropTex(swatch(I.floor), .5), cropTex(swatch(I.wall), .5), cropTex(swatch(I.film) || swatch(I.door), .5), avg(swatch(I.curtain)), avg(I.kitchen && I.kitchen.img), avg(I.kitchen && (I.kitchen.rows || []).find(r => /상판/.test(r.l)) && I.kitchen.rows.find(r => /상판/.test(r.l)).img), cropTex(swatch(I.bath), .4)]);
       if (tf) floorMats.forEach(([m, w, d]) => setMap(m, tf, w / 1.2, d / 1.2)); if (tw) setMap(M.wall, tw, 2, 1); if (td) { setMap(M.door, td, 1, 2) } if (cc) M.cur.color.copy(cc); if (ck) { M.cab.map = null; M.cab.color.copy(ck) } if (ct) M.counter.color.copy(ct); if (cb) setMap(M.tile, cb, 2, 2); return }
     M.tile.map = null; M.tile.needsUpdate = true; M.door.map = null; M.door.needsUpdate = true;
     const s = STYLES[k]; M.cur.color.set(s.cur); M.door.color.set(s.door); ['wall', 'fabric', 'wood', 'cab', 'counter', 'rug', 'accent', 'tile'].forEach(n => M[n].color.set(s[n])); sc.background.set(s.sky);

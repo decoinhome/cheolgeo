@@ -66,17 +66,22 @@ function curtain(ctx,s,W,Hh,cur){if(!cur||!s.win)return;const [x1,y1,x2,y2]=s.ba
 function trim(img){const c=document.createElement('canvas');const w=c.width=Math.min(400,img.width),h=c.height=Math.round(w*img.height/img.width);const x=c.getContext('2d');x.drawImage(img,0,0,w,h);const d=x.getImageData(0,0,w,h).data;let x0=w,y0=h,x1=0,y1=0;
   for(let j=0;j<h;j+=2)for(let i=0;i<w;i+=2){const k=(j*w+i)*4;if(d[k]+d[k+1]+d[k+2]<705){if(i<x0)x0=i;if(i>x1)x1=i;if(j<y0)y0=j;if(j>y1)y1=j}}
   if(x1-x0<20||y1-y0<20)return c;const o=document.createElement('canvas');o.width=x1-x0;o.height=y1-y0;o.getContext('2d').drawImage(c,x0,y0,o.width,o.height,0,0,o.width,o.height);return o}
-function doorOnLeft(ctx,s,W,Hh,img){if(!s.back||!s.fb)return;const [x1,y1,,y2]=s.back,cl=s.ct[0],fl=s.fb[0];
+// v141 피드백8-4: 고른 도어 색상(견본)으로 문 사진을 물들임 — 명암은 원래 사진에서 가져옴
+function tintTo(c,col){const x=c.getContext('2d');const im=x.getImageData(0,0,c.width,c.height),d=im.data;let mx=1;for(let i=0;i<d.length;i+=4){const L=.3*d[i]+.59*d[i+1]+.11*d[i+2];if(L>mx)mx=L}
+  for(let i=0;i<d.length;i+=4){const L=.3*d[i]+.59*d[i+1]+.11*d[i+2],f=Math.min(1.08,.35+.73*L/mx);d[i]=Math.min(255,col[0]*f);d[i+1]=Math.min(255,col[1]*f);d[i+2]=Math.min(255,col[2]*f)}x.putImageData(im,0,0);return c}
+function doorOnLeft(ctx,s,W,Hh,img,colImg){if(!s.back||!s.fb)return;const [x1,y1,,y2]=s.back,cl=s.ct[0],fl=s.fb[0];
   const lerp=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];const top=t=>lerp([0,cl],[x1,y1],t),bot=t=>lerp([fl,1000],[x1,y2],t);
   const at=(t,h)=>{const b=bot(t),u=top(t);return [(b[0]+(u[0]-b[0])*h)*W/1000,(b[1]+(u[1]-b[1])*h)*Hh/1000]};
   const t0=.16,t1=.4,hh=.76;const fr=[at(t0-.025,hh+.03),at(t1+.02,hh+.03),at(t1+.02,0),at(t0-.025,0)];
   ctx.save();ctx.beginPath();fr.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fillStyle='#f4f1ec';ctx.fill();ctx.strokeStyle='rgba(0,0,0,.18)';ctx.lineWidth=1.5;ctx.stroke();ctx.restore();
-  const q=[at(t0,hh),at(t1,hh),at(t1,0),at(t0,0)];const t=trim(img);warp(ctx,t,q,8);
+  const q=[at(t0,hh),at(t1,hh),at(t1,0),at(t0,0)];let t=trim(img);if(colImg)t=tintTo(t,avg(colImg));warp(ctx,t,q,8);
   ctx.save();ctx.strokeStyle='rgba(0,0,0,.25)';ctx.lineWidth=1.2;ctx.beginPath();q.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.stroke();ctx.restore()}
 // 위치 지도(클래스 PNG: 1 바닥 2 벽 3 커튼 4 문짝·수납)로 마스크를 거름
 function segCanvas(img,W,Hh){const c=document.createElement('canvas');c.width=W;c.height=Hh;const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingEnabled=false;x.drawImage(img,0,0,W,Hh);return x.getImageData(0,0,W,Hh).data}
 function segMask(mx,seg,id,W,Hh,usePoly){const ids=[].concat(id);const M=mx.getImageData(0,0,W,Hh),d=M.data;for(let i=0;i<d.length;i+=4){const v=seg[i];const on=ids.some(k=>Math.abs(v-k*50)<25);d[i+3]=on?(usePoly?d[i+3]:255):0}mx.putImageData(M,0,0);mx.filter='blur(1.2px)';const t=document.createElement('canvas');t.width=W;t.height=Hh;t.getContext('2d').drawImage(mx.canvas,0,0);mx.clearRect(0,0,W,Hh);mx.drawImage(t,0,0);mx.filter='none'}
 /* opt: {floor:src, wall:src, cab:src, curtain:{col:[r,g,b],kind:'sheer'|'solid'|'blind'}} */
+// v141 피드백8-7: 고른 빛 색깔(색온도 K)을 방 그림 전체 빛에 반영 — 전구색은 노랗게, 주광색은 푸르게
+function applyCT(x,W,Hh,k){if(!k)return;const T=k<=3500?[[255,214,160],.5,[255,236,200],.12]:k<=5000?[[255,244,226],.4,[255,250,240],.06]:[[222,236,255],.5,[236,244,255],.1];x.save();x.globalCompositeOperation='multiply';x.globalAlpha=T[1];x.fillStyle=`rgb(${T[0]})`;x.fillRect(0,0,W,Hh);x.globalCompositeOperation='screen';x.globalAlpha=T[3];x.fillStyle=`rgb(${T[2]})`;x.fillRect(0,0,W,Hh);x.restore()}
 async function applyFan(x,W,Hh,opt){if(!opt.fan||!opt.fanMask)return;const fmI=await ld(opt.fanMask);if(!fmI)return;const mc=document.createElement('canvas');mc.width=W;mc.height=Hh;const m=mc.getContext('2d',{willReadFrequently:true});m.filter='blur(0.8px)';m.drawImage(fmI,0,0,W,Hh);const md=m.getImageData(0,0,W,Hh).data;const id=x.getImageData(0,0,W,Hh),d=id.data,t=opt.fan;
   for(let i=0;i<d.length;i+=4){const a=md[i]/255;if(a<.04)continue;const l=(d[i]*.3+d[i+1]*.59+d[i+2]*.11)/255;const k=Math.min(1.12,.3+l*.85);for(let j=0;j<3;j++)d[i+j]=d[i+j]*(1-a)+Math.min(255,t[j]*k)*a}x.putImageData(id,0,0)}
 async function render(cv,key,opt){NIGHT=!!(arguments[2]&&arguments[2].night)||/-n\.jpg/.test(String((arguments[2]||{}).base||''));const s0=(opt&&opt.sc)||SC[key];if(!s0)return false;const s=geom(s0);const base=await ld((opt&&opt.base)||('room/'+key+'.jpg'));if(!base)return false;
@@ -99,10 +104,10 @@ async function render(cv,key,opt){NIGHT=!!(arguments[2]&&arguments[2].night)||/-
   if(seg){const fillCol=async(src,id,mix)=>{const im=await ld(src);if(!im)return;lx.clearRect(0,0,W,Hh);const c=avg(im);lx.fillStyle=`rgb(${c.map(v=>v|0)})`;lx.fillRect(0,0,W,Hh);mx.fillStyle='#000';mx.fillRect(0,0,W,Hh);segMask(mx,seg,id,W,Hh,0);shade(x,lx,mx,mix,W,Hh)};
     if(/kit/.test(key)&&opt.cab)await fillCol(opt.cab,4,.8);else if(fm)await fillCol(opt.film,4,.75);
     if(opt.curtain&&opt.curtain.col){lx.clearRect(0,0,W,Hh);const cc=opt.curtain.col,cm=(cc[0]+cc[1]+cc[2])/3;lx.fillStyle=`rgb(${cc.map(v=>Math.max(0,Math.min(255,cm+(v-cm)*1.9))|0)})`;lx.fillRect(0,0,W,Hh);mx.fillStyle='#000';mx.fillRect(0,0,W,Hh);segMask(mx,seg,3,W,Hh,0);shade(x,lx,mx,.8,W,Hh)}
-    await applyFan(x,W,Hh,opt);return true}
-  if(opt.door&&/^r-bed/.test(key)){const di=await ld(opt.door);if(di)doorOnLeft(x,s,W,Hh,di)}
+    await applyFan(x,W,Hh,opt);applyCT(x,W,Hh,opt.ct);return true}
+  if(opt.door&&/^r-bed/.test(key)){const di=await ld(opt.door);const dc=opt.doorCol?await ld(opt.doorCol):null;if(di)doorOnLeft(x,s,W,Hh,di,dc)}
   if(opt.curtain)curtain(x,s,W,Hh,opt.curtain);
-  await applyFan(x,W,Hh,opt);return true}
+  await applyFan(x,W,Hh,opt);applyCT(x,W,Hh,opt.ct);return true}
 // 고객 사진의 사각형(4점, 0~1000)마다 자재를 입힘: shade=사진 명암 살려 텍스처, paste=제품 사진 그대로 붙이기
 async function renderQuads(cv,src,jobs){const base=await ld(src);if(!base)return false;const W=Math.min(1400,base.width),Hh=Math.round(W*base.height/base.width);cv.width=W;cv.height=Hh;
   const x=cv.getContext('2d',{willReadFrequently:true});x.drawImage(base,0,0,W,Hh);
