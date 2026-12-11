@@ -488,12 +488,14 @@ function renderDone(i){const pn=$('pn'+i),p=S.p;if(!p){pn.innerHTML='';return}co
   const TRY=C.tryon&&S.photo;
   /* v142 직원 피드백-2: 손잡이를 바꿔도 큰 사진(카탈로그)엔 원래 손잡이만 보여서 '안 바뀐다'고 느낌 → 고른 손잡이를 사진 위에 작게 같이 보여 줌 */
   const hdG=C.groups.find(g=>/손잡이/.test(g.t)&&items(g,p).length),hdI=hdG&&pickOf(hdG);
+  /* v142 직원 피드백-4: 주방은 확인 화면 큰 사진을 고른 배열(일자·ㄱ자)에 맞는 주방 사진으로 + 고른 도어 색 입힘. ㄷ자·아일랜드 사진은 아직 없어 제품 카탈로그 사진 그대로 */
+  const KLAY={I:['r-kitA','일자형'],L:['r-kitB','ㄱ자형']},kl=C.key==='kitchen'&&KLAY[S.home.shape]||null,kcg=kl&&C.groups.find(g=>g.k==='c'&&items(g,p).length),kck=kcg&&pickOf(kcg);
   const EP=isEP();
   const MYM={wall:'wall',floor:'liv',curtain:'liv',panel:'liv',film:'kit',kitchen:'kit'}[C.key],MYON=!!(S.photo&&!TRY&&MYM&&window.ROOMVIZ);
   if(MYON){MYPH.src=S.photo;MYPH.mode=MYM}
   pn.innerHTML=(EP?'<div id="epBox"></div>':'')+(MYON?`<div class="q">올리신 우리 집 사진에 입혀 보기</div><p class="hint">예시 집이 아니라 <b>올리신 사진</b> 위에 고른 ${PLAN.NAMES[C.key]||'자재'}을(를) 입혀요. 모서리를 맞추고 아래 버튼을 눌러 주세요.</p><div id="lkScene">${MYPH.html()}</div>`:'')+rvHTML().replace('우리 집 방에 입혀 보기',S.photo?'예시 집에 입혀 보기':'우리 집 방에 입혀 보기')+(TRY?`<div class="q">우리 집에 대보기</div><p class="hint">네모의 <b>모서리 동그라미</b>를 끌어 벽 위치에 맞춰 주세요. 가운데를 끌면 통째로 움직여요.</p><div style="background:#111;border-radius:14px;overflow:hidden;margin:10px 0 16px;touch-action:none"><canvas id="cv" style="width:100%;display:block;touch-action:none"></canvas></div>`:(C.tryon?`<div class="note" style="margin:0 0 14px">첫 단계에서 <b>우리 집 벽 사진</b>을 올리면 고른 ${C.tryLabel||'제품'}을 사진 위에 대볼 수 있어요.</div>`:''))+`<div id="board"><div class="b-top"><div><div class="br">DECO IN HOME</div><b>나의 ${C.title.replace(' 셀렉터','')} 선택</b></div><small>${dt}</small></div>
-   <div class="b-main${C.wide?' wide':''}"><img src="${p.img}">${hdI?`<span class="b-hd"><img src="${hdI.img}" alt="${hdI.n}"><small>고른 손잡이</small><b>${hdI.n}</b></span>`:''}<div class="b-info"><div class="b-row"><div class="l">${C.prodLabel||'제품'}</div><div class="v">${p.n}<small>${p.b} · ${p.t}${p.d?' · '+p.d:''}</small></div></div>${rows}
-   ${chips?`<div class="b-row"><div class="b-chips">${chips}</div></div>`:''}
+   <div class="b-main${C.wide?' wide':''}"><img src="${kl?'room/'+kl[0]+'.jpg':p.img}"${kl?' id="kLay"':''}>${kl?`<span class="b-lay">${kl[1]} 주방 예시${kck?' · 고른 도어 색':''}</span>`:''}${hdI?`<span class="b-hd"><img src="${hdI.img}" alt="${hdI.n}"><small>고른 손잡이</small><b>${hdI.n}</b></span>`:''}<div class="b-info"><div class="b-row"><div class="l">${C.prodLabel||'제품'}</div><div class="v">${p.n}<small>${p.b} · ${p.t}${p.d?' · '+p.d:''}</small></div></div>${rows}
+   ${chips||kl?`<div class="b-row"><div class="b-chips">${kl?`<span class="b-chip"><img src="${p.img}" alt="${p.n}"><small>${p.n}</small></span>`:''}${chips}</div></div>`:''}
    ${homeTxt()||W()?`<div class="b-row"><div class="l">우리 집</div><div class="v">${homeTxt()||''}${W()||H()?`<small>사이즈 ${W()||'-'} × ${H()||'-'} mm</small>`:''}${j[0]?`<small>${LV[j[0]]}${j[1]?' · '+j[1]:''}</small>`:''}</div></div>`:''}</div></div>
    ${EP?`<div class="b-photo"><div class="b-row"><div class="l">천장 배치도</div><div class="v" id="epTxt"></div></div><img id="epImg" alt="천장 배치도"></div>`:''}
    ${S.photo?`<div class="b-photo"><div class="b-row"><div class="l">우리 집 사진</div></div><img src="${S.photo}"></div>`:''}
@@ -502,6 +504,7 @@ function renderDone(i){const pn=$('pn'+i),p=S.p;if(!p){pn.innerHTML='';return}co
   if(EP){const pl=(PLAN.get()||{}).plan;const keep=S.elec&&S.elec.pkg===p.id?S.elec:null;let tm;
     S.elec=ELEC.mount($('epBox'),{state:keep,plan:pl,pkg:p.id,onChange:st=>{st.pkg=p.id;S.elec=st;$('epTxt').textContent=ELEC.text(st.items)||'배치 없음';clearTimeout(tm);tm=setTimeout(()=>ELEC.snapshot(st).then(u=>{if(u&&$('epImg'))$('epImg').src=u}),250)}});}
   if(TRY)tryOn(p);
+  if(kl&&kck&&kck.img&&window.ROOMVIZ){scene(kl[0],{kitchen:{n:p.n,rows:[{l:kcg.t,v:kck.n,img:kck.img}]}}).then(u=>{const im=$('kLay');if(u&&im)im.src=u}).catch(()=>{})}
   if(C.key==='light'&&/^e-/.test(p.id)){const EX=['다운라이트 3인치','다운라이트 2인치(호른)','커튼박스 T5 간접등','우물등박스 간접등 두 줄','우물 무몰딩 목공 · 라운드','우물 무몰딩 목공 · 직각','실링팬','실린더 조명','현관 하부 간접 센서등','욕실 센서등','IoT 스위치','우물 세로면 3.8m 이상','마그네틱 조명','라인조명','멀티매입등'];S.ext=S.ext||[];
    const box=document.createElement('div');box.className='ext-box';box.innerHTML=`<div class="q">${p.id==='e-each'?'원하는 것만 골라 주세요':'추가로 더 하고 싶은 것'}</div><p class="hint">여러 개 고를 수 있어요. 개수·위치는 실측 때 함께 정해요.</p><div class="ext">${EX.map(x=>`<button type="button" class="${S.ext.includes(x)?'on':''}" data-ex="${x}">${x}</button>`).join('')}</div>`;
    pn.prepend(box);box.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>{const x=b.dataset.ex;S.ext=S.ext.includes(x)?S.ext.filter(y=>y!==x):S.ext.concat(x);b.classList.toggle('on')})}
