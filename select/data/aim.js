@@ -4,4 +4,4 @@ window.SEGK=["l-114", "l-161", "l-59A", "l-59B", "l-72", "l-84A", "l-84B", "r-be
 window.ISOK=["59","114"];
 window.ISONK=["84","59","114"];
 window.DETK=["d1","d2","d3","d4","d5","d6","d7","d8","d9","d10","d11","d12","d13"];
-window.BEFK=["l-84A","l-59A","l-59B","l-114"];
+window.BEFK=["l-84A","l-59A","l-59B","l-114","l-161"];

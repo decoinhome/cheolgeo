@@ -89,7 +89,7 @@
   const SCOPES = [
     { id: 'mood', n: '분위기 체인지', d: '조명, 도배, 커튼만 바꿔도 집이 달라 보여요', cats: ['light', 'wall', 'curtain'], ph: 'real/daesang51-a0-t.jpg' },
     { id: 'half', n: '반 리모델링', d: '분위기 체인지에 필름, 중문, 바닥까지', cats: ['light', 'wall', 'curtain', 'film', 'jungmun', 'floor'], ph: 'real/gamgye-a0-t.jpg' },
-    { id: 'full', n: '주방·욕실까지', d: '반 리모델링에 주방, 욕실까지 새로', cats: ['light', 'wall', 'curtain', 'film', 'jungmun', 'floor', 'kitchen', 'bath'], ph: 'real/daesang-bath-a0-t.jpg' }
+    { id: 'full', n: '주방·욕실까지', d: '반 리모델링에 주방, 욕실까지 새로', cats: ['light', 'wall', 'curtain', 'film', 'jungmun', 'floor', 'kitchen', 'bath'], ph: 'real/scope-full-t.jpg' }
   ];
   const LEVELS = { b: '기본', u: '한 단계 위' };
   const SOV = {
