@@ -551,3 +551,4 @@ body:has(#gback){padding-top:54px}
 .ba-ch .chip:not(:has(img)){padding-left:10px}
 .ba-ch .chip img{width:24px;height:24px;border-radius:50%;object-fit:cover}
 .ba-ch .chip b{font-weight:700}.ba-ch .chip em{font-style:normal;color:#8a8275;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:640px){.hub{grid-template-columns:repeat(3,1fr);gap:8px}.hc .ph{aspect-ratio:1/1}.hc .bd{padding:7px 8px 9px}.hc .bd b{font-size:14px}.hc .bd small{display:none}.hc .bn span{font-size:10.5px;padding:2px 6px}.hc .hchk{width:28px;height:28px;font-size:15px}}
