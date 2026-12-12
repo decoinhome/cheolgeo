@@ -1,0 +1,3 @@
+<!doctype html><meta charset="utf-8"><body style="font:20px sans-serif;padding:30px"><pre id="o"></pre><script>
+let s='';try{const raw=localStorage.getItem('dih_plan_v1')||'';s+='plan len '+raw.length+'\n';let tot=0;for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);const l=(localStorage.getItem(k)||'').length;tot+=l;s+=k+' '+l+'\n'}s+='total '+tot+'\n';const P=JSON.parse(raw||'null');if(P){s+='tvLast '+P.tvLast+'\n';for(const [r,v] of Object.entries(P.tvRooms||{}))s+=r+' img '+(v.img||'').length+' title '+v.title+' names '+JSON.stringify(v.names)+'\n';for(const [k,v] of Object.entries(P.items||{}))s+='item '+k+' '+v.n+' '+JSON.stringify(v).length+'\n'}}catch(e){s+='ERR '+e}
+document.getElementById('o').textContent=s;</script>
