@@ -426,7 +426,7 @@ function ltOpts(){const L=LTR[room];if(!L)return `<div class="opt soon" style="g
  return `<button class="opt none ${ltSel[room]?'':'on'}" data-lt=""><div class="sw" style="background-image:url(layers/${R().dir}master.jpg)"></div><div class="nm">원래 천장</div><div class="ds">조명 안 바꿈</div></button>`+L.o.map((o,i)=>`<button class="opt ${ltSel[room]==o?'on':''}" data-lt="${o}" title="${LTO[o].ds}"><div class="sw" style="background-image:url(layers/${R().dir}lt/th-${o}.jpg)"></div>${i<L.rec?`<span class="rk">추천 ${i+1}</span>`:''}<div class="nm">${LTO[o].nm}</div><div class="ds">${LTO[o].ds}</div></button>`).join('');}
 
 // 층마다 미리 깔아두고 투명도만 바꿔 바로 바뀜 (기다림 없음)
-const HERO=[0,1,2];
+const HERO=[0,1,2,3];
 function build(){ltTok++;ltSig='';$('ltc').classList.remove('on');Object.values(imgs).forEach(im=>im.remove());Object.keys(imgs).forEach(k=>delete imgs[k]);const d='layers/'+R().dir;
  $('base').src=d+'master.jpg';$('before').src=d+'master.jpg';$('base').alt=R().badge;$('badge').textContent=R().badge;$('title').textContent=R().title;
  ORDER.forEach((k,zi)=>DATA[k].items.forEach(it=>{if(isSoon(it)||isOrig(it))return;const im=new Image();im.src=`${d}${it.id}.webp`;im.className='layer';im.style.zIndex=2+zi;stage.insertBefore(im,$('before'));imgs[it.id]=im;}));
