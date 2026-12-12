@@ -67,6 +67,7 @@ button{font-family:inherit}
 .opts.lt .opt .nm{font-size:.98vw;padding:.4vw .8vw .1vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.opts.lt .opt .ds{font-size:.8vw;padding:0 .8vw .45vw}
 .opts.lt .opt .nm,.opts.lt .opt .ds{flex:0 0 auto}.opts.lt .opt .ds{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.opts.lt .opt .sw{flex:1 1 0;min-height:2.6vw}
 .opts.lt .opt.on::after{top:.4vw;right:.4vw;width:1.6vw;height:1.6vw;font-size:.95vw;box-shadow:0 0 0 .2vw #fff}
+.opts.lt:not(:has(.opt:nth-child(4))){grid-auto-rows:13vw;align-content:start}
 .opt .rk{position:absolute;left:.5vw;top:.5vw;background:var(--accent);color:#fff;font-size:.75vw;font-weight:800;padding:.2vw .6vw;border-radius:99px}
 .opt.none .sw{display:flex;align-items:center;justify-content:center;font-size:.9vw;font-weight:800;color:var(--sub)}
 .ltnote{display:none;font-size:.82vw;color:var(--sub);text-align:center;margin-top:-.4vw}.ltnote.on{display:block}
@@ -205,6 +206,7 @@ button{font-family:inherit}
  .panel{zoom:3.3}
  .opts{max-height:none;grid-auto-rows:auto;flex:none}.opt .sw{flex:none;height:7vw}
  .opts.lt{grid-auto-rows:auto}.opts.lt .opt .sw{flex:none;height:5vw}
+ .opts.lt:not(:has(.opt:nth-child(4))){grid-auto-rows:auto}
  .badge,.tools,.dn,.ltai,.tagL,.tagR,.toast,.welcome,.attract,.split .knob{zoom:2.4}
  .whole{zoom:1.8}
  .hot i{zoom:1.25}.hot b{display:none}
