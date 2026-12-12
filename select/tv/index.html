@@ -42,7 +42,7 @@ button{font-family:inherit}
 .pre i{display:flex;flex-shrink:0}
 .pre i em{width:1.5vw;height:1.5vw;border-radius:50%;border:2px solid #fff;margin-left:-.5vw;background-size:cover;box-shadow:0 0 0 1px var(--line)}
 .pre i em:first-child{margin-left:0}
-.pre b{font-size:1vw;line-height:1.25}
+.pre b{font-size:1vw;line-height:1.25;font-weight:600}
 .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:.6vw}
 .tab{border:2px solid var(--line);background:var(--card);border-radius:1vw;padding:.9vw 0;font-size:1.3vw;font-weight:600;color:var(--sub);cursor:pointer;transition:all .2s}
 .tab.on{border-color:var(--accent);color:var(--ink);background:var(--soft)}
@@ -194,9 +194,6 @@ button{font-family:inherit}
 .st-t i{position:absolute;top:.9vw;right:.9vw;width:3vw;height:3vw;border-radius:50%;background:rgba(255,255,255,.92);border:.2vw solid var(--line);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:1.6vw;font-weight:600;color:transparent}
 .st-t.on{border-color:var(--accent);background:var(--soft)}
 .st-t.on i{background:var(--accent);border-color:var(--accent);color:#fff}.st-t:not(.on) i::before{content:'+';color:#8a9aa0;font-weight:600}
-.st-more{display:flex;align-items:center;gap:.6vw;flex-wrap:wrap}
-.st-more>span{font-size:1vw;font-weight:600;color:var(--sub);margin-right:.4vw}
-.st-more a{border:.15vw solid var(--line);background:#fff;border-radius:.45vw;padding:.45vw 1.1vw;font-size:1vw;font-weight:600;color:var(--ink);text-decoration:none}
 .st-go{display:flex;gap:1vw;align-items:center;position:sticky;bottom:0;z-index:2;background:linear-gradient(rgba(250,247,242,0),var(--bg) 35%);padding:1.4vw 0 1vw}
 .st-go button{border:0;border-radius:.45vw;font-family:inherit;font-weight:600;cursor:pointer}
 #stAll{background:#fff;color:var(--ink);font-size:1.2vw;padding:1vw 1.8vw;box-shadow:0 .3vw 1vw rgba(0,0,0,.08)}
@@ -227,7 +224,6 @@ button{font-family:inherit}
  .st-grid{grid-template-columns:1fr 1fr;gap:3vw}
  .st-t{border-width:.6vw;border-radius:3.5vw}.st-t b{font-size:4.4vw;padding:2.2vw 3vw .4vw}.st-t span{font-size:3.1vw;padding:0 3vw 2.6vw}
  .st-t i{top:2vw;right:2vw;width:7.5vw;height:7.5vw;font-size:4vw;border-width:.5vw}
- .st-more{gap:1.6vw}.st-more>span{font-size:3.2vw;width:100%}.st-more a{font-size:3.4vw;padding:1.4vw 3vw;border-width:.4vw}
  .st-go{flex-wrap:wrap;gap:2.5vw}#stGo{order:-1;width:100%;margin:0;font-size:5vw;padding:3.6vw 0}
  #stAll{font-size:3.6vw;padding:2.6vw 4vw}#stTour{font-size:3.4vw;padding:2.6vw 2vw}
  .st-tel{font-size:3.2vw;text-align:center}
@@ -293,11 +289,10 @@ body>.toast{position:fixed;z-index:90;bottom:6vw;top:auto}.xov{position:fixed;in
 .st-mood img{width:5.2vw;aspect-ratio:3/2;object-fit:cover;border-radius:.35vw;display:block}
 .st-mood button.on img{outline:.12vw solid #fff}
 @media (orientation:portrait){.st-mood button{gap:2vw}.st-mood button:has(img){padding:1vw 3.4vw 1vw 1vw}.st-mood img{width:15vw;border-radius:1.2vw}}
-.stage.look:not(.zo):not(.zi):not(.zback):not(.cmp) .hot{scale:.758;transform-origin:0 0}
 @media (orientation:portrait){.tools button,.tagL,.tagR,.badge,.pick span,.hot b,.st-go button,.dn,.dn button,.ltai,.whole .hd button,.scope button,.st-more a,.attract div,.attract small,.steps span,.whole .chips span,.whole .card .nm,.whole .card .go,.whole .card .ok,.brand .chg,.welcome button,.lkhint{border-radius:1.6vw}}
 .st-tel a,.tel a{color:inherit;text-decoration:none}button:focus-visible,a:focus-visible{outline:.2vw solid var(--accent);outline-offset:.15vw}.st-in button,.st-more a{word-break:keep-all}@media (orientation:portrait){.pre{border-width:1px}button:focus-visible,a:focus-visible{outline-width:.8vw}}
 .stage.look:not(.zo):not(.zi):not(.zback):not(.cmp) .hots{opacity:0;pointer-events:none}.tools #all{background:#fff;color:var(--accent);box-shadow:inset 0 0 0 .15vw var(--accent)}.dn button.on{background:var(--soft);color:var(--accent);box-shadow:inset 0 0 0 .12vw var(--accent)}@media (orientation:portrait){.room{border-width:1px}.tools #all{box-shadow:inset 0 0 0 .5vw var(--accent)}}
-body.looking #hint{display:none}.stage.look .toast{opacity:0!important}@media (orientation:portrait){.stage.look .tools button:not(#look){display:none}}.st-mood .mq{width:5.2vw;aspect-ratio:3/2;border-radius:.35vw;background:linear-gradient(135deg,#f6f0e7,#e7dccb);display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:700;font-size:1.3vw;color:var(--accent)}.st-mood button:has(.mq){padding:.3vw 1.3vw .3vw .3vw}.st-mood button.on .mq{outline:.12vw solid #fff}@media (orientation:portrait){.st-mood .mq{width:15vw;border-radius:1.2vw;font-size:4vw}.st-mood button:has(.mq){padding:1vw 3.4vw 1vw 1vw}}</style>
+body.looking #hint{display:none}.stage.look.drag .toast{opacity:0!important}.stage.look .steps,.stage.look .mmap{display:none}.st-t[data-k=floor] img{object-position:50% 85%}.st-gotel{margin-left:auto;font-size:1.05vw;font-weight:600;color:var(--sub);white-space:nowrap}.st-gotel a{color:var(--accent)}@media (min-width:900px) and (min-aspect-ratio:3/2){.st-tel{display:none}}@media not all and (min-width:900px) and (min-aspect-ratio:3/2){.st-gotel{display:none}}@media (orientation:portrait){.stage.look .tools button:not(#look){display:none}}.st-mood .mq{width:5.2vw;aspect-ratio:3/2;border-radius:.35vw;background:linear-gradient(135deg,#f6f0e7,#e7dccb);display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:700;font-size:1.3vw;color:var(--accent)}.st-mood button:has(.mq){padding:.3vw 1.3vw .3vw .3vw}.st-mood button.on .mq{outline:.12vw solid #fff}@media (orientation:portrait){.st-mood .mq{width:15vw;border-radius:1.2vw;font-size:4vw}.st-mood button:has(.mq){padding:1vw 3.4vw 1vw 1vw}}</style>
 </head>
 <body>
 <div class="app" id="app">
@@ -307,9 +302,9 @@ body.looking #hint{display:none}.stage.look .toast{opacity:0!important}@media (o
   <div class="st-grid" id="stGrid"></div>
   <div class="st-q"><em>2</em>인테리어 더 고치기 <span>실제 제품 사진으로 골라요</span></div>
   <div class="st-x" id="stX"></div>
-  <div class="st-mrow"><div class="st-q"><em>3</em>원하는 느낌 하나</div>
+  <div class="st-mrow"><div class="st-q"><em>3</em>원하는 분위기 하나</div>
   <div class="st-mood" id="stMood"></div></div>
-  <div class="st-go"><button id="stRec">잘 모르겠어요 · 대신 골라 주세요</button><button id="stTour">현관부터 집 둘러보기</button><button id="stGo" disabled>할 공사를 골라 주세요</button></div>
+  <div class="st-go"><button id="stRec">잘 모르겠어요 · 대신 골라 주세요</button><button id="stTour">현관부터 집 둘러보기</button><button id="stGo" disabled>할 공사를 골라 주세요</button><span class="st-gotel">상담 문의 <a href="tel:01095822143">010-9582-2143</a></span></div>
   <div class="st-tel">사전 상담지와 같은 순서예요 · 상담 문의 <a href="tel:01095822143">010-9582-2143</a></div>
  </div></div>
 <div class="xov" id="xov"><div class="xhd"><b id="xovT"></b><span id="xovS">고른 것은 제안서에 함께 담겨요</span><button id="xovNext">건너뛰고 다음 ▶</button><button id="xovX">닫기</button></div><div class="xwait"><i></i>실제 제품 사진을 불러오는 중이에요</div><iframe id="xovF" onload="this.src!=='about:blank'&&this.classList.add('ld')" title="제품 고르기"></iframe></div>
@@ -337,7 +332,7 @@ body.looking #hint{display:none}.stage.look .toast{opacity:0!important}@media (o
   <div class="panel">
     <div class="brand"><h1 id="title">나만의 거실 만들기</h1><button class="chg" id="chg">공사 다시 고르기</button><small>DECO IN HOME</small></div>
     <div class="rooms" id="rooms"></div>
-    <div class="lbl pl">한 번에 고르기</div>
+    <div class="lbl pl">분위기 한 번에 고르기</div>
     <div class="presets" id="presets"></div>
     <div class="lbl">하나씩 고르기</div>
     <div class="tabs" id="tabs"></div>
@@ -362,7 +357,7 @@ const DATA={
   {id:'w2',nm:'웜 아이보리',ds:'포근한 기본 톤'},
   {id:'w3',nm:'라이트 그레이지',ds:'차분한 모던'},
   {id:'w4',nm:'세이지 그린 포인트',ds:'은은한 자연 컬러'}]},
- curtain:{name:'커튼',items:[
+ curtain:{name:'커튼·블라인드',items:[
   {id:'c1',nm:'쉬폰 속지 · 마가렛 화이트',ds:'햇살이 부드럽게 들어와요'},
   {id:'c2',nm:'베이지 린넨 암막 + 쉬폰',ds:'호텔식 이중 커튼 (겉 암막·속 쉬폰)',orig:1},
   {id:'c3',nm:'암막 겉지 · 라이트 그레이',ds:'빛을 막아 푹 자요'},
@@ -477,7 +472,7 @@ function lkSet(x,y){LYM=innerHeight>innerWidth?1.5:5;if(x||y)$('lkhint').classLi
 function lkLoop(t){if(!lookOn){lkRaf=0;return;}if(!lkDrag&&Date.now()-lkLast>3500&&!stage.classList.contains('cmp')){if(!lkT0)lkT0=t-Math.asin(Math.max(-1,Math.min(1,lx/LXM)))/(2*Math.PI/26000);lkSet(LXM*Math.sin((t-lkT0)*2*Math.PI/26000),ly*.98);}else lkT0=0;lkRaf=requestAnimationFrame(lkLoop);}
 function lookSet(on){lookOn=on;stage.classList.toggle('look',on);document.body.classList.toggle('looking',on);$('look').classList.toggle('on',on);$('look').textContent=on?'둘러보기 끝내기':'끌어서 둘러보기';if(on){if(cmp){cmp=false;render();}lkLast=Date.now();$('lkhint').classList.add('on');setTimeout(()=>$('lkhint').classList.remove('on'),3200);if(!lkRaf)lkRaf=requestAnimationFrame(lkLoop);}else{lkSet(0,0);}}
 $('look').onclick=()=>lookSet(!lookOn);
-stage.addEventListener('pointerdown',e=>{if(!lookOn||stage.classList.contains('cmp')||e.button>0)return;lkDrag={x:e.clientX,y:e.clientY,lx,ly,w:stage.clientWidth,h:stage.clientHeight};lkMoved=false;lkLast=Date.now();});
+stage.addEventListener('pointerdown',e=>{if(!lookOn||stage.classList.contains('cmp')||e.button>0||e.target.closest('.tools,.dn,.mmap'))return;lkDrag={x:e.clientX,y:e.clientY,lx,ly,w:stage.clientWidth,h:stage.clientHeight};lkMoved=false;lkLast=Date.now();});
 addEventListener('pointermove',e=>{if(!lkDrag)return;const dx=e.clientX-lkDrag.x,dy=e.clientY-lkDrag.y;if(!lkMoved&&Math.hypot(dx,dy)<7)return;if(!lkMoved){lkMoved=true;stage.classList.add('drag');}lkSet(lkDrag.lx+dx/lkDrag.w*100,lkDrag.ly+dy/lkDrag.h*60);lkLast=Date.now();});
 addEventListener('pointerup',()=>{if(!lkDrag)return;lkDrag=null;stage.classList.remove('drag');lkLast=Date.now();});addEventListener('pointercancel',()=>{lkDrag=null;stage.classList.remove('drag');});
 stage.addEventListener('click',e=>{if(lkMoved){lkMoved=false;e.preventDefault();e.stopPropagation();}},true);
