@@ -22,6 +22,7 @@ window.PLAN={NAMES,
     return `<div class="plan-strip"><div class="ps-row">${p.list.map((x,m)=>{const it=p.items[x];return `<a href="${this.href(x)}" class="${m===i?'on':it?'done':''}" title="${it?it.n:''}">${it&&m!==i?`<img src="${it.img}" alt="">`:''}${it&&m!==i?'✓ ':''}${NAMES[x]||x}</a>`}).join('<i>›</i>')}</div>
       <div class="ps-foot"><span>저장 <b>${n}</b> / ${p.list.length}개 공사</span>${n?`<a href="${this.href('cart')}">지금까지 고른 것 한 장으로 보기</a>`:''}</div></div>`},
   nextBtn(k){const p=this.active(k);if(!p)return '';const nx=this.nextOf(k);
+    if(window!==window.top)return `<button class="btn plan-next" id="planNext">✓ 저장하고 다음 공사로</button><button class="btn plan-done" id="planDone">저장하고 제안서 보기</button><button class="skip" id="planSkip">이 공사는 빼기</button>`;
     return `<button class="btn plan-next" id="planNext">${nx==='cart'?'✓ 저장하고 더 고르기':`✓ 저장하고 다음 공사(${NAMES[nx]}) 고르기`}</button><button class="btn plan-done" id="planDone">저장하고 제안서 보기</button><button class="skip" id="planSkip">이 공사는 빼기</button>`},
   bindNext(k,makeItem){const b=document.getElementById('planNext'),s=document.getElementById('planSkip');
     const d=document.getElementById('planDone');
