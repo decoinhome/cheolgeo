@@ -422,12 +422,15 @@ function ltOpts(){const L=LTR[room];if(!L)return `<div class="opt soon" style="g
  return `<button class="opt none ${ltSel[room]?'':'on'}" data-lt=""><div class="sw" style="background-image:url(layers/${R().dir}master.jpg)"></div><div class="nm">원래 천장</div><div class="ds">조명 안 바꿈</div></button>`+L.o.map((o,i)=>`<button class="opt ${ltSel[room]==o?'on':''}" data-lt="${o}" title="${LTO[o].ds}"><div class="sw" style="background-image:url(layers/${R().dir}lt/th-${o}.jpg)"></div>${i<L.rec?`<span class="rk">추천 ${i+1}</span>`:''}<div class="nm">${LTO[o].nm}</div><div class="ds">${LTO[o].ds}</div></button>`).join('');}
 
 // 층마다 미리 깔아두고 투명도만 바꿔 바로 바뀜 (기다림 없음)
+const HERO=[0,1,2];
 function build(){ltTok++;ltSig='';$('ltc').classList.remove('on');Object.values(imgs).forEach(im=>im.remove());Object.keys(imgs).forEach(k=>delete imgs[k]);const d='layers/'+R().dir;
  $('base').src=d+'master.jpg';$('before').src=d+'master.jpg';$('base').alt=R().badge;$('badge').textContent=R().badge;$('title').textContent=R().title;
  ORDER.forEach((k,zi)=>DATA[k].items.forEach(it=>{if(isSoon(it)||isOrig(it))return;const im=new Image();im.src=`${d}${it.id}.webp`;im.className='layer';im.style.zIndex=2+zi;stage.insertBefore(im,$('before'));imgs[it.id]=im;}));
  // 블라인드처럼 커튼이 걷히면 창 옆 벽이 드러남: 고른 벽지 색으로 칠한 조각을 맨 위에 (mix: '커튼-벽지')
  (R().mix||[]).forEach(id=>{const im=new Image();im.src=`${d}${id}.webp`;im.className='layer';im.style.zIndex=2+ORDER.length;stage.insertBefore(im,$('before'));imgs[id]=im;});
  DATA.wall.items.forEach(it=>{if(isSoon(it))return;const im=new Image();im.src=`${d}ceil-${it.id}.webp`;im.className='layer';im.style.zIndex=3;stage.insertBefore(im,imgs[DATA.curtain.items.map(c=>c.id).find(c=>imgs[c])]||$('before'));imgs['ceil-'+it.id]=im;});
+ // 거실은 분위기를 그대로 고르면 유리 난간·좌우 여는 창+가운데 픽스창이 들어간 큰 분위기 사진을 맨 위에
+ if(R().id=='living')HERO.forEach(i=>{const im=new Image();im.src=`layers/hero-${i}.jpg`;im.className='layer hero';im.style.zIndex=9;stage.insertBefore(im,$('before'));imgs['hero-'+i]=im;});
  ORDER.forEach(k=>{if(state[k]&&isSoon(DATA[k].items.find(i=>i.id==state[k])))state[k]=null;});}
 build();
 const nameOf=(k,id)=>DATA[k].items.find(i=>i.id==id).nm;
@@ -440,7 +443,8 @@ function render(){
  $('opts').classList.toggle('lt',tab=='light');$('opts').classList.toggle('xo',!!XK[tab]);$('opts').innerHTML=XK[tab]?xOpts():tab=='light'?ltOpts():DATA[tab].items.map(it=>isSoon(it)?`<div class="opt soon"><div class="sw">사진 준비 중</div><div class="nm">${it.nm}</div><div class="ds">${it.ds}</div></div>`:`<button class="opt ${state[tab]==it.id?'on':''}" data-id="${it.id}"><div class="sw" style="background-image:url(layers/${R().dir}sw-${it.id}.jpg)"></div>${tab=='curtain'&&({living:'c1',master:'c3'})[room]==it.id?`<span class="rk">${R().nm}에서 많이 고르는 커튼</span>`:''}<div class="nm">${it.nm}</div><div class="ds">${it.ds}</div></button>`).join('');
  const mixId=state.curtain?state.curtain+'-'+(state.wall||'w2'):'';
  const ceilId=ceilOn&&state.wall?'ceil-'+state.wall:'';
- Object.keys(imgs).forEach(id=>imgs[id].classList.toggle('on',ORDER.some(k=>state[k]==id)||id==mixId||id==ceilId));
+ const heroId=R().id=='living'&&!ent&&HERO.includes(exact)&&!ceilOn&&!ltSel[room]?'hero-'+exact:'';
+ Object.keys(imgs).forEach(id=>imgs[id].classList.toggle('on',ORDER.some(k=>state[k]==id)||id==mixId||id==ceilId||id==heroId));
  $('scope').classList.toggle('on',tab=='wall');const lk=LTH[room]&&ltSel[room]?LTH[room][ltSel[room]]:null;$('tone').classList.toggle('on',tab=='light'&&!!lk);$('tone').querySelectorAll('button').forEach(b=>{const ok=lk&&lk.includes(b.dataset.t);b.disabled=!ok;b.style.opacity=ok?'':'.35';b.classList.toggle('on',ltNight&&ltTon(room)==b.dataset.t)});$('ltnote').classList.toggle('on',tab=='light'&&!!ltSel[room]&&!!LTO[ltSel[room]].deep);$('dn').classList.toggle('on',!!lk);$('dn').querySelectorAll('button').forEach(b=>b.classList.toggle('on',(b.dataset.n=='1')==ltNight));$('ltai').classList.toggle('on',!!lk);$('scope').querySelectorAll('button').forEach(b=>b.classList.toggle('on',(b.dataset.s=='1')==ceilOn));
  $('pick').innerHTML=cmp?'':ORDER.filter(k=>state[k]).map(k=>`<span><b>${DATA[k].name}</b>${nameOf(k,state[k])}${k=='wall'&&ceilOn?' · 벽+천장':''}</span>`).join('')+(ltSel[room]?`<span><b>조명</b>${ltName(room)}</span>`:'');ltDraw();
  stage.classList.toggle('cmp',cmp);$('cmp').classList.toggle('on',cmp);$('cmp').textContent=cmp?'비교 끝내기':'전후 비교';
@@ -569,6 +573,7 @@ function go(id,ox,oy){if(moving||id==cur())return;wholeClose();if(id=='entry'&&l
 // ── 2단계: 집 전체 보기 — 지금 고른 조합을 거실·주방·안방·작은방에 한 화면으로. 누르면 그 방으로 들어감
 // 방마다 쌓을 사진 순서: 바탕 → 바닥 → 벽지 → (천장) → 커튼 → (커튼 걷힌 벽 조각)
 function layersFor(rid){const T=ROOMS.find(r=>r.id==rid),d='layers/'+T.dir,orig=id=>(T.orig||[]).includes(id)||ORDER.some(k=>(DATA[k].items.find(i=>i.id==id)||{}).orig),ok=id=>id&&T.has.includes(id)&&!orig(id);
+ if(rid=='living'&&!ceilOn&&!ltSel[rid]){const ex=PRESETS.findIndex(p=>ORDER.every(k=>(p.s[k]||null)==state[k]));if(HERO.includes(ex))return['layers/hero-'+ex+'.jpg'];}
  const out=[d+'master.jpg'];if(ok(state.floor))out.push(d+state.floor+'.webp');if(ok(state.wall))out.push(d+state.wall+'.webp');
  if(ceilOn&&state.wall&&T.has.includes(state.wall))out.push(d+'ceil-'+state.wall+'.webp');
  if(ok(state.curtain))out.push(d+state.curtain+'.webp');
