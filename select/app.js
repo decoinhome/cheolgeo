@@ -151,6 +151,7 @@ function renderCart(){
   const LK=(window.ROOMVIZ&&ROOMVIZ.LIV[P.plan||'84A'])||'l-84A';
   const TV=(()=>{const v=P.tvRooms&&P.tvRooms[P.tvLast];if(!v||!v.img)return null;return Object.entries(v.names||{}).every(([k,n])=>I[k]&&I[k].n===n)?v:null})();
   // TV 상담 '집 전체 제안서에 담기'로 여러 방을 담았으면 방마다 사진을 골라 볼 수 있게
+  Object.values(P.tvRooms||{}).forEach(v=>{if(v&&v.nm==='아이방')v.nm='작은방'});
   const TVS=TV?['living','kitchen','master','kids'].map(r=>P.tvRooms[r]).filter(v=>v&&v.img&&Object.entries(v.names||{}).every(([k,n])=>I[k]&&I[k].n===n)):[];
   const B4=TV?TV.b4:'room/'+LK+'.jpg';const SK={living:LK,kitchen:(I.kitchen&&I.kitchen.ans&&I.kitchen.ans.shape)?(I.kitchen.ans.shape==='I'?'r-kitA':'r-kitB'):['84A','84B','114','161'].includes(P.plan)?'r-kitB':'r-kitA',master:'r-bed1',room:'r-bed2'};
   const scImg=s=>SK[s.k]?'room/'+SK[s.k]+'.jpg':s.k==='living'?(I.light&&I.light.sub&&/데코브라이트/.test(I.light.sub)?I.light.img:I.curtain?I.curtain.img:'curtain/main.jpg'):I[s.ks[0]].img;
