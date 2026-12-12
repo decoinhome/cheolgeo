@@ -11,7 +11,9 @@
 <title>데코인홈 중문 셀렉터 · 영림 중문 고르기</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script>/[?&]embed=1/.test(location.search)&&document.documentElement.classList.add('embed')</script>
 <style>
+html.embed .top,html.embed #planTop{display:none!important}html.embed{--navy:#b8894d}
 :root{--navy:#6b5440;--gold:#9fb3cc;--ink:#16181d;--sub:#6b7280;--line:#e3e5e8;--bg:#f7f7f8}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Pretendard,-apple-system,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
@@ -294,7 +296,7 @@ function judge(p){
       else{lv='d';why='복도 쪽 옆 벽에 문이 비켜설 자리가 없어요'}}
     else{lv='c';why='ㄱ자 구조는 문 위치 확인이 필요해요'}}
   else if(s==='pocket'){lv=sh==='side'?'b':'d';why=sh==='side'?'옆 벽 속으로 넣는 공사(목공)가 필요해요':'문이 들어갈 벽 공간이 없어요'}
-  else if(s==='link'){lv=sh==='none'?'a':sh==='corner'?'c':'b';why=sh==='none'?'옆 여유 없이 개구부 안에서 겹쳐 열려요':sh==='corner'?'ㄱ자는 한 면만 연동으로 막는 구성 확인':'옆 여유 없이도 설치돼요 (열면 통로가 약 2/3)'}
+  else if(s==='link'){lv=sh==='none'?'a':sh==='corner'?'c':'b';why=sh==='none'?'옆 여유 없이 개구부 안에서 겹쳐 열려요':sh==='corner'?'ㄱ자는 한 면만 연동으로 막는 구성 확인':'옆 여유 없이도 들어가요 (열면 통로가 약 2/3)'}
   else if(s==='swing'){if(fr==='narrow'){lv='c';why='문이 돌아갈 앞 공간이 좁으면 신발·신발장에 걸릴 수 있어요'}else{lv=sh==='corner'?'c':'b';why=fr==='wide'?'앞 공간이 넉넉해 여닫이 가능':'문 앞 회전 공간 확인 필요'}}
   else if(s==='fold'){lv=fr==='narrow'?'a':'b';why='접혀서 열려 앞 공간이 적게 들어요'}
   else if(s==='corner'){lv=sh==='corner'?'a':'d';why=sh==='corner'?'ㄱ자 현관 전용 구조예요':'ㄱ자 현관에서 쓰는 제품이에요'}

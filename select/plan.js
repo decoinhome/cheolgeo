@@ -25,9 +25,10 @@ window.PLAN={NAMES,
     return `<button class="btn plan-next" id="planNext">${nx==='cart'?'✓ 저장하고 더 고르기':`✓ 저장하고 다음 공사(${NAMES[nx]}) 고르기`}</button><button class="btn plan-done" id="planDone">저장하고 제안서 보기</button><button class="skip" id="planSkip">이 공사는 빼기</button>`},
   bindNext(k,makeItem){const b=document.getElementById('planNext'),s=document.getElementById('planSkip');
     const d=document.getElementById('planDone');
-    if(b)b.onclick=()=>{this.save(k,makeItem());const n=this.nextOf(k);try{sessionStorage.removeItem('dih_ret')}catch(e){}location.href=n==='cart'?ROOT+'select/#pick':this.href(n)};
-    if(d)d.onclick=()=>{this.save(k,makeItem());try{sessionStorage.removeItem('dih_ret')}catch(e){}location.href=this.href('cart')};
-    if(s)s.onclick=()=>{const p=load();if(p){delete p.items[k];store(p)}location.href=this.href(this.nextOf(k))}}
+    const EMB=window!==window.top,tell=d=>{try{parent.postMessage({dih:d,k},'*')}catch(e){}};
+    if(b)b.onclick=()=>{this.save(k,makeItem());if(EMB)return tell('next');const n=this.nextOf(k);try{sessionStorage.removeItem('dih_ret')}catch(e){}location.href=n==='cart'?ROOT+'select/#pick':this.href(n)};
+    if(d)d.onclick=()=>{this.save(k,makeItem());if(EMB)return tell('done');try{sessionStorage.removeItem('dih_ret')}catch(e){}location.href=this.href('cart')};
+    if(s)s.onclick=()=>{const p=load();if(p){delete p.items[k];store(p)}if(EMB)return tell('skip');location.href=this.href(this.nextOf(k))}}
 };
 const st=document.createElement('style');st.textContent=`.plan-strip{display:flex;flex-wrap:wrap;align-items:center;gap:4px;background:#f4f5f7;border-radius:12px;padding:9px 12px;margin:12px 16px 0;font-size:12.5px;color:#555b66;max-width:728px}
 @media(min-width:792px){.plan-strip{margin:12px auto 0}}
