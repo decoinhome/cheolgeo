@@ -298,7 +298,7 @@ body>.toast{position:fixed;z-index:90;bottom:6vw;top:auto}.xov{position:fixed;in
 @media (orientation:portrait){.tools button,.tagL,.tagR,.badge,.pick span,.hot b,.st-go button,.dn,.dn button,.ltai,.whole .hd button,.scope button,.st-more a,.attract div,.attract small,.steps span,.whole .chips span,.whole .card .nm,.whole .card .go,.whole .card .ok,.brand .chg,.welcome button,.lkhint{border-radius:1.6vw}}
 .st-tel a,.tel a{color:inherit;text-decoration:none}button:focus-visible,a:focus-visible{outline:.2vw solid var(--accent);outline-offset:.15vw}.st-in button,.st-more a{word-break:keep-all}@media (orientation:portrait){.pre{border-width:1px}button:focus-visible,a:focus-visible{outline-width:.8vw}}
 .stage.look:not(.zo):not(.zi):not(.zback):not(.cmp) .hots{opacity:0;pointer-events:none}.tools #all{background:#fff;color:var(--accent);box-shadow:inset 0 0 0 .15vw var(--accent)}.dn button.on{background:var(--soft);color:var(--accent);box-shadow:inset 0 0 0 .12vw var(--accent)}@media (orientation:portrait){.room{border-width:1px}.tools #all{box-shadow:inset 0 0 0 .5vw var(--accent)}}
-</style>
+body.looking #hint{display:none}</style>
 </head>
 <body>
 <div class="app" id="app">
@@ -476,7 +476,7 @@ let rsArm=0,sess=0;$('reset').onclick=()=>{if(svBusy||wsBusy){toast('제안서�
 let lookOn=false,lx=0,ly=0,lkDrag=null,lkMoved=false,lkLast=0,lkRaf=0,lkT0=0;const LXM=15;let LYM=5;
 function lkSet(x,y){LYM=innerHeight>innerWidth?1.5:5;if(x||y)$('lkhint').classList.remove('on');lx=Math.max(-LXM,Math.min(LXM,x));ly=Math.max(-LYM,Math.min(LYM,y));stage.style.setProperty('--lx',lx.toFixed(2)+'%');stage.style.setProperty('--ly',ly.toFixed(2)+'%');}
 function lkLoop(t){if(!lookOn){lkRaf=0;return;}if(!lkDrag&&Date.now()-lkLast>3500&&!stage.classList.contains('cmp')){if(!lkT0)lkT0=t-Math.asin(Math.max(-1,Math.min(1,lx/LXM)))/(2*Math.PI/26000);lkSet(LXM*Math.sin((t-lkT0)*2*Math.PI/26000),ly*.98);}else lkT0=0;lkRaf=requestAnimationFrame(lkLoop);}
-function lookSet(on){lookOn=on;stage.classList.toggle('look',on);$('look').classList.toggle('on',on);$('look').textContent=on?'둘러보기 끝내기':'끌어서 둘러보기';if(on){if(cmp){cmp=false;render();}lkLast=Date.now();$('lkhint').classList.add('on');setTimeout(()=>$('lkhint').classList.remove('on'),3200);if(!lkRaf)lkRaf=requestAnimationFrame(lkLoop);}else{lkSet(0,0);}}
+function lookSet(on){lookOn=on;stage.classList.toggle('look',on);document.body.classList.toggle('looking',on);$('look').classList.toggle('on',on);$('look').textContent=on?'둘러보기 끝내기':'끌어서 둘러보기';if(on){if(cmp){cmp=false;render();}lkLast=Date.now();$('lkhint').classList.add('on');setTimeout(()=>$('lkhint').classList.remove('on'),3200);if(!lkRaf)lkRaf=requestAnimationFrame(lkLoop);}else{lkSet(0,0);}}
 $('look').onclick=()=>lookSet(!lookOn);
 stage.addEventListener('pointerdown',e=>{if(!lookOn||stage.classList.contains('cmp')||e.button>0)return;lkDrag={x:e.clientX,y:e.clientY,lx,ly,w:stage.clientWidth,h:stage.clientHeight};lkMoved=false;lkLast=Date.now();});
 addEventListener('pointermove',e=>{if(!lkDrag)return;const dx=e.clientX-lkDrag.x,dy=e.clientY-lkDrag.y;if(!lkMoved&&Math.hypot(dx,dy)<7)return;if(!lkMoved){lkMoved=true;stage.classList.add('drag');}lkSet(lkDrag.lx+dx/lkDrag.w*100,lkDrag.ly+dy/lkDrag.h*60);lkLast=Date.now();});
