@@ -252,7 +252,7 @@ body{font-weight:500;letter-spacing:-.01em}
 #stGo[data-sum]:not([data-sum=""])::before{content:attr(data-sum);display:block;font-size:.95vw;font-weight:500;opacity:.9;margin-bottom:.2vw}
 .tab u{text-decoration:none;font-size:.7vw;color:var(--accent);display:block;letter-spacing:.1em}
 .tab.x{border-style:dashed}
-.opts.xo{display:block}
+.opts.xo{display:flex;flex-direction:column}.opts.xo .xcard{display:flex;flex-direction:column;height:100%;min-height:0}.opts.xo .xcard img{flex:1;min-height:0;aspect-ratio:auto}
 .xcard{display:block;width:100%;border:.15vw solid var(--line);background:#fff;border-radius:.6vw;overflow:hidden;cursor:pointer;padding:0;text-align:left;font-family:inherit}
 .xcard img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block}.xcard b{display:block;font-family:var(--serif);font-size:1.5vw;font-weight:600;padding:1vw 1.2vw .2vw}.xcard span{display:block;font-size:1vw;color:var(--accent);padding:0 1.2vw 1.2vw;font-weight:600}
 .xov{position:fixed;inset:0;z-index:70;background:#fffdf9;display:none;flex-direction:column}.app.xon .xov{display:flex}
@@ -266,6 +266,7 @@ body{font-weight:500;letter-spacing:-.01em}
  .st-mood{gap:2vw}.st-mood button{font-size:3.6vw;padding:2.4vw 3.6vw;border-radius:1.6vw}
  #stRec{font-size:3.4vw;padding:2.6vw 3.4vw}#stGo[data-sum]::before{font-size:3vw}
  .xhd{padding:2.4vw 3vw;gap:2vw;flex-wrap:wrap}.xhd b{font-size:4.6vw}.xhd span{font-size:3vw;width:100%;order:3}.xhd button{font-size:3.4vw;padding:2vw 3.4vw;border-radius:1.6vw}
+ .opts.xo .xcard{height:auto}.opts.xo .xcard img{flex:none;aspect-ratio:16/10}
  .tab u{font-size:2.2vw}.xcard b{font-size:4.6vw}.xcard span{font-size:3.2vw}
  .st-in{max-width:none;gap:3vw;padding:7vw 5vw 8vw}.st-hd h2{font-size:7.8vw}.st-hd p{font-size:3.5vw}.st-t{border-radius:2vw;border-width:.5vw}.st-t i{font-size:3.8vw}.st-t span{font-size:3vw}
 }
