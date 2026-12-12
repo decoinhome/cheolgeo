@@ -581,7 +581,7 @@ let stSel=new Set();
 let xdC=null,xdT=0;const xDone=k=>{try{if(Date.now()-xdT>800){xdC=JSON.parse(localStorage.getItem('dih_plan_v1')||'null');xdT=Date.now();}const P=xdC;return !!(P&&P.items&&P.items[XK[k][3]])}catch(e){return false}};
 function xOpts(){const v=XK[tab];return `<button class="opt xcard" data-x="${tab}"><img src="${v[2]}" alt=""><b>${v[0]}</b><span>실제 제품 사진으로 고르기 ▶</span></button>`;}
 const XR={'x-jungmun':'entry','x-kitchen':'kitchen','x-panel':'living','x-storage':'master'};function xRoom(k){const r=XR[k];if(!r||r==cur()||tab!=k)return;if(moving){setTimeout(()=>xRoom(k),700);return;}go(r);}
-function xOpen(k){const v=XK[k];$('xovT').textContent=v[0]+' 고르기';$('xovF').classList.remove('ld');$('xovF').src=k=='x-jungmun'?'../../jungmun/index.html':'../index.html?c='+v[3]+'&embed=1';if($('xovS'))$('xovS').textContent=k=='x-jungmun'?'실제 제품을 보고, 마음에 드는 품번은 실측 때 정리표에 적어요':'고른 것은 제안서에 함께 담겨요';const TK=tabKeys();const nx=TK[TK.indexOf(k)+1];$('xovNext').style.display=nx?'':'none';$('xovNext').dataset.nx=nx||'';$('app').classList.add('xon');}
+function xOpen(k){const v=XK[k];$('xovT').textContent=v[0]+' 고르기';$('xovF').classList.remove('ld');$('xovF').src=k=='x-jungmun'?'../../jungmun/index.html':'../index.html?c='+v[3]+'&embed=1';const TK=tabKeys();const nx=TK[TK.indexOf(k)+1];$('xovNext').style.display=nx?'':'none';$('xovNext').dataset.nx=nx||'';$('app').classList.add('xon');}
 function xClose(){$('app').classList.remove('xon');$('xovF').src='about:blank';render();}
 $('xovX').onclick=xClose;$('xovNext').onclick=()=>{const nx=$('xovNext').dataset.nx;xClose();if(nx){tab=nx;render();xRoom(nx);if(XK[nx])xOpen(nx);else if(nx=='light')warmLt(room);}};
 function stUI(){const ord=[...stSel];const no=k=>ord.indexOf(k)+1;
