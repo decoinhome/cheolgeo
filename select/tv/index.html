@@ -321,6 +321,7 @@ body.looking #hint{display:none}.stage.look.drag .toast{opacity:0!important}.sta
 .stage img,.stage canvas,.stage .hots{transition:scale .8s cubic-bezier(.2,.6,.3,1)}
 .stage.cz:not(.look):not(.cmp) .hot{scale:.67}
 .tools #czB{display:none}.stage.czt .tools #czB{display:block}
+/* 15차: 커튼 크게 볼 때 잘리는 이동 점 숨김, 토글 버튼에 지금 상태 표시 */.stage.cz:not(.look):not(.cmp) .hots{opacity:0;pointer-events:none}#czB small{display:block;font-size:.72em;font-weight:500;opacity:.75;line-height:1.1}
 </style>
 </head>
 <body>
@@ -476,11 +477,11 @@ function render(){
  Object.keys(imgs).forEach(id=>imgs[id].classList.toggle('on',ORDER.some(k=>state[k]==id)||id==mixId||id==ceilId||id==heroId));
  $('scope').classList.toggle('on',tab=='wall');const lk=LTH[room]&&ltSel[room]?LTH[room][ltSel[room]]:null;$('tone').classList.toggle('on',tab=='light'&&!!lk);$('tone').querySelectorAll('button').forEach(b=>{const ok=lk&&lk.includes(b.dataset.t);b.disabled=!ok;b.style.opacity=ok?'':'.35';b.classList.toggle('on',ltNight&&ltTon(room)==b.dataset.t)});$('ltnote').classList.toggle('on',tab=='light'&&!!ltSel[room]&&!!LTO[ltSel[room]].deep);$('dn').classList.toggle('on',!!lk);$('dn').querySelectorAll('button').forEach(b=>b.classList.toggle('on',(b.dataset.n=='1')==ltNight));$('ltai').classList.toggle('on',!!lk);$('scope').querySelectorAll('button').forEach(b=>b.classList.toggle('on',(b.dataset.s=='1')==ceilOn));
  $('pick').innerHTML=cmp?'':ORDER.filter(k=>state[k]).map(k=>`<span><b>${DATA[k].name}</b>${nameOf(k,state[k])}${k=='wall'&&ceilOn?' · 벽+천장':''}</span>`).join('')+(ltSel[room]?`<span><b>조명</b>${ltName(room)}</span>`:'');ltDraw();
- stage.classList.toggle('cmp',cmp);{const ct=tab=='curtain'&&!!DATA.curtain;stage.classList.toggle('czt',ct);stage.classList.toggle('cz',ct&&!czOff);$('czB').textContent=czOff?'커튼 크게 보기':'방 전체 보기';$('czB').classList.toggle('on',ct&&czOff);}$('cmp').classList.toggle('on',cmp);$('cmp').textContent=cmp?'비교 끝내기':'전후 비교';
+ stage.classList.toggle('cmp',cmp);{const ct=tab=='curtain'&&!!DATA.curtain;stage.classList.toggle('czt',ct);stage.classList.toggle('cz',ct&&!czOff);$('czB').innerHTML=czOff?'<small>지금 방 전체</small>커튼 크게 보기':'<small>지금 커튼 크게</small>방 전체 보기';$('czB').classList.toggle('on',ct&&czOff);}$('cmp').classList.toggle('on',cmp);$('cmp').textContent=cmp?'비교 끝내기':'전후 비교';
  // 저장한 그대로면 '제안서 보기' 유지, 하나라도 바꾸면 다시 '이 조합 저장'
  const sig=sigOf();const keep=savedSig&&sig==savedSig;
  $('save').innerHTML=keep?`제안서 보기 →<span class="cnt">${saved.size}</span>`:'이 조합 저장';
- const st=keep?3:(ORDER.some(k=>state[k])||ltSel[room])?2:1;
+ const st=keep?3:(ORDER.some(k=>state[k])||ltSel[room]||tab!='floor')?2:1;
  $('steps').innerHTML=['분위기 고르기','하나씩 바꾸기','제안서 받기'].map((t,i)=>`<span data-st="${i+1}" role="button" class="${i+1==st?'on':i+1<st?'done':''}">${'①②③'[i]} ${t}</span>`).join('');
  setPos(pos);tourUI();if($('whole')&&$('whole').classList.contains('on'))wholeUI();
 }
