@@ -148,14 +148,18 @@ function matSheet(P,L,I){const E=x=>String(x==null?'':x).replace(/[<>&"]/g,c=>({
  const COL=[['floor','바닥'],['wall','벽지'],['curtain','커튼·블라인드'],['light','천장·조명']];
  const used=COL.filter(([k])=>TR.some(r=>r.names&&r.names[k]));
  const ex=L.filter(k=>!['floor','wall','curtain','light'].includes(k));
+ const CK={'svc.curtain':'curtain','svc.light':'light','svc.wall':'wall','int.area.film':'film','int.area.door':'jungmun','int.area.floor':'floor','int.area.storage':'storage','int.area.artwall':'panel','int.kitchen.part':'kitchen','int.bath.part':'bath'};
+ const miss=C&&C.codes?C.codes.filter(c=>CK[c]&&!I[CK[c]]&&!TR.some(r=>r.names&&r.names[CK[c]])).map(c=>CL[c]):[];
+ const wsc=I.wall&&I.wall.scope==='ceil'?'벽+천장':(I.wall||TR.some(r=>r.names&&r.names.wall))?'벽만':'';
  const chk=[];if(TR.some(r=>r.names&&r.names.light&&/우물|간접|라인/.test(r.names.light)))chk.push('천장 속 깊이(우물·간접등)');if(I.curtain||TR.some(r=>r.names&&r.names.curtain))chk.push('창 가로·세로, 커튼박스 깊이');if(I.wall&&I.wall.scope==='ceil')chk.push('천장 도배 면적');else if(I.wall)chk.push('벽 도배 면적');if(I.floor)chk.push('바닥 면적·문턱');if(I.film)chk.push('필름 붙일 문·문틀 개수');if(I.jungmun)chk.push('현관 중문 폭·높이');if(I.storage)chk.push('붙박이장 벽 길이');if(I.kitchen)chk.push('부엌 상·하부장 길이');if(I.bath)chk.push('욕실 개수·크기');
  const txt=['[데코인홈 실측 견적용 자재 정리표]',want.length?'· 하고 싶은 공사: '+want.join(' → '):'',mood?'· 느낌: '+(CL[mood]||mood):'',
   ...TR.map(r=>'· '+r.nm+': '+COL.filter(([k])=>r.names&&r.names[k]).map(([k,n])=>n+' '+r.names[k]).join(' / ')),
-  ...ex.map(k=>'· '+(PLAN.NAMES[k]||k)+': '+((I[k]||{}).n||'')),chk.length?'· 실측 때 확인: '+chk.join(', '):'','상담 010-9582-2143'].filter(Boolean).join('\n');
+  ...ex.map(k=>'· '+(PLAN.NAMES[k]||k)+': '+((I[k]||{}).n||'')),miss.length?'· 아직 안 고른 공사: '+miss.join(', ')+' (실측 때 같이 정해요)':'',wsc?'· 도배 범위: '+wsc:'',chk.length?'· 실측 때 확인: '+chk.join(', '):'','상담 010-9582-2143'].filter(Boolean).join('\n');
  return `<div class="lk-sec msheet"><div class="lk-h">실측 견적용 자재 정리표 <small style="color:#167a8c">실측 때 이 한 장으로 확인해요</small></div>
  ${want.length||mood?`<p class="ms-c">${want.length?`<b>하고 싶은 공사</b> ${want.map((w,i)=>`<i>${i+1}</i>${E(w)}`).join(' ')}`:''}${mood?` <b>느낌</b> ${E(CL[mood]||mood)}`:''}</p>`:''}
- ${TR.length&&used.length?`<table class="ms-t"><thead><tr><th>방</th>${used.map(([,n])=>`<th>${n}</th>`).join('')}</tr></thead><tbody>${TR.map(r=>`<tr><th>${E(r.nm)}</th>${used.map(([k])=>`<td>${E((r.names||{})[k]||'—')}</td>`).join('')}</tr>`).join('')}</tbody></table>`:''}
+ ${TR.length&&used.length?`<table class="ms-t"><thead><tr><th>방</th>${used.map(([k,n])=>`<th>${n}${k==='wall'&&wsc?` <small>${wsc}</small>`:''}</th>`).join('')}</tr></thead><tbody>${TR.map(r=>`<tr><th>${E(r.nm)}</th>${used.map(([k])=>`<td>${E((r.names||{})[k]||'—')}</td>`).join('')}</tr>`).join('')}</tbody></table>`:''}
  ${ex.length?`<table class="ms-t"><thead><tr><th>공사</th><th>고른 것</th><th>내용</th></tr></thead><tbody>${ex.map(k=>{const it=I[k]||{};return `<tr><th>${E(PLAN.NAMES[k]||k)}</th><td>${E(it.n||'')}</td><td>${E(it.sub||'')}</td></tr>`}).join('')}</tbody></table>`:''}
+ ${miss.length?`<p class="ms-k ms-miss"><b>아직 안 고른 공사</b> ${miss.map(E).join(' · ')} <small>실측 때 같이 정해요</small></p>`:''}
  ${chk.length?`<p class="ms-k"><b>실측 때 확인할 것</b> ${chk.map(E).join(' · ')}</p>`:''}
  <button type="button" class="btn s ms-copy" data-html2canvas-ignore data-mscopy="${E(txt)}">정리표 복사 (카톡에 붙여넣기)</button></div>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-mscopy]');if(!b)return;const t=b.getAttribute('data-mscopy');(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{b.textContent='복사했어요 ✓ 카톡에 붙여넣기'},()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');b.textContent='복사했어요 ✓'}catch(x){}a.remove()})});

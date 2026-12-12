@@ -679,6 +679,7 @@ html.embed .top,html.embed #planTop,html.embed #gback,html.embed #bizF,html.embe
 .msheet{border:1.5px solid #e4d3b8;background:#fffdf8}
 .msheet .ms-c,.msheet .ms-k{margin:6px 0 10px;font-size:15px;line-height:1.7;color:#3a3128}
 .msheet .ms-c b,.msheet .ms-k b{color:#a47a3e;margin-right:6px}
+.msheet .ms-miss b{color:#b4553a}.msheet .ms-k small,.msheet th small{color:#8a7a68;font-weight:500;margin-left:4px}
 .msheet .ms-c i{font-style:normal;display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#c9a063;color:#fff;font-size:12px;margin:0 4px 0 6px}
 .msheet .ms-t{width:100%;border-collapse:collapse;margin:6px 0 12px;font-size:14.5px}
 .msheet .ms-t th,.msheet .ms-t td{border:1px solid #eadfcd;padding:9px 10px;text-align:left;vertical-align:top}
