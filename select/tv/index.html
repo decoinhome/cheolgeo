@@ -304,7 +304,7 @@ function render(){
 }
 function setPos(p){pos=Math.max(0,Math.min(100,p));if(sweeping&&!cmp)return;$('before').style.clipPath=cmp?`inset(0 ${100-pos}% 0 0)`:'inset(0 100% 0 0)';$('split').style.left=pos+'%';}
 $('rooms').onclick=e=>{const b=e.target.closest('.room');if(!b)return;go(b.dataset.r);};
-let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1600);}
+let tt;function toast(m,d=1600){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),d);}
 function applyPre(i){const p=PRESETS[i];basePre=+i;ORDER.forEach(k=>{const id=p.s[k]||null;state[k]=id&&!isSoon(DATA[k].items.find(i=>i.id==id))?id:null;});sweep();render();}
 $('presets').onclick=e=>{const b=e.target.closest('.pre');if(!b)return;applyPre(b.dataset.i);};
 // 분위기를 누르면 '지금 우리 집' 위로 하얀 선이 왼쪽→오른쪽 지나가며 새 조합이 드러남
@@ -315,7 +315,7 @@ $('tabs').onclick=e=>{const b=e.target.closest('.tab');if(b){tab=b.dataset.k;ren
 $('opts').onclick=e=>{const b=e.target.closest('button.opt');if(!b)return;if(tab=='light'){const o=b.dataset.lt||null;ltSel[room]=o;if(o){ltNight=true;toast('밤에 불 켠 모습이에요 · 왼쪽 위 ☀ 낮');}render();return;}state[tab]=state[tab]==b.dataset.id?null:b.dataset.id;render();};
 $('tone').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;ltTone=b.dataset.t;ltNight=true;render();};
 $('dn').onclick=e=>{const b=e.target.closest('button');if(!b)return;ltNight=b.dataset.n=='1';render();};
-let rsArm=0;$('reset').onclick=()=>{if(Date.now()-rsArm>3000){rsArm=Date.now();toast('한 번 더 누르면 처음부터 시작해요 (고른 것·제안서 모두 지워요)');return;}rsArm=0;
+let rsArm=0;$('reset').onclick=()=>{if(Date.now()-rsArm>3000){rsArm=Date.now();toast('한 번 더 누르면 처음부터 시작해요 (고른 것·제안서 모두 지워요)',3000);return;}rsArm=0;toast('처음부터 다시 시작해요');
  try{['dih_plan_v1','deco_ceil','di_combo'].forEach(k=>localStorage.removeItem(k));sessionStorage.removeItem('di_tv_keep');}catch(e){}ORDER.forEach(k=>state[k]=null);ceilOn=false;ltSel={};ltTone='N';ltNight=true;tab='floor';cmp=false;basePre=null;saved.clear();savedSig='';if(!ent&&!moving){render();go('entry');}else{render();}};
 $('cmp').onclick=()=>{if(!cmp&&!ORDER.some(k=>state[k])){const p=PRESETS[1];basePre=1;ORDER.forEach(k=>{const id=p.s[k]||null;state[k]=id&&!isSoon(DATA[k].items.find(i=>i.id==id))?id:null;});}cmp=!cmp;pos=50;render();};
 $('full').onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();};
@@ -427,7 +427,7 @@ $('wSave').onclick=async()=>{if(!ORDER.some(k=>state[k])&&!WR.some(r=>ltSel[r]))
   ORDER.filter(k=>state[k]).forEach(k=>{const it=DATA[k].items.find(i=>i.id==state[k]);const key=PK[k];if(!P.list.includes(key))P.list.push(key);const cl=k=='wall'&&ceilOn;
    P.items[key]={k:key,n:it.nm,sub:it.ds,img:new URL('layers/'+(k=='floor'?'':k=='wall'?'kids/':'')+'sw-'+it.id+'.jpg',location.href).href,rows:[{l:'고른 곳',v:'TV 상담 · 집 전체'}].concat(k=='wall'?[{l:'도배 범위',v:cl?'벽 + 천장':'벽만'}]:[]),text:'· '+DATA[k].name+': '+it.nm+(k=='wall'?(cl?' · 벽+천장':' · 벽만'):'')+' (TV 상담 · 집 전체)'};if(k=='wall')P.items[key].scope=cl?'ceil':'wall';});
   const names={};ORDER.filter(k=>state[k]).forEach(k=>names[k]=nameOf(k,state[k]));putLight(P,names);P.tvRooms=P.tvRooms||{};
-  WR.forEach(rid=>{const T=ROOMS.find(r=>r.id==rid);const nm2=names;P.tvRooms[rid]={room:rid,nm:T.nm,img:shots[rid],b4:new URL('layers/'+T.dir+'master.jpg',location.href).href,title:titleOf(),sub:subOf(rid),names:nm2,t:Date.now()};});P.tvLast=room;
+  WR.forEach(rid=>{const T=ROOMS.find(r=>r.id==rid);const nm2=names;P.tvRooms[rid]={room:rid,nm:T.nm,img:shots[rid],b4:new URL('layers/'+T.dir+'master.jpg',location.href).href,title:titleOf(),sub:subOf(rid),names:nm2,t:Date.now()};});P.tvLast='living';
   const put=()=>localStorage.setItem(K,JSON.stringify(P));
   try{put()}catch(e){WR.slice(1).forEach(r=>P.tvRooms[r].img='');try{put()}catch(e2){WR.forEach(r=>P.tvRooms[r].img='');put();}}}catch(e){}
  WR.forEach(r=>{saved.add(r);if(shots[r])WIMG[r]={sig:wSig(r),url:shots[r]};});savedSig=sigOf();$('wSave').textContent='집 전체 제안서에 담기';render();wholeUI();toast('네 방 모두 제안서에 담았어요');};
