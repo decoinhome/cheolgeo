@@ -132,6 +132,28 @@ button{font-family:inherit}
 .welcome button{position:absolute;right:3vw;bottom:3.4vw;pointer-events:auto;border:0;background:var(--accent);color:#fff;font-size:1.8vw;font-weight:800;padding:1.1vw 2.6vw;border-radius:99px;cursor:pointer;box-shadow:0 .6vw 2vw rgba(160,110,50,.35);font-family:inherit;animation:bob 2.2s ease-in-out infinite}
 .welcome small{position:absolute;right:1.4vw;bottom:.8vw;font-size:.8vw;color:rgba(120,100,80,.7)}
 .app.ent .pick,.app.ent .tools,.app.ent .steps{display:none}
+.whole{position:absolute;inset:0;z-index:27;background:#fbf7ef;display:none;flex-direction:column;padding:1.6vw 1.8vw 1.4vw}
+.whole.on{display:flex;animation:fin .35s ease}
+@keyframes fin{from{opacity:0;transform:scale(.98)}to{opacity:1;transform:none}}
+.whole .hd{display:flex;align-items:center;gap:1vw;margin-bottom:1vw}
+.whole h3{font-size:1.9vw;font-weight:800;color:var(--ink);letter-spacing:-.02em;white-space:nowrap}
+.whole .chips{display:flex;gap:.5vw;flex:1;flex-wrap:wrap}
+.whole .chips span{background:#fff;border:2px solid var(--line);border-radius:99px;padding:.35vw .9vw;font-size:.95vw;font-weight:700;color:var(--ink)}
+.whole .chips span b{color:var(--accent);margin-right:.35vw}
+.whole .chips em{font-style:normal;font-size:1vw;color:var(--sub);font-weight:700}
+.whole .hd button{border:0;border-radius:99px;font-family:inherit;font-weight:800;font-size:1.05vw;padding:.8vw 1.4vw;cursor:pointer;white-space:nowrap}
+.whole #wSave{background:var(--accent);color:#fff;box-shadow:0 .4vw 1.2vw rgba(160,110,50,.3)}
+.whole #wClose{background:#fff;color:var(--ink);box-shadow:0 .2vw .8vw rgba(0,0,0,.1)}
+.whole .grid{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:1vw;min-height:0}
+.whole .card{position:relative;border-radius:1vw;overflow:hidden;cursor:pointer;border:0;padding:0;background:#eee;box-shadow:0 .4vw 1.4vw rgba(0,0,0,.1);font-family:inherit}
+.whole .card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.whole .card .nm{position:absolute;left:.8vw;top:.8vw;background:#fff;border-radius:99px;padding:.35vw 1vw;font-size:1.15vw;font-weight:800;color:var(--ink)}
+.whole .card .go{position:absolute;right:.8vw;bottom:.8vw;background:var(--accent);color:#fff;border-radius:99px;padding:.4vw 1vw;font-size:.95vw;font-weight:800}
+.whole .card .ok{position:absolute;right:.8vw;top:.8vw;background:#2f8f6b;color:#fff;border-radius:99px;padding:.3vw .8vw;font-size:.85vw;font-weight:800}
+.whole .card:hover .go{filter:brightness(1.08)}
+.whole small.ai{position:absolute;right:1.9vw;bottom:.35vw;font-size:.75vw;color:rgba(120,100,80,.7)}
+.tools #all{background:var(--accent);color:#fff}
+.app.idle .whole,.app.ent .whole{display:none}
 </style>
 </head>
 <body>
@@ -150,9 +172,10 @@ button{font-family:inherit}
     <div class="hots" id="hots"></div>
     <div class="mmap" id="mmap"></div>
     <div class="welcome" id="welcome"><h2>어서 오세요, 우리 집이에요</h2><p>현관에서 한 걸음씩 들어가며 방마다 고른 조합을 입혀 봐요</p><button id="enter">들어가기 ▶</button><small>AI 예시 사진</small></div>
+    <div class="whole" id="whole"><div class="hd"><h3>우리 집 전체</h3><div class="chips" id="wChips"></div><button id="wSave">집 전체 제안서에 담기</button><button id="wClose">닫기 ✕</button></div><div class="grid" id="wGrid"></div><small class="ai">AI 예시 사진</small></div>
     <div class="veil"></div>
     <div class="toast" id="toast"></div>
-    <div class="tools"><button id="cmp">전후 비교</button><button id="full">전체 화면</button></div>
+    <div class="tools"><button id="all">집 전체 보기</button><button id="cmp">전후 비교</button><button id="full">전체 화면</button></div>
   </div>
   <div class="panel">
     <div class="brand"><h1 id="title">나만의 거실 만들기</h1><small>DECO IN HOME</small></div>
@@ -214,7 +237,7 @@ function build(){Object.values(imgs).forEach(im=>im.remove());Object.keys(imgs).
  ORDER.forEach((k,zi)=>DATA[k].items.forEach(it=>{if(isSoon(it)||isOrig(it))return;const im=new Image();im.src=`${d}${it.id}.webp`;im.className='layer';im.style.zIndex=2+zi;stage.insertBefore(im,$('before'));imgs[it.id]=im;}));
  // 블라인드처럼 커튼이 걷히면 창 옆 벽이 드러남: 고른 벽지 색으로 칠한 조각을 맨 위에 (mix: '커튼-벽지')
  (R().mix||[]).forEach(id=>{const im=new Image();im.src=`${d}${id}.webp`;im.className='layer';im.style.zIndex=2+ORDER.length;stage.insertBefore(im,$('before'));imgs[id]=im;});
- DATA.wall.items.forEach(it=>{if(isSoon(it)||isOrig(it))return;const im=new Image();im.src=`${d}ceil-${it.id}.webp`;im.className='layer';im.style.zIndex=3;stage.insertBefore(im,imgs[DATA.curtain.items.map(c=>c.id).find(c=>imgs[c])]||$('before'));imgs['ceil-'+it.id]=im;});
+ DATA.wall.items.forEach(it=>{if(isSoon(it))return;const im=new Image();im.src=`${d}ceil-${it.id}.webp`;im.className='layer';im.style.zIndex=3;stage.insertBefore(im,imgs[DATA.curtain.items.map(c=>c.id).find(c=>imgs[c])]||$('before'));imgs['ceil-'+it.id]=im;});
  ORDER.forEach(k=>{if(state[k]&&isSoon(DATA[k].items.find(i=>i.id==state[k])))state[k]=null;});}
 build();
 const nameOf=(k,id)=>DATA[k].items.find(i=>i.id==id).nm;
@@ -236,7 +259,7 @@ function render(){
  $('save').innerHTML=keep?`제안서 보기 →<span class="cnt">${saved.size}</span>`:'이 조합 저장';
  const st=keep?3:ORDER.some(k=>state[k])?2:1;
  $('steps').innerHTML=['분위기 고르기','하나씩 바꾸기','제안서 받기'].map((t,i)=>`<span class="${i+1==st?'on':i+1<st?'done':''}">${'①②③'[i]} ${t}</span>`).join('');
- setPos(pos);tourUI();
+ setPos(pos);tourUI();if($('whole')&&$('whole').classList.contains('on'))wholeUI();
 }
 function setPos(p){pos=Math.max(0,Math.min(100,p));if(sweeping&&!cmp)return;$('before').style.clipPath=cmp?`inset(0 ${100-pos}% 0 0)`:'inset(0 100% 0 0)';$('split').style.left=pos+'%';}
 $('rooms').onclick=e=>{const b=e.target.closest('.room');if(!b)return;go(b.dataset.r);};
@@ -314,7 +337,7 @@ function tourUI(){$('app').classList.toggle('ent',ent);
  $('hots').innerHTML=(HOTS[cur()]||[]).map(o=>{const nm=o.to=='entry'?'현관':ROOMS.find(r=>r.id==o.to).nm;return `<button class="hot ${o.rt?'rt':''}" data-r="${o.to}" data-x="${o.x}" data-y="${o.y}" style="left:${cx(f.x+f.w*o.x/100)}px;top:${cy(f.y+f.h*o.y/100)}px" aria-label="${nm}"><i></i><b>${o.t}</b></button>`}).join('');
  $('badge').textContent=ent?'34평 A형 · 현관':R().badge;}
 // 방 이동: 누른 자리 쪽으로 다가가며(확대) 하얗게 → 새 방이 살짝 크게 떴다가 제자리로
-function go(id,ox,oy){if(moving||id==cur())return;if(id!='entry'){const r=ROOMS.find(x=>x.id==id);if(!r||!r.ready){toast('사진 준비 중이에요');return;}}
+function go(id,ox,oy){if(moving||id==cur())return;wholeClose();if(id!='entry'){const r=ROOMS.find(x=>x.id==id);if(!r||!r.ready){toast('사진 준비 중이에요');return;}}
  moving=true;cmp=false;guide(false);const f=fit();
  if(ox==null){ox=50;oy=50;}else{ox=(f.x+f.w*ox/100)/f.sw*100;oy=(f.y+f.h*oy/100)/f.sh*100;}
  stage.style.setProperty('--ox',ox+'%');stage.style.setProperty('--oy',oy+'%');stage.classList.remove('zback');stage.classList.add('zo');
@@ -327,6 +350,35 @@ function go(id,ox,oy){if(moving||id==cur())return;if(id!='entry'){const r=ROOMS.
   setTimeout(()=>{stage.classList.remove('zback');moving=false;},650);
   if(!ent){const r=R();toast(was=='entry'&&!ORDER.some(k=>state[k])?r.nm+'이에요 · 오른쪽에서 분위기를 골라 보세요':ORDER.some(k=>state[k])?r.nm+'에도 같은 조합을 입혀 봤어요':r.nm+'이에요');if(was=='entry')setTimeout(()=>guide(true),900);}
  });}
+
+// ── 2단계: 집 전체 보기 — 지금 고른 조합을 거실·주방·안방·아이방에 한 화면으로. 누르면 그 방으로 들어감
+// 방마다 쌓을 사진 순서: 바탕 → 바닥 → 벽지 → (천장) → 커튼 → (커튼 걷힌 벽 조각)
+function layersFor(rid){const T=ROOMS.find(r=>r.id==rid),d='layers/'+T.dir,orig=id=>(T.orig||[]).includes(id)||ORDER.some(k=>(DATA[k].items.find(i=>i.id==id)||{}).orig),ok=id=>id&&T.has.includes(id)&&!orig(id);
+ const out=[d+'master.jpg'];if(ok(state.floor))out.push(d+state.floor+'.webp');if(ok(state.wall))out.push(d+state.wall+'.webp');
+ if(ceilOn&&state.wall&&T.has.includes(state.wall))out.push(d+'ceil-'+state.wall+'.webp');
+ if(ok(state.curtain))out.push(d+state.curtain+'.webp');
+ const mx=state.curtain?state.curtain+'-'+(state.wall||'w2'):'';if(mx&&(T.mix||[]).includes(mx))out.push(d+mx+'.webp');return out;}
+const WR=['living','kitchen','master','kids'];
+function wholeUI(){const any=ORDER.some(k=>state[k]);
+ $('wChips').innerHTML=any?ORDER.filter(k=>state[k]).map(k=>`<span><b>${DATA[k].name}</b>${nameOf(k,state[k])}${k=='wall'&&ceilOn?' · 벽+천장':''}</span>`).join(''):'<em>오른쪽에서 분위기를 고르면 집 전체가 같이 바뀌어요</em>';
+ $('wSave').style.display=any?'':'none';
+ $('wGrid').innerHTML=WR.map(rid=>{const T=ROOMS.find(r=>r.id==rid);return `<button class="card" data-r="${rid}">${layersFor(rid).map(src=>`<img src="${src}" alt="">`).join('')}<span class="nm">${T.nm}</span>${saved.has(rid)?'<span class="ok">담김</span>':''}<span class="go">들어가 보기 ▶</span></button>`}).join('');}
+function wholeOpen(){cmp=false;guide(false);render();wholeUI();$('whole').classList.add('on');}
+function wholeClose(){$('whole').classList.remove('on');}
+$('all').onclick=wholeOpen;$('wClose').onclick=wholeClose;
+$('wGrid').onclick=e=>{const b=e.target.closest('.card');if(!b)return;wholeClose();if(b.dataset.r!=room)go(b.dataset.r);};
+// 한 번에 네 방 모두 제안서에 (방마다 사진을 합쳐 한 장씩)
+async function snapFor(rid,W=1400,q=.8){const L=layersFor(rid);const b=await ldCO(L[0]);const H=Math.round(W*b.naturalHeight/b.naturalWidth);const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(b,0,0,W,H);for(const s of L.slice(1)){try{x.drawImage(await ldCO(s),0,0,W,H)}catch(e){}}return c.toDataURL('image/jpeg',q);}
+$('wSave').onclick=async()=>{if(!ORDER.some(k=>state[k]))return;$('wSave').textContent='담는 중…';
+ const shots={};for(const rid of WR){try{shots[rid]=await snapFor(rid,1100,.76)}catch(e){shots[rid]=''}}
+ try{const K='dih_plan_v1';const P=JSON.parse(localStorage.getItem(K)||'null')||{list:[],items:{},plan:'84A',t:Date.now()};P.items=P.items||{};P.list=P.list||[];
+  ORDER.filter(k=>state[k]).forEach(k=>{const it=DATA[k].items.find(i=>i.id==state[k]);const key=PK[k];if(!P.list.includes(key))P.list.push(key);const cl=k=='wall'&&ceilOn;
+   P.items[key]={k:key,n:it.nm,sub:it.ds,img:new URL('layers/'+(k=='floor'?'':k=='wall'?'kids/':'')+'sw-'+it.id+'.jpg',location.href).href,rows:[{l:'고른 곳',v:'TV 상담 · 집 전체'}].concat(k=='wall'?[{l:'도배 범위',v:cl?'벽 + 천장':'벽만'}]:[]),text:'· '+DATA[k].name+': '+it.nm+(k=='wall'?(cl?' · 벽+천장':' · 벽만'):'')+' (TV 상담 · 집 전체)'};if(k=='wall')P.items[key].scope=cl?'ceil':'wall';});
+  const names={};ORDER.filter(k=>state[k]).forEach(k=>names[k]=nameOf(k,state[k]));P.tvRooms=P.tvRooms||{};
+  WR.forEach(rid=>{const T=ROOMS.find(r=>r.id==rid);P.tvRooms[rid]={room:rid,nm:T.nm,img:shots[rid],b4:new URL('layers/'+T.dir+'master.jpg',location.href).href,title:titleOf(),sub:subOf(),names,t:Date.now()};});P.tvLast=room;
+  const put=()=>localStorage.setItem(K,JSON.stringify(P));
+  try{put()}catch(e){WR.slice(1).forEach(r=>P.tvRooms[r].img='');try{put()}catch(e2){WR.forEach(r=>P.tvRooms[r].img='');put();}}}catch(e){}
+ WR.forEach(r=>saved.add(r));savedSig=sigOf();$('wSave').textContent='집 전체 제안서에 담기';render();wholeUI();toast('네 방 모두 제안서에 담았어요');};
 $('hots').onclick=e=>{const b=e.target.closest('.hot');if(b)go(b.dataset.r,+b.dataset.x,+b.dataset.y);};
 $('mmap').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.r);};
 $('enter').onclick=()=>go('living',50,74);
