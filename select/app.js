@@ -139,6 +139,26 @@ async function scene(key,I,base,seg,mw){base=wellBase(key,base);const sig=key+'|
   if(/kit/.test(key)){const k=I.kitchen&&(I.kitchen.rows||[]).find(r=>r.img);o.cab=k?k.img:I.film?swOf(I.film):null}
   else{const c=curOpt(I);if(c){const im=await ROOMVIZ.ld(c.src);o.curtain={kind:c.kind,col:im?ROOMVIZ.avg(im).map(v=>Math.min(250,v*1.05)):c.kind==='sheer'?[242,238,230]:[214,204,190]}}}
   const cv=document.createElement('canvas');const ok=await ROOMVIZ.render(cv,key,o);if(!ok)return '';return SCN[sig]=cv.toDataURL('image/jpeg',.86)}
+/* v143 실측 견적용 자재 정리표 (담당자 → 대표 실측 견적) */
+function matSheet(P,L,I){const E=x=>String(x==null?'':x).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
+ let C=null;try{C=JSON.parse(localStorage.getItem('dih_consult')||'null')}catch(e){}
+ const CL={'svc.curtain':'커튼·블라인드','svc.light':'조명·실링팬','svc.wall':'도배','svc.interior':'인테리어','int.area.film':'필름','int.area.door':'중문','int.area.floor':'바닥','int.area.storage':'붙박이장','int.area.artwall':'아트월','int.kitchen.part':'부엌','int.bath.part':'욕실','mood.white':'하얗고 넓게','mood.wood':'따뜻한 나무색','mood.gray':'차분한 회색','mood.unknown':'느낌 아직 모름','want.recommend':'대신 골라 주세요'};
+ const want=C&&C.codes?C.codes.filter(c=>!/^mood\./.test(c)).map(c=>CL[c]||c):[];const mood=C&&C.codes?(C.codes.find(c=>/^mood\./.test(c))||''):'';
+ const TR=P.tvRooms?Object.values(P.tvRooms).filter(Boolean).sort((a,b)=>(a.t||0)-(b.t||0)):[];
+ const COL=[['floor','바닥'],['wall','벽지'],['curtain','커튼·블라인드'],['light','천장·조명']];
+ const used=COL.filter(([k])=>TR.some(r=>r.names&&r.names[k]));
+ const ex=L.filter(k=>!['floor','wall','curtain','light'].includes(k));
+ const chk=[];if(TR.some(r=>r.names&&r.names.light&&/우물|간접|라인/.test(r.names.light)))chk.push('천장 속 깊이(우물·간접등)');if(I.curtain||TR.some(r=>r.names&&r.names.curtain))chk.push('창 가로·세로, 커튼박스 깊이');if(I.wall&&I.wall.scope==='ceil')chk.push('천장 도배 면적');else if(I.wall)chk.push('벽 도배 면적');if(I.floor)chk.push('바닥 면적·문턱');if(I.film)chk.push('필름 붙일 문·문틀 개수');if(I.jungmun)chk.push('현관 중문 폭·높이');if(I.storage)chk.push('붙박이장 벽 길이');if(I.kitchen)chk.push('부엌 상·하부장 길이');if(I.bath)chk.push('욕실 개수·크기');
+ const txt=['[데코인홈 실측 견적용 자재 정리표]',want.length?'· 하고 싶은 공사: '+want.join(' → '):'',mood?'· 느낌: '+(CL[mood]||mood):'',
+  ...TR.map(r=>'· '+r.nm+': '+COL.filter(([k])=>r.names&&r.names[k]).map(([k,n])=>n+' '+r.names[k]).join(' / ')),
+  ...ex.map(k=>'· '+(PLAN.NAMES[k]||k)+': '+((I[k]||{}).n||'')),chk.length?'· 실측 때 확인: '+chk.join(', '):'','상담 010-9582-2143'].filter(Boolean).join('\n');
+ return `<div class="lk-sec msheet"><div class="lk-h">실측 견적용 자재 정리표 <small style="color:#167a8c">실측 때 이 한 장으로 확인해요</small></div>
+ ${want.length||mood?`<p class="ms-c">${want.length?`<b>하고 싶은 공사</b> ${want.map((w,i)=>`<i>${i+1}</i>${E(w)}`).join(' ')}`:''}${mood?` <b>느낌</b> ${E(CL[mood]||mood)}`:''}</p>`:''}
+ ${TR.length&&used.length?`<table class="ms-t"><thead><tr><th>방</th>${used.map(([,n])=>`<th>${n}</th>`).join('')}</tr></thead><tbody>${TR.map(r=>`<tr><th>${E(r.nm)}</th>${used.map(([k])=>`<td>${E((r.names||{})[k]||'—')}</td>`).join('')}</tr>`).join('')}</tbody></table>`:''}
+ ${ex.length?`<table class="ms-t"><thead><tr><th>공사</th><th>고른 것</th><th>내용</th></tr></thead><tbody>${ex.map(k=>{const it=I[k]||{};return `<tr><th>${E(PLAN.NAMES[k]||k)}</th><td>${E(it.n||'')}</td><td>${E(it.sub||'')}</td></tr>`}).join('')}</tbody></table>`:''}
+ ${chk.length?`<p class="ms-k"><b>실측 때 확인할 것</b> ${chk.map(E).join(' · ')}</p>`:''}
+ <button type="button" class="btn s ms-copy" data-html2canvas-ignore data-mscopy="${E(txt)}">정리표 복사 (카톡에 붙여넣기)</button></div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-mscopy]');if(!b)return;const t=b.getAttribute('data-mscopy');(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{b.textContent='복사했어요 ✓ 카톡에 붙여넣기'},()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');b.textContent='복사했어요 ✓'}catch(x){}a.remove()})});
 function renderCart(){
   document.title='데코인홈 우리 집 제안서';$('tt').textContent='우리 집 제안서';$('ts').textContent='고르신 자재로 꾸민 집 모습과 마감재 리스트를 한 장에 모았어요';$('hub').style.display='none';$('app').style.display='none';
   const P=PLAN.get();const WO=['cheolgeo','light','aircon','window','storage','door','jungmun','wall','panel','floor','kitchen','film','bath','curtain'];const L=P?P.list.filter(k=>P.items[k]).sort((a,b)=>{const o=k=>{const i=WO.indexOf(k);return i<0?99:i};return o(a)-o(b)}):[];const R=P?P.list.filter(k=>!P.items[k]):[];const w=$('cart');w.style.display='';
@@ -168,6 +188,7 @@ function renderCart(){
    <div class="lk-sec"><div class="lk-h">우리 집 사진에 입혀 보기 <small>공간을 눌러 보세요</small></div><div class="lk-tabs" data-html2canvas-ignore>${sp.map((s,i)=>`<button type="button" data-sp="${i}" class="${i?'':'on'}">${s.n}</button>`).join('')}<button type="button" data-myph class="myph-tab">우리 집 사진</button></div><div id="lkScene">${sp.length?scene_(sp[0]):''}</div></div>
    
    <div class="lk-sec"><div class="lk-h">공사 순서대로 정리한 마감재 <small style="color:#167a8c">${L.length}개 공사 · 위에서부터 진행 순서</small></div><table class="lk-sum"><tbody>${L.map((k,i)=>{const it=I[k];const rs=(it.rows||[]).filter(r=>r.v);return `<tr><td class="c"><b>${i+1}</b>${PLAN.NAMES[k]}<small class="pos">${k==='wall'&&it.scope==='ceil'?'집 전체 · 벽 + 천장':(it.pos||curPos(k,it)||POS[k]||'')}</small><a class="chg" data-chg="${k}" href="${PLAN.href(k)}" data-html2canvas-ignore>바꾸기</a></td><td><img src="${swOf(it)}" alt=""></td><td class="d"><b>${it.n}</b>${it.sub?`<i>${it.sub}</i>`:''}<mark class="stt">샘플 확인 전</mark>${rs.map(r=>`<span>${r.img?`<em style="background-image:url('${r.img}')"></em>`:''}${r.l} · <u>${r.v}</u></span>`).join('')}</td></tr>`}).join('')}</tbody></table></div>
+   ${matSheet(P,L,I)}
    ${R.length?`<div class="lk-sec" data-html2canvas-ignore><div class="lk-h">아직 안 골랐어요</div>${R.map(k=>`<a class="lk-todo" href="${PLAN.href(k)}">${PLAN.NAMES[k]} 고르러 가기</a>`).join('')}</div>`:''}
    <details class="more-sec" data-html2canvas-ignore><summary>자세히 보기 <small>평면도</small></summary>
    ${I.cheolgeo?`<div class="lk-sec">${row('cheolgeo')}</div>`:''}

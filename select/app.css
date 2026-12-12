@@ -675,3 +675,13 @@ body:has(#gback){padding-top:54px}
 
 /* v143 TV 플래너 안에 띄울 때(embed=1): 머리말·뒤로·업체줄 숨김 */
 html.embed .top,html.embed #planTop,html.embed #gback,html.embed #bizF,html.embed .src,html.embed #bigT{display:none!important}
+/* v143 실측 견적용 자재 정리표 */
+.msheet{border:1.5px solid #e4d3b8;background:#fffdf8}
+.msheet .ms-c,.msheet .ms-k{margin:6px 0 10px;font-size:15px;line-height:1.7;color:#3a3128}
+.msheet .ms-c b,.msheet .ms-k b{color:#a47a3e;margin-right:6px}
+.msheet .ms-c i{font-style:normal;display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#c9a063;color:#fff;font-size:12px;margin:0 4px 0 6px}
+.msheet .ms-t{width:100%;border-collapse:collapse;margin:6px 0 12px;font-size:14.5px}
+.msheet .ms-t th,.msheet .ms-t td{border:1px solid #eadfcd;padding:9px 10px;text-align:left;vertical-align:top}
+.msheet .ms-t thead th{background:#f6eee0;color:#6b5636;font-weight:700}
+.msheet .ms-t tbody th{background:#fbf6ec;white-space:nowrap}
+.msheet .ms-copy{width:100%;margin-top:4px}
