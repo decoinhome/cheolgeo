@@ -272,6 +272,7 @@ body{font-weight:500;letter-spacing:-.01em}
  .tab u{font-size:2.2vw}.xcard b{font-size:1.7vw}.xcard span{font-size:1.1vw}
  .st-in{max-width:none;gap:3vw;padding:7vw 5vw 8vw}.st-hd h2{font-size:7.8vw}.st-hd p{font-size:3.5vw}.st-t{border-radius:2vw;border-width:.5vw}.st-t i{font-size:3.8vw}.st-t span{font-size:3vw}
 }
+.busy{cursor:progress}.busy>*{pointer-events:none}
 .brand h1{font-size:1.55vw;white-space:nowrap}.brand .chg{white-space:nowrap}.brand small{display:none}
 @media (min-width:900px) and (min-aspect-ratio:3/2){.st-in{padding-top:1.8vw;gap:1vw}.st-t img,.st-t.sm img{aspect-ratio:2/1}.st-go{padding-top:.8vw}}
 
@@ -290,7 +291,7 @@ body{font-weight:500;letter-spacing:-.01em}
   <div class="st-go"><button id="stRec">잘 모르겠어요 · 대신 골라 주세요</button><button id="stTour">현관부터 집 둘러보기</button><button id="stGo" disabled>할 공사를 골라 주세요</button></div>
   <div class="st-tel">사전 상담지와 같은 순서예요 · 상담 문의 010-9582-2143</div>
  </div></div>
-<div class="xov" id="xov"><div class="xhd"><b id="xovT"></b><span id="xovS">고른 것은 제안서에 함께 담겨요</span><button id="xovNext">다음 공사 ▶</button><button id="xovX">닫기</button></div><div class="xwait"><i></i>실제 제품 사진을 불러오는 중이에요</div><iframe id="xovF" onload="this.src!=='about:blank'&&this.classList.add('ld')" title="제품 고르기"></iframe></div>
+<div class="xov" id="xov"><div class="xhd"><b id="xovT"></b><span id="xovS">고른 것은 제안서에 함께 담겨요</span><button id="xovNext">건너뛰고 다음 ▶</button><button id="xovX">닫기</button></div><div class="xwait"><i></i>실제 제품 사진을 불러오는 중이에요</div><iframe id="xovF" onload="this.src!=='about:blank'&&this.classList.add('ld')" title="제품 고르기"></iframe></div>
   <div class="stage" id="stage">
     <img id="base" src="layers/master.jpg" alt="34평 A형 거실">
     <img id="entImg" src="layers/entry.jpg" alt="현관">
@@ -446,7 +447,7 @@ $('tabs').onclick=e=>{const b=e.target.closest('.tab');if(b){tab=b.dataset.k;ren
 $('opts').onclick=e=>{const b=e.target.closest('button.opt');if(!b)return;if(tab=='light'){const o=b.dataset.lt||null;ltSel[room]=o;if(o){ltNight=true;toast('밤에 불 켠 모습이에요 · 왼쪽 위 ☀ 낮');}render();return;}state[tab]=state[tab]==b.dataset.id?null:b.dataset.id;render();};
 $('tone').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;ltTone=b.dataset.t;ltNight=true;render();};
 $('dn').onclick=e=>{const b=e.target.closest('button');if(!b)return;ltNight=b.dataset.n=='1';render();};
-let rsArm=0;$('reset').onclick=()=>{if(Date.now()-rsArm>3000){rsArm=Date.now();toast('한 번 더 누르면 처음부터 시작해요 (고른 것·제안서 모두 지워요)',3000);return;}rsArm=0;toast('처음부터 다시 시작해요');
+let rsArm=0,sess=0;$('reset').onclick=()=>{if(svBusy||wsBusy){toast('제안서에 담는 중이에요. 잠깐만요');return;}if(Date.now()-rsArm>3000){rsArm=Date.now();toast('한 번 더 누르면 처음부터 시작해요 (고른 것·제안서 모두 지워요)',3000);return;}rsArm=0;sess++;toast('처음부터 다시 시작해요');
  try{['dih_plan_v1','deco_ceil','di_combo','dih_consult'].forEach(k=>localStorage.removeItem(k));sessionStorage.removeItem('di_tv_keep');}catch(e){}ORDER.forEach(k=>state[k]=null);ceilOn=false;ltSel={};ltTone='N';ltNight=true;tab='floor';cmp=false;basePre=null;saved.clear();savedSig='';ent=false;want.clear();mood='';openStart();};
 $('cmp').onclick=()=>{if(!cmp&&!ORDER.some(k=>state[k])){const p=PRESETS[1];basePre=1;ORDER.forEach(k=>{const id=p.s[k]||null;state[k]=id&&!isSoon(DATA[k].items.find(i=>i.id==id))?id:null;});}cmp=!cmp;pos=50;render();};
 $('full').onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();};
@@ -471,13 +472,13 @@ function putLight(P,names){const L=ROOMS.filter(r=>ltSel[r.id]&&LTO[ltSel[r.id]]
   rows:[{l:'고른 곳',v:'TV 상담 · '+L.map(x=>x.r.nm).join('·')}].concat(L.map(x=>({l:x.r.nm+' 빛 색',v:x.tn[0]+' '+x.tn[1]}))).concat(L.some(x=>LTO[x.o].deep)?[{l:'확인',v:'천장 속 깊이 실측 후 확정'}]:[]),
   text:L.map(x=>'· 조명('+x.r.nm+'): '+LTO[x.o].nm+' ('+LTO[x.o].ds+') · '+x.tn[0]+' '+x.tn[1]+' (TV 상담)').join('\n')};}
 const ltNm=rid=>ltSel[rid]&&LTO[ltSel[rid]]?LTO[ltSel[rid]].nm+' · '+TONE[ltTon(rid)][0]:'';
-let svBusy=false;$('save').onclick=async()=>{if(svBusy||moving)return;svBusy=true;try{await doSave();}finally{svBusy=false;}};
+let svBusy=false;const busy=b=>$('app').classList.toggle('busy',b);$('save').onclick=async()=>{if(svBusy||wsBusy||moving)return;svBusy=true;busy(true);try{await doSave();}finally{svBusy=false;busy(false);}};
 async function doSave(){
  if(savedSig&&sigOf()==savedSig){keepTV();location.href='../?c=cart';return;}
  if(!ORDER.some(k=>state[k])&&!ltSel[room]){toast('바닥·벽지·커튼·조명 중 하나를 먼저 골라 주세요');return;}
  localStorage.setItem('di_combo',JSON.stringify({room,...state,ceil:ceilOn}));
- const rid0=room;let img='',imgN='';try{[img,imgN]=await snapDN(room,1400,.82)}catch(e){}
- if(room!=rid0){toast('방을 옮겨서 저장을 멈췄어요. 한 번 더 눌러 주세요');return;}
+ const rid0=room,sg0=sigOf(),ss0=sess;let img='',imgN='';try{[img,imgN]=await snapDN(room,1400,.82)}catch(e){}
+ if(ss0!=sess)return;if(room!=rid0||sigOf()!=sg0){toast('담는 사이 바뀌어서 멈췄어요. 한 번 더 눌러 주세요');return;}
  try{const K='dih_plan_v1';const P=JSON.parse(localStorage.getItem(K)||'null')||{list:[],items:{},plan:'84A',t:Date.now()};P.items=P.items||{};P.list=P.list||[];
   ORDER.filter(k=>state[k]).forEach(k=>{const it=DATA[k].items.find(i=>i.id==state[k]);const key=PK[k];
    if(!P.list.includes(key))P.list.push(key);
@@ -557,9 +558,10 @@ $('wGrid').onclick=e=>{const b=e.target.closest('.card');if(!b)return;wholeClose
 async function snapFor(rid,W=1400,q=.8){const c=await composeTo(document.createElement('canvas'),rid,W);return c.toDataURL('image/jpeg',q);}
 // 제안서 전후 비교는 같은 낮 사진끼리, 불 켠 밤 사진은 따로(imgN)
 async function snapDN(rid,W,q){const n=ltNight;let d='',m='';try{ltNight=false;d=await snapFor(rid,W,q);if(ltKey(rid)){ltNight=true;try{m=await snapFor(rid,W,q)}catch(e){}}}finally{ltNight=n}return [d,m];}
-let wsBusy=false;$('wSave').onclick=async()=>{if(wsBusy)return;if(!ORDER.some(k=>state[k])&&!WR.some(r=>ltSel[r]))return;wsBusy=true;try{await doWSave();}finally{wsBusy=false;$('wSave').textContent='집 전체 제안서에 담기';}};
+let wsBusy=false;$('wSave').onclick=async()=>{if(wsBusy||svBusy)return;if(!ORDER.some(k=>state[k])&&!WR.some(r=>ltSel[r]))return;wsBusy=true;busy(true);try{await doWSave();}finally{wsBusy=false;busy(false);$('wSave').textContent='집 전체 제안서에 담기';}};
 async function doWSave(){$('wSave').textContent='담는 중…';
- const shots={},shotsN={};for(const rid of WR){try{[shots[rid],shotsN[rid]]=await snapDN(rid,1100,.76)}catch(e){shots[rid]=''}}
+ const shots={},shotsN={},sg0=sigOf(),ss0=sess;for(const rid of WR){try{[shots[rid],shotsN[rid]]=await snapDN(rid,1100,.76)}catch(e){shots[rid]=''}}
+ if(ss0!=sess)return;if(sigOf()!=sg0){toast('담는 사이 바뀌어서 멈췄어요. 한 번 더 눌러 주세요');return;}
  try{const K='dih_plan_v1';const P=JSON.parse(localStorage.getItem(K)||'null')||{list:[],items:{},plan:'84A',t:Date.now()};P.items=P.items||{};P.list=P.list||[];
   ORDER.filter(k=>state[k]).forEach(k=>{const it=DATA[k].items.find(i=>i.id==state[k]);const key=PK[k];if(!P.list.includes(key))P.list.push(key);const cl=k=='wall'&&ceilOn;
    P.items[key]={k:key,n:it.nm,sub:it.ds,img:new URL('layers/'+(k=='floor'?'':k=='wall'?'kids/':'')+'sw-'+it.id+'.jpg',location.href).href,rows:[{l:'고른 곳',v:'TV 상담 · 집 전체'}].concat(k=='wall'?[{l:'도배 범위',v:cl?'벽 + 천장':'벽만'}]:[]),text:'· '+DATA[k].name+': '+it.nm+(k=='wall'?(cl?' · 벽+천장':' · 벽만'):'')+' (TV 상담 · 집 전체)'};if(k=='wall')P.items[key].scope=cl?'ceil':'wall';});
@@ -576,7 +578,7 @@ document.addEventListener('click',e=>{if(!ent||moving)return;if(e.target.closest
 addEventListener('resize',()=>tourUI());$('base').addEventListener('load',()=>tourUI());$('entImg').addEventListener('load',()=>tourUI());
 function keepTV(){try{sessionStorage.setItem('di_tv_keep',JSON.stringify({want:[...want],mood,room,state,ceilOn,ltSel,ltTone,ltNight,basePre,saved:[...saved],savedSig}))}catch(e){}}
 (()=>{let k=null;try{k=JSON.parse(sessionStorage.getItem('di_tv_keep')||'null');sessionStorage.removeItem('di_tv_keep');}catch(e){}
- if(!k){try{const P=JSON.parse(localStorage.getItem('dih_plan_v1')||'null');const ts=P&&P.tvRooms?Object.values(P.tvRooms).map(v=>v.t||0):[];if(ts.length&&Date.now()-Math.max(...ts)>20*60*1000)['dih_plan_v1','deco_ceil','di_combo','dih_consult'].forEach(x=>localStorage.removeItem(x));}catch(e){}return;}
+ if(!k){try{const P=JSON.parse(localStorage.getItem('dih_plan_v1')||'null');let C=null;try{C=JSON.parse(localStorage.getItem('dih_consult')||'null')}catch(e){}const ts=(P&&P.tvRooms?Object.values(P.tvRooms).map(v=>v.t||0):[]).concat(P?[P.ts||0,P.t||0]:[],C?[C.t||0]:[]).filter(Boolean);if(ts.length&&Date.now()-Math.max(...ts)>20*60*1000)['dih_plan_v1','deco_ceil','di_combo','dih_consult'].forEach(x=>localStorage.removeItem(x));}catch(e){}return;}
  if(!ROOMS.find(r=>r.id==k.room&&r.ready))return;
  ORDER.forEach(o=>state[o]=k.state[o]||null);ceilOn=!!k.ceilOn;ltSel=k.ltSel||{};ltTone=k.ltTone||'N';ltNight=k.ltNight!==false;basePre=k.basePre;want=new Set((k.want||[]).filter(okK));mood=k.mood||'';restored=true;(k.saved||[]).forEach(r=>saved.add(r));savedSig=k.savedSig||'';ent=false;
  if(k.room!=room){room=k.room;build();}})();
@@ -586,10 +588,10 @@ let stSel=new Set();
 let xdC=null,xdT=0;const xDone=k=>{try{if(Date.now()-xdT>800){xdC=JSON.parse(localStorage.getItem('dih_plan_v1')||'null');xdT=Date.now();}const P=xdC;return !!(P&&P.items&&P.items[XK[k][3]])}catch(e){return false}};
 function xOpts(){const v=XK[tab];return `<button class="opt xcard" data-x="${tab}"><img src="${v[2]}" alt=""><b>${v[0]}</b><span>실제 제품 사진으로 고르기 ▶</span></button>`;}
 const XR={'x-jungmun':'entry','x-kitchen':'kitchen','x-panel':'living','x-storage':'master'};function xRoom(k){const r=XR[k];if(!r||r==cur()||tab!=k)return;if(moving){setTimeout(()=>xRoom(k),700);return;}go(r);}
-function xOpen(k){const v=XK[k];$('xovT').textContent=v[0]+' 고르기';$('xovF').classList.remove('ld');$('xovF').src=k=='x-jungmun'?'../../jungmun/index.html?embed=1':'../index.html?c='+v[3]+'&embed=1';const TK=tabKeys();const nx=TK[TK.indexOf(k)+1];$('xovNext').style.display=nx?'':'none';$('xovNext').dataset.nx=nx||'';$('app').classList.add('xon');}
-function xClose(){xdT=0;$('app').classList.remove('xon');$('xovF').src='about:blank';render();}
+let xCur=null;function xOpen(k){const v=XK[k];xCur=v[3];const TK=tabKeys();const nx=TK[TK.indexOf(k)+1];$('xovT').textContent=v[0]+' 고르기';$('xovF').classList.remove('ld');$('xovF').src=(k=='x-jungmun'?'../../jungmun/index.html?embed=1':'../index.html?c='+v[3]+'&embed=1')+(nx?'':'&last=1');$('xovNext').style.display=nx?'':'none';$('xovNext').dataset.nx=nx||'';$('app').classList.add('xon');}
+function xClose(){xdT=0;xCur=null;$('app').classList.remove('xon');$('xovF').src='about:blank';render();}
 $('xovX').onclick=xClose;
-addEventListener('message',e=>{const F=$('xovF');if(!F||e.source!==F.contentWindow||!e.data||!e.data.dih)return;const d=e.data.dih;xdT=0;if(d=='next'&&$('xovNext').dataset.nx){toast('저장했어요 · 다음 공사로 가요');$('xovNext').click();}else if(d=='done'){xClose();keepTV();location.href='../?c=cart';}else{xClose();toast(d=='skip'?'이 공사는 빼 두었어요':'제안서에 담았어요');}});$('xovNext').onclick=()=>{const nx=$('xovNext').dataset.nx;xClose();if(nx){tab=nx;render();xRoom(nx);if(XK[nx])xOpen(nx);else if(nx=='light')warmLt(room);}};
+addEventListener('message',e=>{const F=$('xovF');if(!F||e.source!==F.contentWindow||!e.data||!e.data.dih||!xCur||(e.data.k&&e.data.k!==xCur))return;xCur=null;const d=e.data.dih;xdT=0;if((d=='next'||d=='skip')&&$('xovNext').dataset.nx){toast(d=='skip'?'이 공사는 빼고 다음 공사로 가요':'저장했어요 · 다음 공사로 가요');$('xovNext').click();}else if(d=='done'){xClose();keepTV();location.href='../?c=cart';}else{xClose();toast(d=='skip'?'이 공사는 빼 두었어요':'제안서에 담았어요');}});$('xovNext').onclick=()=>{const nx=$('xovNext').dataset.nx;xClose();if(nx){tab=nx;render();xRoom(nx);if(XK[nx])xOpen(nx);else if(nx=='light')warmLt(room);}};
 function stUI(){const ord=[...stSel];const no=k=>ord.indexOf(k)+1;
  $('stGrid').innerHTML=ST_ORDER.map(k=>{const v=KN[k];return `<button class="st-t ${stSel.has(k)?'on':''}" data-k="${k}" aria-pressed="${stSel.has(k)}"><img src="${v[2]}" alt=""><i>${no(k)||''}</i><b>${v[0]}</b><span>${v[1]}</span></button>`}).join('');
  $('stX').innerHTML=Object.entries(XK).map(([k,v])=>`<button class="st-t sm ${stSel.has(k)?'on':''}" data-k="${k}" aria-pressed="${stSel.has(k)}"><img src="${v[2]}" alt=""><i>${no(k)||''}</i><b>${v[0]}</b></button>`).join('');

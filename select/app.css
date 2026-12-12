@@ -687,4 +687,4 @@ html.embed .top,html.embed #planTop,html.embed #gback,html.embed #bizF,html.embe
 .msheet .ms-t tbody th{background:#fbf6ec;white-space:nowrap}
 .msheet .ms-copy{width:100%;margin-top:4px}
 
-.ms-t td.ms-memo{min-width:7em;border-bottom:1px dashed #b9c6cc}.msheet .ms-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:6px 0 12px}.msheet .ms-wrap .ms-t{margin:0}
+.ms-t td.ms-memo{min-width:7em;border-bottom:1px dashed #b9c6cc}.msheet .ms-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:6px 0 12px}.msheet .ms-wrap .ms-t{margin:0}.msheet .ms-t td,.msheet .ms-t th{word-break:keep-all;overflow-wrap:anywhere}

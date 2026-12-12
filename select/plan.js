@@ -16,20 +16,20 @@ window.PLAN={NAMES,
   clear(){try{localStorage.removeItem(K)}catch(e){};mem=null},
   href(k){return k==='cart'?ROOT+'select/?c=cart':k==='jungmun'?ROOT+'jungmun/':k==='cheolgeo'?ROOT:ROOT+'select/?c='+k},
   active(k){let p=load();if(!p||!p.list){p={list:[],items:{},plan:'',t:Date.now()}}if(!p.items)p.items={};if(!p.list.includes(k)){p.list.push(k);store(p)}return p},
-  save(k,item){const p=load();if(!p)return;item.k=k;item.img=abs(item.img);(item.rows||[]).forEach(r=>{if(r.img)r.img=abs(r.img)});p.items[k]=item;store(p)},
+  save(k,item){const p=load();if(!p)return;item.k=k;p.ts=Date.now();if(p.skip)p.skip=p.skip.filter(x=>x!==k);item.img=abs(item.img);(item.rows||[]).forEach(r=>{if(r.img)r.img=abs(r.img)});p.items[k]=item;store(p)},
   nextOf(k){try{if(sessionStorage.getItem('dih_ret')==='cart')return 'cart'}catch(e){}const p=load();if(!p)return 'cart';const i=p.list.indexOf(k);return i>=0&&i<p.list.length-1?p.list[i+1]:'cart'},
   strip(k){const p=this.active(k);if(!p)return '';const i=p.list.indexOf(k);const n=p.list.filter(x=>p.items[x]).length;
     return `<div class="plan-strip"><div class="ps-row">${p.list.map((x,m)=>{const it=p.items[x];return `<a href="${this.href(x)}" class="${m===i?'on':it?'done':''}" title="${it?it.n:''}">${it&&m!==i?`<img src="${it.img}" alt="">`:''}${it&&m!==i?'✓ ':''}${NAMES[x]||x}</a>`}).join('<i>›</i>')}</div>
       <div class="ps-foot"><span>저장 <b>${n}</b> / ${p.list.length}개 공사</span>${n?`<a href="${this.href('cart')}">지금까지 고른 것 한 장으로 보기</a>`:''}</div></div>`},
   nextBtn(k){const p=this.active(k);if(!p)return '';const nx=this.nextOf(k);
-    if(window!==window.top)return `<button class="btn plan-next" id="planNext">✓ 저장하고 다음 공사로</button><button class="btn plan-done" id="planDone">저장하고 제안서 보기</button><button class="skip" id="planSkip">이 공사는 빼기</button>`;
+    if(window!==window.top)return `<button class="btn plan-next" id="planNext">${/[?&]last=1/.test(location.search)?'✓ 저장하고 닫기':'✓ 저장하고 다음 공사로'}</button><button class="btn plan-done" id="planDone">저장하고 제안서 보기</button><button class="skip" id="planSkip">이 공사는 빼기</button>`;
     return `<button class="btn plan-next" id="planNext">${nx==='cart'?'✓ 저장하고 더 고르기':`✓ 저장하고 다음 공사(${NAMES[nx]}) 고르기`}</button><button class="btn plan-done" id="planDone">저장하고 제안서 보기</button><button class="skip" id="planSkip">이 공사는 빼기</button>`},
   bindNext(k,makeItem){const b=document.getElementById('planNext'),s=document.getElementById('planSkip');
     const d=document.getElementById('planDone');
-    const EMB=window!==window.top,tell=d=>{try{parent.postMessage({dih:d,k},'*')}catch(e){}};
-    if(b)b.onclick=()=>{this.save(k,makeItem());if(EMB)return tell('next');const n=this.nextOf(k);try{sessionStorage.removeItem('dih_ret')}catch(e){}location.href=n==='cart'?ROOT+'select/#pick':this.href(n)};
-    if(d)d.onclick=()=>{this.save(k,makeItem());if(EMB)return tell('done');try{sessionStorage.removeItem('dih_ret')}catch(e){}location.href=this.href('cart')};
-    if(s)s.onclick=()=>{const p=load();if(p){delete p.items[k];store(p)}if(EMB)return tell('skip');location.href=this.href(this.nextOf(k))}}
+    const EMB=window!==window.top;let sent=false;const tell=x=>{if(sent)return;sent=true;[b,d,s].forEach(e=>{if(e)e.disabled=true});try{parent.postMessage({dih:x,k},'*')}catch(e){}};
+    if(b)b.onclick=()=>{if(sent)return;this.save(k,makeItem());if(EMB)return tell('next');const n=this.nextOf(k);try{sessionStorage.removeItem('dih_ret')}catch(e){}location.href=n==='cart'?ROOT+'select/#pick':this.href(n)};
+    if(d)d.onclick=()=>{if(sent)return;this.save(k,makeItem());if(EMB)return tell('done');try{sessionStorage.removeItem('dih_ret')}catch(e){}location.href=this.href('cart')};
+    if(s)s.onclick=()=>{if(sent)return;const p=load();if(p){delete p.items[k];p.ts=Date.now();(p.skip=p.skip||[]).includes(k)||p.skip.push(k);store(p)}if(EMB)return tell('skip');location.href=this.href(this.nextOf(k))}}
 };
 const st=document.createElement('style');st.textContent=`.plan-strip{display:flex;flex-wrap:wrap;align-items:center;gap:4px;background:#f4f5f7;border-radius:12px;padding:9px 12px;margin:12px 16px 0;font-size:12.5px;color:#555b66;max-width:728px}
 @media(min-width:792px){.plan-strip{margin:12px auto 0}}
