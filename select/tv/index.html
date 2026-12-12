@@ -55,6 +55,7 @@ button{font-family:inherit}
 .opt .sw{flex:1 1 auto;min-height:2.2vw;background-size:cover;background-position:center;background-color:var(--accent2)}
 .opt .nm{padding:.6vw .9vw .2vw;font-size:1.08vw;font-weight:800}
 .opt .ds{padding:0 .9vw .7vw;font-size:.85vw;color:var(--sub)}
+.opt .nm,.opt .ds,.xcard b,.xcard span{word-break:keep-all}
 .opt.soon{cursor:default;opacity:.62}
 .opt.soon .sw{display:flex;align-items:center;justify-content:center;font-size:1vw;font-weight:800;color:var(--accent)}
 .foot{display:flex;gap:.6vw}
@@ -200,7 +201,8 @@ button{font-family:inherit}
 .panel.nopre .lbl.pl,.panel.nopre .presets{display:none}
 /* v143 휴대폰 세로: 사진 위·고르기 아래, 사진 가로 잘림 없이 */
 @media (orientation:portrait){
- html,body{overflow:auto;height:auto}
+ html,body{overflow:auto;overflow-x:hidden;height:auto}
+ .rooms>*,.tabs>*,.panel{min-width:0}
  .app{display:flex;flex-direction:column;height:auto;min-height:100vh;padding:2.5vw;gap:3vw}
  .stage{width:100%;height:auto;aspect-ratio:1600/1064;flex:none;border-radius:3vw;touch-action:pan-y}
  .panel{zoom:3.3}
@@ -338,9 +340,9 @@ const DATA={
   {id:'w3',nm:'라이트 그레이지',ds:'차분한 모던'},
   {id:'w4',nm:'세이지 그린 포인트',ds:'은은한 자연 컬러'}]},
  curtain:{name:'커튼',items:[
-  {id:'c1',nm:'쉬폰 속지 · 마가렛 화이트',ds:'거실 인기 1순위 · 햇살이 부드럽게'},
+  {id:'c1',nm:'쉬폰 속지 · 마가렛 화이트',ds:'햇살이 부드럽게 들어와요'},
   {id:'c2',nm:'베이지 린넨 암막 + 쉬폰',ds:'호텔식 이중 커튼 (겉 암막·속 쉬폰)',orig:1},
-  {id:'c3',nm:'암막 겉지 · 라이트 그레이',ds:'안방 인기 · 빛을 막아 숙면'},
+  {id:'c3',nm:'암막 겉지 · 라이트 그레이',ds:'빛을 막아 푹 자요'},
   {id:'c4',nm:'우드 블라인드',ds:'원목 내추럴 무드'}]}
 };
 const PRESETS=[
@@ -398,7 +400,7 @@ const WARM=new Set();function warmLt(rid){const go=()=>{const d='layers/'+ROOMS.
  const sig=JSON.stringify([layersFor(room),k]);if(sig==ltSig&&c.classList.contains('on'))return;ltSig=sig;const tok=++ltTok;const t=document.createElement('canvas');
  try{await composeTo(t,room,1600)}catch(e){if(tok==ltTok)c.classList.remove('on');return;}if(tok!=ltTok)return;c.width=t.width;c.height=t.height;c.getContext('2d').drawImage(t,0,0);c.classList.add('on');}
 function ltOpts(){const L=LTR[room];if(!L)return `<div class="opt soon" style="grid-column:1/-1"><div class="sw">${R().nm} 조명 사진 준비 중</div><div class="nm">거실·안방·주방에서 먼저 볼 수 있어요</div></div>`;
- return `<button class="opt none ${ltSel[room]?'':'on'}" data-lt=""><div class="sw">원래 천장</div><div class="nm">원래대로</div><div class="ds">조명 안 바꿈</div></button>`+L.o.map((o,i)=>`<button class="opt ${ltSel[room]==o?'on':''}" data-lt="${o}" title="${LTO[o].ds}"><div class="sw" style="background-image:url(layers/${R().dir}lt/th-${o}.jpg)"></div>${i<L.rec?`<span class="rk">추천 ${i+1}</span>`:''}<div class="nm">${LTO[o].nm}</div><div class="ds">${LTO[o].ds}</div></button>`).join('');}
+ return `<button class="opt none ${ltSel[room]?'':'on'}" data-lt=""><div class="sw" style="background-image:url(layers/${R().dir}master.jpg)"></div><div class="nm">원래 천장</div><div class="ds">조명 안 바꿈</div></button>`+L.o.map((o,i)=>`<button class="opt ${ltSel[room]==o?'on':''}" data-lt="${o}" title="${LTO[o].ds}"><div class="sw" style="background-image:url(layers/${R().dir}lt/th-${o}.jpg)"></div>${i<L.rec?`<span class="rk">추천 ${i+1}</span>`:''}<div class="nm">${LTO[o].nm}</div><div class="ds">${LTO[o].ds}</div></button>`).join('');}
 
 // 층마다 미리 깔아두고 투명도만 바꿔 바로 바뀜 (기다림 없음)
 function build(){ltTok++;ltSig='';$('ltc').classList.remove('on');Object.values(imgs).forEach(im=>im.remove());Object.keys(imgs).forEach(k=>delete imgs[k]);const d='layers/'+R().dir;
