@@ -315,6 +315,12 @@ body.looking #hint{display:none}.stage.look.drag .toast{opacity:0!important}.sta
 .room .ok{background:#2f8f6b!important;font-size:.78vw!important;padding:.15vw .55vw!important;top:-.7vw!important}
 /* 14차 채점 반영 */
 @media (orientation:landscape){.tab:only-child small{font-size:1.15vw!important}.toast{font-size:1.3vw!important;padding:.85vw 2vw!important;border:2px solid var(--accent);box-shadow:0 .5vw 1.6vw rgba(120,90,50,.22)}}
+
+/* 15차: 커튼 고를 때는 창 쪽으로 다가가 커튼을 크게(커튼이 주인공) — 버튼으로 방 전체 보기 */
+.stage.cz:not(.look):not(.cmp):not(.zo):not(.zi):not(.zback) img,.stage.cz:not(.look):not(.cmp):not(.zo):not(.zi):not(.zback) canvas,.stage.cz:not(.look):not(.cmp):not(.zo):not(.zi):not(.zback) .hots{scale:1.5}
+.stage img,.stage canvas,.stage .hots{transition:scale .8s cubic-bezier(.2,.6,.3,1)}
+.stage.cz:not(.look):not(.cmp) .hot{scale:.67}
+.tools #czB{display:none}.stage.czt .tools #czB{display:block}
 </style>
 </head>
 <body>
@@ -351,7 +357,7 @@ body.looking #hint{display:none}.stage.look.drag .toast{opacity:0!important}.sta
     <div class="whole" id="whole"><div class="hd"><h3>우리 집 전체</h3><div class="chips" id="wChips"></div><button id="wSave">집 전체 제안서에 담기</button><button id="wClose">닫기 ✕</button></div><div class="grid" id="wGrid"></div><small class="ai">AI 예시 사진</small></div>
     <div class="veil"></div>
     <div class="toast" id="toast"></div>
-    <div class="tools"><button id="all">집 전체 보기</button><button id="look">끌어서 둘러보기</button><button id="cmp">전후 비교</button><button id="full">전체 화면</button></div>
+    <div class="tools"><button id="all">집 전체 보기</button><button id="czB">방 전체 보기</button><button id="look">끌어서 둘러보기</button><button id="cmp">전후 비교</button><button id="full">전체 화면</button></div>
   </div>
   <div class="panel">
     <div class="brand"><h1 id="title">나만의 거실 만들기</h1><button class="chg" id="chg">고칠 곳 다시 고르기</button><small>DECO IN HOME</small></div>
@@ -414,7 +420,7 @@ const codeK=c=>Object.keys(KC).find(k=>KC[k]==c)||Object.keys(XK).find(k=>XK[k][
 let want=new Set((QP.get('pick')||'').split(',').filter(okK));let mood='';
 (QP.get('q')||'').split(',').forEach(c=>{if(c=='svc.interior')return;const k=codeK(c);if(k)want.add(k);if(c.startsWith('mood.'))mood=c;});
 const qPre=!!QP.get('q');let restored=false;const tabKeys=()=>want.size?[...want]:[...ORDER,'light'];
-const stage=$('stage');const state={floor:null,wall:null,curtain:null};let tab='floor',cmp=false,pos=50;const imgs={};
+const stage=$('stage');const state={floor:null,wall:null,curtain:null};let tab='floor',cmp=false,pos=50,czOff=false;const imgs={};
 // basePre: 마지막으로 누른 분위기(하나만 바꿔도 어디서 시작했는지 보여 주기), saved: 이번 손님이 제안서에 담은 방, sweeping: 분위기 바뀌는 효과 중
 let basePre=null,saved=new Set(),savedSig='',sweeping=false,touched=false;
 // ceilOn: 도배를 천장까지 (원본 사진은 그대로, 천장 부분만 고른 벽지 색 층 ceil-wN.webp를 얹음)
@@ -470,7 +476,7 @@ function render(){
  Object.keys(imgs).forEach(id=>imgs[id].classList.toggle('on',ORDER.some(k=>state[k]==id)||id==mixId||id==ceilId||id==heroId));
  $('scope').classList.toggle('on',tab=='wall');const lk=LTH[room]&&ltSel[room]?LTH[room][ltSel[room]]:null;$('tone').classList.toggle('on',tab=='light'&&!!lk);$('tone').querySelectorAll('button').forEach(b=>{const ok=lk&&lk.includes(b.dataset.t);b.disabled=!ok;b.style.opacity=ok?'':'.35';b.classList.toggle('on',ltNight&&ltTon(room)==b.dataset.t)});$('ltnote').classList.toggle('on',tab=='light'&&!!ltSel[room]&&!!LTO[ltSel[room]].deep);$('dn').classList.toggle('on',!!lk);$('dn').querySelectorAll('button').forEach(b=>b.classList.toggle('on',(b.dataset.n=='1')==ltNight));$('ltai').classList.toggle('on',!!lk);$('scope').querySelectorAll('button').forEach(b=>b.classList.toggle('on',(b.dataset.s=='1')==ceilOn));
  $('pick').innerHTML=cmp?'':ORDER.filter(k=>state[k]).map(k=>`<span><b>${DATA[k].name}</b>${nameOf(k,state[k])}${k=='wall'&&ceilOn?' · 벽+천장':''}</span>`).join('')+(ltSel[room]?`<span><b>조명</b>${ltName(room)}</span>`:'');ltDraw();
- stage.classList.toggle('cmp',cmp);$('cmp').classList.toggle('on',cmp);$('cmp').textContent=cmp?'비교 끝내기':'전후 비교';
+ stage.classList.toggle('cmp',cmp);{const ct=tab=='curtain'&&!!DATA.curtain;stage.classList.toggle('czt',ct);stage.classList.toggle('cz',ct&&!czOff);$('czB').textContent=czOff?'커튼 크게 보기':'방 전체 보기';$('czB').classList.toggle('on',ct&&czOff);}$('cmp').classList.toggle('on',cmp);$('cmp').textContent=cmp?'비교 끝내기':'전후 비교';
  // 저장한 그대로면 '제안서 보기' 유지, 하나라도 바꾸면 다시 '이 조합 저장'
  const sig=sigOf();const keep=savedSig&&sig==savedSig;
  $('save').innerHTML=keep?`제안서 보기 →<span class="cnt">${saved.size}</span>`:'이 조합 저장';
@@ -671,6 +677,9 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  if(n==3){const s=document.getElementById('save');if(s)s.click();return;}
  const t=document.querySelector(n==1?'.presets':'.tabs');if(t){t.scrollIntoView({block:'nearest',behavior:'smooth'});t.animate([{boxShadow:'0 0 0 0 rgba(196,154,92,0)'},{boxShadow:'0 0 0 .5vw rgba(196,154,92,.55)'},{boxShadow:'0 0 0 0 rgba(196,154,92,0)'}],{duration:1100});}
 },true);
+
+/* 15차: 커튼 크게 보기 ↔ 방 전체 보기 */
+$('czB').onclick=e=>{e.stopPropagation();czOff=!czOff;render();toast(czOff?'방 전체로 봐요':'창 쪽으로 다가가 커튼을 크게 봐요',1800);};
 </script>
 </body>
 </html>
