@@ -362,8 +362,9 @@ function renderHome(){
   recBox();upd();
 }
 function recBox(){const el=$('recBox');if(!el)return;const L=C.products.map(p=>[p,judge(p)]);const a=L.filter(x=>x[1][0]==='a'),d=L.filter(x=>x[1][0]==='d');
-  const {rec}=homeTags();if(!rec.length&&!W()){el.innerHTML='';return}
+  const {rec}=homeTags();const RB=rrBoxHTML();if(!rec.length&&!W()){el.innerHTML=RB;return}
   const tips=(C.home.qs||[]).filter(qOn).flatMap(q=>selOpts(q).map(o=>o[3]&&o[3].tip)).filter(Boolean);
+  if(RB){el.innerHTML=RB;el.querySelectorAll('[data-rrt]').forEach(b=>b.onclick=()=>{S.rrT=+b.dataset.rrt;recBox()});return}
   el.innerHTML=`<b class="t">우리 집 추천</b>${tips.map(t=>`· ${t}`).join('<br>')}<div style="margin-top:6px;font-weight:700"><span style="color:#15803d">추천 ${a.length}개</span>${d.length?` · <span style="color:#b91c1c">사이즈 밖 ${d.length}개</span>`:''}</div>${a.length?(()=>{const sc=p=>(p.tags||[]).filter(t=>rec.includes(t)).length;const T=a.map((x,i)=>({p:x[0],i,m:sc(x[0])})).sort((x,y)=>(y.m-x.m)||x.i-y.i).slice(0,4);return `<div class="rec-th">${T.map(({p})=>`<button type="button" data-rid="${p.id}"><img loading="lazy" src="${p.img}" alt=""><span>${p.n}</span></button>`).join('')}</div><button type="button" class="rec-go" id="recGo">추천 ${a.length}개 바로 보기 ›</button>`})():''}`;
   if($('recGo'))$('recGo').onclick=()=>go(1);
   el.querySelectorAll('[data-rid]').forEach(b=>b.onclick=()=>{go(1);setTimeout(()=>{const c=document.querySelector(`#pn1 .card[data-id="${CSS.escape(b.dataset.rid)}"]`);if(c)c.click()},80)})}
@@ -388,15 +389,17 @@ function renderProd(){
   const rank={a:0,b:1,null:2,c:3,d:4};
   const RT=homeTags().rec;const sc=p=>(p.tags||[]).filter(t=>RT.includes(t)).length;
   const BIG=C.products.length>6,q=BIG?nq(S.q):'';
-  let L=C.products.filter(p=>(S.b==='전체'||p.b===S.b)&&(S.t==='전체'||p.t===S.t)&&(!q||hay(p).includes(q))).map((p,i)=>({p,i,j:judge(p),m:sc(p)})).sort((x,y)=>(rank[x.j[0]]-rank[y.j[0]])||(y.m-x.m)||x.i-y.i);
+  /* 직원 피드백 1단계-2: 방마다 대표님이 정한 인기 순위(roomRank)로 고정. 안방·작은방·입구방은 이중 커튼·허니콤을 3순위 밖으로 */
+  const RR=rrOf(),rr=p=>{if(!RR)return 9;let v=RR.list.findIndex(e=>e[0]===p.id);v=v<0?9:v;if(RR.dem.includes(p.id))v=20;const kd=S.home.kind;if((kd==='curtain'||kd==='blind')&&!(p.tags||[]).includes(kd))v+=30;if(S.home.light==='dark'&&!(p.tags||[]).includes('dark'))v+=5;return v},jr=x=>{const r=rank[x.j[0]];return RR&&RR.dem.includes(x.p.id)&&r===0?1:r};
+  let L=C.products.filter(p=>(S.b==='전체'||p.b===S.b)&&(S.t==='전체'||p.t===S.t)&&(!q||hay(p).includes(q))).map((p,i)=>({p,i,j:judge(p),m:sc(p),r:rr(p)})).sort((x,y)=>RR?((x.r-y.r)||(jr(x)-jr(y))||(y.m-x.m)||x.i-y.i):((rank[x.j[0]]-rank[y.j[0]])||(y.m-x.m)||x.i-y.i));
   const tot=L.length;L=L.slice(0,S.show);
   pn.innerHTML=`<div class="q">${C.prodQ||'어떤 제품이 좋으세요?'}</div><p class="hint">${C.prodHint||'사진을 눌러 고르세요.'} (${tot}개)</p>${glossHTML(types)}
   ${BIG?`<div class="srch"><input id="pq" type="search" inputmode="search" placeholder="품번·이름·색으로 찾기 (예: ${C.products[C.products.length-1].n})" value="${(S.q||'').replace(/"/g,'&quot;')}">${S.q?'<button id="pqx" aria-label="지우기">✕</button>':''}</div>`:''}
   ${brands.length>2?`<div class="brands">${brands.map(b=>`<button class="cat${S.b===b?' on':''}" data-b="${b}">${b}</button>`).join('')}</div>`:''}
   <div class="cats">${types.map(t=>`<button class="cat${S.t===t?' on':''}" data-t="${t}">${t}</button>`).join('')}</div>
-  ${tot&&!S.q&&(L[0].m>0||L[0].j[0]==='a')?`<button type="button" class="quick" id="qBest"><b>고민되면 추천 1순위로</b><span>${L[0].p.n} · 우리 집 답변에 가장 잘 맞아요</span></button>`:''}
-  ${rvProdHTML()}<div class="grid${C.tall?' tall':''}${C.wide?' wide':''}">${L.map(({p,j,m},ix)=>`<button class="card${(p.tags||[]).includes('pkg')?' pk':''}${S.p===p?' on':''}${j[0]==='d'?' dim':''}${j[0]?' j-'+j[0]:''}" data-id="${p.id}">${j[0]?`<span class="st ${j[0]}">${LV[j[0]]}</span>`:''}${ix<3&&!S.q&&(m>0||j[0]==='a')?`<span class="best">추천 ${ix+1}</span>`:''}<span class="chk">✓</span>
-   <div class="ph${C.contain?' ct':''}"><img loading="lazy" src="${p.img}" alt=""></div><div class="bd"><div class="ct">${p.b} · ${p.t}</div><h3>${p.n}</h3>${p.d?((p.tags||[]).includes('pkg')&&/ · /.test(p.d)?`<ul class="pk-inc">${p.d.split(/ · | \+ /).map(x=>`<li>${x}</li>`).join('')}</ul>`:`<div class="rg">${p.d}</div>`):''}${j[1]?`<div class="why">${j[1]}</div>`:''}</div></button>`).join('')}</div>
+  ${tot&&!S.q&&(L[0].m>0||L[0].j[0]==='a')?`<button type="button" class="quick" id="qBest"><b>고민되면 추천 1순위로</b><span>${L[0].p.n}${RR&&rrE(L[0].p)?` · ${rrFab(rrE(L[0].p))}`:''} · ${RR?RR.n+'에 가장 많이 하는 조합이에요':'우리 집 답변에 가장 잘 맞아요'}</span></button>`:''}
+  ${rvProdHTML()}<div class="grid${C.tall?' tall':''}${C.wide?' wide':''}">${L.map(({p,j,m},ix)=>`<button class="card${(p.tags||[]).includes('pkg')?' pk':''}${S.p===p?' on':''}${j[0]==='d'?' dim':''}${j[0]?' j-'+j[0]:''}" data-id="${p.id}">${j[0]?`<span class="st ${j[0]}">${LV[j[0]]}</span>`:''}${ix<3&&!S.q&&(RR?(rrE(p)&&ix<3):(m>0||j[0]==='a'))?`<span class="best">${RR?RR.n+' ':''}추천 ${ix+1}</span>`:''}<span class="chk">✓</span>
+   <div class="ph${C.contain?' ct':''}"><img loading="lazy" src="${p.img}" alt=""></div><div class="bd"><div class="ct">${p.b} · ${p.t}</div><h3>${p.n}</h3>${p.d?((p.tags||[]).includes('pkg')&&/ · /.test(p.d)?`<ul class="pk-inc">${p.d.split(/ · | \+ /).map(x=>`<li>${x}</li>`).join('')}</ul>`:`<div class="rg">${p.d}</div>`):''}${j[1]&&!(RR&&rrE(p))?`<div class="why">${j[1]}</div>`:''}${RR&&rrE(p)?`<div class="rrw">${RR.n} 인기 · ${rrE(p)[1]}<b>${rrFab(rrE(p))}</b></div>`:''}${fabTop(p)}</div></button>`).join('')}</div>
   ${!tot?`<div class="note">${q?`'${S.q}'에 맞는 제품이 없어요. 품번 일부만 넣어 보거나 브랜드를 '전체'로 바꿔 보세요.`:'조건에 맞는 제품이 없어요.'}</div>`:''}
   ${tot>S.show?`<button class="more" id="more">더 보기 (${tot-S.show}개 남음)</button>`:''}`;
   rvProdFill(L.map(x=>x.p));
@@ -408,9 +411,20 @@ function renderProd(){
   if($('qBest'))$('qBest').onclick=()=>{pn.querySelector(`.card[data-id="${CSS.escape(L[0].p.id)}"]`).click();setTimeout(()=>go(2),250)};
   pn.querySelectorAll('.card').forEach(b=>b.onclick=()=>{const p=C.products.find(x=>x.id===b.dataset.id);
     if(judge(p)[0]==='d')toast('사이즈가 맞지 않을 수 있어요 — 상담 때 확인');
-    if(S.p!==p){S.p=p;S.pick={};C.groups.forEach(g=>{const it=items(g,p);const dv=p.def&&p.def[g.k];if(dv&&it.find(x=>x.id===dv))S.pick[g.k]=dv;else if(it.length===1)S.pick[g.k]=it[0].id})}
+    if(S.p!==p){S.p=p;S.pick={};C.groups.forEach(g=>{const it=items(g,p);const dv=p.def&&p.def[g.k];if(dv&&it.find(x=>x.id===dv))S.pick[g.k]=dv;else if(it.length===1)S.pick[g.k]=it[0].id});const e=rrE(p);if(e&&e[2]&&C.groups.some(g=>g.k==='fab'))S.pick.fab=e[2]}
     renderProd();upd();if(RVK[C.key]&&window.ROOMVIZ){const f=$('rv0f');if(f)f.scrollIntoView({block:'nearest',behavior:'smooth'})}else setTimeout(()=>go(2),200)});
 }
+function rrRoom(){const R=RM();if(R.length)return R[Math.min(S.ri||0,R.length-1)];return null}
+function rrOf(){if(!C||!C.roomRank)return null;const r=rrRoom();if(!r||!C.roomRank[r.k])return null;return {k:r.k,n:r.n,list:C.roomRank[r.k],dem:(C.roomDemote||{})[r.k]||[]}}
+function rrE(p){const R=rrOf();return R&&p?R.list.find(e=>e[0]===p.id):null}
+function rrFab(e){if(!e)return '';if(e[3])return e[3];const g=C.groups.find(x=>x.k==='fab');const it=g&&g.items.find(x=>x.id===e[2]);return it?it.n:''}
+function fabTop(p){const g=C.groups.find(x=>x.k==='fab');if(!g)return '';const L=items(g,p).slice(0,3);return L.length?`<div class="ftop">인기 원단 ${L.map((x,i)=>`<i>${i+1}</i>${x.n}`).join(' ')}</div>`:''}
+function rrBoxHTML(){if(!C.roomRank)return '';const R=RM().filter(r=>C.roomRank[r.k]);if(!R.length)return '';const t=Math.min(S.rrT||0,R.length-1),r=R[t];const pr=id=>C.products.find(x=>x.id===id);
+  return `<div class="rrbox"><b class="t">방마다 많이 하는 조합</b>${R.length>1?`<div class="rrtab">${R.map((x,i)=>`<button type="button" data-rrt="${i}" class="${i===t?'on':''}">${x.n}</button>`).join('')}</div>`:''}<ol>${C.roomRank[r.k].map((e,i)=>{const p=pr(e[0]);return p?`<li><img src="${p.img}" alt=""><span><em>${i+1}순위</em><b>${e[1]}</b><small>${rrFab(e)}</small></span></li>`:''}).join('')}</ol><p class="rrn">${R.length>1?'방을 누르면 그 방 순위가 보여요. ':''}다음 단계에서 방마다 따로 골라요.</p></div>`}
+function selBar(){if(S.step===0||!C||!C.home)return '';const parts=[pyOn()&&S.py&&(PY.find(x=>x[0]===S.py)||[])[1],...(C.home.qs||[]).filter(qOn).map(q=>selOpts(q).filter(o=>o[0]!=='any'&&o[0]!=='ask').map(o=>o[1].replace(/ \(.+\)/,'')).join('+'))].filter(Boolean);if(!parts.length)return '';return `<div class="mysel" data-html2canvas-ignore><span>내가 고른 것</span><b>${parts.join(' · ')}</b><button type="button" class="mysel-go">바꾸기</button></div>`}
+const isM=g=>!!(g&&(g.multi));
+function pickArr(g){const a=S.pick[g.k+'*'];if(Array.isArray(a))return a;const id=S.pick[g.k];return id&&id!=='__skip'?[id]:[]}
+function pickNames(g){const a=pickArr(g);if(isM(g)&&a.length>1)return a.map(id=>(g.items.find(x=>x.id===id)||{}).n).filter(Boolean).join(' + ');const it=pickOf(g);return it?it.n:''}
 function hero(){const p=S.p;/* v142 직원 피드백-1: 고른 원단·색·옵션 이름을 위쪽 카드에 바로 보여 줌 */const pk=C.groups.map(g=>[g,pickOf(g)]).filter(([g,it])=>it&&items(g,p).some(x=>x.id===it.id));return `<div class="sel-hero"><img src="${p.img}"><div><b>${p.n}</b><small>${p.b} · ${p.t}${p.d?' · '+p.d:''}</small>${p.spec?`<small>${p.spec}</small>`:''}${pk.length?`<div class="hpk">${pk.map(([g,it])=>`<span><img src="${it.img}" alt=""${/손잡이/.test(g.t)?' class="hd"':''}><em>${g.t}</em><strong>${it.n}</strong></span>`).join('')}</div>`:''}</div></div>`}
 const RVK={wall:'벽지',floor:'바닥',film:'필름',light:'조명'};
 let RVBA=true,RVR=0;
@@ -480,10 +494,11 @@ function renderGroup(i){
   const L=items(g,p);
   if(!L.length){pn.innerHTML=hero()+`<div class="q">${g.t}</div><p class="hint">이 제품은 ${g.t}을(를) 따로 고르지 않아요. 다음으로 넘어가세요.</p>`;return}
   const cats=[...new Set(L.map(x=>x.cat||''))],GB=L.length>24;
-  pn.innerHTML=hero()+rvHTML(g)+`<button type="button" class="quick sm" id="qAll${i}"><b>나머지는 추천대로 → 바로 확인</b><span>남은 옵션을 기본·인기 색으로 채워요 (확인 화면에서 바꿀 수 있어요)</span></button><div class="q">${g.t}</div><p class="hint">${g.hint||''}</p>`+(GB?`<div class="srch"><input id="gq${i}" type="search" placeholder="${g.t} ${L.length}개 중 이름·품번으로 찾기"></div><div class="note" id="gn${i}" hidden>맞는 ${g.t}이(가) 없어요.</div>`:'')+cats.map(c=>`${c?`<div class="gcat">${c}</div>`:''}<div class="sw">${L.filter(x=>(x.cat||'')===c).map(x=>`<button class="swb ${g.shape||''}${/손잡이/.test(g.t)?' hd':''}${S.pick[g.k]===x.id?' on':''}" data-id="${x.id}"><img loading="lazy" src="${x.img}"><b>${x.n}</b>${x.s?`<small>${x.s}</small>`:''}</button>`).join('')}</div>`).join('')
-   +(g.note?`<div class="note">${g.note}</div>`:'')+`<button class="skip" id="sk${i}">상담 때 정할게요 (건너뛰기)</button>`;
-  rvFill(g,id=>{S.pick[g.k]=id;renderGroup(i);upd();toast('골랐어요 — 다음을 누르면 넘어가요')});pn.querySelectorAll('.swb').forEach(b=>b.onclick=()=>{S.pick[g.k]=b.dataset.id;renderGroup(i);upd();if(!RVK[C.key])setTimeout(()=>go(i+1),180)});
-  $('sk'+i).onclick=()=>{S.pick[g.k]='__skip';go(i+1)};
+  pn.innerHTML=hero()+rvHTML(g)+`<button type="button" class="quick sm" id="qAll${i}"><b>나머지는 추천대로 → 바로 확인</b><span>남은 옵션을 기본·인기 색으로 채워요 (확인 화면에서 바꿀 수 있어요)</span></button><div class="q">${g.t}</div><p class="hint">${g.hint||''}</p>${isM(g)?`<div class="mpick"><span>여러 개 고를 수 있어요${g.multi===true?'':' · '+g.multi} · 다시 누르면 빠져요</span><button type="button" class="btn p mdone">${pickArr(g).length?`다 골랐어요 · 다음 (${pickArr(g).length}개)`:'다음으로'}</button></div>`:''}`+(GB?`<div class="srch"><input id="gq${i}" type="search" placeholder="${g.t} ${L.length}개 중 이름·품번으로 찾기"></div><div class="note" id="gn${i}" hidden>맞는 ${g.t}이(가) 없어요.</div>`:'')+cats.map(c=>`${c?`<div class="gcat">${c}</div>`:''}<div class="sw">${L.filter(x=>(x.cat||'')===c).map(x=>`<button class="swb ${g.shape||''}${/손잡이/.test(g.t)?' hd':''}${(isM(g)?pickArr(g).includes(x.id):S.pick[g.k]===x.id)?' on':''}" data-id="${x.id}"><img loading="lazy" src="${x.img}"><b>${x.n}</b>${x.s?`<small>${x.s}</small>`:''}</button>`).join('')}</div>`).join('')
+   +(g.note?`<div class="note">${g.note}</div>`:'')+(isM(g)?`<button type="button" class="btn p mdone mdone-b">${pickArr(g).length?`다 골랐어요 · 다음 (${pickArr(g).length}개)`:'다음으로'}</button>`:'')+`<button class="skip" id="sk${i}">상담 때 정할게요 (건너뛰기)</button>`;
+  rvFill(g,id=>{S.pick[g.k]=id;renderGroup(i);upd();toast('골랐어요 — 다음을 누르면 넘어가요')});pn.querySelectorAll('.swb').forEach(b=>b.onclick=()=>{if(isM(g)){/* 직원 피드백 1단계-4: 욕실은 한 화면에 여러 개(세면대+양변기 등) → 자동으로 안 넘기고 '다 골랐어요' 버튼 */let a=pickArr(g).filter(x=>x!==b.dataset.id);if(a.length===pickArr(g).length)a.push(b.dataset.id);S.pick[g.k+'*']=a;S.pick[g.k]=a[0]||undefined;if(!a.length)delete S.pick[g.k];const y=window.scrollY;renderGroup(i);upd();window.scrollTo(0,y);toast(a.length?`${a.length}개 골랐어요 · 더 고르거나 '다 골랐어요'를 눌러요`:'선택을 뺐어요');return}S.pick[g.k]=b.dataset.id;renderGroup(i);upd();if(!RVK[C.key])setTimeout(()=>go(i+1),180)});
+  pn.querySelectorAll('.mdone').forEach(b=>b.onclick=()=>go(i+1));
+  $('sk'+i).onclick=()=>{S.pick[g.k]='__skip';delete S.pick[g.k+'*'];go(i+1)};
   $('qAll'+i).onclick=()=>{C.groups.forEach(G=>{if(S.pick[G.k])return;const it=items(G,S.p);if(!it.length)return;const dv=S.p.def&&S.p.def[G.k];S.pick[G.k]=(dv&&it.find(x=>x.id===dv)?dv:it[0].id)});go(STEPS().length-1)};
   if(GB)$('gq'+i).oninput=e=>{const q=nq(e.target.value);let n=0;
     pn.querySelectorAll('.swb').forEach(b=>{const it=L.find(x=>x.id===b.dataset.id);const ok=!q||nq([it.n,it.s,it.cat,it.id].join(' ')).includes(q);b.hidden=!ok;if(ok)n++});
@@ -496,14 +511,14 @@ function selText(){const p=S.p,j=judge(p);let s=`[데코인홈 ${C.title.replace
   const h=homeTxt();if(h)s+=`· 우리 집: ${h}\n`;if(W()||H())s+=`· 사이즈: ${W()||'-'} × ${H()||'-'} mm\n`;
   if(multiRoom()){roomLines().forEach(x=>{s+=`· ${x.r.n}: ${x.txt}\n`})}else{
   s+=`· ${C.prodLabel||'제품'}: ${p.b} ${p.n} (${p.t})${j[0]?' — '+LV[j[0]]:''}\n`;
-  C.groups.forEach(g=>{const it=pickOf(g);if(items(g,p).length)s+=`· ${g.t}: ${it?it.n+(it.s?' / '+it.s:''):'상담 때 결정'}\n`});}
+  C.groups.forEach(g=>{const it=pickOf(g);if(items(g,p).length)s+=`· ${g.t}: ${it?(isM(g)&&pickArr(g).length>1?pickNames(g):it.n+(it.s?' / '+it.s:'')):'상담 때 결정'}\n`});}
   if((S.ext||[]).length)s+=`· 추가로 원하는 것: ${S.ext.join(', ')}\n`;
   if(isEP()&&S.elec&&S.elec.items.length)s+=`· 천장 배치: ${ELEC.text(S.elec.items)} (${(PLANS.find(x=>x.id===S.elec.plan)||{}).g||''} 평면)\n`;
   const m=$('memo')?.value.trim();if(m)s+=`· 메모: ${m}\n`;return s+`\n※ 최종 사이즈·가격은 실측 후 안내`}
 const isEP=()=>!!(C&&C.key==='light'&&S.p&&S.p.b==='데코브라이트'&&window.ELEC);
 function renderDone(i){const pn=$('pn'+i),p=S.p;if(!p){pn.innerHTML='';return}const j=judge(p);
   const t=new Date(),dt=`${t.getFullYear()}.${String(t.getMonth()+1).padStart(2,'0')}.${String(t.getDate()).padStart(2,'0')}`;
-  const rows=C.groups.filter(g=>items(g,p).length).map(g=>{const it=pickOf(g);return `<div class="b-row"><div class="l">${g.t}</div><div class="v">${it?`${it.n}${it.s?`<small>${it.s}</small>`:''}`:'<small>상담 때 결정</small>'}</div></div>`}).join('');
+  const rows=C.groups.filter(g=>items(g,p).length).map(g=>{const it=pickOf(g);return `<div class="b-row"><div class="l">${g.t}</div><div class="v">${it?`${pickNames(g)}${it.s&&!(isM(g)&&pickArr(g).length>1)?`<small>${it.s}</small>`:''}`:'<small>상담 때 결정</small>'}</div></div>`}).join('');
   const chips=C.groups.filter(g=>items(g,p).length).map(g=>[g,pickOf(g)]).filter(x=>x[1]).map(([g,it])=>`<span class="b-chip"><img src="${it.img}" alt="${it.n}"${/손잡이/.test(g.t)?' class="hd"':''}><small>${it.n}</small></span>`).join('');
   const TRY=C.tryon&&S.photo;
   /* v142 직원 피드백-2: 손잡이를 바꿔도 큰 사진(카탈로그)엔 원래 손잡이만 보여서 '안 바뀐다'고 느낌 → 고른 손잡이를 사진 위에 작게 같이 보여 줌 */
@@ -531,7 +546,7 @@ function renderDone(i){const pn=$('pn'+i),p=S.p;if(!p){pn.innerHTML='';return}co
   if(MYON){const pk=C.groups.map(pickOf).filter(x=>x&&x.img)[0];const tx=pk?pk.img:p.img;const I={[C.key]:{n:p.n+' '+(pk?pk.n:''),sub:'',img:tx,rows:[{img:tx,v:pk?pk.n:''}]}};MYPH.bind(I);const ed=$('myphEd');if(ed)ed.hidden=false;MYPH.lay()}
   bindSend(selText,`데코인홈_${C.key}_${p.n.replace(/[^\w가-힣-]/g,'')}.png`);rvFill();
   PLAN.bindNext(C.key,()=>multiRoom()?(()=>{const L=roomLines();const d=L.filter(x=>x.p);return {n:`${d.length}곳 · ${d.map(x=>x.r.n).join('·')}`,sub:d.map(x=>x.p.n).filter((v,i,A)=>A.indexOf(v)===i).join(' · '),img:(d[0]||{p}).p.img,home:homeTxt(),text:selText(),ans:JSON.parse(JSON.stringify(S.home)),rows:L.map(x=>({l:x.r.n,v:x.txt}))}})():({n:p.n,sub:`${p.b} · ${p.t}`,img:p.img,home:homeTxt(),text:selText(),ans:JSON.parse(JSON.stringify(S.home)),layout:isEP()&&S.elec?{plan:S.elec.plan,items:S.elec.items}:null,
-    rows:C.groups.filter(g=>items(g,p).length).map(g=>{const it=pickOf(g);return {l:g.t,v:it?it.n+(it.s?' · '+it.s:''):'상담 때 결정',img:it?it.img:''}}).concat(isEP()&&S.elec&&S.elec.items.length?[{l:'천장 배치',v:ELEC.text(S.elec.items)}]:[]).concat((S.ext||[]).length?[{l:'추가로 원하는 것',v:S.ext.join(', ')}]:[])}));
+    rows:C.groups.filter(g=>items(g,p).length).map(g=>{const it=pickOf(g);return {l:g.t,v:it?(isM(g)&&pickArr(g).length>1?pickNames(g):it.n+(it.s?' · '+it.s:'')):'상담 때 결정',img:it?it.img:''}}).concat(isEP()&&S.elec&&S.elec.items.length?[{l:'천장 배치',v:ELEC.text(S.elec.items)}]:[]).concat((S.ext||[]).length?[{l:'추가로 원하는 것',v:S.ext.join(', ')}]:[])}));
 }
 function upd(){const st=STEPS(),last=st.length-1;
   document.querySelectorAll('#steps button[data-s]').forEach((b,i)=>{b.classList.toggle('on',i===S.step);const k=st[i];const done=k==='home'?!!(S.py||W()||Object.values(S.home).some(Boolean)):k==='prod'?!!S.p:k.startsWith('g:')?!!S.pick[k.slice(2)]:false;b.classList.toggle('done',i!==S.step&&done);b.classList.toggle('na',naStep(k))});
@@ -555,7 +570,8 @@ function go(i,fromPop){const st=STEPS();if(i>1&&!S.p){toast('먼저 제품을 �
   if(!fromPop&&i!==S.step)history.pushState({step:i},'',`${location.search}#${i+1}`);
   S.step=i;st.forEach((k,n)=>$('pn'+n).classList.toggle('on',n===i));
   const k=st[i];if(k==='home')renderHome();else if(k==='prod')renderProd();else if(k==='done')renderDone(i);else renderGroup(i);
-  {const pn=$('pn'+i);const old=pn.querySelector('.rmbar');if(old)old.remove();const h=roomBar();if(h){pn.insertAdjacentHTML('afterbegin',h);pn.querySelectorAll('[data-ri]').forEach(b=>b.onclick=()=>roomSwitch(+b.dataset.ri))}}
+  {const pn=$('pn'+i);const old=pn.querySelector('.rmbar');if(old)old.remove();const h=roomBar();if(h){pn.insertAdjacentHTML('afterbegin',h);pn.querySelectorAll('[data-ri]').forEach(b=>b.onclick=()=>roomSwitch(+b.dataset.ri))}
+   const ob=pn.querySelector('.mysel');if(ob)ob.remove();const sb=selBar();if(sb){pn.insertAdjacentHTML('afterbegin',sb);pn.querySelector('.mysel-go').onclick=()=>go(0)}}
   upd();window.scrollTo({top:0,behavior:'smooth'})}
 
 
