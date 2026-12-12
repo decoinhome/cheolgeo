@@ -650,3 +650,5 @@ body:has(#gback){padding-top:54px}
 .lk-tvs button img{width:100%;height:100%;object-fit:cover;display:block}
 .lk-tvs button span{position:absolute;left:6px;bottom:6px;background:rgba(255,255,255,.94);color:#3a2f22;font-size:12px;font-weight:800;padding:2px 8px;border-radius:999px}
 .lk-tvs button.on{border-color:#c9944f;box-shadow:0 0 0 2px #f3dcb6}
+
+.ceil-c i.fk-chrome{background:linear-gradient(135deg,#7d838b,#f4f6f8 45%,#9aa1a9 70%,#e9ecef)!important}.ceil-c i.bk-wood{background:repeating-linear-gradient(100deg,#c49666 0 3px,#d8b083 3px 6px)!important}.ceil-c i.bk-walnut{background:repeating-linear-gradient(100deg,#6a462c 0 3px,#8a603e 3px 6px)!important}.ceil-note{display:block;color:#8a8f94;font-size:11px;margin:2px 0 0 2px}
