@@ -266,7 +266,7 @@ async function composeTo(c,rid,W){const L=layersFor(rid);const b=await ldCO(L[0]
  const k=ltKey(rid);if(k){const [r,cc]=await Promise.all([ldCO(k.src+'-r.webp'),ldCO(k.src+'-c.webp')]);x.globalCompositeOperation='multiply';x.drawImage(r,0,0,W,H);
   const t=document.createElement('canvas');t.width=W;t.height=H;t.getContext('2d').drawImage(c,0,0);x.globalCompositeOperation='lighter';x.drawImage(t,0,0);x.globalCompositeOperation='source-over';x.drawImage(cc,0,0,W,H);}
  return c;}
-let ltTok=0,ltSig='';async function ltDraw(){const c=$('ltc');const k=ent?null:ltKey(room);if(!k){ltTok++;ltSig='';c.classList.remove('on');return;}
+const WARM=new Set();function warmLt(rid){const go=()=>{const d='layers/'+ROOMS.find(r=>r.id==rid).dir+'lt/';const L=layersFor(rid).slice();Object.keys(LTH[rid]||{}).forEach(o=>{const h=LTH[rid][o];const t=h.includes(ltTone)?ltTone:'N';L.push(d+o+'-'+t+'-r.webp',d+o+'-'+t+'-c.webp')});L.forEach(u=>{if(WARM.has(u))return;WARM.add(u);ldCO(u).catch(()=>WARM.delete(u))})};(window.requestIdleCallback||setTimeout)(go,200)} let ltTok=0,ltSig='';async function ltDraw(){const c=$('ltc');const k=ent?null:ltKey(room);if(!k){ltTok++;ltSig='';c.classList.remove('on');return;}
  const sig=JSON.stringify([layersFor(room),k]);if(sig==ltSig&&c.classList.contains('on'))return;ltSig=sig;const tok=++ltTok;const t=document.createElement('canvas');
  try{await composeTo(t,room,1600)}catch(e){if(tok==ltTok)c.classList.remove('on');return;}if(tok!=ltTok)return;c.width=t.width;c.height=t.height;c.getContext('2d').drawImage(t,0,0);c.classList.add('on');}
 function ltOpts(){const L=LTR[room];if(!L)return `<div class="opt soon" style="grid-column:1/-1"><div class="sw">${R().nm} 조명 사진 준비 중</div><div class="nm">거실·안방·주방에서 먼저 볼 수 있어요</div></div>`;
@@ -311,7 +311,7 @@ $('presets').onclick=e=>{const b=e.target.closest('.pre');if(!b)return;applyPre(
 let swRAF;function sweep(){if(cmp)return;const b=$('before'),ln=$('swl');cancelAnimationFrame(swRAF);sweeping=true;stage.classList.add('sweeping');b.style.clipPath='inset(0 0 0 0)';ln.style.display='block';ln.style.left='0%';const t0=performance.now(),D=1200;
  const step=t=>{const k=Math.min(1,(t-t0)/D),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2,p=e*100;b.style.clipPath=`inset(0 0 0 ${p}%)`;ln.style.left=p+'%';if(k<1)swRAF=requestAnimationFrame(step);else{ln.style.display='none';sweeping=false;stage.classList.remove('sweeping');setPos(pos);}};swRAF=requestAnimationFrame(step);}
 $('scope').onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.s=='1';if(v==ceilOn)return;ceilOn=v;render();if(v)toast(state.wall?'천장에도 같은 벽지를 입혔어요':'벽지를 고르면 천장에도 같이 입혀져요');};
-$('tabs').onclick=e=>{const b=e.target.closest('.tab');if(b){tab=b.dataset.k;render();}};
+$('tabs').onclick=e=>{const b=e.target.closest('.tab');if(b){tab=b.dataset.k;render();if(tab=='light')warmLt(room);}};
 $('opts').onclick=e=>{const b=e.target.closest('button.opt');if(!b)return;if(tab=='light'){const o=b.dataset.lt||null;ltSel[room]=o;if(o){ltNight=true;toast('밤에 불 켠 모습이에요 · 왼쪽 위 ☀ 낮');}render();return;}state[tab]=state[tab]==b.dataset.id?null:b.dataset.id;render();};
 $('tone').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;ltTone=b.dataset.t;ltNight=true;render();};
 $('dn').onclick=e=>{const b=e.target.closest('button');if(!b)return;ltNight=b.dataset.n=='1';render();};
