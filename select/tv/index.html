@@ -548,7 +548,7 @@ async function doSave(){
  saved.add(room);savedSig=sigOf();render();toast('제안서에 담았어요');}
 // 첫 화면 안내: 아무것도 안 골랐을 때 분위기 버튼이 은은하게 빛나고 말풍선 (10초 또는 첫 터치까지)
 let gT;function guide(on){const h=$('hint'),pr=$('presets');clearTimeout(gT);if(!on||ORDER.some(k=>state[k])||document.querySelector('.app.idle,.app.st')){h.classList.remove('on');pr.classList.remove('guide');return;}
- pr.classList.add('guide');const r=pr.getBoundingClientRect();h.style.left='0px';h.style.top='0px';const hr=h.getBoundingClientRect();h.style.left=(r.left-hr.width-r.width*.08)+'px';h.style.top=(r.top+r.height/2-hr.height/2)+'px';h.classList.add('on');gT=setTimeout(()=>guide(false),10000);}
+ pr.classList.add('guide');const r=pr.getBoundingClientRect();h.style.left='0px';h.style.top='0px';const hr=h.getBoundingClientRect();h.style.left=(r.left-hr.width-r.width*.08)+'px';h.style.top=(r.top+r.height*.04)+'px';h.classList.add('on');gT=setTimeout(()=>guide(false),10000);}
 // 대기 화면: 손대지 않으면(기본 60초, 주소 끝 ?idle=초) 4가지 분위기를 방마다 저절로 보여 줌. 누르면 보던 화면 그대로 돌아옴
 const IDLE=(+new URLSearchParams(location.search).get('idle')||60)*1000;let idleT,atT,atI=0,keep=null,swallow=false;
 const SEQ=ROOMS.filter(r=>r.ready).flatMap(r=>PRESETS.map((p,i)=>[r.id,i]));
