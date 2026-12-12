@@ -62,9 +62,10 @@ button{font-family:inherit}
 .save{background:var(--accent);color:#fff}
 .tel{font-size:.95vw;color:var(--sub);text-align:center}
 #ltc{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;z-index:9}
-.opts.lt{grid-template-columns:repeat(3,1fr);max-height:24vw}
-.opts.lt .opt .nm{font-size:.92vw;padding:.45vw .7vw .1vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.opts.lt .opt .ds{font-size:.72vw;padding:0 .7vw .5vw}
-.opts.lt .opt .nm,.opts.lt .opt .ds{flex:0 0 auto}.opts.lt .opt .ds{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.opts.lt .opt .sw{flex:1 1 0;min-height:1.2vw}
+.opts.lt{grid-template-columns:1fr 1fr;grid-auto-rows:7.6vw;max-height:24.5vw;overflow-y:auto;padding-right:.3vw}
+.opts.lt .opt .nm{font-size:1.05vw;padding:.4vw .8vw .1vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.opts.lt .opt .ds{font-size:.8vw;padding:0 .8vw .45vw}
+.opts.lt .opt .nm,.opts.lt .opt .ds{flex:0 0 auto}.opts.lt .opt .ds{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.opts.lt .opt .sw{flex:1 1 0;min-height:2.6vw}
+.opts.lt .opt.on::after{top:.4vw;right:.4vw;width:1.6vw;height:1.6vw;font-size:.95vw;box-shadow:0 0 0 .2vw #fff}
 .opt .rk{position:absolute;left:.5vw;top:.5vw;background:var(--accent);color:#fff;font-size:.75vw;font-weight:800;padding:.2vw .6vw;border-radius:99px}
 .opt.none .sw{display:flex;align-items:center;justify-content:center;font-size:.9vw;font-weight:800;color:var(--sub)}
 .ltnote{display:none;font-size:.82vw;color:var(--sub);text-align:center;margin-top:-.4vw}.ltnote.on{display:block}
@@ -220,9 +221,9 @@ const DATA={
   {id:'w3',nm:'라이트 그레이지',ds:'차분한 모던'},
   {id:'w4',nm:'세이지 그린 포인트',ds:'은은한 자연 컬러'}]},
  curtain:{name:'커튼',items:[
-  {id:'c1',nm:'화이트 쉬폰 속커튼',ds:'햇살이 부드럽게'},
+  {id:'c1',nm:'쉬폰 속지 · 마가렛 화이트',ds:'거실 인기 1순위 · 햇살이 부드럽게'},
   {id:'c2',nm:'베이지 린넨 암막 + 쉬폰',ds:'호텔식 이중 커튼 (겉 암막·속 쉬폰)',orig:1},
-  {id:'c3',nm:'라이트 그레이 암막',ds:'모던 톤 매치'},
+  {id:'c3',nm:'암막 겉지 · 라이트 그레이',ds:'안방 인기 · 빛을 막아 숙면'},
   {id:'c4',nm:'우드 블라인드',ds:'원목 내추럴 무드'}]}
 };
 const PRESETS=[
@@ -237,7 +238,7 @@ const ROOMS=[
  {id:'living',nm:'거실',ready:1,dir:'',badge:'34평 A형 · 거실',title:'나만의 거실 만들기',has:['f1','f2','f3','f4','w1','w2','w3','w4','c1','c2','c3','c4']},
  {id:'master',nm:'안방',ready:1,dir:'master/',badge:'34평 A형 · 안방',title:'나만의 안방 만들기',orig:['f2','w2','c2'],has:['f1','f2','f3','f4','w1','w2','w3','w4','c1','c2','c3','c4'],mix:['c4-w1','c4-w2','c4-w3','c4-w4']},
  {id:'kitchen',nm:'주방',ready:1,dir:'kitchen/',badge:'34평 A형 · 주방',title:'나만의 주방 만들기',orig:['f2','w2','c2'],has:['f1','f2','f3','f4','w1','w2','w3','w4','c1','c2','c3','c4']},
- {id:'kids',nm:'아이방',ready:1,dir:'kids/',badge:'34평 A형 · 아이방',title:'나만의 아이방 만들기',orig:['f2','w2','c2'],has:['f1','f2','f3','f4','w1','w2','w3','w4','c1','c2','c3','c4'],mix:['c4-w1','c4-w2','c4-w3','c4-w4']}];
+ {id:'kids',nm:'작은방',ready:1,dir:'kids/',badge:'34평 A형 · 작은방',title:'나만의 작은방 만들기',orig:['f2','w2','c2'],has:['f1','f2','f3','f4','w1','w2','w3','w4','c1','c2','c3','c4'],mix:['c4-w1','c4-w2','c4-w3','c4-w4']}];
 let room='living';const R=()=>ROOMS.find(r=>r.id==room);
 const isSoon=it=>it.soon||!R().has.includes(it.id);
 const isOrig=it=>it.orig||(R().orig||[]).includes(it.id); // 원래 사진 그대로인 자재(층 없음)
@@ -298,7 +299,7 @@ function render(){
  // 저장한 그대로면 '제안서 보기' 유지, 하나라도 바꾸면 다시 '이 조합 저장'
  const sig=sigOf();const keep=savedSig&&sig==savedSig;
  $('save').innerHTML=keep?`제안서 보기 →<span class="cnt">${saved.size}</span>`:'이 조합 저장';
- const st=keep?3:ORDER.some(k=>state[k])?2:1;
+ const st=keep?3:(ORDER.some(k=>state[k])||ltSel[room])?2:1;
  $('steps').innerHTML=['분위기 고르기','하나씩 바꾸기','제안서 받기'].map((t,i)=>`<span class="${i+1==st?'on':i+1<st?'done':''}">${'①②③'[i]} ${t}</span>`).join('');
  setPos(pos);tourUI();if($('whole')&&$('whole').classList.contains('on'))wholeUI();
 }
@@ -343,7 +344,7 @@ $('save').onclick=async()=>{
  if(savedSig&&sigOf()==savedSig){keepTV();location.href='../?c=cart';return;}
  if(!ORDER.some(k=>state[k])&&!ltSel[room]){toast('바닥·벽지·커튼·조명 중 하나를 먼저 골라 주세요');return;}
  localStorage.setItem('di_combo',JSON.stringify({room,...state,ceil:ceilOn}));
- let img='';try{img=await snapFor(room,1400,.82)}catch(e){}
+ let img='',imgN='';try{[img,imgN]=await snapDN(room,1400,.82)}catch(e){}
  try{const K='dih_plan_v1';const P=JSON.parse(localStorage.getItem(K)||'null')||{list:[],items:{},plan:'84A',t:Date.now()};P.items=P.items||{};P.list=P.list||[];
   ORDER.filter(k=>state[k]).forEach(k=>{const it=DATA[k].items.find(i=>i.id==state[k]);const key=PK[k];
    if(!P.list.includes(key))P.list.push(key);
@@ -351,9 +352,9 @@ $('save').onclick=async()=>{
    P.items[key]={k:key,n:it.nm,sub:it.ds,img:new URL('layers/'+(k=='floor'?'':k=='wall'?'kids/':R().dir)+'sw-'+it.id+'.jpg',location.href).href,rows:[{l:'고른 곳',v:'TV 상담 · '+R().nm}].concat(k=='wall'?[{l:'도배 범위',v:cl?'벽 + 천장':'벽만'}]:[]),text:'· '+DATA[k].name+': '+it.nm+(k=='wall'?(cl?' · 벽+천장':' · 벽만'):'')+' (TV 상담 · '+R().nm+')'};if(k=='wall')P.items[key].scope=cl?'ceil':'wall';});
   const names={};ORDER.filter(k=>state[k]).forEach(k=>names[k]=nameOf(k,state[k]));
   putLight(P,names);
-  P.tvRooms=P.tvRooms||{};P.tvRooms[room]={room,nm:R().nm,img,b4:new URL('layers/'+R().dir+'master.jpg',location.href).href,title:titleOf(),sub:subOf(),names,t:Date.now()};P.tvLast=room;
+  P.tvRooms=P.tvRooms||{};P.tvRooms[room]={room,nm:R().nm,img,imgN,b4:new URL('layers/'+R().dir+'master.jpg',location.href).href,title:titleOf(),sub:subOf(),names,t:Date.now()};P.tvLast=room;
   const put=()=>localStorage.setItem(K,JSON.stringify(P));
-  try{put()}catch(e){Object.keys(P.tvRooms).filter(r=>r!=room).forEach(r=>P.tvRooms[r].img='');try{put()}catch(e2){P.tvRooms[room].img='';put();}}}catch(e){}
+  try{put()}catch(e0){Object.values(P.tvRooms).forEach(v=>{if(v)v.imgN=''});try{put()}catch(e){Object.keys(P.tvRooms).filter(r=>r!=room).forEach(r=>P.tvRooms[r].img='');try{put()}catch(e2){P.tvRooms[room].img='';put();}}}}catch(e){}
  saved.add(room);savedSig=sigOf();render();toast('제안서에 담았어요');};
 // 첫 화면 안내: 아무것도 안 골랐을 때 분위기 버튼이 은은하게 빛나고 말풍선 (10초 또는 첫 터치까지)
 let gT;function guide(on){const h=$('hint'),pr=$('presets');clearTimeout(gT);if(!on||ORDER.some(k=>state[k])||document.querySelector('.app.idle')){h.classList.remove('on');pr.classList.remove('guide');return;}
@@ -371,12 +372,12 @@ document.addEventListener('click',e=>{if(swallow){swallow=false;e.preventDefault
 // ── 둘러보기: 현관에서 시작 → 사진 속 동그라미·작은 평면도·방 이름 어디를 눌러도 다가가듯 확대되며 그 방으로
 // HOTS: 방 사진(원본) 위 동그라미 자리(사진 기준 %), rt=글씨를 왼쪽에
 const HOTS={
- entry:[{to:'living',x:50,y:62,t:'거실로 들어가기'}],
- living:[{to:'kitchen',x:9,y:56,t:'주방으로 가기'},{to:'master',x:90,y:47,t:'안방 가기',rt:1},{to:'kids',x:90,y:66,t:'아이방 가기',rt:1},{to:'entry',x:46,y:72,t:'현관으로'}],
- master:[{to:'living',x:93,y:58,t:'거실로 나가기',rt:1}],
- kitchen:[{to:'living',x:7,y:62,t:'거실로 가기'}],
- kids:[{to:'living',x:93,y:52,t:'거실로 나가기',rt:1}]};
-const MAP=[['master','안방'],['living','거실'],['kids','아이방'],['kitchen','주방'],['entry','현관']];
+ entry:[{to:'living',x:50,y:62,t:'거실 가기'}],
+ living:[{to:'kitchen',x:9,y:56,t:'주방 가기'},{to:'master',x:90,y:47,t:'안방 가기',rt:1},{to:'kids',x:90,y:66,t:'작은방 가기',rt:1},{to:'entry',x:46,y:72,t:'현관 가기'}],
+ master:[{to:'living',x:93,y:58,t:'거실 가기',rt:1}],
+ kitchen:[{to:'living',x:7,y:62,t:'거실 가기'}],
+ kids:[{to:'living',x:93,y:52,t:'거실 가기',rt:1}]};
+const MAP=[['master','안방'],['living','거실'],['kids','작은방'],['kitchen','주방'],['entry','현관']];
 let ent=new URLSearchParams(location.search).get('tour')!=='0',moving=false;
 const cur=()=>ent?'entry':room;
 // 사진은 화면에 꽉 차게(잘림) 놓이므로, 사진 % 자리를 화면 자리로 바꿈
@@ -402,7 +403,7 @@ function go(id,ox,oy){if(moving||id==cur())return;wholeClose();if(id!='entry'){c
   if(!ent){const r=R();toast(was=='entry'&&!ORDER.some(k=>state[k])?r.nm+'이에요 · 오른쪽에서 분위기를 골라 보세요':ORDER.some(k=>state[k])?r.nm+'에도 같은 조합을 입혀 봤어요':r.nm+'이에요');if(was=='entry')setTimeout(()=>guide(true),900);}
  });}
 
-// ── 2단계: 집 전체 보기 — 지금 고른 조합을 거실·주방·안방·아이방에 한 화면으로. 누르면 그 방으로 들어감
+// ── 2단계: 집 전체 보기 — 지금 고른 조합을 거실·주방·안방·작은방에 한 화면으로. 누르면 그 방으로 들어감
 // 방마다 쌓을 사진 순서: 바탕 → 바닥 → 벽지 → (천장) → 커튼 → (커튼 걷힌 벽 조각)
 function layersFor(rid){const T=ROOMS.find(r=>r.id==rid),d='layers/'+T.dir,orig=id=>(T.orig||[]).includes(id)||ORDER.some(k=>(DATA[k].items.find(i=>i.id==id)||{}).orig),ok=id=>id&&T.has.includes(id)&&!orig(id);
  const out=[d+'master.jpg'];if(ok(state.floor))out.push(d+state.floor+'.webp');if(ok(state.wall))out.push(d+state.wall+'.webp');
@@ -421,15 +422,17 @@ $('all').onclick=wholeOpen;$('wClose').onclick=wholeClose;
 $('wGrid').onclick=e=>{const b=e.target.closest('.card');if(!b)return;wholeClose();if(b.dataset.r!=room)go(b.dataset.r);};
 // 한 번에 네 방 모두 제안서에 (방마다 사진을 합쳐 한 장씩)
 async function snapFor(rid,W=1400,q=.8){const c=await composeTo(document.createElement('canvas'),rid,W);return c.toDataURL('image/jpeg',q);}
+// 제안서 전후 비교는 같은 낮 사진끼리, 불 켠 밤 사진은 따로(imgN)
+async function snapDN(rid,W,q){const n=ltNight;let d='',m='';try{ltNight=false;d=await snapFor(rid,W,q);if(ltKey(rid)){ltNight=true;try{m=await snapFor(rid,W,q)}catch(e){}}}finally{ltNight=n}return [d,m];}
 $('wSave').onclick=async()=>{if(!ORDER.some(k=>state[k])&&!WR.some(r=>ltSel[r]))return;$('wSave').textContent='담는 중…';
- const shots={};for(const rid of WR){try{shots[rid]=await snapFor(rid,1100,.76)}catch(e){shots[rid]=''}}
+ const shots={},shotsN={};for(const rid of WR){try{[shots[rid],shotsN[rid]]=await snapDN(rid,1100,.76)}catch(e){shots[rid]=''}}
  try{const K='dih_plan_v1';const P=JSON.parse(localStorage.getItem(K)||'null')||{list:[],items:{},plan:'84A',t:Date.now()};P.items=P.items||{};P.list=P.list||[];
   ORDER.filter(k=>state[k]).forEach(k=>{const it=DATA[k].items.find(i=>i.id==state[k]);const key=PK[k];if(!P.list.includes(key))P.list.push(key);const cl=k=='wall'&&ceilOn;
    P.items[key]={k:key,n:it.nm,sub:it.ds,img:new URL('layers/'+(k=='floor'?'':k=='wall'?'kids/':'')+'sw-'+it.id+'.jpg',location.href).href,rows:[{l:'고른 곳',v:'TV 상담 · 집 전체'}].concat(k=='wall'?[{l:'도배 범위',v:cl?'벽 + 천장':'벽만'}]:[]),text:'· '+DATA[k].name+': '+it.nm+(k=='wall'?(cl?' · 벽+천장':' · 벽만'):'')+' (TV 상담 · 집 전체)'};if(k=='wall')P.items[key].scope=cl?'ceil':'wall';});
   const names={};ORDER.filter(k=>state[k]).forEach(k=>names[k]=nameOf(k,state[k]));putLight(P,names);P.tvRooms=P.tvRooms||{};
-  WR.forEach(rid=>{const T=ROOMS.find(r=>r.id==rid);const nm2=names;P.tvRooms[rid]={room:rid,nm:T.nm,img:shots[rid],b4:new URL('layers/'+T.dir+'master.jpg',location.href).href,title:titleOf(),sub:subOf(rid),names:nm2,t:Date.now()};});P.tvLast='living';
+  WR.forEach(rid=>{const T=ROOMS.find(r=>r.id==rid);const nm2=names;P.tvRooms[rid]={room:rid,nm:T.nm,img:shots[rid],imgN:shotsN[rid]||'',b4:new URL('layers/'+T.dir+'master.jpg',location.href).href,title:titleOf(),sub:subOf(rid),names:nm2,t:Date.now()};});P.tvLast='living';
   const put=()=>localStorage.setItem(K,JSON.stringify(P));
-  try{put()}catch(e){WR.slice(1).forEach(r=>P.tvRooms[r].img='');try{put()}catch(e2){WR.forEach(r=>P.tvRooms[r].img='');put();}}}catch(e){}
+  try{put()}catch(e0){Object.values(P.tvRooms).forEach(v=>{if(v)v.imgN=''});try{put()}catch(e){WR.slice(1).forEach(r=>P.tvRooms[r].img='');try{put()}catch(e2){WR.forEach(r=>P.tvRooms[r].img='');put();}}}}catch(e){}
  WR.forEach(r=>{saved.add(r);if(shots[r])WIMG[r]={sig:wSig(r),url:shots[r]};});savedSig=sigOf();$('wSave').textContent='집 전체 제안서에 담기';render();wholeUI();toast('네 방 모두 제안서에 담았어요');};
 $('hots').onclick=e=>{const b=e.target.closest('.hot');if(b)go(b.dataset.r,+b.dataset.x,+b.dataset.y);};
 $('mmap').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.r);};
