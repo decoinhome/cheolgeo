@@ -62,8 +62,8 @@ button{font-family:inherit}
 .save{background:var(--accent);color:#fff}
 .tel{font-size:.95vw;color:var(--sub);text-align:center}
 #ltc{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;z-index:9}
-.opts.lt{grid-template-columns:1fr 1fr;grid-auto-rows:7.6vw;max-height:24.5vw;overflow-y:auto;padding-right:.3vw}
-.opts.lt .opt .nm{font-size:1.05vw;padding:.4vw .8vw .1vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.opts.lt .opt .ds{font-size:.8vw;padding:0 .8vw .45vw}
+.opts.lt{grid-template-columns:1fr 1fr 1fr;grid-auto-rows:minmax(0,1fr);max-height:none;gap:.6vw}.opts.lt .opt .ds{display:none}
+.opts.lt .opt .nm{font-size:.98vw;padding:.4vw .8vw .1vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.opts.lt .opt .ds{font-size:.8vw;padding:0 .8vw .45vw}
 .opts.lt .opt .nm,.opts.lt .opt .ds{flex:0 0 auto}.opts.lt .opt .ds{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.opts.lt .opt .sw{flex:1 1 0;min-height:2.6vw}
 .opts.lt .opt.on::after{top:.4vw;right:.4vw;width:1.6vw;height:1.6vw;font-size:.95vw;box-shadow:0 0 0 .2vw #fff}
 .opt .rk{position:absolute;left:.5vw;top:.5vw;background:var(--accent);color:#fff;font-size:.75vw;font-weight:800;padding:.2vw .6vw;border-radius:99px}
@@ -271,7 +271,7 @@ const WARM=new Set();function warmLt(rid){const go=()=>{const d='layers/'+ROOMS.
  const sig=JSON.stringify([layersFor(room),k]);if(sig==ltSig&&c.classList.contains('on'))return;ltSig=sig;const tok=++ltTok;const t=document.createElement('canvas');
  try{await composeTo(t,room,1600)}catch(e){if(tok==ltTok)c.classList.remove('on');return;}if(tok!=ltTok)return;c.width=t.width;c.height=t.height;c.getContext('2d').drawImage(t,0,0);c.classList.add('on');}
 function ltOpts(){const L=LTR[room];if(!L)return `<div class="opt soon" style="grid-column:1/-1"><div class="sw">${R().nm} 조명 사진 준비 중</div><div class="nm">거실·안방·주방에서 먼저 볼 수 있어요</div></div>`;
- return `<button class="opt none ${ltSel[room]?'':'on'}" data-lt=""><div class="sw">원래 천장</div><div class="nm">원래대로</div><div class="ds">조명 안 바꿈</div></button>`+L.o.map((o,i)=>`<button class="opt ${ltSel[room]==o?'on':''}" data-lt="${o}"><div class="sw" style="background-image:url(layers/${R().dir}lt/th-${o}.jpg)"></div>${i<L.rec?`<span class="rk">추천 ${i+1}</span>`:''}<div class="nm">${LTO[o].nm}</div><div class="ds">${LTO[o].ds}</div></button>`).join('');}
+ return `<button class="opt none ${ltSel[room]?'':'on'}" data-lt=""><div class="sw">원래 천장</div><div class="nm">원래대로</div><div class="ds">조명 안 바꿈</div></button>`+L.o.map((o,i)=>`<button class="opt ${ltSel[room]==o?'on':''}" data-lt="${o}" title="${LTO[o].ds}"><div class="sw" style="background-image:url(layers/${R().dir}lt/th-${o}.jpg)"></div>${i<L.rec?`<span class="rk">추천 ${i+1}</span>`:''}<div class="nm">${LTO[o].nm}</div><div class="ds">${LTO[o].ds}</div></button>`).join('');}
 
 // 층마다 미리 깔아두고 투명도만 바꿔 바로 바뀜 (기다림 없음)
 function build(){ltTok++;ltSig='';$('ltc').classList.remove('on');Object.values(imgs).forEach(im=>im.remove());Object.keys(imgs).forEach(k=>delete imgs[k]);const d='layers/'+R().dir;

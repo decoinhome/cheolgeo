@@ -668,4 +668,4 @@ body:has(#gback){padding-top:54px}
 .ceil-d{margin:8px 0 12px;border:1px solid #eadfce;border-radius:12px;background:#fbf8f3}.ceil-d>summary{cursor:pointer;list-style:none;padding:10px 14px;font-weight:700;font-size:14px;color:#6b4f2c}.ceil-d>summary::-webkit-details-marker{display:none}.ceil-d>summary::after{content:'＋';float:right;color:#b08a5a}.ceil-d[open]>summary::after{content:'－'}.ceil-d>summary small{font-weight:500;color:#8a7f72;margin-left:6px;font-size:12px}.ceil-d .ceil{margin:0 8px 8px}
 
 /* 제안서: 전후 비교는 낮끼리, 밤 사진은 버튼으로 */
-.lk-nt{position:absolute;left:14px;top:44px;z-index:3;height:34px;padding:0 14px;border-radius:999px;border:0;background:rgba(255,255,255,.94);font:inherit;font-size:13px;font-weight:800;color:#a8783c;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.12)}.lk-nt.on{background:#a8783c;color:#fff}
+.lk-nt{position:absolute;right:18px;top:86px;z-index:3;height:34px;padding:0 14px;border-radius:999px;border:0;background:rgba(255,255,255,.94);font:inherit;font-size:13px;font-weight:800;color:#a8783c;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.12)}.lk-nt.on{background:#a8783c;color:#fff}
