@@ -127,6 +127,13 @@ button{font-family:inherit}
 .veil{position:absolute;inset:0;z-index:28;background:#fffaf2;opacity:0;pointer-events:none;transition:opacity .55s ease-in}
 .stage.zo .veil{opacity:.92}.stage.zi .veil{opacity:.92;transition:none}.stage.zback .veil{opacity:0;transition:opacity .6s ease-out}
 .hots{position:absolute;inset:0;z-index:23;pointer-events:none}
+.stage.look:not(.zo):not(.zi):not(.zback):not(.cmp) img,.stage.look:not(.zo):not(.zi):not(.zback):not(.cmp) canvas,.stage.look:not(.zo):not(.zi):not(.zback):not(.cmp) .hots{transform:translate(var(--lx,0%),var(--ly,0%)) scale(1.32);transform-origin:50% 52%;transition:transform .12s linear}
+.stage.look{cursor:grab}.stage.look.drag{cursor:grabbing}.stage.look.drag img,.stage.look.drag canvas,.stage.look.drag .hots{transition:none!important}
+.lkhint{position:absolute;left:50%;bottom:5.5vw;transform:translateX(-50%);z-index:24;background:rgba(255,255,255,.94);color:var(--ink);font-weight:700;font-size:1.25vw;padding:.9vw 2vw;border-radius:99px;box-shadow:0 .5vw 1.6vw rgba(120,90,50,.18);pointer-events:none;opacity:0;transition:opacity .5s;white-space:nowrap}
+.stage.look .lkhint.on{opacity:1}
+.tools #look.on{background:var(--accent);color:#fff}
+@media (orientation:portrait){.lkhint{font-size:3.4vw;padding:2vw 4vw;bottom:14vw}}
+
 .hot{position:absolute;transform:translate(-2.2vw,-50%);display:flex;align-items:center;gap:.7vw;pointer-events:auto;cursor:pointer;border:0;background:none;padding:0;font-family:inherit}
 .hot.rt{flex-direction:row-reverse;transform:translate(calc(-100% + 2.2vw),-50%)}
 .hot i{position:relative;width:4.4vw;height:4.4vw;border-radius:50%;border:.32vw solid rgba(255,255,255,.95);background:rgba(255,255,255,.18);box-shadow:0 .3vw 1.2vw rgba(0,0,0,.18);flex-shrink:0}
@@ -307,13 +314,13 @@ body>.toast{position:fixed;z-index:90;bottom:6vw;top:auto}.xov{position:fixed;in
     <div class="steps" id="steps"></div>
     <div class="swl" id="swl"></div>
     <div class="attract" id="attract"><div>눌러서 우리 집을 바꿔 보세요</div><small id="atNow"></small></div>
-    <div class="hots" id="hots"></div>
+    <div class="hots" id="hots"></div><div class="lkhint" id="lkhint">← 손가락으로 끌어서 둘러보기 →</div>
     <div class="mmap" id="mmap"></div>
     <div class="welcome" id="welcome"><h2>어서 오세요, 우리 집이에요</h2><p>현관에서 한 걸음씩 들어가며 방마다 고른 조합을 입혀 봐요</p><button id="enter">들어가기 ▶</button><small>AI 예시 사진</small></div>
     <div class="whole" id="whole"><div class="hd"><h3>우리 집 전체</h3><div class="chips" id="wChips"></div><button id="wSave">집 전체 제안서에 담기</button><button id="wClose">닫기 ✕</button></div><div class="grid" id="wGrid"></div><small class="ai">AI 예시 사진</small></div>
     <div class="veil"></div>
     <div class="toast" id="toast"></div>
-    <div class="tools"><button id="all">집 전체 보기</button><button id="cmp">전후 비교</button><button id="full">전체 화면</button></div>
+    <div class="tools"><button id="all">집 전체 보기</button><button id="look">끌어서 둘러보기</button><button id="cmp">전후 비교</button><button id="full">전체 화면</button></div>
   </div>
   <div class="panel">
     <div class="brand"><h1 id="title">나만의 거실 만들기</h1><button class="chg" id="chg">공사 다시 고르기</button><small>DECO IN HOME</small></div>
@@ -451,7 +458,18 @@ $('tone').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)retur
 $('dn').onclick=e=>{const b=e.target.closest('button');if(!b)return;ltNight=b.dataset.n=='1';render();};
 let rsArm=0,sess=0;$('reset').onclick=()=>{if(svBusy||wsBusy){toast('제안서에 담는 중이에요. 잠깐만요');return;}if(Date.now()-rsArm>3000){rsArm=Date.now();toast('한 번 더 누르면 처음부터 시작해요 (고른 것·제안서 모두 지워요)',3000);return;}rsArm=0;sess++;toast('처음부터 다시 시작해요');
  try{['dih_plan_v1','deco_ceil','di_combo','dih_consult'].forEach(k=>localStorage.removeItem(k));sessionStorage.removeItem('di_tv_keep');}catch(e){}ORDER.forEach(k=>state[k]=null);ceilOn=false;ltSel={};ltTone='N';ltNight=true;tab='floor';cmp=false;basePre=null;saved.clear();savedSig='';ent=false;want.clear();mood='';openStart();};
-$('cmp').onclick=()=>{if(!cmp&&!ORDER.some(k=>state[k])){const p=PRESETS[1];basePre=1;ORDER.forEach(k=>{const id=p.s[k]||null;state[k]=id&&!isSoon(DATA[k].items.find(i=>i.id==id))?id:null;});}cmp=!cmp;pos=50;render();};
+
+// 끌어서 둘러보기: 지금 사진을 조금 크게 띄워 좌우로 끌면 시선이 움직이고, 가만두면 천천히 좌우로 둘러봐요
+let lookOn=false,lx=0,ly=0,lkDrag=null,lkMoved=false,lkLast=0,lkRaf=0,lkT0=0;const LXM=15,LYM=5;
+function lkSet(x,y){lx=Math.max(-LXM,Math.min(LXM,x));ly=Math.max(-LYM,Math.min(LYM,y));stage.style.setProperty('--lx',lx.toFixed(2)+'%');stage.style.setProperty('--ly',ly.toFixed(2)+'%');}
+function lkLoop(t){if(!lookOn){lkRaf=0;return;}if(!lkDrag&&Date.now()-lkLast>3500&&!stage.classList.contains('cmp')){if(!lkT0)lkT0=t-Math.asin(Math.max(-1,Math.min(1,lx/LXM)))/(2*Math.PI/26000);lkSet(LXM*Math.sin((t-lkT0)*2*Math.PI/26000),ly*.98);}else lkT0=0;lkRaf=requestAnimationFrame(lkLoop);}
+function lookSet(on){lookOn=on;stage.classList.toggle('look',on);$('look').classList.toggle('on',on);$('look').textContent=on?'둘러보기 끝내기':'끌어서 둘러보기';if(on){if(cmp){cmp=false;render();}lkLast=Date.now();$('lkhint').classList.add('on');setTimeout(()=>$('lkhint').classList.remove('on'),3200);if(!lkRaf)lkRaf=requestAnimationFrame(lkLoop);}else{lkSet(0,0);}}
+$('look').onclick=()=>lookSet(!lookOn);
+stage.addEventListener('pointerdown',e=>{if(!lookOn||stage.classList.contains('cmp')||e.button>0)return;lkDrag={x:e.clientX,y:e.clientY,lx,ly,w:stage.clientWidth,h:stage.clientHeight};lkMoved=false;lkLast=Date.now();});
+addEventListener('pointermove',e=>{if(!lkDrag)return;const dx=e.clientX-lkDrag.x,dy=e.clientY-lkDrag.y;if(!lkMoved&&Math.hypot(dx,dy)<7)return;if(!lkMoved){lkMoved=true;stage.classList.add('drag');}lkSet(lkDrag.lx+dx/lkDrag.w*100,lkDrag.ly+dy/lkDrag.h*60);lkLast=Date.now();});
+addEventListener('pointerup',()=>{if(!lkDrag)return;lkDrag=null;stage.classList.remove('drag');lkLast=Date.now();});addEventListener('pointercancel',()=>{lkDrag=null;stage.classList.remove('drag');});
+stage.addEventListener('click',e=>{if(lkMoved){lkMoved=false;e.preventDefault();e.stopPropagation();}},true);
+$('cmp').onclick=()=>{if(!cmp&&!ORDER.some(k=>state[k])){const p=PRESETS[1];basePre=1;ORDER.forEach(k=>{const id=p.s[k]||null;state[k]=id&&!isSoon(DATA[k].items.find(i=>i.id==id))?id:null;});}cmp=!cmp;pos=50;if(cmp&&lookOn)lookSet(false);render();};
 $('full').onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();};
 let drag=false;
 stage.addEventListener('pointerdown',e=>{if(!cmp||e.target.closest('.tools'))return;drag=true;stage.setPointerCapture(e.pointerId);move(e);});
