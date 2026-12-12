@@ -304,7 +304,7 @@ const isOrig=it=>it.orig||(R().orig||[]).includes(it.id); // 원래 사진 그�
 const $=id=>document.getElementById(id);
 // v143 고를 공사: 시작 화면에서 ✓ 체크한 것만 탭으로 (주소 ?pick=floor,wall 로 바로 시작, ?tour=1 현관부터)
 const QP=new URLSearchParams(location.search);const KN={floor:['바닥','마루·장판 색을 우리 집에','../real/card-floor.jpg'],wall:['도배','벽지 색, 천장까지도','../real/card-wall.jpg'],curtain:['커튼·블라인드','방마다 인기 조합으로','../room/detail/d1.jpg'],light:['천장·조명','우물·평천장·실링팬·빛 색','../lb/l10-a.jpg']};
-let want=new Set((QP.get('pick')||'').split(',').filter(k=>KN[k]));const tabKeys=()=>[...ORDER,'light'].filter(k=>!want.size||want.has(k));
+let want=new Set((QP.get('pick')||'').split(',').filter(k=>KN[k]));let restored=false;const tabKeys=()=>[...ORDER,'light'].filter(k=>!want.size||want.has(k));
 const stage=$('stage');const state={floor:null,wall:null,curtain:null};let tab='floor',cmp=false,pos=50;const imgs={};
 // basePre: 마지막으로 누른 분위기(하나만 바꿔도 어디서 시작했는지 보여 주기), saved: 이번 손님이 제안서에 담은 방, sweeping: 분위기 바뀌는 효과 중
 let basePre=null,saved=new Set(),savedSig='',sweeping=false,touched=false;
@@ -510,7 +510,7 @@ function keepTV(){try{sessionStorage.setItem('di_tv_keep',JSON.stringify({want:[
  if(k.room!=room){room=k.room;build();}})();
 
 // v143 시작 화면
-let restored=false,stSel=new Set();
+let stSel=new Set();
 function stUI(){$('stGrid').innerHTML=Object.entries(KN).map(([k,v])=>`<button class="st-t ${stSel.has(k)?'on':''}" data-k="${k}"><img src="${v[2]}" alt=""><i>✓</i><b>${v[0]}</b><span>${v[1]}</span></button>`).join('');const n=stSel.size;$('stGo').disabled=!n;$('stGo').textContent=n?`${[...stSel].map(k=>KN[k][0]).join(' · ')} 고르러 가기 ▶`:'공사를 골라 주세요';$('stAll').textContent=n==4?'다 빼기':'전부 해 볼래요';}
 function openStart(){stSel=new Set(want);cmp=false;wholeClose();guide(false);$('app').classList.add('st');stUI();render();scrollTo(0,0);}
 function closeStart(tour){$('app').classList.remove('st');want=new Set(stSel.size?stSel:Object.keys(KN));const TK=tabKeys();tab=TK[0];ent=!!tour;if(!tour&&room!='living'){room='living';build();}render();if(tab=='light')warmLt(room);if(!tour){setTimeout(()=>guide(ORDER.some(k=>TK.includes(k))),500);toast(TK.length==1?KN[TK[0]][0]+'부터 골라 봐요':TK.map(k=>KN[k][0]).join(' → ')+' 차례로 골라 봐요',2400);}scrollTo(0,0);}
