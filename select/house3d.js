@@ -212,11 +212,14 @@ export async function open(opt) {
   const plant = (x, z, s = 1) => { cyl(.16 * s, .12 * s, .34 * s, M.pot, x, .17 * s, z); const g = new THREE.Mesh(new THREE.IcosahedronGeometry(.32 * s, 1), M.leaf); g.position.set(x, .62 * s, z); g.scale.y = 1.25; g.castShadow = true; tgt.add(g); cyl(.015, .02, .3 * s, M.wood, x, .38 * s, z); (pend || solids).push([x - .2 * s, z - .2 * s, x + .2 * s, z + .2 * s]) };
   const hit = (a, b, m = 0) => a[0] < b[2] + m && a[2] > b[0] - m && a[1] < b[3] + m && a[3] > b[1] - m;
   const zones = zd => doors.map(([cx, cz, vert]) => vert ? [cx - zd, cz - .5, cx + zd, cz + .5] : [cx - .5, cz - zd, cx + .5, cz + zd]);
+  // 통로 0.9m: 같은 방(벽 없이 이어진 거실·주방·복도는 한 방으로 봄)의 다른 가구와는 바짝 붙이거나(0.2m 미만, 침대+협탁처럼 한 덩어리) 0.9m 이상 띄움 — 그 사이 어중간한 틈은 사람이 못 지나감
+  const PASS = .9, TOUCH = .2, gapOf = (a, b) => Math.hypot(Math.max(0, b[0] - a[2], a[0] - b[2]), Math.max(0, b[1] - a[3], a[1] - b[3]));
+  const tight = (q, s) => { const g = gapOf(q, s); return g >= TOUCH && g < PASS };
   function place(fn, o = {}) {
     const g = new THREE.Group(); pend = []; tgt = g; try { fn() } finally { tgt = furn } const rs = pend; pend = null;
-    const Z = zones(o.zd ?? .9), r = o.room, m = o.gap ?? .06;
-    const bad = !rs.length || rs.some(q => (r && (q[0] < r.x + .03 || q[2] > r.x + r.w - .03 || q[1] < r.z + .03 || q[3] > r.z + r.d - .03)) || Z.some(z => hit(q, z)) || solids.some(s => hit(q, s, m)));
-    if (bad) return false; furn.add(g); rs.forEach(q => { solids.push(q); blobs.push(q) }); return true;
+    const Z = zones(o.zd ?? .9), r = o.room, m = o.gap ?? .06, rmN = r ? r.n : null;
+    const bad = !rs.length || rs.some(q => (r && (q[0] < r.x + .03 || q[2] > r.x + r.w - .03 || q[1] < r.z + .03 || q[3] > r.z + r.d - .03)) || Z.some(z => hit(q, z)) || solids.some(s => hit(q, s, m) || (rmN && (s.rm === rmN || isOpen(rmN) && s.rm && isOpen(s.rm)) && tight(q, s))));
+    if (bad) return false; furn.add(g); rs.forEach(q => { q.rm = rmN; solids.push(q); blobs.push(q) }); return true;
   }
   const winAt = (vert, line, al) => wins.some(w => w.vert === vert && Math.abs(w.c - line) < .3 && al > Math.min(w.s0, w.s1) - .05 && al < Math.max(w.s0, w.s1) + .05);
   // 방 사각형의 한 벽(N·S·W·E)을 기준으로 한 좌표: lx = 벽을 따라, lz = 벽에서 방 안쪽으로
@@ -234,8 +237,11 @@ export async function open(opt) {
   const WALLS = ['N', 'S', 'W', 'E'];
   // 길이 len·깊이 dep 가구를 벽에 붙일 후보 (벽 가운데 + 양 끝 모서리), 점수 낮은 순
   const cands = (r, len, dep, o = {}) => { const out = []; WALLS.forEach((dir, di) => { const F = frameOf(r, dir); if (F.Lw < len + .2 || F.Dw < dep + (o.clear ?? .5)) return; const e = F.Lw / 2 - len / 2 - .12; const offs = o.corner === false ? [0] : o.center === false ? [-e, e] : [0, -e, e];
-    offs.forEach((off, j) => { const wi = wallInfo(F, off - len / 2 + .05, off + len / 2 - .05); if (wi.wall < (o.wall ?? .9)) return; if (o.noWin && wi.win > .05) return; out.push({ F, off, wi, s: (o.score ? o.score(F, off, wi) : 0) + (wi.door ? 50 : 0) + di * .01 + j * .02 }) }) }); return out.sort((a, b) => a.s - b.s) };
+    const n0 = offs.length; if (o.slide) for (let k = -Math.floor(e / .1); k <= Math.floor(e / .1); k++) if (Math.abs(k * .1) > .05 && Math.abs(Math.abs(k * .1) - e) > .05) offs.push(k * .1); // 벽을 따라 0.1m씩 밀어 본 자리(문·다른 가구를 비켜 가려고) — 원래 자리 다음 순서
+    offs.forEach((off, j) => { const wi = wallInfo(F, off - len / 2 + .05, off + len / 2 - .05); if (wi.wall < (o.wall ?? .9)) return; if (o.noWin && wi.win > .05) return; out.push({ F, off, wi, s: (o.score ? o.score(F, off, wi) : 0) + (wi.door ? 50 : 0) + di * .01 + (j < n0 ? j * .02 : 1 + Math.abs(off) * .001) }) }) }); return out.sort((a, b) => a.s - b.s) };
   const first = (list, build, opts) => { for (const op of [].concat(opts)) for (const c of list) if (place(() => build(c.F, c.off, c), op)) return c; return null };
+  // 작은 방: 큰 크기부터, 원래 자리 → 벽 따라 민 자리 순서로 (문 앞 0.9m는 줄이지 않음), 끝내 못 놓으면 뺌
+  const fit = (sizes, list, build, opts) => { for (const L of sizes) for (const sl of [false, true]) { const c = first(list(L, sl), (F, off, c) => build(F, off, L, c), opts); if (c) return c } return null };
   const big = n => { let b = null; R.forEach(r => { if (r.n === n && (!b || r.w * r.d > b.w * b.d)) b = r }); return b };
   const rects = n => R.filter(r => r.n === n).sort((a, b) => b.w * b.d - a.w * a.d);
   const named = [...new Set(plan.rooms.map(r => r.n))];
@@ -244,7 +250,7 @@ export async function open(opt) {
   const sofa = (F, lx, lz, L, s = 1) => { const P = F.P, mat = M.fabric; P(L, .24, .9, mat, lx, .19, lz, 1); P(.2, .5, .9, mat, lx - L / 2 + .1, .32, lz); P(.2, .5, .9, mat, lx + L / 2 - .1, .32, lz);
     const n = L > 2 ? 3 : 2, cw = (L - .4) / n; for (let i = 0; i < n; i++) { const c = lx - L / 2 + .2 + cw * (i + .5); P(cw - .02, .14, .66, mat, c, .38, lz - s * .1); P(cw - .04, .42, .2, mat, c, .62, lz + s * .32) }
     P(.36, .32, .12, M.accent, lx - L / 2 + .42, .6, lz + s * .16); P(.36, .32, .12, M.accent, lx + L / 2 - .42, .6, lz + s * .16); [-1, 1].forEach(a => [-1, 1].forEach(b => F.Cy(.025, .02, .07, M.wood, lx + a * (L / 2 - .08), .035, lz + b * .36))) };
-  const wardrobe = (F, off, wl) => { const P = F.P; P(wl, 2.15, .6, M.cab, off, 1.075, .12 + .3, 1); const nd = Math.max(2, Math.round(wl / .5)); for (let i = 1; i < nd; i++) P(.008, 2.05, .005, M.frame, off - wl / 2 + wl * i / nd, 1.075, .725); for (let i = 0; i < nd; i++) P(.02, .32, .025, M.metal, off - wl / 2 + wl * (i + .5) / nd + (i % 2 ? -.18 : .18) * wl / nd, 1.1, .735) };
+  const wardrobe = (F, off, wl, dp = .6) => { const P = F.P; P(wl, 2.15, dp, M.cab, off, 1.075, .12 + dp / 2, 1); const nd = Math.max(2, Math.round(wl / .5)); for (let i = 1; i < nd; i++) P(.008, 2.05, .005, M.frame, off - wl / 2 + wl * i / nd, 1.075, .125 + dp); for (let i = 0; i < nd; i++) P(.02, .32, .025, M.metal, off - wl / 2 + wl * (i + .5) / nd + (i % 2 ? -.18 : .18) * wl / nd, 1.1, .135 + dp) };
   const bedAt = (F, o, bw, bl, master) => { const P = F.P, z0 = .12;
     P(bw + .16, 1.0, .1, M.wood, o, .5, z0 + .05); P(bw + .04, .28, bl, M.wood, o, .18, z0 + .1 + bl / 2, 1); P(bw - .02, .22, bl - .08, M.bed, o, .43, z0 + .11 + bl / 2);
     P(bw + .06, .07, bl * .62, M.fabric, o, .56, z0 + .1 + bl * .69); [-1, 1].forEach(s => P(.035, .26, bl * .62, M.fabric, o + s * (bw / 2 + .035), .44, z0 + .1 + bl * .69)); P(bw + .1, .26, .035, M.fabric, o, .44, z0 + .12 + bl);
@@ -254,7 +260,12 @@ export async function open(opt) {
     const nd = Math.max(2, Math.round(len / .6)); for (let i = 0; i < nd; i++) { const x = off - len / 2 + len * (i + .5) / nd; P(.3, .02, .025, M.metal, x, .78, .735) } for (let i = 1; i < nd; i++) P(.008, .74, .005, M.frame, off - len / 2 + len * i / nd, .48, .725);
     P(.55, .02, .42, M.metal, off - len * .22, .905, .12 + .3); F.Cy(.012, .012, .3, M.metal, off - len * .22, 1.05, .2); P(.6, .015, .5, M.dark, off + len * .22, .905, .12 + .3);
     if (upper) { P(len, .72, .35, M.cab, off, 1.88, .12 + .175); for (let i = 1; i < nd; i++) P(.008, .7, .005, M.frame, off - len / 2 + len * i / nd, 1.88, .3); P(len - .05, .03, .03, M.lamp, off, 1.51, .27) } };
-  const tableSet = (x, z) => { put(1.5, .05, .85, M.wood, x, .745, z); [[-.66, -.34], [.66, -.34], [-.66, .34], [.66, .34]].forEach(([a, b]) => put(.05, .72, .05, M.wood, x + a, .36, z + b));
+  const tableSet = (x, z, k = 0) => { if (k) { const sw = k % 2 === 1, two = k >= 2, tw = two ? .8 : 1.5, td = two ? .65 : .85, A = two ? [0] : [-.38, .38];
+      const pt = (w, h, d, mat, a, y, b) => sw ? put(d, h, w, mat, x + b, y, z + a) : put(w, h, d, mat, x + a, y, z + b);
+      pt(tw, .05, td, M.wood, 0, .745, 0); [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => pt(.05, .72, .05, M.wood, a * (tw / 2 - .09), .36, b * (td / 2 - .085)));
+      A.forEach(a => [-.62, .62].forEach(b => { pt(.42, .05, .42, M.fabric, a, .46, b); pt(.42, .4, .05, M.fabric, a, .7, b + (b > 0 ? .19 : -.19)); [[-.18, -.18], [.18, -.18], [-.18, .18], [.18, .18]].forEach(([c, d]) => pt(.03, .44, .03, M.wood, a + c, .22, b + d)) }));
+      cyl(.07, .05, .16, M.white, x, .85, z); const ha = Math.max(tw / 2, two ? .21 : .59) + .02, hb = .88; (pend || solids).push(sw ? [x - hb, z - ha, x + hb, z + ha] : [x - ha, z - hb, x + ha, z + hb]); return }
+    put(1.5, .05, .85, M.wood, x, .745, z); [[-.66, -.34], [.66, -.34], [-.66, .34], [.66, .34]].forEach(([a, b]) => put(.05, .72, .05, M.wood, x + a, .36, z + b));
     [-.38, .38].forEach(a => [-.62, .62].forEach(b => { put(.42, .05, .42, M.fabric, x + a, .46, z + b); put(.42, .4, .05, M.fabric, x + a, .7, z + b + (b > 0 ? .19 : -.19)); [[-.18, -.18], [.18, -.18], [-.18, .18], [.18, .18]].forEach(([c, d]) => put(.03, .44, .03, M.wood, x + a + c, .22, z + b + d)) }));
     cyl(.07, .05, .16, M.white, x, .85, z); (pend || solids).push([x - .78, z - .88, x + .78, z + .88]) };
   named.forEach(n => {
@@ -275,8 +286,13 @@ export async function open(opt) {
     } else if (isKitchen(n)) {
       // 싱크대는 벽이 있는 쪽에 길게 (창 앞이면 위 장 없이), 냉장고는 끝에, 식탁은 남은 자리 가운데
       let run = null; for (const kr of rects(n)) { for (const len of [3.8, 3.0, 2.4, 1.8]) { const L = Math.min(len, Math.max(kr.w, kr.d) - .3); if (L < 1.5) continue; run = first(cands(kr, L, .62, { clear: .95, score: (F, o, wi) => wi.win }), (F, off, c) => counter(F, off, L, c.wi.win < .05), { room: kr }); if (run) { run.L = L; break } } if (run) break }
-      if (run) { const F = run.F, e = run.off + (run.off <= 0 ? run.L / 2 + .42 : -run.L / 2 - .42); if (!(Math.abs(e) < F.Lw / 2 - .38 && place(() => { F.P(.75, 1.9, .7, M.white, e, .95, .12 + .35, 1); F.P(.006, 1.2, .006, M.metal, e + .3, 1.1, .475) }, { room: F.r, gap: .02 }))) first(cands(F.r, .75, .7, { center: false }), (F2, off) => F2.P(.75, 1.9, .7, M.white, off, .95, .12 + .35, 1), { room: F.r, gap: .3 }) }
+      if (!run) for (const kr of rects(n)) { for (const len of [3.0, 2.4, 2.1, 1.8, 1.6, 1.5]) { const L = Math.min(len, Math.max(kr.w, kr.d) - .3); if (L < 1.5) continue; run = first(cands(kr, L, .62, { clear: .95, slide: true, score: (F, o, wi) => wi.win }), (F, off, c) => counter(F, off, L, c.wi.win < .05), { room: kr }); if (run) { run.L = L; break } } if (run) break }
+      if (run) { const F = run.F, e = run.off + (run.off <= 0 ? run.L / 2 + .42 : -run.L / 2 - .42); if (!(Math.abs(e) < F.Lw / 2 - .38 && place(() => { F.P(.75, 1.9, .7, M.white, e, .95, .12 + .35, 1); F.P(.006, 1.2, .006, M.metal, e + .3, 1.1, .475) }, { room: F.r, gap: .02 }))) first(cands(F.r, .75, .7, { center: false, slide: true }), (F2, off) => F2.P(.75, 1.9, .7, M.white, off, .95, .12 + .35, 1), [{ room: F.r, gap: .3 }, { room: F.r, gap: .02 }]) }
       let tb = null; for (const kr of rects(n).sort((a, b) => (a === (run && run.F.r)) - (b === (run && run.F.r)))) { if (kr.w < 1.8 || kr.d < 1.9) continue; const pts = []; for (let a = .9; a <= kr.w - .9; a += .2) for (let b = .95; b <= kr.d - .95; b += .2) pts.push([kr.x + a, kr.z + b]); pts.sort((p, q) => Math.hypot(p[0] - kr.x - kr.w / 2, p[1] - kr.z - kr.d / 2) - Math.hypot(q[0] - kr.x - kr.w / 2, q[1] - kr.z - kr.d / 2)); for (const [tx, tz] of pts) if (place(() => tableSet(tx, tz), { room: kr, gap: .45 })) { tb = [tx, tz]; break } if (tb) break }
+      // 주방에 식탁 자리가 없으면 주방과 맞붙은 거실 곁 공간(거실 본 사각형 말고)에 — 34평 B처럼 싱크대·냉장고로 주방이 찬 경우
+      const touch = (a, b) => (Math.abs(a.z + a.d - b.z) < .05 || Math.abs(b.z + b.d - a.z) < .05) && Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x) > 1 || (Math.abs(a.x + a.w - b.x) < .05 || Math.abs(b.x + b.w - a.x) < .05) && Math.min(a.z + a.d, b.z + b.d) - Math.max(a.z, b.z) > 1;
+      const side = R.filter(q => isLiving(q.n) && q !== big(q.n) && rects(n).some(kr => touch(kr, q)));
+      for (let k = 0; k < 4 && !tb; k++) for (const kr of k ? rects(n).concat(side) : side) { if (kr.w < 1.2 || kr.d < 1.2) continue; const pts = []; for (let a = .5; a <= kr.w - .5; a += .1) for (let b = .5; b <= kr.d - .5; b += .1) pts.push([kr.x + a, kr.z + b]); pts.sort((p, q) => Math.hypot(p[0] - kr.x - kr.w / 2, p[1] - kr.z - kr.d / 2) - Math.hypot(q[0] - kr.x - kr.w / 2, q[1] - kr.z - kr.d / 2)); for (const [tx, tz] of pts) if (place(() => tableSet(tx, tz, k), { room: kr, gap: .45 })) { tb = [tx, tz]; break } if (tb) break }
       if (tb) { cyl(.004, .004, .9, M.dark, tb[0], WALL_H - .45, tb[1]); cyl(.18, .26, .2, M.lamp, tb[0], WALL_H - .95, tb[1]); const pl = new THREE.PointLight('#ffe7c4', .8, 4, 2); pl.position.set(tb[0], WALL_H - 1.1, tb[1]); sc.add(pl) }
     } else if (isBed(n)) {
       const master = /안방/.test(n);
@@ -289,8 +305,10 @@ export async function open(opt) {
       if (bed) { const F = bed.F; beds.push({ room: n, wall: F.dir, doorOnHeadWall: wallInfo(F, -F.Lw / 2 + .1, F.Lw / 2 - .1).door, rect: solids[solids.length - 1].slice() });
         [-1, 1].forEach(s => place(() => { const lx = bed.o + s * (bed.bw / 2 + .32); F.P(.44, .5, .4, M.wood, lx, .25, .12 + .22, 1); F.P(.4, .005, .005, M.frame, lx, .33, .425); F.Cy(.07, .1, .28, M.lamp, lx, .64, .12 + .22) }, { room: r, gap: .02 })) }
       const wl = Math.min(master ? 2.4 : 1.6, Math.max(w, d) - .4);
-      for (const L of [wl, 1.2]) if (first(cands(r, L, .62, { center: false, noWin: true, clear: .7 }), (F, off) => wardrobe(F, off, L), { room: r, gap: .55 })) break;
-      if (!master) first(cands(r, 1.0, .55, { clear: .9 }), (F, off) => { F.P(1.0, .05, .55, M.wood, off, .74, .12 + .275, 1); [-1, 1].forEach(s => F.P(.05, .72, .5, M.wood, off + s * .46, .36, .12 + .275)); F.P(.42, .05, .42, M.fabric, off, .46, .12 + .75); F.P(.42, .4, .05, M.fabric, off, .7, .12 + .96); F.Cy(.06, .08, .3, M.lamp, off + .32, .92, .3) }, { room: r, gap: .5 });
+      let wd = null; for (const L of [wl, 1.2]) if (wd = first(cands(r, L, .62, { center: false, noWin: true, clear: .7 }), (F, off) => wardrobe(F, off, L), { room: r, gap: .55 })) break;
+      if (!wd) for (const L of [wl, 1.2, .9]) if (first(cands(r, L, .62, { center: false, noWin: true, clear: .9, slide: true }), (F, off) => wardrobe(F, off, L), [{ room: r, gap: .55 }, { room: r, gap: .06 }])) break;
+      const desk = (dw, o2, o3) => first(cands(r, dw, .55, Object.assign({ clear: .9 }, o2)), (F, off) => { F.P(dw, .05, .55, M.wood, off, .74, .12 + .275, 1); [-1, 1].forEach(s => F.P(.05, .72, .5, M.wood, off + s * (dw / 2 - .04), .36, .12 + .275)); F.P(.42, .05, .42, M.fabric, off, .46, .12 + .75); F.P(.42, .4, .05, M.fabric, off, .7, .12 + .96); F.Cy(.06, .08, .3, M.lamp, off + dw / 2 - .18, .92, .3) }, o3 || { room: r, gap: .5 });
+      if (!master && !desk(1.0)) [1.0, .8].some(dw => desk(dw, { slide: true }, [{ room: r, gap: .5 }, { room: r, gap: .06 }]));
       [[.35, d - .35], [w - .35, d - .35], [.35, .35], [w - .35, .35]].some(([a, b]) => place(() => plant(x + a, z + b, .8), { room: r, gap: .3 }));
     } else if (isFamily(n)) {
       first(cands(r, 2.0, .9, { clear: 1.2 }), (F, off) => sofa(F, off, .12 + .46, 2.0, -1), { room: r });
@@ -298,18 +316,22 @@ export async function open(opt) {
       [[.4, .4], [w - .4, .4]].some(([a, b]) => place(() => plant(x + a, z + b), { room: r, gap: .25 }));
     } else if (isDress(n)) {
       const L = Math.min(Math.max(w, d) - .3, 2.6); let k = 0; cands(r, L, .6, { corner: false, noWin: true, clear: .6 }).forEach(c => { if (k < 2 && place(() => wardrobe(c.F, c.off, L), { room: r, gap: .65, zd: .9 })) k++ });
-      if (!k) first(cands(r, 1.2, .6, { noWin: true, clear: .6 }), (F, off) => wardrobe(F, off, 1.2), [{ room: r, zd: .9 }, { room: r, zd: .75 }, { room: r, zd: .55 }]);
+      if (!k) fit([1.2, .9], (L2, sl) => cands(r, L2, .6, { noWin: true, clear: .6, slide: sl }), (F, off, L2) => wardrobe(F, off, L2), { room: r, zd: .9 }) || fit([1.2, .9], (L2, sl) => cands(r, L2, .45, { noWin: true, clear: .9, slide: sl }), (F, off, L2) => wardrobe(F, off, L2, .45), { room: r, zd: .9 });
     } else if (isPowder(n)) {
-      const L = Math.min(Math.max(w, d) - .3, 1.2); first(cands(r, L, .5, { clear: .5, noWin: true }), (F, off) => { F.P(L, .8, .5, M.cab, off, .4, .12 + .25, 1); F.P(L + .02, .03, .52, M.counter, off, .815, .12 + .26); F.P(Math.min(L - .1, 1.0), .7, .02, M.glass, off, 1.45, .13); F.P(Math.min(L - .1, 1.0) + .04, .74, .015, M.frame, off, 1.45, .122) }, [{ room: r, zd: .9 }, { room: r, zd: .75 }, { room: r, zd: .5 }]);
+      const vanity = dp => (F, off, L) => { F.P(L, .8, dp, M.cab, off, .4, .12 + dp / 2, 1); F.P(L + .02, .03, dp + .02, M.counter, off, .815, .13 + dp / 2); F.P(Math.min(L - .1, 1.0), .7, .02, M.glass, off, 1.45, .13); F.P(Math.min(L - .1, 1.0) + .04, .74, .015, M.frame, off, 1.45, .122) };
+      fit([Math.min(Math.max(w, d) - .3, 1.2), .8], (L, sl) => cands(r, L, .5, { clear: .5, noWin: true, slide: sl }), vanity(.5), { room: r, zd: .9 }) || fit([.8], (L, sl) => cands(r, L, .35, { clear: .9, noWin: true, slide: sl }), vanity(.35), { room: r, zd: .9 });
     } else if (isWet(n)) {
-      const O = [{ room: r, zd: .9, gap: .1 }, { room: r, zd: .75, gap: .1 }, { room: r, zd: .5, gap: .05 }];
-      if (w * d > 4.2 && Math.max(w, d) > 1.7) first(cands(r, 1.6, .76, { center: false, clear: .6 }), (F, off) => { F.P(1.6, .55, .76, M.white, off, .275, .12 + .38, 1); F.P(1.45, .02, .6, M.tile, off, .54, .12 + .38); F.Cy(.012, .012, .25, M.metal, off + .62, .75, .14) }, O);
-      else first(cands(r, .9, .9, { center: false, clear: .3, wall: .8 }), (F, off) => { F.P(.02, 1.9, .9, M.glass, off - .45, .95, .12 + .45); F.P(.88, .03, .88, M.white, off, .015, .12 + .45, 1); F.Cy(.012, .012, 1.9, M.metal, off + .3, 1.05, .16) }, O);
-      first(cands(r, .9, .5, { clear: .5 }), (F, off) => { F.P(.9, .82, .5, M.white, off, .41, .12 + .25, 1); F.P(.8, .7, .03, M.glass, off, 1.45, .13); F.P(.84, .74, .015, M.frame, off, 1.45, .122) }, O);
-      first(cands(r, .45, .7, { clear: .45, center: false }), (F, off) => { F.P(.4, .4, .6, M.white, off, .2, .12 + .38, 1); F.P(.38, .35, .18, M.white, off, .55, .12 + .09); F.P(.42, .03, .5, M.white, off, .415, .12 + .4) }, O);
-    } else if (isEntry(n)) { const L = Math.min(Math.max(w, d) - .3, 1.6); first(cands(r, L, .38, { clear: .45 }), (F, off) => { F.P(L, 2.15, .38, M.cab, off, 1.075, .12 + .19, 1); const nd = Math.max(2, Math.round(L / .45)); for (let i = 1; i < nd; i++) F.P(.008, 2.05, .005, M.frame, off - L / 2 + L * i / nd, 1.075, .505) }, [{ room: r, zd: .9 }, { room: r, zd: .7 }, { room: r, zd: .5 }]) }
-    else if (isUtil(n)) first(cands(r, .65, .65, { center: false, clear: .4 }), (F, off) => { F.P(.62, .85, .62, M.white, off, .425, .12 + .31, 1); F.P(.62, .85, .62, M.white, off, 1.3, .12 + .31); F.Cy(.2, .2, .02, M.glass, off, .55, .12 + .63); F.Cy(.2, .2, .02, M.glass, off, 1.4, .12 + .63) }, [{ room: r, zd: .9 }, { room: r, zd: .7 }, { room: r, zd: .5 }]);
-    else if (isStore(n)) { const L = Math.min(Math.max(w, d) - .2, 1.6); first(cands(r, L, .42, { clear: .35 }), (F, off) => { for (let i = 0; i < 4; i++) F.P(L, .03, .4, M.wood, off, .3 + i * .5, .12 + .2, i === 0); F.P(L, 2.0, .03, M.cab, off, 1, .135); [-1, 1].forEach(s => F.P(.03, 2.0, .4, M.wood, off + s * (L / 2 - .015), 1, .12 + .2)) }, [{ room: r, zd: .9 }, { room: r, zd: .6 }, { room: r, zd: .45 }]) }
+      const O = { room: r, zd: .9, gap: .1 }; // 문 앞 0.9m는 줄이지 않음 — 욕조가 안 되면 샤워부스, 세면대는 작은 것, 그래도 안 되면 뺌
+      const shower = () => fit([.9, .8], (L, sl) => cands(r, L, L, { center: false, clear: .3, wall: .8, slide: sl }), (F, off, L) => { F.P(.02, 1.9, L, M.glass, off - L / 2, .95, .12 + L / 2); F.P(L - .02, .03, L - .02, M.white, off, .015, .12 + L / 2, 1); F.Cy(.012, .012, 1.9, M.metal, off + L / 3, 1.05, .16) }, O)
+        || (c => c && (c.F.Cy(.012, .012, 1.9, M.metal, c.off, 1.05, .14), c.F.Cy(.1, .1, .02, M.metal, c.off, 2.0, .22), c.F.P(.16, .1, .06, M.metal, c.off, 1.0, .15), 1))(cands(r, .3, .1, { center: false, clear: .9, wall: .8, slide: true })[0]); // 부스 자리도 없으면 벽 샤워수전만 (바닥 안 차지함)
+      if (w * d > 4.2 && Math.max(w, d) > 1.7) fit([1.6], (L, sl) => cands(r, 1.6, .76, { center: false, clear: .6, slide: sl }), (F, off) => { F.P(1.6, .55, .76, M.white, off, .275, .12 + .38, 1); F.P(1.45, .02, .6, M.tile, off, .54, .12 + .38); F.Cy(.012, .012, .25, M.metal, off + .62, .75, .14) }, O) || shower();
+      else shower();
+      fit([.9, .6], (L, sl) => cands(r, L, .5, { clear: .5, slide: sl }), (F, off, L) => { F.P(L, .82, .5, M.white, off, .41, .12 + .25, 1); F.P(L - .1, .7, .03, M.glass, off, 1.45, .13); F.P(L - .06, .74, .015, M.frame, off, 1.45, .122) }, O);
+      fit([.45], (L, sl) => cands(r, .45, .7, { clear: .45, center: false, slide: sl }), (F, off) => { F.P(.4, .4, .6, M.white, off, .2, .12 + .38, 1); F.P(.38, .35, .18, M.white, off, .55, .12 + .09); F.P(.42, .03, .5, M.white, off, .415, .12 + .4) }, O);
+    } else if (isEntry(n)) { fit([Math.min(Math.max(w, d) - .3, 1.6), 1.2, .9], (L, sl) => cands(r, L, .38, { clear: .45, slide: sl }), (F, off, L) => { F.P(L, 2.15, .38, M.cab, off, 1.075, .12 + .19, 1); const nd = Math.max(2, Math.round(L / .45)); for (let i = 1; i < nd; i++) F.P(.008, 2.05, .005, M.frame, off - L / 2 + L * i / nd, 1.075, .505) }, { room: r, zd: .9 }) }
+    else if (isUtil(n)) fit([.65], (L, sl) => cands(r, .65, .65, { center: false, clear: .4, slide: sl }), (F, off) => { F.P(.62, .85, .62, M.white, off, .425, .12 + .31, 1); F.P(.62, .85, .62, M.white, off, 1.3, .12 + .31); F.Cy(.2, .2, .02, M.glass, off, .55, .12 + .63); F.Cy(.2, .2, .02, M.glass, off, 1.4, .12 + .63) }, { room: r, zd: .9 });
+    else if (isStore(n)) { const shelf = dp => (F, off, L) => { for (let i = 0; i < 4; i++) F.P(L, .03, dp, M.wood, off, .3 + i * .5, .12 + dp / 2, i === 0); F.P(L, 2.0, .03, M.cab, off, 1, .135); [-1, 1].forEach(s => F.P(.03, 2.0, dp, M.wood, off + s * (L / 2 - .015), 1, .12 + dp / 2)) };
+      fit([Math.min(Math.max(w, d) - .2, 1.6), 1.2, .9], (L, sl) => cands(r, L, .42, { clear: .35, slide: sl }), shelf(.4), { room: r, zd: .9 }) || fit([1.2, .9, .6], (L, sl) => cands(r, L, .3, { clear: .9, slide: sl }), shelf(.3), { room: r, zd: .9 }) }
   });
   // 가구 밑 그늘 (바닥에 붙어 보이게)
   if (blobs.length) { const bm = new THREE.Mesh(quads(blobs.map(([a, b, e, f]) => [a - .12, b - .12, e + .12, f + .12]), .006), blobM); bm.renderOrder = 1; sc.add(bm) }
