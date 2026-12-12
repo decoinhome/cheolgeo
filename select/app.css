@@ -674,7 +674,7 @@ body:has(#gback){padding-top:54px}
 .ai .ba{max-width:none;width:min(100%,calc(72vh*.8),620px)}
 
 /* v143 TV 플래너 안에 띄울 때(embed=1): 머리말·뒤로·업체줄 숨김 */
-html.embed .top,html.embed #planTop,html.embed #gback,html.embed #bizF,html.embed .src,html.embed #bigT{display:none!important}
+html.embed .top,html.embed #planTop,html.embed #gback,html.embed #bizF,html.embed .src,html.embed #bigT{display:none!important}html.embed body:has(#gback){padding-top:0}
 /* v143 실측 견적용 자재 정리표 */
 .msheet{border:1.5px solid #e4d3b8;background:#fffdf8}
 .msheet .ms-c,.msheet .ms-k{margin:6px 0 10px;font-size:15px;line-height:1.7;color:#3a3128}

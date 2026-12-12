@@ -256,7 +256,7 @@ body{font-weight:500;letter-spacing:-.01em}
 .xhd{display:flex;align-items:center;gap:1vw;padding:.8vw 1.6vw;border-bottom:1px solid var(--line)}
 .xhd b{font-family:var(--serif);font-size:1.5vw;font-weight:600}.xhd span{font-size:.95vw;color:var(--sub);margin-right:auto}
 .xhd button{border:.15vw solid var(--line);background:#fff;border-radius:.5vw;padding:.6vw 1.3vw;font:600 1vw "Pretendard",sans-serif;cursor:pointer;color:var(--ink)}#xovNext{background:var(--accent);border-color:var(--accent);color:#fff}
-.xov iframe{flex:1;border:0;width:100%}
+.xov iframe{flex:1;border:0;width:100%;position:relative;z-index:1;background:#fff;opacity:0;transition:opacity .3s}.xov iframe.ld{opacity:1}.xov .xwait{position:absolute;left:0;right:0;top:50%;text-align:center;color:#9a8466;font-size:17px;letter-spacing:.02em}.xov .xwait i{display:block;width:34px;height:34px;margin:0 auto 12px;border:3px solid #ecdcc2;border-top-color:#c9a063;border-radius:50%;animation:xsp 1s linear infinite}@keyframes xsp{to{transform:rotate(360deg)}}
 @media (orientation:portrait){
  .st-hd small{font-size:2.6vw}.st-q{font-size:4.4vw;gap:2vw;margin-top:2vw}.st-q em{width:6vw;height:6vw;font-size:3.2vw}.st-q span{font-size:3vw}
  .st-t b{font-size:4.6vw}.st-x{grid-template-columns:repeat(3,1fr);gap:2.4vw}.st-t.sm b{font-size:3.4vw;padding:1.6vw 2vw 2vw}.st-t.sm i{width:6vw;height:6vw;font-size:3vw;top:1.4vw;right:1.4vw}
@@ -283,7 +283,7 @@ body{font-weight:500;letter-spacing:-.01em}
   <div class="st-go"><button id="stRec">잘 모르겠어요 · 대신 골라 주세요</button><button id="stTour">현관부터 집 둘러보기</button><button id="stGo" disabled>할 공사를 골라 주세요</button></div>
   <div class="st-tel">사전 상담지와 같은 순서예요 · 상담 문의 010-9582-2143</div>
  </div></div>
-<div class="xov" id="xov"><div class="xhd"><b id="xovT"></b><span>고른 것은 제안서에 함께 담겨요</span><button id="xovNext">다음 공사 ▶</button><button id="xovX">닫기</button></div><iframe id="xovF" title="제품 고르기"></iframe></div>
+<div class="xov" id="xov"><div class="xhd"><b id="xovT"></b><span>고른 것은 제안서에 함께 담겨요</span><button id="xovNext">다음 공사 ▶</button><button id="xovX">닫기</button></div><div class="xwait"><i></i>실제 제품 사진을 불러오는 중이에요</div><iframe id="xovF" onload="this.src!=='about:blank'&&this.classList.add('ld')" title="제품 고르기"></iframe></div>
   <div class="stage" id="stage">
     <img id="base" src="layers/master.jpg" alt="34평 A형 거실">
     <img id="entImg" src="layers/entry.jpg" alt="현관">
@@ -572,9 +572,9 @@ function keepTV(){try{sessionStorage.setItem('di_tv_keep',JSON.stringify({want:[
 
 // v143 시작 화면
 let stSel=new Set();
-const xDone=k=>{try{const P=JSON.parse(localStorage.getItem('dih_plan_v1')||'null');return !!(P&&P.list&&P.list.includes(XK[k][3]))}catch(e){return false}};
+const xDone=k=>{try{const P=JSON.parse(localStorage.getItem('dih_plan_v1')||'null');return !!(P&&P.items&&P.items[XK[k][3]])}catch(e){return false}};
 function xOpts(){const v=XK[tab];return `<button class="opt xcard" data-x="${tab}"><img src="${v[2]}" alt=""><b>${v[0]}</b><span>실제 제품 사진으로 고르기 ▶</span></button>`;}
-function xOpen(k){const v=XK[k];$('xovT').textContent=v[0]+' 고르기';$('xovF').src='../index.html?c='+v[3]+'&embed=1';const TK=tabKeys();const nx=TK[TK.indexOf(k)+1];$('xovNext').style.display=nx?'':'none';$('xovNext').dataset.nx=nx||'';$('app').classList.add('xon');}
+function xOpen(k){const v=XK[k];$('xovT').textContent=v[0]+' 고르기';$('xovF').classList.remove('ld');$('xovF').src='../index.html?c='+v[3]+'&embed=1';const TK=tabKeys();const nx=TK[TK.indexOf(k)+1];$('xovNext').style.display=nx?'':'none';$('xovNext').dataset.nx=nx||'';$('app').classList.add('xon');}
 function xClose(){$('app').classList.remove('xon');$('xovF').src='about:blank';render();}
 $('xovX').onclick=xClose;$('xovNext').onclick=()=>{const nx=$('xovNext').dataset.nx;xClose();if(nx){tab=nx;render();if(XK[nx])xOpen(nx);else if(nx=='light')warmLt(room);}};
 function stUI(){const ord=[...stSel];const no=k=>ord.indexOf(k)+1;
