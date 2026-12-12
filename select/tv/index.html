@@ -102,7 +102,7 @@ button{font-family:inherit}
 .scope button.on{border-color:var(--accent);background:var(--accent);color:#fff}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-.5vw)}}
 /* 둘러보기: 현관에서 시작 · 사진 속 동그라미 · 작은 평면도 · 다가가듯 확대되며 방 이동 */
-#entImg{z-index:19;opacity:0;transition:opacity .3s}
+#entImg{z-index:19;opacity:0}
 .app.ent #entImg{opacity:1}
 .stage img{transform-origin:var(--ox,50%) var(--oy,55%)}
 .stage.zo img{transform:scale(1.45);transition:transform .55s cubic-bezier(.5,0,.9,.6)}
@@ -110,9 +110,9 @@ button{font-family:inherit}
 .stage.zback img{transform:scale(1);transition:transform .6s cubic-bezier(.2,.6,.3,1)}
 .veil{position:absolute;inset:0;z-index:28;background:#fffaf2;opacity:0;pointer-events:none;transition:opacity .55s ease-in}
 .stage.zo .veil{opacity:.92}.stage.zi .veil{opacity:.92;transition:none}.stage.zback .veil{opacity:0;transition:opacity .6s ease-out}
-.hots{position:absolute;z-index:23;pointer-events:none}
-.hot{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:.7vw;pointer-events:auto;cursor:pointer;border:0;background:none;padding:0;font-family:inherit}
-.hot.rt{flex-direction:row-reverse}
+.hots{position:absolute;inset:0;z-index:23;pointer-events:none}
+.hot{position:absolute;transform:translate(-2.2vw,-50%);display:flex;align-items:center;gap:.7vw;pointer-events:auto;cursor:pointer;border:0;background:none;padding:0;font-family:inherit}
+.hot.rt{flex-direction:row-reverse;transform:translate(calc(-100% + 2.2vw),-50%)}
 .hot i{position:relative;width:4.4vw;height:4.4vw;border-radius:50%;border:.32vw solid rgba(255,255,255,.95);background:rgba(255,255,255,.18);box-shadow:0 .3vw 1.2vw rgba(0,0,0,.18);flex-shrink:0}
 .hot i::after{content:"";position:absolute;left:50%;top:50%;width:1.7vw;height:1.7vw;margin:-.85vw;border-radius:50%;background:#fff}
 .hot i::before{content:"";position:absolute;inset:-.32vw;border-radius:50%;border:.25vw solid rgba(255,255,255,.8);animation:ring 2s ease-out infinite}
@@ -297,7 +297,7 @@ document.addEventListener('click',e=>{if(swallow){swallow=false;e.preventDefault
 // ── 둘러보기: 현관에서 시작 → 사진 속 동그라미·작은 평면도·방 이름 어디를 눌러도 다가가듯 확대되며 그 방으로
 // HOTS: 방 사진(원본) 위 동그라미 자리(사진 기준 %), rt=글씨를 왼쪽에
 const HOTS={
- entry:[{to:'living',x:50,y:74,t:'거실로 들어가기'}],
+ entry:[{to:'living',x:50,y:62,t:'거실로 들어가기'}],
  living:[{to:'kitchen',x:9,y:56,t:'주방으로 가기'},{to:'master',x:90,y:47,t:'안방 가기',rt:1},{to:'kids',x:90,y:66,t:'아이방 가기',rt:1},{to:'entry',x:46,y:72,t:'현관으로'}],
  master:[{to:'living',x:93,y:58,t:'거실로 나가기',rt:1}],
  kitchen:[{to:'living',x:7,y:62,t:'거실로 가기'}],
@@ -309,9 +309,10 @@ const cur=()=>ent?'entry':room;
 function fit(){const im=ent?$('entImg'):$('base');const iw=im.naturalWidth||1600,ih=im.naturalHeight||1064,r=stage.getBoundingClientRect();const k=Math.max(r.width/iw,r.height/ih);return {w:iw*k,h:ih*k,x:(r.width-iw*k)/2,y:(r.height-ih*k)/2,sw:r.width,sh:r.height};}
 function tourUI(){$('app').classList.toggle('ent',ent);
  $('mmap').innerHTML=MAP.map(([id,nm])=>`<button class="m-${id} ${id==cur()?'on':''}" data-r="${id}">${nm}</button>`).join('');
- const f=fit(),h=$('hots');h.style.left=f.x+'px';h.style.top=f.y+'px';h.style.width=f.w+'px';h.style.height=f.h+'px';
- h.innerHTML=(HOTS[cur()]||[]).map(o=>{const nm=o.to=='entry'?'현관':ROOMS.find(r=>r.id==o.to).nm;return `<button class="hot ${o.rt?'rt':''}" data-r="${o.to}" data-x="${o.x}" data-y="${o.y}" style="left:${o.x}%;top:${o.y}%" aria-label="${nm}"><i></i><b>${o.t}</b></button>`}).join('');
- if(ent)$('badge').textContent='34평 A형 · 현관';}
+ // 사진 가장자리가 잘려도 동그라미가 화면 안에 들어오게 (가장자리에서 4vw 안쪽)
+ const f=fit(),m=innerWidth*.045,cx=v=>Math.max(m,Math.min(f.sw-m,v)),cy=v=>Math.max(m*1.6,Math.min(f.sh-m*1.6,v));
+ $('hots').innerHTML=(HOTS[cur()]||[]).map(o=>{const nm=o.to=='entry'?'현관':ROOMS.find(r=>r.id==o.to).nm;return `<button class="hot ${o.rt?'rt':''}" data-r="${o.to}" data-x="${o.x}" data-y="${o.y}" style="left:${cx(f.x+f.w*o.x/100)}px;top:${cy(f.y+f.h*o.y/100)}px" aria-label="${nm}"><i></i><b>${o.t}</b></button>`}).join('');
+ $('badge').textContent=ent?'34평 A형 · 현관':R().badge;}
 // 방 이동: 누른 자리 쪽으로 다가가며(확대) 하얗게 → 새 방이 살짝 크게 떴다가 제자리로
 function go(id,ox,oy){if(moving||id==cur())return;if(id!='entry'){const r=ROOMS.find(x=>x.id==id);if(!r||!r.ready){toast('사진 준비 중이에요');return;}}
  moving=true;cmp=false;guide(false);const f=fit();
