@@ -302,6 +302,15 @@ body.looking #hint{display:none}.stage.look.drag .toast{opacity:0!important}.sta
 @media (orientation:landscape){.lbl{font-size:1.12vw!important}.presets .pre b{font-size:1.12vw!important}.opt .nm{font-size:1.12vw!important}.opt .ds{font-size:.92vw!important}.room{font-size:1.15vw}.brand .chg{font-size:1vw}.opt .rk{font-size:.85vw}.st-in{padding-top:1.3vw!important;gap:.75vw!important}.st-hd h2{font-size:3.1vw!important}}
 .hot b{background:rgba(255,255,255,.84)}.hot i{background:rgba(255,255,255,.1)}
 @media (orientation:portrait){.attract{padding-bottom:2vw}}
+/* 14차: 가로 화면 고르기 카드 — 사진을 카드 전체로 크게(커튼·바닥·벽지가 주인공) */
+@media (orientation:landscape){
+.opts:not(.lt):not(.xo) .opt{justify-content:flex-end}
+.opts:not(.lt):not(.xo) .opt .sw{position:absolute;inset:0;height:auto;min-height:0;background-position:22% center}
+.opts:not(.lt):not(.xo) .opt::before{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(255,253,249,.97) 0,rgba(255,253,249,.9) 38%,rgba(255,253,249,0) 66%);pointer-events:none}
+.opts:not(.lt):not(.xo) .opt .nm,.opts:not(.lt):not(.xo) .opt .ds{position:relative}
+.opts:not(.lt):not(.xo) .opt .rk{z-index:1}
+.opts:not(.lt):not(.xo) .opt.on::after{z-index:1}
+}
 </style>
 </head>
 <body>
