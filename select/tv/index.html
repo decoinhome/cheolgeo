@@ -131,8 +131,8 @@ button{font-family:inherit}
 .stage.look{cursor:grab}.stage.look.drag{cursor:grabbing}.stage.look.drag img,.stage.look.drag canvas,.stage.look.drag .hots{transition:none!important}
 .lkhint{position:absolute;left:50%;top:6.4vw;bottom:auto;transform:translateX(-50%);z-index:24;background:rgba(255,255,255,.94);color:var(--ink);font-weight:600;font-size:1.25vw;padding:.9vw 2vw;border-radius:.45vw;box-shadow:0 .5vw 1.6vw rgba(120,90,50,.18);pointer-events:none;opacity:0;transition:opacity .5s;white-space:nowrap}
 .stage.look .lkhint.on{opacity:1}
-@media (orientation:landscape){.stage.look:not(.zo):not(.zi):not(.zback):not(.cmp) .hot b{opacity:0;transition:opacity .3s}.stage.look .hot:hover b,.stage.look .hot:focus-visible b{opacity:1}}
-.tools #look.on{background:var(--accent);color:#fff}.stage.look .tools{z-index:25}
+@media all{.stage.look:not(.zo):not(.zi):not(.zback):not(.cmp) .hot b{opacity:0;transition:opacity .3s}.stage.look .hot:hover b,.stage.look .hot:focus-visible b{opacity:1}}
+.tools #look.on{background:#fff;color:var(--accent);box-shadow:inset 0 0 0 .15vw var(--accent),0 .3vw 1vw rgba(0,0,0,.12)}.stage.look .tools{z-index:25}
 @media (orientation:portrait){.lkhint{font-size:3.4vw;padding:2vw 4vw;top:auto;bottom:14vw}}
 
 .hot{position:absolute;transform:translate(-2.2vw,-50%);display:flex;align-items:center;gap:.7vw;pointer-events:auto;cursor:pointer;border:0;background:none;padding:0;font-family:inherit}
@@ -296,6 +296,7 @@ body>.toast{position:fixed;z-index:90;bottom:6vw;top:auto}.xov{position:fixed;in
 @media (orientation:portrait){.st-mood button{gap:2vw}.st-mood button:has(img){padding:1vw 3.4vw 1vw 1vw}.st-mood img{width:15vw;border-radius:1.2vw}}
 .stage.look:not(.zo):not(.zi):not(.zback):not(.cmp) .hot{scale:.758;transform-origin:0 0}
 @media (orientation:portrait){.tools button,.tagL,.tagR,.badge,.pick span,.hot b,.st-go button,.dn,.dn button,.ltai,.whole .hd button,.scope button,.st-more a,.attract div,.attract small,.steps span,.whole .chips span,.whole .card .nm,.whole .card .go,.whole .card .ok,.brand .chg,.welcome button,.lkhint{border-radius:1.6vw}}
+.st-tel a,.tel a{color:inherit;text-decoration:none}button:focus-visible,a:focus-visible{outline:.2vw solid var(--accent);outline-offset:.15vw}.st-in button,.st-more a{word-break:keep-all}@media (orientation:portrait){.pre{border-width:1px}button:focus-visible,a:focus-visible{outline-width:.8vw}}
 </style>
 </head>
 <body>
@@ -309,7 +310,7 @@ body>.toast{position:fixed;z-index:90;bottom:6vw;top:auto}.xov{position:fixed;in
   <div class="st-mrow"><div class="st-q"><em>3</em>원하는 느낌 하나</div>
   <div class="st-mood" id="stMood"></div></div>
   <div class="st-go"><button id="stRec">잘 모르겠어요 · 대신 골라 주세요</button><button id="stTour">현관부터 집 둘러보기</button><button id="stGo" disabled>할 공사를 골라 주세요</button></div>
-  <div class="st-tel">사전 상담지와 같은 순서예요 · 상담 문의 010-9582-2143</div>
+  <div class="st-tel">사전 상담지와 같은 순서예요 · 상담 문의 <a href="tel:01095822143">010-9582-2143</a></div>
  </div></div>
 <div class="xov" id="xov"><div class="xhd"><b id="xovT"></b><span id="xovS">고른 것은 제안서에 함께 담겨요</span><button id="xovNext">건너뛰고 다음 ▶</button><button id="xovX">닫기</button></div><div class="xwait"><i></i>실제 제품 사진을 불러오는 중이에요</div><iframe id="xovF" onload="this.src!=='about:blank'&&this.classList.add('ld')" title="제품 고르기"></iframe></div>
   <div class="stage" id="stage">
@@ -325,7 +326,7 @@ body>.toast{position:fixed;z-index:90;bottom:6vw;top:auto}.xov{position:fixed;in
     <div class="steps" id="steps"></div>
     <div class="swl" id="swl"></div>
     <div class="attract" id="attract"><div>눌러서 우리 집을 바꿔 보세요</div><small id="atNow"></small></div>
-    <div class="hots" id="hots"></div><div class="lkhint" id="lkhint">← 손가락으로 끌어서 둘러보기 →</div>
+    <div class="hots" id="hots"></div><div class="lkhint" id="lkhint">← 끌어서 둘러보기 →</div>
     <div class="mmap" id="mmap"></div>
     <div class="welcome" id="welcome"><h2>어서 오세요, 우리 집이에요</h2><p>현관에서 한 걸음씩 들어가며 방마다 고른 조합을 입혀 봐요</p><button id="enter">들어가기 ▶</button><small>AI 예시 사진</small></div>
     <div class="whole" id="whole"><div class="hd"><h3>우리 집 전체</h3><div class="chips" id="wChips"></div><button id="wSave">집 전체 제안서에 담기</button><button id="wClose">닫기 ✕</button></div><div class="grid" id="wGrid"></div><small class="ai">AI 예시 사진</small></div>
@@ -345,7 +346,7 @@ body>.toast{position:fixed;z-index:90;bottom:6vw;top:auto}.xov{position:fixed;in
     <div class="ltnote" id="ltnote">평천장 매입 조명은 천장 속 깊이 실측 후 확정해요</div>
     <div class="opts" id="opts"></div>
     <div class="foot"><button class="reset" id="reset">처음으로</button><button class="save" id="save">이 조합 저장</button></div>
-    <div class="tel">상담 문의 010-9582-2143</div>
+    <div class="tel">상담 문의 <a href="tel:01095822143">010-9582-2143</a></div>
   </div>
   <div class="hint" id="hint"><b>처음이세요? 여기를 눌러 보세요</b><span>누르는 순간 우리 집이 바뀌어요</span></div>
 </div>
@@ -368,9 +369,9 @@ const DATA={
   {id:'c4',nm:'우드 블라인드',ds:'원목 내추럴 무드'}]}
 };
 const PRESETS=[
- {nm:'화사한 화이트',s:{floor:'f1',wall:'w1',curtain:'c1'}},
- {nm:'따뜻한 우드',s:{floor:'f2',wall:'w2',curtain:'c2'}},
- {nm:'차분한 모던',s:{floor:'f3',wall:'w3',curtain:'c3'}},
+ {nm:'하얗고 넓게',s:{floor:'f1',wall:'w1',curtain:'c1'}},
+ {nm:'따뜻한 나무색',s:{floor:'f2',wall:'w2',curtain:'c2'}},
+ {nm:'차분한 회색',s:{floor:'f3',wall:'w3',curtain:'c3'}},
  {nm:'자연 그린',s:{floor:'f2',wall:'w4',curtain:'c1'}}];
 const ORDER=['floor','wall','curtain'];
 // 공간: 사진이 준비되면 ready:1 로 바꾸고 layers/<공간>/ 에 넣기
@@ -440,7 +441,7 @@ function render(){
  const chg=basePre!=null&&exact<0?WK.filter(k=>(PRESETS[basePre].s[k]||null)!=state[k]):[];const chgTxt=chg.length&&chg.length<WK.length?chg.map(k=>DATA[k].name).join('·')+(chg.length==1?'만':'')+' 바꿨어요':'';
  $('presets').innerHTML=PRESETS.map((p,i)=>{const on=i==exact;const base=!on&&chgTxt&&i==basePre;return `<button class="pre ${on?'on':''} ${base?'base':''}" data-i="${i}"><i>${Object.values(p.s).map(id=>`<em style="background-image:url(layers/sw-${id}.jpg)"></em>`).join('')}</i><b>${p.nm}${base?`<small>${chgTxt}</small>`:''}</b></button>`}).join('');
  const TK=tabKeys();if(!TK.includes(tab))tab=TK[0];$('tabs').style.gridTemplateColumns=`repeat(${Math.min(TK.length,4)},1fr)`;$('app').querySelector('.panel').classList.toggle('nopre',!ORDER.some(k=>TK.includes(k)));$('tabs').innerHTML=TK.map((k,i)=>XK[k]?`<button class="tab x ${k==tab?'on':''}" data-k="${k}"><u>${i+1}</u>${XS[k]||XK[k][0]}<small>${xDone(k)?'골랐어요 ✓':'제품 사진으로'}</small></button>`:k=='light'?`<button class="tab ${tab=='light'?'on':''}" data-k="light"><u>${i+1}</u>천장·조명<small>${ltSel[room]?LTO[ltSel[room]].nm:LTR[room]?'고르기':'사진 준비 중'}</small></button>`:`<button class="tab ${k==tab?'on':''}" data-k="${k}"><u>${i+1}</u>${DATA[k].name}<small>${state[k]?nameOf(k,state[k]):(DATA[k].items.every(isSoon)?'사진 준비 중':'고르기')}</small></button>`).join('');
- $('opts').classList.toggle('lt',tab=='light');$('opts').classList.toggle('xo',!!XK[tab]);$('opts').innerHTML=XK[tab]?xOpts():tab=='light'?ltOpts():DATA[tab].items.map(it=>isSoon(it)?`<div class="opt soon"><div class="sw">사진 준비 중</div><div class="nm">${it.nm}</div><div class="ds">${it.ds}</div></div>`:`<button class="opt ${state[tab]==it.id?'on':''}" data-id="${it.id}"><div class="sw" style="background-image:url(layers/${R().dir}sw-${it.id}.jpg)"></div>${tab=='curtain'&&({living:'c1',master:'c3'})[room]==it.id?`<span class="rk">${R().nm} 인기 1순위</span>`:''}<div class="nm">${it.nm}</div><div class="ds">${it.ds}</div></button>`).join('');
+ $('opts').classList.toggle('lt',tab=='light');$('opts').classList.toggle('xo',!!XK[tab]);$('opts').innerHTML=XK[tab]?xOpts():tab=='light'?ltOpts():DATA[tab].items.map(it=>isSoon(it)?`<div class="opt soon"><div class="sw">사진 준비 중</div><div class="nm">${it.nm}</div><div class="ds">${it.ds}</div></div>`:`<button class="opt ${state[tab]==it.id?'on':''}" data-id="${it.id}"><div class="sw" style="background-image:url(layers/${R().dir}sw-${it.id}.jpg)"></div>${tab=='curtain'&&({living:'c1',master:'c3'})[room]==it.id?`<span class="rk">${R().nm}에서 많이 고르는 커튼</span>`:''}<div class="nm">${it.nm}</div><div class="ds">${it.ds}</div></button>`).join('');
  const mixId=state.curtain?state.curtain+'-'+(state.wall||'w2'):'';
  const ceilId=ceilOn&&state.wall?'ceil-'+state.wall:'';
  Object.keys(imgs).forEach(id=>imgs[id].classList.toggle('on',ORDER.some(k=>state[k]==id)||id==mixId||id==ceilId));
