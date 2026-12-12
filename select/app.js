@@ -326,7 +326,8 @@ function judge(p){
 }
 const LV={a:'✓ 추천',b:'가능',c:'✕ 비추천',d:'어려움'};
 function items(g,p){if(!p)return[];const sel=p.g&&p.g[g.k];if(sel===null||sel===false)return[];
-  return g.items.filter(it=>(!it.b||it.b===p.b)&&(!Array.isArray(sel)||sel.includes(it.id))&&(!it.only||it.only.includes(p.t)||it.only.includes(p.id)))}
+  let L=g.items.filter(it=>(!it.b||it.b===p.b)&&(!Array.isArray(sel)||sel.includes(it.id))&&(!it.only||it.only.includes(p.t)||it.only.includes(p.id)));
+  if(g.k==='fab'&&C&&C.roomRank){const R=rrOf();const ids=R?R.list.filter(e=>e[0]===p.id).map(e=>e[2]):[];if(ids.length>1)L=[...ids.map(i=>L.find(x=>x.id===i)).filter(Boolean),...L.filter(x=>!ids.includes(x.id))]}return L}
 
 function boot(key){
   const s=document.createElement('script');s.src=`data/${key}.js?v=${Date.now()}`;s.onload=()=>{C=window.CFG;start()};s.onerror=()=>{toast('자료를 불러오지 못했어요');hub()};document.body.appendChild(s);
@@ -402,9 +403,9 @@ function renderProd(){
   ${BIG?`<div class="srch"><input id="pq" type="search" inputmode="search" placeholder="품번·이름·색으로 찾기 (예: ${C.products[C.products.length-1].n})" value="${(S.q||'').replace(/"/g,'&quot;')}">${S.q?'<button id="pqx" aria-label="지우기">✕</button>':''}</div>`:''}
   ${brands.length>2?`<div class="brands">${brands.map(b=>`<button class="cat${S.b===b?' on':''}" data-b="${b}">${b}</button>`).join('')}</div>`:''}
   <div class="cats">${types.map(t=>`<button class="cat${S.t===t?' on':''}" data-t="${t}">${t}</button>`).join('')}</div>
-  ${tot&&!S.q&&(L[0].m>0||L[0].j[0]==='a')?`<button type="button" class="quick" id="qBest"><b>고민되면 추천 1순위로</b><span>${L[0].p.n}${RR&&rrE(L[0].p)?` · ${rrFab(rrE(L[0].p))}`:''} · ${RR?RR.n+'에 가장 많이 하는 조합이에요':'우리 집 답변에 가장 잘 맞아요'}</span></button>`:''}
+  ${tot&&!S.q&&(L[0].m>0||L[0].j[0]==='a')?`<button type="button" class="quick" id="qBest"><b>고민되면 추천 1순위로</b><span>${L[0].p.n}${RR&&rrE(L[0].p)?` · ${rrFabP(L[0].p)}`:''} · ${RR?RR.n+'에 가장 많이 하는 조합이에요':'우리 집 답변에 가장 잘 맞아요'}</span></button>`:''}
   ${rvProdHTML()}<div class="grid${C.tall?' tall':''}${C.wide?' wide':''}">${L.map(({p,j,m},ix)=>`<button class="card${(p.tags||[]).includes('pkg')?' pk':''}${S.p===p?' on':''}${j[0]==='d'?' dim':''}${j[0]?' j-'+j[0]:''}" data-id="${p.id}">${j[0]?`<span class="st ${j[0]}">${LV[j[0]]}</span>`:''}${ix<3&&!S.q&&(RR?(rrE(p)&&ix<3):(m>0||j[0]==='a'))?`<span class="best">${RR?RR.n+' ':''}추천 ${ix+1}</span>`:''}<span class="chk">✓</span>
-   <div class="ph${C.contain?' ct':''}"><img loading="lazy" src="${p.img}" alt=""></div><div class="bd"><div class="ct">${p.b} · ${p.t}</div><h3>${p.n}</h3>${p.d?((p.tags||[]).includes('pkg')&&/ · /.test(p.d)?`<ul class="pk-inc">${p.d.split(/ · | \+ /).map(x=>`<li>${x}</li>`).join('')}</ul>`:`<div class="rg">${p.d}</div>`):''}${j[1]&&!(RR&&rrE(p))?`<div class="why">${j[1]}</div>`:''}${RR&&rrE(p)?`<div class="rrw">${RR.n} 인기 · ${rrE(p)[1]}<b>${rrFab(rrE(p))}</b></div>`:''}${fabTop(p)}</div></button>`).join('')}</div>
+   <div class="ph${C.contain?' ct':''}"><img loading="lazy" src="${p.img}" alt=""></div><div class="bd"><div class="ct">${p.b} · ${p.t}</div><h3>${p.n}</h3>${p.d?((p.tags||[]).includes('pkg')&&/ · /.test(p.d)?`<ul class="pk-inc">${p.d.split(/ · | \+ /).map(x=>`<li>${x}</li>`).join('')}</ul>`:`<div class="rg">${p.d}</div>`):''}${j[1]&&!(RR&&rrE(p))?`<div class="why">${j[1]}</div>`:''}${RR&&rrE(p)?`<div class="rrw">${RR.n} 인기 · ${rrE(p)[1]}<b>${rrFabP(p)}</b></div>`:''}${fabTop(p)}</div></button>`).join('')}</div>
   ${!tot?`<div class="note">${q?`'${S.q}'에 맞는 제품이 없어요. 품번 일부만 넣어 보거나 브랜드를 '전체'로 바꿔 보세요.`:'조건에 맞는 제품이 없어요.'}</div>`:''}
   ${tot>S.show?`<button class="more" id="more">더 보기 (${tot-S.show}개 남음)</button>`:''}`;
   rvProdFill(L.map(x=>x.p));
@@ -421,6 +422,7 @@ function renderProd(){
 }
 function rrRoom(){const R=RM();if(R.length)return R[Math.min(S.ri||0,R.length-1)];return null}
 function rrOf(){if(!C||!C.roomRank)return null;const r=rrRoom();if(!r||!C.roomRank[r.k])return null;return {k:r.k,n:r.n,list:C.roomRank[r.k],dem:(C.roomDemote||{})[r.k]||[]}}
+function rrFabP(p){const R=rrOf();return R?R.list.filter(e=>e[0]===p.id).map(rrFab).filter(Boolean).join(' · '):''}
 function rrE(p){const R=rrOf();return R&&p?R.list.find(e=>e[0]===p.id):null}
 function rrFab(e){if(!e)return '';if(e[3])return e[3];const g=C.groups.find(x=>x.k==='fab');const it=g&&g.items.find(x=>x.id===e[2]);return it?it.n:''}
 function fabTop(p){const g=C.groups.find(x=>x.k==='fab');if(!g)return '';const L=items(g,p).slice(0,3);return L.length?`<div class="ftop">인기 원단 ${L.map((x,i)=>`<i>${i+1}</i>${x.n}`).join(' ')}</div>`:''}
@@ -837,7 +839,7 @@ document.addEventListener('click',e=>{if(e.target.id!=='progX')return;if(!confir
 /* 첫 화면 큰 사진 미리 받아 두기(전환 깜빡임 방지) */
 setTimeout(()=>{try{['white','wood','gray'].forEach(k=>{new Image().src='real/r-'+k+'.jpg'})}catch(e){}},1500);
 
-(()=>{const t=setInterval(()=>{const b=document.getElementById('bootAll');if(!b){clearInterval(t);return}const h=document.getElementById('hub'),ap=document.getElementById('app');if((h&&h.style.display!=='none'&&h.children.length)||(ap&&ap.style.display!=='none'&&ap.offsetHeight>50)||document.querySelector('.lk-sum,.lk-sec,#pn0')){b.remove();clearInterval(t)}},120);setTimeout(()=>{const b=document.getElementById('bootAll');if(b)b.remove()},6000)})();
+(()=>{const t=setInterval(()=>{const b=document.getElementById('bootAll');if(!b){clearInterval(t);return}const h=document.getElementById('hub'),ap=document.getElementById('app');if((h&&h.style.display!=='none'&&h.children.length)||(ap&&ap.style.display!=='none'&&ap.offsetHeight>50)||document.querySelector('.lk-sum,.lk-sec,#pn0')){b.remove();clearInterval(t)}},120);setTimeout(()=>{const b=document.getElementById('bootAll');if(b){b.innerHTML='<span>화면이 늦게 뜨고 있어요</span><button type="button" class="btn p" style="margin-left:10px">다시 불러오기</button>';b.querySelector('button').onclick=()=>location.reload()}},8000)})();
 /* 시공 사진 탭 전환 깜빡임 줄이기: 탭마다 앞쪽 사진 미리 받기 */
 setTimeout(()=>{try{const R=window.REALPHOTO||[],seen={};R.forEach(x=>{seen[x.t]=(seen[x.t]||0)+1;if(seen[x.t]<=4&&x.f&&x.f[0])new Image().src=x.f[0]});(window.CASES_TOP||[]).slice(0,6).forEach(c=>{const s=Array.isArray(c)?c[0]:c&&c.img;if(s)new Image().src=s})}catch(e){}},2500);
 
