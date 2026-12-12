@@ -296,7 +296,13 @@ body.looking #hint{display:none}.stage.look.drag .toast{opacity:0!important}.sta
 @media (orientation:landscape){.presets{grid-template-columns:repeat(2,1fr)!important;gap:.55vw!important}.presets .pre{flex-direction:row!important;align-items:center!important;padding:.35vw!important;gap:.7vw!important}.presets .pre .pt{width:7.4vw!important;height:4.9vw!important;object-fit:cover;border-radius:.55vw;flex-shrink:0}.presets .pre b{font-size:1.02vw!important;white-space:normal;word-break:keep-all;min-width:0;flex:1;padding-right:.3vw}}
 .layer.hero{transform:scale(1.18);transform-origin:50% 42%}
 @media (orientation:landscape){.tabs .tab{font-size:1.08vw;word-break:keep-all;padding:.75vw .3vw}.tabs .tab small{font-size:.72vw;word-break:keep-all}}
-/* 12차: 첫 사진 감탄 2.6초 동안 이동 점 숨김, TV 단계 글씨 크게, 폰 사진 크게 */.hots{transition:opacity .6s}body.wow .hots{opacity:0;pointer-events:none}@media (orientation:landscape){.steps span{font-size:1.12vw;padding:.55vw 1.15vw}}@media (orientation:portrait){.stage:not(.look){aspect-ratio:6/5}}</style>
+/* 12차: 첫 사진 감탄 2.6초 동안 이동 점 숨김, TV 단계 글씨 크게, 폰 사진 크게 */.hots{transition:opacity .6s}body.wow .hots{opacity:0;pointer-events:none}@media (orientation:landscape){.steps span{font-size:1.12vw;padding:.55vw 1.15vw}}@media (orientation:portrait){.stage:not(.look){aspect-ratio:6/5}}/* 13차: 분위기 카드에 바닥·벽·커튼 색 칩, 방마다 맞는 분위기 사진, TV 글씨 키우기, 방 이동 버튼 덜 튀게, 첫 화면 한 화면 */
+.pre b .ch{display:flex;gap:.3vw;margin-top:.35vw}.pre b .ch em{width:1.25vw;height:1.25vw;margin:0;border-radius:50%;border:1px solid rgba(0,0,0,.12);background-size:cover;background-position:center;box-shadow:none}
+@media (orientation:portrait){.pre b .ch{justify-content:center;gap:1vw;margin-top:1vw}.pre b .ch em{width:4vw;height:4vw}}
+@media (orientation:landscape){.lbl{font-size:1.12vw!important}.presets .pre b{font-size:1.12vw!important}.opt .nm{font-size:1.12vw!important}.opt .ds{font-size:.92vw!important}.room{font-size:1.15vw}.brand .chg{font-size:1vw}.opt .rk{font-size:.85vw}.st-in{padding-top:1.3vw!important;gap:.75vw!important}.st-hd h2{font-size:3.1vw!important}}
+.hot b{background:rgba(255,255,255,.84)}.hot i{background:rgba(255,255,255,.1)}
+@media (orientation:portrait){.attract{padding-bottom:2vw}}
+</style>
 </head>
 <body>
 <div class="app" id="app">
@@ -442,7 +448,7 @@ function render(){
  $('rooms').innerHTML=`<button class="room ${ent?'on':''}" data-r="entry">현관</button>`+ROOMS.map(r=>`<button class="room ${r.id==room&&!ent?'on':''} ${r.ready?'':'soon'}" data-r="${r.id}">${r.nm}${r.ready?'':'<small>준비 중</small>'}${saved.has(r.id)?'<small class="ok">담김</small>':''}</button>`).join('')+'<button class="room wh" data-w="1">집 전체</button>';
  const WK=ORDER.filter(k=>!want.size||want.has(k));const exact=PRESETS.findIndex(p=>ORDER.every(k=>(p.s[k]||null)==state[k]));
  const chg=basePre!=null&&exact<0?WK.filter(k=>(PRESETS[basePre].s[k]||null)!=state[k]):[];const chgTxt=chg.length&&chg.length<WK.length?chg.map(k=>DATA[k].name).join('·')+(chg.length==1?'만':'')+' 바꿨어요':'';
- $('presets').innerHTML=PRESETS.map((p,i)=>{const on=i==exact;const base=!on&&chgTxt&&i==basePre;return `<button class="pre ${on?'on':''} ${base?'base':''}" data-i="${i}"><img class="pt" src="layers/pre-${i}.jpg" alt=""><b>${p.nm}${base?`<small>${chgTxt}</small>`:''}</b></button>`}).join('');
+ $('presets').innerHTML=PRESETS.map((p,i)=>{const on=i==exact;const base=!on&&chgTxt&&i==basePre;return `<button class="pre ${on?'on':''} ${base?'base':''}" data-i="${i}"><img class="pt" src="layers/${R().dir}pre-${i}.jpg" alt=""><b>${p.nm}<i class="ch"><em style="background-image:url(layers/sw-${p.s.floor}.jpg)"></em><em style="background-image:url(layers/kids/sw-${p.s.wall}.jpg)"></em><em style="background-image:url(layers/${R().dir}sw-${p.s.curtain}.jpg)"></em></i>${base?`<small>${chgTxt}</small>`:''}</b></button>`}).join('');
  const TK=tabKeys();if(!TK.includes(tab))tab=TK[0];$('tabs').style.gridTemplateColumns=`repeat(${Math.min(TK.length,4)},1fr)`;$('app').querySelector('.panel').classList.toggle('nopre',!ORDER.some(k=>TK.includes(k)));$('tabs').innerHTML=TK.map((k,i)=>XK[k]?`<button class="tab x ${k==tab?'on':''}" data-k="${k}"><u>${i+1}</u>${XS[k]||XK[k][0]}<small>${xDone(k)?'골랐어요 ✓':'제품 사진으로'}</small></button>`:k=='light'?`<button class="tab ${tab=='light'?'on':''}" data-k="light"><u>${i+1}</u>천장·<wbr>조명<small>${ltSel[room]?LTO[ltSel[room]].nm:LTR[room]?'고르기':'사진 준비 중'}</small></button>`:`<button class="tab ${k==tab?'on':''}" data-k="${k}"><u>${i+1}</u>${DATA[k].name.replace('·','·<wbr>')}<small>${state[k]?nameOf(k,state[k]):(DATA[k].items.every(isSoon)?'사진 준비 중':'고르기')}</small></button>`).join('');
  $('opts').classList.toggle('lt',tab=='light');$('opts').classList.toggle('xo',!!XK[tab]);$('opts').innerHTML=XK[tab]?xOpts():tab=='light'?ltOpts():DATA[tab].items.map(it=>isSoon(it)?`<div class="opt soon"><div class="sw">사진 준비 중</div><div class="nm">${it.nm}</div><div class="ds">${it.ds}</div></div>`:`<button class="opt ${state[tab]==it.id?'on':''}" data-id="${it.id}"><div class="sw" style="background-image:url(layers/${R().dir}sw-${it.id}.jpg)"></div>${tab=='curtain'&&({living:'c1',master:'c3'})[room]==it.id?`<span class="rk">${R().nm}에서 많이 고르는 커튼</span>`:''}<div class="nm">${it.nm}</div><div class="ds">${it.ds}</div></button>`).join('');
  const mixId=state.curtain?state.curtain+'-'+(state.wall||'w2'):'';
@@ -544,7 +550,7 @@ document.addEventListener('click',e=>{if(swallow){swallow=false;e.preventDefault
 // HOTS: 방 사진(원본) 위 동그라미 자리(사진 기준 %), rt=글씨를 왼쪽에
 const HOTS={
  entry:[{to:'living',x:50,y:62,t:'거실 가기'}],
- living:[{to:'kitchen',x:5,y:36,t:'주방 가기'},{to:'master',x:95,y:34,t:'안방 가기',rt:1},{to:'kids',x:95,y:48,t:'작은방 가기',rt:1},{to:'entry',x:5,y:50,t:'현관 가기'}],
+ living:[{to:'kitchen',x:5,y:36,t:'주방 가기'},{to:'master',x:95,y:34,t:'안방 가기',rt:1},{to:'kids',x:95,y:48,t:'작은방 가기',rt:1},{to:'entry',x:5,y:57,t:'현관 가기'}],
  master:[{to:'living',x:93,y:58,t:'거실 가기',rt:1}],
  kitchen:[{to:'living',x:7,y:62,t:'거실 가기'}],
  kids:[{to:'living',x:93,y:52,t:'거실 가기',rt:1}]};
