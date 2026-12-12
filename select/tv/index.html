@@ -298,7 +298,7 @@ body>.toast{position:fixed;z-index:90;bottom:6vw;top:auto}.xov{position:fixed;in
 @media (orientation:portrait){.tools button,.tagL,.tagR,.badge,.pick span,.hot b,.st-go button,.dn,.dn button,.ltai,.whole .hd button,.scope button,.st-more a,.attract div,.attract small,.steps span,.whole .chips span,.whole .card .nm,.whole .card .go,.whole .card .ok,.brand .chg,.welcome button,.lkhint{border-radius:1.6vw}}
 .st-tel a,.tel a{color:inherit;text-decoration:none}button:focus-visible,a:focus-visible{outline:.2vw solid var(--accent);outline-offset:.15vw}.st-in button,.st-more a{word-break:keep-all}@media (orientation:portrait){.pre{border-width:1px}button:focus-visible,a:focus-visible{outline-width:.8vw}}
 .stage.look:not(.zo):not(.zi):not(.zback):not(.cmp) .hots{opacity:0;pointer-events:none}.tools #all{background:#fff;color:var(--accent);box-shadow:inset 0 0 0 .15vw var(--accent)}.dn button.on{background:var(--soft);color:var(--accent);box-shadow:inset 0 0 0 .12vw var(--accent)}@media (orientation:portrait){.room{border-width:1px}.tools #all{box-shadow:inset 0 0 0 .5vw var(--accent)}}
-body.looking #hint{display:none}</style>
+body.looking #hint{display:none}.stage.look .toast{opacity:0!important}@media (orientation:portrait){.stage.look .tools button:not(#look){display:none}}.st-mood .mq{width:5.2vw;aspect-ratio:3/2;border-radius:.35vw;background:linear-gradient(135deg,#f6f0e7,#e7dccb);display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:700;font-size:1.3vw;color:var(--accent)}.st-mood button:has(.mq){padding:.3vw 1.3vw .3vw .3vw}.st-mood button.on .mq{outline:.12vw solid #fff}@media (orientation:portrait){.st-mood .mq{width:15vw;border-radius:1.2vw;font-size:4vw}.st-mood button:has(.mq){padding:1vw 3.4vw 1vw 1vw}}</style>
 </head>
 <body>
 <div class="app" id="app">
@@ -628,7 +628,7 @@ addEventListener('message',e=>{const F=$('xovF');if(!F||e.source!==F.contentWind
 function stUI(){const ord=[...stSel];const no=k=>ord.indexOf(k)+1;
  $('stGrid').innerHTML=ST_ORDER.map(k=>{const v=KN[k];return `<button class="st-t ${stSel.has(k)?'on':''}" data-k="${k}" aria-pressed="${stSel.has(k)}"><img src="${v[2]}" alt=""><i>${no(k)||''}</i><b>${v[0]}</b><span>${v[1]}</span></button>`}).join('');
  $('stX').innerHTML=Object.entries(XK).map(([k,v])=>`<button class="st-t sm ${stSel.has(k)?'on':''}" data-k="${k}" aria-pressed="${stSel.has(k)}"><img src="${v[2]}" alt=""><i>${no(k)||''}</i><b>${v[0]}</b></button>`).join('');
- $('stMood').innerHTML=MOOD.map(m=>`<button class="${mood==m[0]?'on':''}" data-m="${m[0]}">${m[3]?`<img src="${m[3]}" alt="" loading="lazy" onerror="this.remove()">`:''}<span>${m[1]}</span></button>`).join('');
+ $('stMood').innerHTML=MOOD.map(m=>`<button class="${mood==m[0]?'on':''}" data-m="${m[0]}">${m[3]?`<img src="${m[3]}" alt="" loading="lazy" onerror="this.outerHTML='<i class=mq></i>'">`:'<i class="mq">?</i>'}<span>${m[1]}</span></button>`).join('');
  const n=stSel.size;$('stGo').disabled=!n;$('stGo').textContent=n?'우리 집에 입혀 보기 ▶':'할 공사를 골라 주세요';$('stGo').dataset.sum=n?ord.map(k=>okK(k)[0]).join(' → '):'';}
 function openStart(){stSel=new Set(want);cmp=false;wholeClose();guide(false);$('app').classList.add('st');stUI();render();scrollTo(0,0);}
 let recPick=false;function saveConsult(){try{localStorage.setItem('dih_consult',JSON.stringify({codes:[...want].map(k=>(KC[k]||(XK[k]&&XK[k][1]))).concat(mood?[mood]:[]).concat(recPick?['want.recommend']:[]),order:[...want],t:Date.now()}))}catch(e){}}
