@@ -663,3 +663,6 @@ body:has(#gback){padding-top:54px}
 .hrp-s button{position:relative}.lb-ty{position:absolute;left:6px;top:6px;font-style:normal;font-size:11px;font-weight:700;padding:3px 8px;border-radius:99px;background:rgba(255,255,255,.94);color:#167a8c}.lb-ty.pvc{color:#7a5a2f}
 .hrp-im.lb2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.hrp-im figure{margin:0;position:relative}.hrp-im figure img{width:100%;display:block;border-radius:10px}.hrp-im figcaption{position:absolute;left:8px;top:8px;background:#fff;border-radius:99px;padding:3px 10px;font-size:12px;font-weight:700;color:#2f3b40}
 @media(max-width:640px){.hrp-im.lb2{grid-template-columns:1fr}}
+
+/* v142: 천장·실링팬 패널은 사진 아래 접기 */
+.ceil-d{margin:8px 0 12px;border:1px solid #eadfce;border-radius:12px;background:#fbf8f3}.ceil-d>summary{cursor:pointer;list-style:none;padding:10px 14px;font-weight:700;font-size:14px;color:#6b4f2c}.ceil-d>summary::-webkit-details-marker{display:none}.ceil-d>summary::after{content:'＋';float:right;color:#b08a5a}.ceil-d[open]>summary::after{content:'－'}.ceil-d>summary small{font-weight:500;color:#8a7f72;margin-left:6px;font-size:12px}.ceil-d .ceil{margin:0 8px 8px}

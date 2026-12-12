@@ -412,7 +412,7 @@ function layersFor(rid){const T=ROOMS.find(r=>r.id==rid),d='layers/'+T.dir,orig=
 const WR=['living','kitchen','master','kids'];
 const WIMG={};const wSig=r=>JSON.stringify([layersFor(r),ltNight&&ltKey(r)?ltKey(r).src:'']);
 function wholeUI(){const any=ORDER.some(k=>state[k])||WR.some(r=>ltSel[r]);
- $('wChips').innerHTML=any?ORDER.filter(k=>state[k]).map(k=>`<span><b>${DATA[k].name}</b>${nameOf(k,state[k])}${k=='wall'&&ceilOn?' · 벽+천장':''}</span>`).join(''):'<em>오른쪽에서 분위기를 고르면 집 전체가 같이 바뀌어요</em>';
+ $('wChips').innerHTML=any?ORDER.filter(k=>state[k]).map(k=>`<span><b>${DATA[k].name}</b>${nameOf(k,state[k])}${k=='wall'&&ceilOn?' · 벽+천장':''}</span>`).join('')+WR.filter(r=>ltSel[r]).map(r=>`<span><b>조명</b>${ROOMS.find(x=>x.id==r).nm} ${LTO[ltSel[r]].nm}</span>`).join(''):'<em>오른쪽에서 분위기를 고르면 집 전체가 같이 바뀌어요</em>';
  $('wSave').style.display=any?'':'none';
  $('wGrid').innerHTML=WR.map(rid=>{const T=ROOMS.find(r=>r.id==rid);return `<button class="card" data-r="${rid}">${WIMG[rid]&&WIMG[rid].sig==wSig(rid)?`<img src="${WIMG[rid].url}" alt="">`:layersFor(rid).map(src=>`<img src="${src}" alt="">`).join('')}<span class="nm">${T.nm}</span>${saved.has(rid)?'<span class="ok">담김</span>':''}<span class="go">들어가 보기 ▶</span></button>`}).join('');}
 function wholeOpen(){cmp=false;guide(false);render();wholeUI();$('whole').classList.add('on');WR.filter(r=>ltKey(r)&&!(WIMG[r]&&WIMG[r].sig==wSig(r))).forEach(async rid=>{try{const sg=wSig(rid);const u=(await composeTo(document.createElement('canvas'),rid,800)).toDataURL('image/jpeg',.8);WIMG[rid]={sig:sg,url:u};const cd=$('wGrid').querySelector(`[data-r="${rid}"]`);if(!cd)return;cd.querySelectorAll('img').forEach((im,i)=>{if(i)im.remove();else im.src=u;});}catch(e){}});}
@@ -427,7 +427,7 @@ $('wSave').onclick=async()=>{if(!ORDER.some(k=>state[k])&&!WR.some(r=>ltSel[r]))
   ORDER.filter(k=>state[k]).forEach(k=>{const it=DATA[k].items.find(i=>i.id==state[k]);const key=PK[k];if(!P.list.includes(key))P.list.push(key);const cl=k=='wall'&&ceilOn;
    P.items[key]={k:key,n:it.nm,sub:it.ds,img:new URL('layers/'+(k=='floor'?'':k=='wall'?'kids/':'')+'sw-'+it.id+'.jpg',location.href).href,rows:[{l:'고른 곳',v:'TV 상담 · 집 전체'}].concat(k=='wall'?[{l:'도배 범위',v:cl?'벽 + 천장':'벽만'}]:[]),text:'· '+DATA[k].name+': '+it.nm+(k=='wall'?(cl?' · 벽+천장':' · 벽만'):'')+' (TV 상담 · 집 전체)'};if(k=='wall')P.items[key].scope=cl?'ceil':'wall';});
   const names={};ORDER.filter(k=>state[k]).forEach(k=>names[k]=nameOf(k,state[k]));putLight(P,names);P.tvRooms=P.tvRooms||{};
-  WR.forEach(rid=>{const T=ROOMS.find(r=>r.id==rid);const nm2=Object.assign({},names);if(ltSel[rid])nm2.light=ltName(rid);else delete nm2.light;P.tvRooms[rid]={room:rid,nm:T.nm,img:shots[rid],b4:new URL('layers/'+T.dir+'master.jpg',location.href).href,title:titleOf(),sub:subOf(rid),names:nm2,t:Date.now()};});P.tvLast=room;
+  WR.forEach(rid=>{const T=ROOMS.find(r=>r.id==rid);const nm2=names;P.tvRooms[rid]={room:rid,nm:T.nm,img:shots[rid],b4:new URL('layers/'+T.dir+'master.jpg',location.href).href,title:titleOf(),sub:subOf(rid),names:nm2,t:Date.now()};});P.tvLast=room;
   const put=()=>localStorage.setItem(K,JSON.stringify(P));
   try{put()}catch(e){WR.slice(1).forEach(r=>P.tvRooms[r].img='');try{put()}catch(e2){WR.forEach(r=>P.tvRooms[r].img='');put();}}}catch(e){}
  WR.forEach(r=>{saved.add(r);if(shots[r])WIMG[r]={sig:wSig(r),url:shots[r]};});savedSig=sigOf();$('wSave').textContent='집 전체 제안서에 담기';render();wholeUI();toast('네 방 모두 제안서에 담았어요');};
@@ -438,7 +438,9 @@ $('enter').onclick=()=>go('living',50,74);
 document.addEventListener('click',e=>{if(!ent||moving)return;if(e.target.closest('.presets,.opts,.tabs,#save,#cmp')){ent=false;render();}},true);
 addEventListener('resize',()=>tourUI());$('base').addEventListener('load',()=>tourUI());$('entImg').addEventListener('load',()=>tourUI());
 function keepTV(){try{sessionStorage.setItem('di_tv_keep',JSON.stringify({room,state,ceilOn,ltSel,ltTone,ltNight,basePre,saved:[...saved],savedSig}))}catch(e){}}
-(()=>{let k=null;try{k=JSON.parse(sessionStorage.getItem('di_tv_keep')||'null');sessionStorage.removeItem('di_tv_keep');}catch(e){}if(!k||!ROOMS.find(r=>r.id==k.room&&r.ready))return;
+(()=>{let k=null;try{k=JSON.parse(sessionStorage.getItem('di_tv_keep')||'null');sessionStorage.removeItem('di_tv_keep');}catch(e){}
+ if(!k){try{const P=JSON.parse(localStorage.getItem('dih_plan_v1')||'null');const ts=P&&P.tvRooms?Object.values(P.tvRooms).map(v=>v.t||0):[];if(ts.length&&Date.now()-Math.max(...ts)>20*60*1000)['dih_plan_v1','deco_ceil','di_combo'].forEach(x=>localStorage.removeItem(x));}catch(e){}return;}
+ if(!ROOMS.find(r=>r.id==k.room&&r.ready))return;
  ORDER.forEach(o=>state[o]=k.state[o]||null);ceilOn=!!k.ceilOn;ltSel=k.ltSel||{};ltTone=k.ltTone||'N';ltNight=k.ltNight!==false;basePre=k.basePre;(k.saved||[]).forEach(r=>saved.add(r));savedSig=k.savedSig||'';ent=false;
  if(k.room!=room){room=k.room;build();}})();
 render();setTimeout(()=>guide(!ent),400);poke();
