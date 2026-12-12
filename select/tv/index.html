@@ -318,12 +318,15 @@ function go(id,ox,oy){if(moving||id==cur())return;if(id!='entry'){const r=ROOMS.
  moving=true;cmp=false;guide(false);const f=fit();
  if(ox==null){ox=50;oy=50;}else{ox=(f.x+f.w*ox/100)/f.sw*100;oy=(f.y+f.h*oy/100)/f.sh*100;}
  stage.style.setProperty('--ox',ox+'%');stage.style.setProperty('--oy',oy+'%');stage.classList.remove('zback');stage.classList.add('zo');
- setTimeout(()=>{const was=cur();if(id=='entry'){ent=true;}else{ent=false;if(id!=room){room=id;build();}}
+ // 다가가는 동안 다음 방 사진(+고른 자재 층)을 미리 받아 둠 → 하얀 화면 뒤에서 바뀌어 빈 화면이 안 보임
+ const T=ROOMS.find(x=>x.id==id),srcs=id=='entry'?['layers/entry.jpg']:['layers/'+T.dir+'master.jpg'].concat(ORDER.filter(k=>state[k]&&!(T.orig||[]).includes(state[k])&&T.has.includes(state[k])).map(k=>`layers/${T.dir}${state[k]}.webp`));
+ const ld=src=>new Promise(ok=>{const im=new Image();im.onload=im.onerror=()=>ok();im.src=src;});
+ Promise.all([new Promise(ok=>setTimeout(ok,560)),Promise.race([Promise.all(srcs.map(ld)),new Promise(ok=>setTimeout(ok,2500))])]).then(()=>{const was=cur();if(id=='entry'){ent=true;}else{ent=false;if(id!=room){room=id;build();}}
   stage.classList.remove('zo');stage.classList.add('zi');stage.style.setProperty('--ox','50%');stage.style.setProperty('--oy','55%');render();void stage.offsetWidth;
   stage.classList.remove('zi');stage.classList.add('zback');
   setTimeout(()=>{stage.classList.remove('zback');moving=false;},650);
   if(!ent){const r=R();toast(was=='entry'&&!ORDER.some(k=>state[k])?r.nm+'이에요 · 오른쪽에서 분위기를 골라 보세요':ORDER.some(k=>state[k])?r.nm+'에도 같은 조합을 입혀 봤어요':r.nm+'이에요');if(was=='entry')setTimeout(()=>guide(true),900);}
- },560);}
+ });}
 $('hots').onclick=e=>{const b=e.target.closest('.hot');if(b)go(b.dataset.r,+b.dataset.x,+b.dataset.y);};
 $('mmap').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.r);};
 $('enter').onclick=()=>go('living',50,74);
