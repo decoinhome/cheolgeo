@@ -13,7 +13,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script>/[?&]embed=1/.test(location.search)&&document.documentElement.classList.add('embed')</script>
 <style>
-html.embed .top,html.embed #planTop{display:none!important}html.embed{--navy:#b8894d}
+html.embed .top,html.embed #planTop{display:none!important}html.embed{--navy:#b8894d}html.embed .ent.on{border-color:#b8894d}
 :root{--navy:#6b5440;--gold:#9fb3cc;--ink:#16181d;--sub:#6b7280;--line:#e3e5e8;--bg:#f7f7f8}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Pretendard,-apple-system,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
@@ -511,7 +511,7 @@ function drawTry(){const cv=$('cv'),im=T.img;if(!im||!S.p)return;
   const sl=(p.s==='slide1'||p.s==='link')&&!L,op=sl?(T.openT||0):0,part=p.s==='part';
   /* 문틀(벽에 붙는 바깥 틀) 안쪽에 문짝이 들어가도록 */
   const jw=part?0:fw*1.15,Ri={x:R.x+jw,y:R.y+jw,w:R.w-2*jw,h:R.h-jw},pw=Ri.w/n,pwR=R.w/n;
-  if(sl&&p.s==='slide1'&&n===1){const wx=R.x+R.w;x.save();x.setLineDash([10,7]);x.strokeStyle='rgba(29,138,147,.9)';x.lineWidth=2.5;x.strokeRect(wx,R.y,pwR,R.h);x.setLineDash([]);x.fillStyle='rgba(29,138,147,.10)';x.fillRect(wx,R.y,pwR,R.h);x.fillStyle='#167a8c';x.font=`700 ${Math.max(13,cv.width*.016)}px sans-serif`;x.textAlign='center';x.fillText('문이 들어갈',wx+pwR/2,R.y+R.h*.46);x.fillText('벽 자리',wx+pwR/2,R.y+R.h*.46+Math.max(16,cv.width*.02));x.restore()}
+  if(sl&&p.s==='slide1'&&n===1){const wx=R.x+R.w;x.save();x.setLineDash([10,7]);const EG=document.documentElement.classList.contains('embed');x.strokeStyle=EG?'rgba(184,137,77,.9)':'rgba(29,138,147,.9)';x.lineWidth=2.5;x.strokeRect(wx,R.y,pwR,R.h);x.setLineDash([]);x.fillStyle=EG?'rgba(184,137,77,.10)':'rgba(29,138,147,.10)';x.fillRect(wx,R.y,pwR,R.h);x.fillStyle=EG?'#9a7038':'#167a8c';x.font=`700 ${Math.max(13,cv.width*.016)}px sans-serif`;x.textAlign='center';x.fillText('문이 들어갈',wx+pwR/2,R.y+R.h*.46);x.fillText('벽 자리',wx+pwR/2,R.y+R.h*.46+Math.max(16,cv.width*.02));x.restore()}
   floorShadow(x,[R.x,R.y+R.h],[R.x+R.w+(sl&&p.s==='slide1'&&n===1?pwR*op:0),R.y+R.h],R.h);
   if(jw){const ext=(sl&&p.s==='slide1'&&n===1)?pwR:0;bars(x,[[[R.x+jw/2,R.y+jw/2],[R.x+jw/2,R.y+R.h-jw/2],jw],[[R.x+R.w-jw/2,R.y+jw/2],[R.x+R.w-jw/2,R.y+R.h-jw/2],jw],[[R.x+jw/2,R.y+jw/2],[R.x+R.w+ext-jw/2,R.y+jw/2],jw]],M,true)}
   for(let i=0;i<n;i++){let px=Ri.x+i*pw;if(op>0){let tx=px;if(p.s==='link')tx=Ri.x+Ri.w-pw-(n-1-i)*fw*1.6;else if(n===1)tx=R.x+R.w;else if(i===0)tx=Ri.x+pw-fw*1.2;px=px+(tx-px)*op}
