@@ -82,8 +82,19 @@ function segMask(mx,seg,id,W,Hh,usePoly){const ids=[].concat(id);const M=mx.getI
 /* opt: {floor:src, wall:src, cab:src, curtain:{col:[r,g,b],kind:'sheer'|'solid'|'blind'}} */
 // v141 피드백8-7: 고른 빛 색깔(색온도 K)을 방 그림 전체 빛에 반영 — 전구색은 노랗게, 주광색은 푸르게
 function applyCT(x,W,Hh,k){if(!k)return;const T=k<=3500?[[255,214,160],.5,[255,236,200],.12]:k<=5000?[[255,244,226],.4,[255,250,240],.06]:[[222,236,255],.5,[236,244,255],.1];x.save();x.globalCompositeOperation='multiply';x.globalAlpha=T[1];x.fillStyle=`rgb(${T[0]})`;x.fillRect(0,0,W,Hh);x.globalCompositeOperation='screen';x.globalAlpha=T[3];x.fillStyle=`rgb(${T[2]})`;x.fillRect(0,0,W,Hh);x.restore()}
-async function applyFan(x,W,Hh,opt){if(!opt.fan||!opt.fanMask)return;const fmI=await ld(opt.fanMask);if(!fmI)return;const mc=document.createElement('canvas');mc.width=W;mc.height=Hh;const m=mc.getContext('2d',{willReadFrequently:true});m.filter='blur(0.8px)';m.drawImage(fmI,0,0,W,Hh);const md=m.getImageData(0,0,W,Hh).data;const id=x.getImageData(0,0,W,Hh),d=id.data,t=opt.fan;
-  for(let i=0;i<d.length;i+=4){const a=md[i]/255;if(a<.04)continue;const l=(d[i]*.3+d[i+1]*.59+d[i+2]*.11)/255;const k=Math.min(1.12,.3+l*.85);for(let j=0;j<3;j++)d[i+j]=d[i+j]*(1-a)+Math.min(255,t[j]*k)*a}x.putImageData(id,0,0)}
+async function applyFan(x,W,Hh,opt){if(!opt.fan||!opt.fanMask)return;const fmI=await ld(opt.fanMask);if(!fmI)return;const mc=document.createElement('canvas');mc.width=W;mc.height=Hh;const m=mc.getContext('2d',{willReadFrequently:true});m.filter='blur(0.8px)';m.drawImage(fmI,0,0,W,Hh);const md=m.getImageData(0,0,W,Hh).data;const id=x.getImageData(0,0,W,Hh),d=id.data,t=opt.fan,K=opt.fanK||'';
+  /* v143 피드백: 색만 덮지 않고 원래 팬의 명암 위에 우드 결·골드 광택·블랙 무광을 입힘 */
+  let sx=0,sy=0,sn=0;const Ls=[];for(let y=0;y<Hh;y+=2)for(let xx=0;xx<W;xx+=2){const i=(y*W+xx)*4;if(md[i]>128){sx+=xx;sy+=y;sn++;Ls.push(d[i]*.3+d[i+1]*.59+d[i+2]*.11)}}
+  if(!sn)return;const cx=sx/sn,cy=sy/sn;Ls.sort((a,b)=>a-b);const lo=Ls[Math.floor(Ls.length*.03)]/255,hi=Math.max(lo+.05,Ls[Math.floor(Ls.length*.97)]/255);const R=Math.sqrt(sn*4/Math.PI)||40;
+  const hs=(a,b)=>{const v=Math.sin(a*127.1+b*311.7)*43758.5453;return v-Math.floor(v)};const vn=(a,b)=>{const ia=Math.floor(a),ib=Math.floor(b),fa=a-ia,fb=b-ib,u=fa*fa*(3-2*fa),w=fb*fb*(3-2*fb);return (hs(ia,ib)*(1-u)+hs(ia+1,ib)*u)*(1-w)+(hs(ia,ib+1)*(1-u)+hs(ia+1,ib+1)*u)*w};
+  const mix=(A,B,k)=>[A[0]+(B[0]-A[0])*k,A[1]+(B[1]-A[1])*k,A[2]+(B[2]-A[2])*k];
+  for(let i=0;i<d.length;i+=4){const a=md[i]/255;if(a<.04)continue;const p=i/4,px=p%W,py=(p-px)/W;const l=(d[i]*.3+d[i+1]*.59+d[i+2]*.11)/255;const s=Math.max(0,Math.min(1,(l-lo)/(hi-lo)));let c;
+   if(K==='wood'){const dx=px-cx,dy=(py-cy)*2.2,r=Math.hypot(dx,dy)/R,th=Math.atan2(dy,dx);const across=th*R*.9+vn(r*3,th*2)*3.2;const g=.5+.5*Math.sin(across*1.15+vn(across*.3,r*6)*2.4);const knot=Math.pow(vn(r*7,th*5),3)*.5;
+     c=mix([118,78,46],[205,160,112],Math.min(1,.25+g*.55-knot*.4));const sh=.62+s*.55;c=c.map(v=>v*sh);if(s>.9)c=mix(c,[236,214,184],(s-.9)*2.2)}
+   else if(K==='gold'){const sp=Math.pow(s,2.2);c=mix([122,84,30],[236,196,112],Math.min(1,s*1.05));c=mix(c,[255,244,206],sp*.75);const dx=px-cx,dy=py-cy;const band=Math.max(0,Math.cos((dx*.7-dy)*.045))**12;c=mix(c,[255,248,222],band*.35)}
+   else if(K==='black'){c=mix([24,23,22],[96,94,91],Math.pow(s,1.6));if(s>.88)c=mix(c,[150,148,145],(s-.88)*3)}
+   else{const k=Math.min(1.12,.3+l*.85);c=[t[0]*k,t[1]*k,t[2]*k]}
+   for(let j=0;j<3;j++)d[i+j]=d[i+j]*(1-a)+Math.min(255,Math.max(0,c[j]))*a}x.putImageData(id,0,0)}
 async function render(cv,key,opt){NIGHT=!!(arguments[2]&&arguments[2].night)||/-n\.jpg/.test(String((arguments[2]||{}).base||''));const s0=(opt&&opt.sc)||SC[key];if(!s0)return false;const s=geom(s0);const base=await ld((opt&&opt.base)||('room/'+key+'.jpg'));if(!base)return false;
   const W=Math.min((opt&&opt.maxW)||1400,base.width),Hh=Math.round(W*base.height/base.width);cv.width=W;cv.height=Hh;const x=cv.getContext('2d',{willReadFrequently:true});x.drawImage(base,0,0,W,Hh);
   const [fl,wl,cb,sg,fm]=await Promise.all([ld(opt.floor),ld(opt.wall),ld(opt.cab),ld(opt.seg),ld(opt.film)]);const seg=sg?segCanvas(sg,W,Hh):null;

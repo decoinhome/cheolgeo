@@ -409,62 +409,138 @@ function panels(p){if(p.s==='link')return /4연동/.test(p.n)?4:(/6도어|양개
   if(p.id==='103'&&W()>=1300)return 2; return 1}
 async function renderTry(){{const Lw=S.p&&(S.p.s==='corner'||S.shape==='corner');const kd=e=>e.L?'L':e.N?'N':'S';const wk=Lw?'L':S.shape==='none'?'N':'S';const want=ENT.findIndex(e=>kd(e)===wk);const cur=ENT[T.ent];/* v142 직원 피드백-3: 예시 현관을 직접 누르면(예: ㄱ자 그레이) 그대로 둠 — 전에는 현관 모양과 다르면 첫 예시(우드톤)로 되돌려 '누른 것과 다른 게 선택'됐음. 자동 맞춤은 처음이거나 중문·현관 모양을 바꿨을 때만 */if(want>=0&&T.ent!==-1&&(T.ent===null||T.wk!==wk||(!T.user&&!!(cur||{}).L!==!!Lw))){T.wk=wk;T.user=false;T.img=null;T.ent=null;useEnt(want);return}T.wk=wk}{const b=$('lside');if(b)b.style.display=(S.p&&(S.p.s==='corner'||S.shape==='corner'))?'':'none'}if(!T.img&&ENT.length&&T.ent===null){useEnt(0);return}bindEnt();const has=!!T.img;$('tryBox').style.display=has?'':'none';$('tryEmpty').style.display=has?'none':'';if(!has)return;
   const p=S.p;const ck=S.c||'black';T.col.f=await avgColor(`col/${ck}.jpg`);
-  T.gimg=S.g?await (async()=>{const im=await loadImg(`gl/${S.g.f}`);if(!im)return null;const c=document.createElement('canvas'),w=im.width,h=im.height,cw=Math.round(w*.5),ch=Math.round(h*.5);c.width=cw;c.height=ch;const x=c.getContext('2d');x.drawImage(im,(w-cw)/2,(h-ch)/2,cw,ch,0,0,cw,ch);x.globalAlpha=.25;x.fillStyle='#fff';x.fillRect(0,0,cw,ch);return c})():null;drawTry();setTimeout(snap,50)}
+  await prepTry(T,S,loadImg);drawTry();setTimeout(snap,50)}
 function lerp(a,b,t){return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]}
 function qpt(Q,u,v){const top=lerp(Q[0],Q[1],u),bot=lerp(Q[3],Q[2],u);return lerp(top,bot,v)}
-function drawFace(x,Q,o){const {fw,col,gimg,alpha,panes,rail,handle,gan}=o;
-  x.save();x.beginPath();Q.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.closePath();x.clip();
+/* v143 직원 피드백-11: '직접 대보기' 그림이 네모+선처럼 보여 사진만큼 예쁘지 않다 → 실제 중문처럼 그리기
+   · 프레임: 두께감 + 색상별 광택(블랙 은은한 광택, 샴페인·골드·흑니켈 등 금속 광택, 화이트 무광, 우드 결) + 벽·바닥에 드리우는 부드러운 그림자
+   · 유리: 뒤 배경이 비치고, 유리 종류별로 색·흐림(사틴·미스트·패브릭)·무늬(플루트·모루·망입 등 견본 사진 무늬)·사선 반사광
+   · 위치·크기(네모 맞추기)·열어 보기·유리 진하게 등 기존 동작과 저장 데이터는 그대로 */
+function GLK(g){if(!g)return{fr:0,tint:.1,det:0};const n=g.n,c=g.cat;
+  if(n==='투명')return{fr:0,tint:.12,det:0};
+  if(c==='색유리')return{fr:/저반사/.test(n)?.08:0,tint:/다크/.test(n)?.8:.55,det:0};
+  if(n==='망입')return{fr:.12,tint:.15,det:1};
+  if(c==='투명·반투명'||n==='미스트')return{fr:.92,tint:.4,det:.3};
+  if(c==='무늬유리')return{fr:.6,tint:.35,det:1};
+  if(c==='인쇄유리')return{fr:.5,tint:.25,det:1};
+  if(c==='한지유리')return{fr:.85,tint:.25,det:.9};
+  return{fr:.85,tint:.45,det:.8}}
+/* 유리 견본 사진에서 공·바닥이 없는 왼쪽 위만 잘라 거울로 이어 붙인 무늬 타일 + 평균 색 */
+function glassTile(im){try{const w=im.width,h=im.height,cw=Math.round(w*.55),ch=Math.round(h*.55),W2=cw*2,H2=ch*2;
+  const c=document.createElement('canvas');c.width=W2;c.height=H2;const x=c.getContext('2d');
+  for(let i=0;i<4;i++){const fx=i&1,fy=i>>1;x.save();x.translate(fx?W2:0,fy?H2:0);x.scale(fx?-1:1,fy?-1:1);x.drawImage(im,0,0,cw,ch,0,0,cw,ch);x.restore()}
+  const d=x.getImageData(0,0,W2,H2),p=d.data;
+  const m=document.createElement('canvas'),mw=Math.max(2,W2>>3),mh=Math.max(2,H2>>3);m.width=mw;m.height=mh;m.getContext('2d').drawImage(c,0,0,mw,mh);
+  const u=document.createElement('canvas');u.width=W2;u.height=H2;u.getContext('2d').drawImage(m,0,0,W2,H2);const q=u.getContext('2d').getImageData(0,0,W2,H2).data;
+  let r=0,g=0,b=0;const N=p.length/4;for(let i=0;i<p.length;i+=4){r+=p[i];g+=p[i+1];b+=p[i+2]}
+  for(let i=0;i<p.length;i+=4){const v=(p[i]+p[i+1]+p[i+2])/3,mv=(q[i]+q[i+1]+q[i+2])/3,o=Math.max(0,Math.min(255,128+(v-mv)*1.7));p[i]=p[i+1]=p[i+2]=o;p[i+3]=255}
+  x.putImageData(d,0,0);return{det:c,tint:[r/N|0,g/N|0,b/N|0]}}catch(e){return null}}
+async function prepTry(T,S,loadImg){const ck=S.c||'black';T.col.k=ck;T.col.wimg=ck==='wood155'?await loadImg('col/wood155.jpg'):null;
+  T.gl=null;if(S.g){const im=await loadImg(`gl/${S.g.f}`);if(im)T.gl=glassTile(im)}T.gk=GLK(S.g)}
+/* 배경 사진을 흐리게(반투명 유리 뒤로 비치는 모습) — 반씩 줄였다 키우는 방식이라 폰에서도 빠름, 사진·크기별 1번만 */
+function blurBg(cv,im){if(T._bi===im&&T._bw===cv.width&&T._bb)return T._bb;
+  let s=document.createElement('canvas');s.width=cv.width;s.height=cv.height;s.getContext('2d').drawImage(im,0,0,s.width,s.height);
+  const tw=Math.max(16,cv.width/20);while(s.width/2>=tw){const t=document.createElement('canvas');t.width=Math.round(s.width/2);t.height=Math.round(s.height/2);t.getContext('2d').drawImage(s,0,0,t.width,t.height);s=t}
+  let u=s;while(u.width*2<=cv.width){const t=document.createElement('canvas');t.width=u.width*2;t.height=u.height*2;t.getContext('2d').drawImage(u,0,0,t.width,t.height);u=t}
+  const o=document.createElement('canvas');o.width=cv.width;o.height=cv.height;o.getContext('2d').drawImage(u,0,0,o.width,o.height);
+  T._bi=im;T._bw=cv.width;T._bb=o;return o}
+const SHADE={/* 빛이 왼쪽 위에서 온다고 보고, 프레임 단면 밝은 쪽→어두운 쪽 */
+  metal:[[0,'rgba(255,255,255,.6)'],[.14,'rgba(255,255,255,.2)'],[.36,'rgba(0,0,0,0)'],[.56,'rgba(255,255,255,.26)'],[.72,'rgba(0,0,0,.04)'],[1,'rgba(0,0,0,.45)']],
+  satin:[[0,'rgba(255,255,255,.34)'],[.16,'rgba(255,255,255,.1)'],[.48,'rgba(255,255,255,.14)'],[.7,'rgba(0,0,0,0)'],[1,'rgba(0,0,0,.55)']],
+  matte:[[0,'rgba(120,108,95,.26)'],[.1,'rgba(255,255,255,0)'],[.8,'rgba(0,0,0,.04)'],[1,'rgba(100,88,75,.34)']],
+  wood:[[0,'rgba(255,240,220,.3)'],[.2,'rgba(0,0,0,0)'],[.8,'rgba(0,0,0,.06)'],[1,'rgba(45,25,8,.45)']]};
+function frameMat(x){const k=T.col.k||S.c||'black',c=((T.col.f||'').match(/\d+/g)||[40,40,40]).slice(0,3).map(Number);
+  const t=k==='white'?'matte':k==='wood155'?'wood':k==='black'?'satin':'metal';
+  return{t,base:`rgb(${c})`,pat:t==='wood'&&T.col.wimg?x.createPattern(T.col.wimg,'repeat'):null}}
+/* 두께 있는 프레임 막대들: 1차 바탕색(+그림자) → 2차 단면 음영 */
+function bars(x,L,M,sh){if(!L.length)return;x.save();x.lineCap='square';x.lineJoin='miter';
+  if(sh){x.shadowColor='rgba(70,50,30,.3)'}
+  L.forEach(([a,b,w])=>{if(sh){x.shadowBlur=w*1.5;x.shadowOffsetX=w*.3;x.shadowOffsetY=w*.5}x.lineWidth=w;x.strokeStyle=M.pat||M.base;x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.stroke()});
+  x.shadowColor='rgba(0,0,0,0)';x.shadowBlur=0;x.shadowOffsetX=x.shadowOffsetY=0;
+  L.forEach(([a,b,w])=>{const dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1;let nx=-dy/l,ny=dx/l;if(nx+ny>0){nx=-nx;ny=-ny}
+    const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,g=x.createLinearGradient(mx+nx*w/2,my+ny*w/2,mx-nx*w/2,my-ny*w/2);SHADE[M.t].forEach(([o,c])=>g.addColorStop(o,c));
+    x.lineWidth=w;x.strokeStyle=g;x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.stroke()});x.restore()}
+function rectBars(x0,y0,w,h,fw){const a=fw/2;return[[[x0+a,y0+a],[x0+w-a,y0+a],fw],[[x0+a,y0+h-a],[x0+w-a,y0+h-a],fw],[[x0+a,y0+a],[x0+a,y0+h-a],fw],[[x0+w-a,y0+a],[x0+w-a,y0+h-a],fw]]}
+/* 바닥에 깔리는 부드러운 그림자 */
+function floorShadow(x,a,b,h){const w=Math.hypot(b[0]-a[0],b[1]-a[1]);if(w<2)return;const r=w*.58,sy=Math.max(.02,(h*.035)/r);
+  x.save();x.translate((a[0]+b[0])/2,(a[1]+b[1])/2);x.rotate(Math.atan2(b[1]-a[1],b[0]-a[0]));x.scale(1,sy);
+  const g=x.createRadialGradient(0,0,0,0,0,r);g.addColorStop(0,'rgba(80,58,35,.32)');g.addColorStop(.65,'rgba(80,58,35,.14)');g.addColorStop(1,'rgba(80,58,35,0)');
+  x.fillStyle=g;x.beginPath();x.arc(0,0,r,0,7);x.fill();x.restore()}
+/* 유리 — 호출 전에 유리 모양으로 clip 해 둔 상태(현재 path = 유리 테두리) */
+function glassFill(x,bx,by,bw,bh,fw,G){const k=G.k,gk=T.gk||GLK(null),gl=T.gl,cl=v=>Math.max(0,Math.min(1,v));
+  if(gk.fr>0&&G.bb){x.globalAlpha=cl(gk.fr*k);x.drawImage(G.bb,0,0)}
+  x.globalAlpha=1;x.fillStyle=`rgba(255,255,255,${cl((.05+.2*gk.fr)*k)})`;x.fillRect(bx,by,bw,bh);
+  const tc=gl?gl.tint:[214,226,224];x.globalCompositeOperation='multiply';x.globalAlpha=cl(gk.tint*k);x.fillStyle=`rgb(${tc})`;x.fillRect(bx,by,bw,bh);
+  if(gl&&gk.det>0){x.globalCompositeOperation='overlay';x.globalAlpha=cl(gk.det*Math.min(1,.45+.55*k));const s=(G.h*.105)/gl.det.height;x.save();x.translate(bx,by);x.scale(s,s);x.fillStyle=x.createPattern(gl.det,'repeat');x.fillRect(0,0,bw/s+1,bh/s+1);x.restore()}
+  x.globalCompositeOperation='source-over';x.globalAlpha=1;
+  /* 사선 반사광 2줄 + 위쪽이 살짝 밝은 빛 */
+  const d=Math.max(bw,bh),g=x.createLinearGradient(bx,by,bx+d*.75,by+d*.55);
+  [[0,0],[.26,0],[.32,.2],[.37,.05],[.41,0],[.55,0],[.58,.11],[.62,0],[1,0]].forEach(([o,a])=>g.addColorStop(o,`rgba(255,255,255,${a})`));
+  x.fillStyle=g;x.fillRect(bx,by,bw,bh);
+  const v=x.createLinearGradient(0,by,0,by+bh);v.addColorStop(0,'rgba(255,255,255,.1)');v.addColorStop(.5,'rgba(255,255,255,0)');v.addColorStop(1,'rgba(120,100,80,.06)');x.fillStyle=v;x.fillRect(bx,by,bw,bh);
+  /* 프레임 안쪽 그늘(유리가 프레임 속에 끼워진 느낌) */
+  x.strokeStyle='rgba(40,30,20,.16)';x.lineWidth=fw*1.1;x.stroke()}
+function polyPath(x,Q){x.beginPath();Q.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.closePath()}
+function drawFace(x,Q,o){const {fw,M,G,panes,rail,handle,gan}=o;
+  floorShadow(x,Q[3],Q[2],Math.hypot(Q[3][0]-Q[0][0],Q[3][1]-Q[0][1]));
+  x.save();polyPath(x,Q);x.clip();
   const xs=Q.map(q=>q[0]),ys=Q.map(q=>q[1]),bx=Math.min(...xs),by=Math.min(...ys),bw=Math.max(...xs)-bx,bh=Math.max(...ys)-by;
-  if(gimg){x.globalAlpha=alpha;const ptn=x.createPattern(gimg,'repeat');const s2=Math.max(1,bw/320);x.setTransform(s2,0,0,s2,0,0);x.fillStyle=ptn;x.fillRect(bx/s2,by/s2,bw/s2,bh/s2);x.setTransform(1,0,0,1,0,0)}else{x.globalAlpha=.14;x.fillStyle='#dfe7ee';x.fillRect(bx,by,bw,bh)}
-  x.globalAlpha=1;x.restore();
-  x.strokeStyle=col;x.lineJoin='round';x.lineWidth=fw;x.beginPath();Q.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.closePath();x.stroke();
-  for(let i=1;i<panes;i++){const a=qpt(Q,i/panes,0),b=qpt(Q,i/panes,1);x.lineWidth=fw*.9;x.beginPath();x.moveTo(...a);x.lineTo(...b);x.stroke()}
-  if(gan){x.lineWidth=Math.max(1.5,fw*.45);const k=gan;for(let j=1;j<k;j++){const a=qpt(Q,j/k,0),b=qpt(Q,j/k,1);x.beginPath();x.moveTo(...a);x.lineTo(...b);x.stroke()}}
-  if(rail){const a=qpt(Q,0,.72),b=qpt(Q,1,.72);x.lineWidth=fw*.6;x.beginPath();x.moveTo(...a);x.lineTo(...b);x.stroke()}
-  if(handle!=null){const a=qpt(Q,handle,.42),b=qpt(Q,handle,.6);x.lineWidth=fw*.9;x.beginPath();x.moveTo(...a);x.lineTo(...b);x.stroke()}}
+  glassFill(x,bx,by,bw,bh,fw,G);
+  const inner=[];
+  if(gan){const k=gan;for(let j=1;j<k;j++)inner.push([qpt(Q,j/k,0),qpt(Q,j/k,1),Math.max(1.5,fw*.45)])}
+  if(rail)inner.push([qpt(Q,0,.72),qpt(Q,1,.72),fw*.6]);
+  bars(x,inner,M,inner.length<8);x.restore();
+  const L=[];for(let i=0;i<4;i++)L.push([Q[i],Q[(i+1)%4],fw]);
+  for(let i=1;i<panes;i++)L.push([qpt(Q,i/panes,0),qpt(Q,i/panes,1),fw*.9]);
+  bars(x,L,M,true);
+  if(handle!=null)bars(x,[[qpt(Q,handle,.42),qpt(Q,handle,.6),fw*.9]],M,true)}
 function drawTry(){const cv=$('cv'),im=T.img;if(!im||!S.p)return;
   const maxW=1200,sc=Math.min(1,maxW/im.width);cv.width=im.width*sc;cv.height=im.height*sc;
   const x=cv.getContext('2d');x.drawImage(im,0,0,cv.width,cv.height);
   const R={x:T.r.x*cv.width,y:T.r.y*cv.height,w:T.r.w*cv.width,h:T.r.h*cv.height};
   const p=S.p,L=(p.s==='corner'||S.shape==='corner'),n=L?1:panels(p),fw=Math.max(3,R.w*.018),arch=/아치/.test(p.n);
+  const M=frameMat(x),G={bb:blurBg(cv,im),k:Math.min(1.8,(T.alpha||.55)/.55),h:R.h};
   const E=T.ent!=null?ENT[T.ent]:null;
   if(E&&E.L){const sc2=a=>[a[0]*cv.width,a[1]*cv.height],A=E.L.a.map(sc2),B=E.L.b.map(sc2),fw2=Math.max(3,cv.width*.006);
-    const gan=(p.cat==='간살'||/목재/.test(p.n))?8:0,o2={fw:fw2,col:T.col.f,gimg:T.gimg,alpha:T.alpha,rail:p.g!=='basic'&&!gan,gan};
+    G.h=Math.hypot(A[3][0]-A[0][0],A[3][1]-A[0][1]);
+    const gan=(p.cat==='간살'||/목재/.test(p.n))?8:0,o2={fw:fw2,M,G,rail:p.g!=='basic'&&!gan,gan};
     if(!L){drawFace(x,A,{...o2,panes:Math.max(1,n),handle:.06});return}drawFace(x,A,{...o2,panes:/슬림/.test(p.n)?3:2,handle:.06});drawFace(x,B,{...o2,panes:1,handle:null});
-    x.strokeStyle=T.col.f;x.lineWidth=fw2*2.2;x.beginPath();x.moveTo(...A[1]);x.lineTo(...A[2]);x.stroke();return}
-  const pw=R.w/n,sl=(p.s==='slide1'||p.s==='link')&&!L,op=sl?(T.openT||0):0;
-  if(sl&&p.s==='slide1'&&n===1){const wx=R.x+R.w;x.save();x.setLineDash([10,7]);x.strokeStyle='rgba(29,138,147,.9)';x.lineWidth=2.5;x.strokeRect(wx,R.y,pw,R.h);x.setLineDash([]);x.fillStyle='rgba(29,138,147,.10)';x.fillRect(wx,R.y,pw,R.h);x.fillStyle='#167a8c';x.font=`700 ${Math.max(13,cv.width*.016)}px sans-serif`;x.textAlign='center';x.fillText('문이 들어갈',wx+pw/2,R.y+R.h*.46);x.fillText('벽 자리',wx+pw/2,R.y+R.h*.46+Math.max(16,cv.width*.02));x.restore()}
-  for(let i=0;i<n;i++){let px=R.x+i*pw;if(op>0){let tx=px;if(p.s==='link')tx=R.x+R.w-pw-(n-1-i)*fw*1.6;else if(n===1)tx=R.x+R.w;else if(i===0)tx=R.x+pw-fw*1.2;px=px+(tx-px)*op}
-    x.save();x.beginPath();
-    if(arch&&(n<=2)){const rr=Math.min(pw/2,R.h/3);x.moveTo(px,R.y+R.h);x.lineTo(px,R.y+rr);x.arc(px+pw/2,R.y+rr,pw/2,Math.PI,0);x.lineTo(px+pw,R.y+R.h);x.closePath()}
-    else x.rect(px,R.y,pw,R.h);
-    x.clip();
-    if(T.gimg){x.globalAlpha=T.alpha;const ptn=x.createPattern(T.gimg,'repeat');const s2=Math.max(1,pw/320);x.setTransform(s2,0,0,s2,0,0);x.fillStyle=ptn;x.fillRect(px/s2,R.y/s2,pw/s2,R.h/s2);x.setTransform(1,0,0,1,0,0)}
-    else{x.globalAlpha=.12;x.fillStyle='#dfe7ee';x.fillRect(px,R.y,pw,R.h)}
-    x.globalAlpha=1;
-    if(p.cat==='간살'){x.strokeStyle=T.col.f;x.lineWidth=Math.max(2,fw*.5);const k=Math.max(6,Math.round(pw/(fw*3.2)));for(let j=1;j<k;j++){const lx=px+pw*j/k;x.beginPath();x.moveTo(lx,R.y);x.lineTo(lx,R.y+R.h);x.stroke()}}
-    x.restore();
-    x.strokeStyle=T.col.f;x.lineWidth=fw;x.beginPath();
-    if(arch&&n<=2){const rr=Math.min(pw/2,R.h/3);x.moveTo(px+fw/2,R.y+R.h);x.lineTo(px+fw/2,R.y+rr);x.arc(px+pw/2,R.y+rr,pw/2-fw/2,Math.PI,0);x.lineTo(px+pw-fw/2,R.y+R.h)}
-    else x.rect(px+fw/2,R.y+fw/2,pw-fw,R.h-fw);
-    x.stroke();
-    if(p.g!=='basic'&&p.cat!=='간살'&&p.s!=='part'){x.lineWidth=fw*.6;x.beginPath();x.moveTo(px,R.y+R.h*.72);x.lineTo(px+pw,R.y+R.h*.72);x.stroke()}
-    if(p.s!=='part'){x.fillStyle=T.col.f;const hx=(i===n-1&&n>1)?px+fw*2.2:px+pw-fw*3;x.fillRect(hx,R.y+R.h*.42,fw*.9,R.h*.16)}
+    bars(x,[[A[1],A[2],fw2*2.2]],M,true);return}
+  const sl=(p.s==='slide1'||p.s==='link')&&!L,op=sl?(T.openT||0):0,part=p.s==='part';
+  /* 문틀(벽에 붙는 바깥 틀) 안쪽에 문짝이 들어가도록 */
+  const jw=part?0:fw*1.15,Ri={x:R.x+jw,y:R.y+jw,w:R.w-2*jw,h:R.h-jw},pw=Ri.w/n,pwR=R.w/n;
+  if(sl&&p.s==='slide1'&&n===1){const wx=R.x+R.w;x.save();x.setLineDash([10,7]);x.strokeStyle='rgba(29,138,147,.9)';x.lineWidth=2.5;x.strokeRect(wx,R.y,pwR,R.h);x.setLineDash([]);x.fillStyle='rgba(29,138,147,.10)';x.fillRect(wx,R.y,pwR,R.h);x.fillStyle='#167a8c';x.font=`700 ${Math.max(13,cv.width*.016)}px sans-serif`;x.textAlign='center';x.fillText('문이 들어갈',wx+pwR/2,R.y+R.h*.46);x.fillText('벽 자리',wx+pwR/2,R.y+R.h*.46+Math.max(16,cv.width*.02));x.restore()}
+  floorShadow(x,[R.x,R.y+R.h],[R.x+R.w+(sl&&p.s==='slide1'&&n===1?pwR*op:0),R.y+R.h],R.h);
+  if(jw){const ext=(sl&&p.s==='slide1'&&n===1)?pwR:0;bars(x,[[[R.x+jw/2,R.y+jw/2],[R.x+jw/2,R.y+R.h-jw/2],jw],[[R.x+R.w-jw/2,R.y+jw/2],[R.x+R.w-jw/2,R.y+R.h-jw/2],jw],[[R.x+jw/2,R.y+jw/2],[R.x+R.w+ext-jw/2,R.y+jw/2],jw]],M,true)}
+  for(let i=0;i<n;i++){let px=Ri.x+i*pw;if(op>0){let tx=px;if(p.s==='link')tx=Ri.x+Ri.w-pw-(n-1-i)*fw*1.6;else if(n===1)tx=R.x+R.w;else if(i===0)tx=Ri.x+pw-fw*1.2;px=px+(tx-px)*op}
+    const y0=Ri.y,h0=Ri.h,ar=arch&&n<=2,rr=Math.min(pw/2,h0/3);
+    const path=(inset)=>{x.beginPath();if(ar){x.moveTo(px+inset,y0+h0);x.lineTo(px+inset,y0+rr);x.arc(px+pw/2,y0+rr,pw/2-inset,Math.PI,0);x.lineTo(px+pw-inset,y0+h0);if(!inset)x.closePath()}else x.rect(px+inset,y0+inset,pw-2*inset,h0-2*inset)};
+    const ai=fw*1.25;x.save();
+    if(ar){/* 아치: 카탈로그처럼 네모 문짝 안에 아치 모양 유리, 모서리는 프레임색 판 */x.beginPath();x.rect(px,y0,pw,h0);x.clip();x.fillStyle=M.pat||M.base;x.fillRect(px,y0,pw,h0);
+      const sg=x.createLinearGradient(px,y0,px+pw,y0+h0*.3);sg.addColorStop(0,'rgba(255,255,255,.16)');sg.addColorStop(1,'rgba(0,0,0,.1)');x.fillStyle=sg;x.fillRect(px,y0,pw,h0);path(ai);x.closePath()}else path(0);
+    x.clip();glassFill(x,px,y0,pw,h0,fw,G);
+    const inner=[];
+    if(p.cat==='간살'){const k=Math.max(6,Math.round(pw/(fw*3.2)));for(let j=1;j<k;j++){const lx=px+pw*j/k;inner.push([[lx,y0],[lx,y0+h0],Math.max(2,fw*.5)])}}
+    if(p.g!=='basic'&&p.cat!=='간살'&&!part)inner.push([[px,y0+h0*.72],[px+pw,y0+h0*.72],fw*.6]);
+    bars(x,inner,M,inner.length<8);x.restore();
+    if(ar){/* 아치 유리 테두리: 얇은 몰딩 + 하이라이트 */x.save();x.lineJoin='round';x.lineWidth=fw*.5;x.strokeStyle=M.pat||M.base;path(ai);x.stroke();
+      x.lineWidth=fw*.18;x.strokeStyle=M.t==='matte'?'rgba(110,100,90,.3)':'rgba(255,255,255,'+(M.t==='metal'?.55:.3)+')';path(ai-fw*.12);x.stroke();
+      x.strokeStyle='rgba(0,0,0,'+(M.t==='matte'?.12:.3)+')';path(ai+fw*.16);x.stroke();x.restore()}
+    bars(x,rectBars(px,y0,pw,h0,fw),M,true);
+    if(!part){const hx=(i===n-1&&n>1)?px+fw*2.2:px+pw-fw*3;bars(x,[[[hx+fw*.45,y0+h0*.42],[hx+fw*.45,y0+h0*.58],fw*.9]],M,true)}
   }
   if(L){const sg=T.side==='l'?-1:1,ex=sg>0?R.x+R.w:R.x,d=R.w*.42*sg,t1=R.h*.06,t2=R.h*.1;
     const P=[[ex,R.y],[ex+d,R.y+t1],[ex+d,R.y+R.h-t2],[ex,R.y+R.h]];
-    x.save();x.beginPath();P.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.closePath();x.clip();
-    if(T.gimg){x.globalAlpha=T.alpha;const ptn=x.createPattern(T.gimg,'repeat');const s2=Math.max(1,Math.abs(d)/320);x.setTransform(s2,0,0,s2,0,0);x.fillStyle=ptn;x.fillRect(Math.min(ex,ex+d)/s2,R.y/s2,Math.abs(d)/s2,R.h/s2);x.setTransform(1,0,0,1,0,0)}
-    else{x.globalAlpha=.14;x.fillStyle='#dfe7ee';x.fill()}
-    x.globalAlpha=1;
-    if(p.cat==='간살'||/목재/.test(p.n)){x.strokeStyle=T.col.f;x.lineWidth=Math.max(2,fw*.5);const k=6;for(let j=1;j<k;j++){const f=j/k;x.beginPath();x.moveTo(ex+d*f,R.y+t1*f);x.lineTo(ex+d*f,R.y+R.h-t2*f);x.stroke()}}
-    x.restore();
-    const fw2=fw*1.25;x.strokeStyle=T.col.f;x.lineWidth=fw2;x.lineJoin='round';x.beginPath();P.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.closePath();x.stroke();
-    if(p.g!=='basic'){x.lineWidth=fw*.7;x.beginPath();x.moveTo(ex,R.y+R.h*.72);x.lineTo(ex+d,R.y+t1+(R.h-t1-t2)*.72);x.stroke()}
-    x.lineWidth=fw*1.8;x.beginPath();x.moveTo(ex,R.y);x.lineTo(ex,R.y+R.h);x.stroke();
-    x.fillStyle=T.col.f;const hx=ex+d*.82;x.fillRect(hx-fw*.45,R.y+R.h*.42,fw*.9,R.h*.18)}
-  x.strokeStyle='rgba(255,255,255,.9)';x.setLineDash([8,6]);x.lineWidth=2;x.strokeRect(R.x,R.y,R.w,R.h);x.setLineDash([]);
-  if(!T.hideHandles){[[R.x,R.y],[R.x+R.w,R.y],[R.x,R.y+R.h],[R.x+R.w,R.y+R.h]].forEach(([a,b])=>{x.beginPath();x.arc(a,b,Math.max(10,cv.width*.018),0,7);x.fillStyle='#b8955a';x.fill();x.lineWidth=3;x.strokeStyle='#fff';x.stroke()})}}
+    floorShadow(x,P[3],P[2],R.h);
+    x.save();polyPath(x,P);x.clip();glassFill(x,Math.min(ex,ex+d),R.y,Math.abs(d),R.h,fw,G);
+    const inner=[];
+    if(p.cat==='간살'||/목재/.test(p.n)){const k=6;for(let j=1;j<k;j++){const f=j/k;inner.push([[ex+d*f,R.y+t1*f],[ex+d*f,R.y+R.h-t2*f],Math.max(2,fw*.5)])}}
+    if(p.g!=='basic')inner.push([[ex,R.y+R.h*.72],[ex+d,R.y+t1+(R.h-t1-t2)*.72],fw*.7]);
+    bars(x,inner,M,inner.length<8);x.restore();
+    const fw2=fw*1.25,Lb=[];for(let i=0;i<4;i++)Lb.push([P[i],P[(i+1)%4],fw2]);Lb.push([[ex,R.y],[ex,R.y+R.h],fw*1.8]);bars(x,Lb,M,true);
+    const hx=ex+d*.82;bars(x,[[[hx,R.y+R.h*.42],[hx,R.y+R.h*.6],fw*.9]],M,true)}
+  if(!T.hideHandles){x.strokeStyle='rgba(255,255,255,.9)';x.setLineDash([8,6]);x.lineWidth=2;x.strokeRect(R.x,R.y,R.w,R.h);x.setLineDash([]);
+    [[R.x,R.y],[R.x+R.w,R.y],[R.x,R.y+R.h],[R.x+R.w,R.y+R.h]].forEach(([a,b])=>{x.beginPath();x.arc(a,b,Math.max(10,cv.width*.018),0,7);x.fillStyle='#b8955a';x.fill();x.lineWidth=3;x.strokeStyle='#fff';x.stroke()})}}
 (function(){const cv=$('cv');let mode=null,st=null;
   const pos=e=>{const b=cv.getBoundingClientRect();return{x:(e.clientX-b.left)/b.width,y:(e.clientY-b.top)/b.height}};
   cv.addEventListener('pointerdown',e=>{const q=pos(e),r=T.r,tol=.06;

@@ -629,3 +629,17 @@ body:has(#gback){padding-top:54px}
 /* v142 직원 피드백-4: 주방 확인 화면 — 고른 배열 사진 표시 */
 .b-lay{position:absolute;right:8px;top:8px;z-index:1;background:rgba(255,255,255,.92);color:#23292e;font-size:12px;font-weight:700;line-height:1.3;border-radius:999px;padding:3px 10px;border:1px solid #e3e6ea}
 .lk-tvtag{position:absolute;top:44px;right:18px;z-index:3;background:rgba(255,255,255,.94);color:#a8783c;font-size:13px;font-weight:800;padding:5px 12px;border-radius:999px;pointer-events:none}
+/* v143 피드백: 360° 둘러보기는 현장 3곳 이상 모일 때까지 숨김 */
+.fm-360,.rc-360{display:none!important}
+/* v143 피드백: 전·후 사진을 밀 때 사진이 '선택'돼 파랗게 칠해지던 문제 */
+.zba,.zba-w,.lk-hero,.rv0f,.rvp-row,.ht-img,.ba,.rd-b,.ai-b,.myph-out{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.zba img,.lk-hero img,.rv0f img,.rvp-row img,.ht-img img,.ba img,.myph-out img{-webkit-user-drag:none;user-drag:none;pointer-events:auto}
+.zba img::selection,.lk-hero img::selection{background:transparent}
+/* v143 피드백: 작은 조명·에어컨 사진을 칸에 꽉 채워 늘려 깨지던 문제 → 원래 크기로 가운데 */
+#qsw.ct .qsw-g img,#qsw.ct .qsw-sel>img{object-fit:scale-down;background:#fff;padding:6px;box-sizing:border-box}
+.ph.ct img{object-fit:scale-down;background:#fff}
+.zbox img{image-rendering:auto}
+/* v143 피드백: 종류 쉽게 보기 */
+.egd{margin:4px 0 12px;border:1.5px solid #e9dcc8;border-radius:14px;background:#fffaf2}.egd summary{cursor:pointer;padding:11px 14px;font-size:14.5px;color:#5c4632;list-style:none}.egd summary::-webkit-details-marker{display:none}.egd summary b{color:#167a8c}.egd summary small{color:#8b7a66;margin-left:4px}.egd summary::after{content:'▾';float:right;color:#b08a5c}.egd[open] summary::after{content:'▴'}
+.egd-l{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;padding:0 12px}.egd-l button{text-align:left;border:1.5px solid #ece2d2;background:#fff;border-radius:12px;padding:9px 11px;font:inherit;color:#23292e}.egd-l button b{display:block;font-size:14px;color:#167a8c}.egd-l button span{display:block;font-size:12.5px;color:#5f6b74;margin-top:2px;line-height:1.4}.egd-l button.on{border-color:#cf7a26;background:#fff4e6}
+.egd-n{font-size:12px;color:#7b8790;margin:8px 14px 12px}
