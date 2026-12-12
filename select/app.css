@@ -671,3 +671,4 @@ body:has(#gback){padding-top:54px}
 .lk-nt{position:absolute;right:18px;top:86px;z-index:3;height:34px;padding:0 14px;border-radius:999px;border:0;background:rgba(255,255,255,.94);font:inherit;font-size:13px;font-weight:800;color:#a8783c;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.12)}.lk-nt.on{background:#a8783c;color:#fff}
 /* v143: 시공 전·후 슬라이더 — 탭·사진·버튼 폭을 하나로 맞춤 */
 .bah{--baw:min(100%,calc(72vh*.8),620px)}.bah .ba{width:var(--baw);max-height:none}.bah .lt-tabs,.bah .bah-go{width:var(--baw);margin-left:auto;margin-right:auto}.bah .lt-tabs{flex-wrap:wrap}
+.ai .ba{max-width:none;width:min(100%,calc(72vh*.8),620px)}
