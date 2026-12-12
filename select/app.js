@@ -727,7 +727,7 @@ new MutationObserver(ms=>{ms.forEach(m=>{const o=m.target;if(!(o instanceof HTML
 (()=>{window.__flashRow=k=>setTimeout(()=>{const a=document.querySelector(`.lk-sum [data-chg="${k}"]`);if(!a)return;const tr=a.closest('tr');tr.classList.remove('flash');void tr.offsetWidth;tr.classList.add('flash');tr.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})},450);
 const IDS=['rdCart','baCart','rcCart','fmCart','ltCart'];/* v141 피드백8-3: 무드 예시(rdCart)는 고른 제품과 달라서 대표 이미지 바로 아래가 아닌 '비슷한 집 보기' 안으로 */
 const put=()=>{const bd=document.getElementById('board');if(!bd||!/[?&]c=cart/.test(location.search))return;
- const sum=bd.querySelector('.lk-sum'),ls=sum&&sum.closest('.lk-sec'),top=bd.querySelector('.pk-on')||document.getElementById('lkH');
+ const sum=bd.querySelector('.lk-sum'),ls=sum&&sum.closest('.lk-sec'),top=bd.querySelector('.pk-on')||bd.querySelector('.lk-tvs')||document.getElementById('lkH');
  if(ls&&top&&top.nextElementSibling!==ls&&!ls.dataset.up){ls.dataset.up='1';top.after(ls)}
  const host=bd.parentNode;let fd=document.getElementById('simFold');
  if(!fd){const after=host.querySelector(':scope>.bk')||document.getElementById('rqDone')||bd;after.insertAdjacentHTML('afterend',`<details class="simfold" id="simFold" data-html2canvas-ignore><summary><span class="sf-im"><img src="real/ba-sacheon-mm-a.jpg" alt=""><img src="real/ba-sacheon-mm-b.jpg" alt=""><img src="real/f-mmliving.jpg" alt=""></span><b>비슷한 집 보기</b><small>분위기 예시(AI), 시공 전후 비교, 실제 현장 사진과 영상, 조명 시공</small></summary><div class="sf-b"></div></details>`);fd=document.getElementById('simFold')}
