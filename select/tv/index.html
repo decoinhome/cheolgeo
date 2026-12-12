@@ -266,6 +266,8 @@ body{font-weight:500;letter-spacing:-.01em}
  .tab u{font-size:2.2vw}.xcard b{font-size:4.6vw}.xcard span{font-size:3.2vw}
  .st-in{max-width:none;gap:3vw;padding:7vw 5vw 8vw}.st-hd h2{font-size:7.8vw}.st-hd p{font-size:3.5vw}.st-t{border-radius:2vw;border-width:.5vw}.st-t i{font-size:3.8vw}.st-t span{font-size:3vw}
 }
+.brand h1{font-size:1.55vw;white-space:nowrap}.brand .chg{white-space:nowrap}.brand small{display:none}
+@media (orientation:portrait){.brand h1{font-size:5.2vw}}
 </style>
 </head>
 <body>
@@ -484,7 +486,7 @@ let gT;function guide(on){const h=$('hint'),pr=$('presets');clearTimeout(gT);if(
 const IDLE=(+new URLSearchParams(location.search).get('idle')||60)*1000;let idleT,atT,atI=0,keep=null,swallow=false;
 const SEQ=ROOMS.filter(r=>r.ready).flatMap(r=>PRESETS.map((p,i)=>[r.id,i]));
 function atStep(){const [rid,pi]=SEQ[atI%SEQ.length];atI++;if(rid!=room){room=rid;build();}applyPre(pi);$('atNow').textContent=PRESETS[pi].nm+' · '+R().nm;atT=setTimeout(atStep,3800);}
-function idleOn(){keep={room,tab,basePre,ceilOn,ent,st:{...state},lt:{...ltSel}};ent=false;ceilOn=false;ltSel={};cmp=false;guide(false);$('app').classList.add('idle');atI=Math.max(0,SEQ.findIndex(x=>x[0]==room));atStep();}
+function idleOn(){if($('app').classList.contains('st')||$('app').classList.contains('xon')){idleT=setTimeout(idleOn,IDLE);return;}keep={room,tab,basePre,ceilOn,ent,st:{...state},lt:{...ltSel}};ent=false;ceilOn=false;ltSel={};cmp=false;guide(false);$('app').classList.add('idle');atI=Math.max(0,SEQ.findIndex(x=>x[0]==room));atStep();}
 function idleOff(){clearTimeout(atT);$('app').classList.remove('idle');if(keep){if(keep.room!=room){room=keep.room;build();}tab=keep.tab;basePre=keep.basePre;ceilOn=keep.ceilOn;ent=keep.ent;Object.assign(state,keep.st);ltSel=keep.lt||{};keep=null;}render();guide(!ent&&!ORDER.some(k=>state[k]));}
 function poke(){clearTimeout(idleT);if($('app').classList.contains('idle')){idleOff();}idleT=setTimeout(idleOn,IDLE);}
 document.addEventListener('pointerdown',e=>{const was=$('app').classList.contains('idle');poke();if(was){swallow=true;e.preventDefault();e.stopPropagation();return;}if(e.target.closest('.panel'))guide(false);},true);
