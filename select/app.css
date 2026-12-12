@@ -643,3 +643,10 @@ body:has(#gback){padding-top:54px}
 .egd{margin:4px 0 12px;border:1.5px solid #e9dcc8;border-radius:14px;background:#fffaf2}.egd summary{cursor:pointer;padding:11px 14px;font-size:14.5px;color:#5c4632;list-style:none}.egd summary::-webkit-details-marker{display:none}.egd summary b{color:#167a8c}.egd summary small{color:#8b7a66;margin-left:4px}.egd summary::after{content:'▾';float:right;color:#b08a5c}.egd[open] summary::after{content:'▴'}
 .egd-l{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;padding:0 12px}.egd-l button{text-align:left;border:1.5px solid #ece2d2;background:#fff;border-radius:12px;padding:9px 11px;font:inherit;color:#23292e}.egd-l button b{display:block;font-size:14px;color:#167a8c}.egd-l button span{display:block;font-size:12.5px;color:#5f6b74;margin-top:2px;line-height:1.4}.egd-l button.on{border-color:#cf7a26;background:#fff4e6}
 .egd-n{font-size:12px;color:#7b8790;margin:8px 14px 12px}
+
+/* TV 상담 집 전체: 담은 방 사진 고르기 */
+.lk-tvs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0 4px}
+.lk-tvs button{position:relative;border:2px solid #eadfcd;border-radius:12px;overflow:hidden;padding:0;background:#fff;cursor:pointer;aspect-ratio:3/2}
+.lk-tvs button img{width:100%;height:100%;object-fit:cover;display:block}
+.lk-tvs button span{position:absolute;left:6px;bottom:6px;background:rgba(255,255,255,.94);color:#3a2f22;font-size:12px;font-weight:800;padding:2px 8px;border-radius:999px}
+.lk-tvs button.on{border-color:#c9944f;box-shadow:0 0 0 2px #f3dcb6}
