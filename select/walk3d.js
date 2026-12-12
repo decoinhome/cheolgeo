@@ -8,6 +8,26 @@ const tex = (src, rx, ry, rot) => new Promise(r => { if (!src) return r(null); c
 const isWet = n => /욕실|화장실/.test(n), isEntry = n => n === '현관', isUtil = n => /다용도|발코니|수납|팬트리|펜트리/.test(n), isDress = n => /드레스|파우더/.test(n);
 const isLiving = n => /거실/.test(n), isBed = n => /침실|안방|가족실/.test(n), isOpen = n => /거실|복도|주방/.test(n);
 
+// 문 고르기: 방마다 복도·거실 같은 통로 쪽으로 문 하나만 (침실끼리·침실-욕실 사이엔 문 없음). 그래도 못 들어가는 방이 있을 때만 하나 더
+const HUB = m => /복도/.test(m) ? 0 : /거실/.test(m) ? 1 : /가족실/.test(m) ? 2 : /주방/.test(m) ? 3 : /현관/.test(m) ? 4 : 9;
+const doorPref = (n, m) => {
+  if (/부부욕실|드레스|파우더/.test(n)) return /안방/.test(m) ? 0 : /파우더|드레스/.test(m) ? 1 : /부부욕실/.test(m) ? 2 : 20 + HUB(m);
+  if (/다용도|발코니/.test(n)) return /주방/.test(m) ? 0 : /거실/.test(m) ? 1 : HUB(m) < 9 ? 2 + HUB(m) : 40;
+  if (/수납|팬트리|펜트리/.test(n)) return /주방/.test(m) ? 0 : /현관/.test(m) ? 1 : HUB(m) < 9 ? 2 + HUB(m) : 40;
+  return HUB(m) < 9 ? HUB(m) : 40;
+};
+function pickDoors(rn, cand, adjOpen, open) {
+  const pick = new Set(), byRoom = {}, len = s => s.e - s.s;
+  Object.entries(cand).forEach(([k, s]) => { [[s.p, s.q], [s.q, s.p]].forEach(([a, b]) => (byRoom[a] = byRoom[a] || []).push([b, k, len(s)])) });
+  rn.forEach((n, i) => { if (open(n) || !byRoom[i]) return; let b = null; byRoom[i].forEach(([o, k, L]) => { const sc = doorPref(n, rn[o]) - L * .001; if (!b || sc < b[0]) b = [sc, k] }); if (b && b[0] < 30) pick.add(b[1]) });
+  const par = rn.map((_, i) => i), f = i => par[i] === i ? i : (par[i] = f(par[i])), un = (a, b) => { par[f(a)] = f(b) };
+  adjOpen.forEach(([a, b]) => un(a, b)); pick.forEach(k => un(cand[k].p, cand[k].q));
+  let root = rn.findIndex(n => /거실/.test(n)); if (root < 0) root = rn.findIndex(n => /현관/.test(n)); if (root < 0) root = 0;
+  for (let g = 0; g < rn.length; g++) { const R0 = f(root); let b = null;
+    Object.entries(cand).forEach(([k, s]) => { if (pick.has(k)) return; const a = f(s.p) === R0, c = f(s.q) === R0; if (a === c) return; const sc = doorPref(rn[a ? s.q : s.p], rn[a ? s.p : s.q]) - len(s) * .001; if (!b || sc < b[0]) b = [sc, k] });
+    if (!b) break; pick.add(b[1]); un(cand[b[1]].p, cand[b[1]].q) }
+  return pick;
+}
 function rectsM(plan) { // 방 사각형을 m 단위로
   const W = 923, H = 676; const out = [];
   plan.rooms.forEach(r => r.r.forEach(q => out.push({ n: r.n, x: q[0] / 100 * W * PXM, z: q[1] / 100 * H * PXM, w: q[2] / 100 * W * PXM, d: q[3] / 100 * H * PXM })));
@@ -30,7 +50,7 @@ export async function open(opt) {
   const ov = document.createElement('div'); ov.id = 'w3d';
   ov.innerHTML = `<canvas></canvas><div class="w3-top"><b>3D로 걸어보기 · ${plan.g}</b><button type="button" id="w3x" aria-label="닫기">✕</button></div>
    <div class="w3-hint" id="w3h">끌면 둘러보기 · 바닥을 톡 누르면 그 자리로 가요</div>
-   <div class="w3-side"><button type="button" id="w3n">🌙 밤 조명</button><button type="button" id="w3s">📷 사진 저장</button></div><div class="w3-load" id="w3l"><i></i>우리 집 3D로 짓는 중…</div><div class="w3-ctl"><button type="button" id="w3v">위에서 보기</button><div class="w3-pad"><button type="button" id="w3f" aria-label="앞으로">▲</button><button type="button" id="w3b" aria-label="뒤로">▼</button></div><select id="w3r" aria-label="방으로 이동"></select></div>`;
+   <div class="w3-side"><button type="button" id="w3n">🌙 밤 조명</button><button type="button" id="w3s">📷 사진 저장</button><button type="button" id="w3e" style="background:#167a8c;color:#fff">빠져나오기</button></div><div class="w3-load" id="w3l"><i></i>우리 집 3D로 짓는 중…</div><div class="w3-ctl"><button type="button" id="w3v">위에서 보기</button><div class="w3-pad"><button type="button" id="w3f" aria-label="앞으로">▲</button><button type="button" id="w3b" aria-label="뒤로">▼</button></div><select id="w3r" aria-label="방으로 이동"></select></div>`;
   document.body.appendChild(ov); document.body.style.overflow = 'hidden';
   const cv = ov.querySelector('canvas');
   const rd = new THREE.WebGLRenderer({ canvas: cv, antialias: true, preserveDrawingBuffer: true }); rd.setPixelRatio(Math.min(2, devicePixelRatio)); rd.outputColorSpace = THREE.SRGBColorSpace; rd.toneMapping = THREE.ACESFilmicToneMapping; rd.toneMappingExposure = 1.05;
@@ -73,7 +93,9 @@ export async function open(opt) {
   for (let z = 0; z <= NZ; z++) { let cur = null; for (let x = 0; x <= NX; x++) { const p = at(x, z - 1), q = at(x, z); const wall = x < NX && p !== q && !openPair(p, q) && (p >= 0 || q >= 0); const key = wall ? Math.min(p, q) + ',' + Math.max(p, q) : null; if (cur && cur.key !== key) { segs.push(cur); cur = null } if (wall && !cur) cur = { vert: 0, k: z, s: x, e: x + 1, p, q, key }; else if (cur) cur.e = x + 1 } }
   for (let x = 0; x <= NX; x++) { let cur = null; for (let z = 0; z <= NZ; z++) { const p = at(x - 1, z), q = at(x, z); const wall = z < NZ && p !== q && !openPair(p, q) && (p >= 0 || q >= 0); const key = wall ? Math.min(p, q) + ',' + Math.max(p, q) : null; if (cur && cur.key !== key) { segs.push(cur); cur = null } if (wall && !cur) cur = { vert: 1, k: x, s: z, e: z + 1, p, q, key }; else if (cur) cur.e = z + 1 } }
   // 방 쌍마다 가장 긴 경계 한 곳에 문(0.9m)
-  const best = {}; segs.forEach(sg => { if (sg.p < 0 || sg.q < 0) return; const L = sg.e - sg.s; if (L >= 11 && (!best[sg.key] || L > best[sg.key].e - best[sg.key].s)) best[sg.key] = sg });
+  const best = {}; segs.forEach(sg => { if (sg.p < 0 || sg.q < 0) return; const L = sg.e - sg.s; if (L >= 10 && (!best[sg.key] || L > best[sg.key].e - best[sg.key].s)) best[sg.key] = sg });
+  const adjOpen = []; { const seen = new Set(); for (let z = 0; z < NZ; z++) for (let x = 0; x < NX; x++) { const a = at(x, z); if (a < 0) continue; for (const b of [at(x + 1, z), at(x, z + 1)]) if (b >= 0 && b !== a && openPair(a, b)) { const k = Math.min(a, b) + ',' + Math.max(a, b); if (!seen.has(k)) { seen.add(k); adjOpen.push([a, b]) } } } }
+  const doorKeys = pickDoors(rn, best, adjOpen, isOpen); const isDoor = sg => best[sg.key] === sg && doorKeys.has(sg.key); const doorC = [];
   const doorMat = new THREE.MeshStandardMaterial({ color: '#f3f1ec', roughness: .5 }), frameMat = new THREE.MeshStandardMaterial({ color: '#e6e2da', roughness: .5 });
   const W2 = (x, z) => [minX + (x - 1) * G, minZ + (z - 1) * G];
   const livIdx = rn.findIndex(isLiving); let panelSeg = null;
@@ -84,7 +106,7 @@ export async function open(opt) {
     const side = sg.p >= 0 && !isWet(rn[sg.p]) ? sg.p : sg.q >= 0 ? sg.q : sg.p; const L = (sg.e - sg.s) * G;
     let mat = wallMat(rn[side] || '', L);
     if (sg === panelSeg) { const t = tPanel.clone(); t.needsUpdate = true; t.repeat.set(L / 1.2, WALL_H / 1.2); mat = new THREE.MeshStandardMaterial({ map: t, roughness: .6 }) }
-    if (best[sg.key] === sg) { const m = Math.round((sg.s + sg.e) / 2), h = 4.5; const d0 = m - h, d1 = m + h;
+    if (isDoor(sg)) { const m = Math.round((sg.s + sg.e) / 2), h = 4.5; const d0 = m - h, d1 = m + h; const [dcx, dcz] = sg.vert ? W2(sg.k, m) : W2(m, sg.k); doorC.push([dcx, dcz, sg.vert]);
       box(sg.vert, sg.k, sg.s, d0, 0, WALL_H, mat); box(sg.vert, sg.k, d1, sg.e, 0, WALL_H, mat); box(sg.vert, sg.k, d0, d1, 2.1, WALL_H, mat);
       // 문틀 + 반쯤 열린 문
       [d0, d1].forEach(dd => box(sg.vert, sg.k, dd - .3, dd + .3, 0, 2.1, frameMat));
@@ -95,7 +117,7 @@ export async function open(opt) {
   });
   // 걸레받이
   const baseMat = new THREE.MeshStandardMaterial({ color: '#efece6', roughness: .6 });
-  segs.forEach(sg => { if (best[sg.key] === sg) return; const len = (sg.e - sg.s) * G; const g = new THREE.BoxGeometry(sg.vert ? T + .02 : len, .08, sg.vert ? len : T + .02); const m = new THREE.Mesh(g, baseMat); const [x, z] = sg.vert ? W2(sg.k, sg.s) : W2(sg.s, sg.k); m.position.set(sg.vert ? x : x + len / 2, .04, sg.vert ? z + len / 2 : z); sc.add(m) });
+  segs.forEach(sg => { if (isDoor(sg)) return; const len = (sg.e - sg.s) * G; const g = new THREE.BoxGeometry(sg.vert ? T + .02 : len, .08, sg.vert ? len : T + .02); const m = new THREE.Mesh(g, baseMat); const [x, z] = sg.vert ? W2(sg.k, sg.s) : W2(sg.s, sg.k); m.position.set(sg.vert ? x : x + len / 2, .04, sg.vert ? z + len / 2 : z); sc.add(m) });
   // 빛
   const hemi = new THREE.HemisphereLight('#ffffff', '#b9a88f', .75); sc.add(hemi); const lamps = [];
   const sun = new THREE.DirectionalLight('#fff4e0', .6); sun.position.set(5, 10, 12); sc.add(sun);
@@ -127,11 +149,21 @@ export async function open(opt) {
     fput(.9, .42, L, sf, sx, .21, cz); fput(.22, .45, L, sf, sx + sg * .34, .62, cz); fput(.9, .2, .2, sf, sx, .52, cz - L / 2 + .1); fput(.9, .2, .2, sf, sx, .52, cz + L / 2 - .1);
     const rug = new THREE.Mesh(new THREE.PlaneGeometry(Math.max(1, Math.abs(sx - wallX) - 1.1), L * .9), M('#cfc6b8', 1)); rug.rotation.x = -Math.PI / 2; rug.position.set((X(.5) + sx - sg * .45) / 2, .006, cz); furn.add(rug);
     fput(.9, .32, .55, M('#a98b68', .5), (X(.5) + sx - sg * .45) / 2, .16, cz); window.__sofa = [sx, cz + L * .3, sg] }
+  // 침대 머리는 문이 없는 벽에, 발치·옆으로 문 앞 0.9m는 비워 둠 (위·아래·왼쪽·오른쪽 벽 순으로 찾음)
+  const hitR = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
+  const dZone = doorC.map(([cx, cz, v]) => v ? [cx - .9, cz - .5, cx + .9, cz + .5] : [cx - .5, cz - .9, cx + .5, cz + .9]);
   plan.rooms.forEach(rm => { if (!isBed(rm.n) || /가족실/.test(rm.n)) return; const q = rm.r.slice().sort((a, b) => b[2] * b[3] - a[2] * a[3])[0]; const [x, z] = toM(q[0], q[1]), [w, d] = toM(q[2], q[3]);
-    const bw = Math.min(1.6, w - .8), bl = Math.min(2.05, d - .9); if (bw < .9 || bl < 1.6) return; const cx = x + w / 2, z0 = z + .1;
-    fput(bw + .1, 1.0, .08, M('#cdbfae', .8), cx, .5, z0 + .04); fput(bw, .35, bl, M('#b9aa96', .8), cx, .175, z0 + .08 + bl / 2); fput(bw - .04, .2, bl - .1, M('#f6f4ef', .95), cx, .45, z0 + .1 + bl / 2);
-    fput(bw - .1, .1, .4, M('#ece6dc', .95), cx, .58, z0 + .35); fput(bw - .02, .05, bl * .55, M('#9fa8b3', .95), cx, .56, z0 + .1 + bl * .7);
-    [-1, 1].forEach(s => { if (w > bw + 1.1) fput(.45, .5, .4, M('#d9cfc2', .6), cx + s * (bw / 2 + .35), .25, z0 + .25) }) });
+    const pick = []; ['N', 'S', 'W', 'E'].forEach((dir, di) => { const hz = dir === 'N' || dir === 'S', Lw = hz ? w : d, Dw = hz ? d : w; const line = dir === 'N' ? z : dir === 'S' ? z + d : dir === 'W' ? x : x + w;
+      const doorOnWall = doorC.some(([cx, cz, v]) => (v ? 1 : 0) === (hz ? 0 : 1) && Math.abs((hz ? cz : cx) - line) < .25 && (hz ? cx > x - .3 && cx < x + w + .3 : cz > z - .3 && cz < z + d + .3));
+      for (const [bw0, bl0] of [[/안방/.test(rm.n) ? 1.6 : 1.1, 2.05], [/안방/.test(rm.n) ? 1.4 : 1.0, 1.95]]) { const bw = Math.min(bw0, Lw - .8), bl = Math.min(bl0, Dw - .9); if (bw < .9 || bl < 1.6) continue;
+        const e = Lw / 2 - bw / 2 - .15; [0, -e, e].forEach((o, j) => { const r0 = hz ? [x + w / 2 + o - bw / 2, dir === 'N' ? z + .1 : z + d - .1 - bl - .08, x + w / 2 + o + bw / 2, dir === 'N' ? z + .18 + bl : z + d - .1] : [dir === 'W' ? x + .1 : x + w - .1 - bl - .08, z + d / 2 + o - bw / 2, dir === 'W' ? x + .18 + bl : x + w - .1, z + d / 2 + o + bw / 2];
+          pick.push({ dir, bw, bl, o, s: (doorOnWall ? 100 : 0) + (dZone.some(zn => hitR(r0, zn)) ? 1000 : 0) + di + j * .3 }) }); break } });
+    pick.sort((a, b) => a.s - b.s); const B = pick[0]; if (!B || B.s >= 1000) return; const { bw, bl, dir, o } = B;
+    const g = new THREE.Group(); const ry = { N: 0, S: Math.PI, W: Math.PI / 2, E: -Math.PI / 2 }[dir]; g.rotation.y = ry; g.position.set(dir === 'W' ? x : dir === 'E' ? x + w : x + w / 2 + o, 0, dir === 'N' ? z : dir === 'S' ? z + d : z + d / 2 + o); furn.add(g);
+    const gp = (ww, h, dd, mat, lx, y, lz) => { const m = new THREE.Mesh(new THREE.BoxGeometry(ww, h, dd), mat); m.position.set(lx, y, lz); g.add(m) }; const z0 = .1, Lw = dir === 'N' || dir === 'S' ? w : d;
+    gp(bw + .1, 1.0, .08, M('#cdbfae', .8), 0, .5, z0 + .04); gp(bw, .35, bl, M('#b9aa96', .8), 0, .175, z0 + .08 + bl / 2); gp(bw - .04, .2, bl - .1, M('#f6f4ef', .95), 0, .45, z0 + .1 + bl / 2);
+    gp(bw - .1, .1, .4, M('#ece6dc', .95), 0, .58, z0 + .35); gp(bw - .02, .05, bl * .55, M('#9fa8b3', .95), 0, .56, z0 + .1 + bl * .7);
+    [-1, 1].forEach(s => { if (Lw / 2 - Math.abs(o) > bw / 2 + .6) gp(.45, .5, .4, M('#d9cfc2', .6), s * (bw / 2 + .35), .25, z0 + .25) }); window.__w3beds = (window.__w3beds || []).concat([[rm.n, dir]]) });
   { const k = big(/주방/); if (k) { const kc = opt.kitchen ? await tex(opt.kitchen, 1, 1) : null; const door = kc ? new THREE.MeshStandardMaterial({ map: kc, roughness: .5 }) : M('#eeeae3', .5);
     const len = Math.min(k.w - .3, 3.6), x0 = k.x + .15, cx = x0 + len / 2, z0 = k.z + .12;
     fput(len, .85, .6, door, cx, .425, z0 + .3); fput(len + .02, .04, .62, M('#f2f0ec', .3), cx, .87, z0 + .31); fput(len, .7, .35, door, cx, 1.85, z0 + .175);
@@ -157,11 +189,17 @@ export async function open(opt) {
     const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false })); s.scale.set(1.6, .5, 1); s.position.set(x, WALL_H + .6, z); s.renderOrder = 9; labels.add(s) });
   // 이동
   const cell = (x, z) => at(Math.floor((x - minX) / G) + 1, Math.floor((z - minZ) / G) + 1);
-  const inside = (x, z) => { const c = cell(x, z); if (c < 0) return false; for (const [dx, dz] of [[.22, 0], [-.22, 0], [0, .22], [0, -.22]]) { const n = cell(x + dx, z + dz); if (n < 0 || n !== c && !openPair(n, c) && !segs.some(sg => best[sg.key] === sg && near(sg, x, z))) return false } return true };
+  const inside = (x, z) => { const c = cell(x, z); if (c < 0) return false; for (const [dx, dz] of [[.22, 0], [-.22, 0], [0, .22], [0, -.22]]) { const n = cell(x + dx, z + dz); if (n < 0 || n !== c && !openPair(n, c) && !segs.some(sg => isDoor(sg) && near(sg, x, z))) return false } return true };
   const near = (sg, x, z) => { const m = (sg.s + sg.e) / 2; const [cx, cz] = sg.vert ? W2(sg.k, m) : W2(m, sg.k); return Math.abs(x - cx) < (sg.vert ? .4 : .42) && Math.abs(z - cz) < (sg.vert ? .42 : .4) };
   let px, pz, yaw, pitch = .06, top = false;
   const standIn = (x, z, w, d) => { pitch = .02; const ins = Math.min(.55, w / 4, d / 4); const C4 = [[x + ins, z + d - ins], [x + w - ins, z + d - ins], [x + ins, z + ins], [x + w - ins, z + ins]]; for (const [tx, tz] of C4) if (inside(tx, tz)) { px = tx; pz = tz; const ox = x + w - (tx - x), oz = z + d - (tz - z); yaw = Math.atan2(-(ox - px), -(oz - pz)); return } px = x + w / 2; pz = z + d / 2; yaw = Math.PI };
   standIn(liv.x, liv.z, liv.w, liv.d); if (window.__sofa) { const [sx, sz, sg] = window.__sofa; for (const k of [.9, .7, 1.2]) if (inside(sx + sg * k, sz)) { px = sx + sg * k; pz = sz; yaw = sg * Math.PI / 2 - sg * .15; pitch = .02; break } }
+  // 방 가운데 가까운 설 수 있는 자리 (가운데부터 바깥으로 넓혀 가며 찾음)
+  const spotIn = (x, z, w, d) => { const cx = x + w / 2, cz = z + d / 2; for (let rr = 0; rr < Math.max(w, d); rr += .1) for (let a = 0; a < 16; a++) { const tx = cx + Math.cos(a * Math.PI / 8) * rr, tz = cz + Math.sin(a * Math.PI / 8) * rr; if (tx > x && tx < x + w && tz > z && tz < z + d && inside(tx, tz)) return [tx, tz] } return null };
+  const nearFree = (x, z) => { for (let rr = .1; rr < 6; rr += .1) for (let a = 0; a < 24; a++) { const tx = x + Math.cos(a * Math.PI / 12) * rr, tz = z + Math.sin(a * Math.PI / 12) * rr; if (inside(tx, tz)) return [tx, tz] } return null };
+  // 빠져나오기: 지금 있는 방(벽 틈이면 가장 가까운 방)의 가운데로
+  ov.querySelector('#w3e').onclick = () => { goal = null; top = false; ov.querySelector('#w3v').textContent = '위에서 보기'; const c = cell(px, pz); let rr = null, bd = 1e9; R.forEach(r => { const dd = Math.hypot(Math.max(r.x - px, 0, px - r.x - r.w), Math.max(r.z - pz, 0, pz - r.z - r.d)) + (c >= 0 && r.n === rn[c] ? -1 : 0) - r.w * r.d * 1e-4; if (dd < bd) { bd = dd; rr = r } });
+    const p = rr && spotIn(rr.x, rr.z, rr.w, rr.d) || nearFree(px, pz); if (p) { px = p[0]; pz = p[1]; pitch = .02 } };
   const sel = ov.querySelector('#w3r'); const named = []; plan.rooms.forEach(r => { if (!/수납|팬트리|펜트리|발코니/.test(r.n)) named.push(r) });
   sel.innerHTML = '<option value="">방으로 이동</option>' + named.map((r, i) => `<option value="${i}">${r.n}</option>`).join('');
   sel.onchange = () => { const r = named[+sel.value]; if (!r) return; goal = null; const q = r.r.slice().sort((a, b) => b[2] * b[3] - a[2] * a[3])[0]; const [x, z] = toM(q[0], q[1]), [w, d] = toM(q[2], q[3]); standIn(x, z, w, d); top = false; ov.querySelector('#w3v').textContent = '위에서 보기'; sel.value = '' };
@@ -185,6 +223,7 @@ export async function open(opt) {
     let m = mv + ((keys.ArrowUp || keys.w) ? 1 : 0) - ((keys.ArrowDown || keys.s) ? 1 : 0); if (keys.ArrowLeft || keys.a) yaw += 1.6 * dt; if (keys.ArrowRight || keys.d) yaw -= 1.6 * dt;
     if (goal && !top && !m) { const dx = goal[0] - px, dz = goal[1] - pz, dd = Math.hypot(dx, dz); if (dd < .08) goal = null; else { const st = Math.min(dd, 2 * dt); const nx = px + dx / dd * st, nz = pz + dz / dd * st; const want = Math.atan2(-dx, -dz); let df = want - yaw; df = Math.atan2(Math.sin(df), Math.cos(df)); yaw += df * Math.min(1, dt * 4); if (inside(nx, nz)) { px = nx; pz = nz } else if (inside(nx, pz)) px = nx; else if (inside(px, nz)) pz = nz; else goal = null } }
     if (m) goal = null;
+    if (!top && !inside(px, pz)) { const p = nearFree(px, pz); if (p) { px = p[0]; pz = p[1]; goal = null } } // 벽 틈에 끼면 가까운 빈자리로
     if (m && !top) { const nx = px - Math.sin(yaw) * m * 1.6 * dt, nz = pz - Math.cos(yaw) * m * 1.6 * dt; if (inside(nx, nz)) { px = nx; pz = nz } else if (inside(nx, pz)) px = nx; else if (inside(px, nz)) pz = nz }
     sc.traverse(o => { if (o.userData.spin) o.rotation.y += dt * 2.2 });
     if (top) { cam.position.set(cx + Math.sin(yaw) * 9, 13, cz + Math.cos(yaw) * 9); cam.lookAt(cx, 0, cz); sc.traverse(o => { if (o.geometry && o.geometry.type === 'PlaneGeometry' && o.rotation.x > 0) o.visible = false }); labels.visible = true }

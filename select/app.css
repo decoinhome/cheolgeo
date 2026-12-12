@@ -598,7 +598,74 @@ body:has(#gback){padding-top:54px}
 @media(min-width:2200px){html{font-size:125%}body{zoom:1.35}}
 .pk-inc{margin:6px 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:4px}.pk-inc li{font-size:12px;line-height:1.3;background:#eef7f8;color:#1f4f57;border-radius:8px;padding:3px 7px}
 .ext-box{margin:0 0 18px;padding:14px;border:1px solid #d6e9ec;border-radius:14px;background:#f7fbfb}.ext{display:flex;flex-wrap:wrap;gap:8px}.ext button{border:1.5px solid #cfe0e4;background:#fff;border-radius:99px;padding:8px 14px;font:inherit;font-size:14px;color:#2f3b40}.ext button.on{background:#167a8c;border-color:#167a8c;color:#fff}.ext button.on::before{content:'✓ '}
+/* v141 피드백8-2: 추천 제품을 첫 화면에서 바로 보이게 */
+.rec-th{display:grid;grid-template-columns:repeat(4,minmax(0,150px));gap:10px;margin-top:12px}
+.rec-th button{border:2px solid #e3eef0;background:#fff;border-radius:14px;padding:6px;cursor:pointer;display:flex;flex-direction:column;gap:6px;min-height:120px;text-align:center}
+.rec-th button:hover,.rec-th button:focus-visible{border-color:var(--acc)}
+.rec-th img{width:100%;aspect-ratio:1/1;object-fit:contain;border-radius:10px;background:#f4f5f7}
+.rec-th span{font-size:14px;line-height:1.3;color:#333;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.rec-go{display:block;width:100%;margin-top:12px;min-height:56px;border:0;border-radius:14px;background:var(--acc);color:#fff;font-size:18px;font-weight:700;cursor:pointer}
+@media (max-width:520px){.rec-th{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* v141 피드백8-6: 조명 패키지 사진(가로로 긴 727x333 등)을 세로 4:5 칸에 꽉 채우느라 가운데만 2~3배 확대돼 깨져 보이던 것 → 원래 비율 칸으로, 배경 밝게 */
+.card.pk .ph,.fit .card.pk .ph{aspect-ratio:2.2/1;background:#f4f5f7}
+.card.pk .ph img,.fit .card.pk .ph img{object-fit:cover!important;width:100%;height:100%}
+#first[hidden]{display:none}
+/* v142 직원 피드백-1: 고른 원단(색·속지 등) 이름이 화면에서 바로 보이게 */
+.sel-hero .hpk{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.sel-hero .hpk span{display:inline-flex;align-items:center;gap:5px;background:#f3f8f9;border:1px solid #d6e9ec;border-radius:999px;padding:2px 9px 2px 3px;font-size:12.5px;line-height:1.3;color:#23292e}
+.sel-hero .hpk img{width:22px;height:22px;border-radius:50%;object-fit:cover;background:#fff;border:1px solid #e3e6ea;flex:none}
+.sel-hero .hpk em{font-style:normal;color:#5f6b74}
+.sel-hero .hpk strong{font-weight:700}
+.b-chip{display:flex;flex-direction:column;align-items:center;gap:4px;width:64px}
+.b-chip small{font-size:11.5px;line-height:1.25;color:#454b52;text-align:center;word-break:keep-all;overflow-wrap:anywhere}
+.swb.on b::before{content:'✓ ';color:var(--gold)}
+/* v142 직원 피드백-2: 손잡이 사진은 원본이 작아(가로 200px 안팎) 칸을 꽉 채우며 잘라 키우면 깨짐 → 잘리지 않게 통째로, 키우지 않고 흰 바탕에 */
+.swb.hd img,.swb.w.hd img{object-fit:contain;background:#fff;padding:6px 10%;box-sizing:border-box}
+.sel-hero .hpk img.hd,.b-chips img.hd,.qsw-cs.hd button img{object-fit:contain;background:#fff}
+.b-main{position:relative}
+.b-hd{position:absolute;left:8px;top:8px;z-index:1;display:flex;flex-direction:column;align-items:center;gap:2px;width:min(118px,34%);background:rgba(255,255,255,.95);border:1px solid #e3e6ea;border-radius:10px;padding:6px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.b-hd img{width:100%;max-width:240px;aspect-ratio:2/1;object-fit:contain;background:#fff}
+.b-hd small{font-size:11px;color:#5f6b74;line-height:1.2}.b-hd b{font-size:12px;line-height:1.2;color:#23292e;text-align:center;word-break:break-all}
+/* v142 직원 피드백-4: 주방 확인 화면 — 고른 배열 사진 표시 */
+.b-lay{position:absolute;right:8px;top:8px;z-index:1;background:rgba(255,255,255,.92);color:#23292e;font-size:12px;font-weight:700;line-height:1.3;border-radius:999px;padding:3px 10px;border:1px solid #e3e6ea}
+.lk-tvtag{position:absolute;top:44px;right:18px;z-index:3;background:rgba(255,255,255,.94);color:#a8783c;font-size:13px;font-weight:800;padding:5px 12px;border-radius:999px;pointer-events:none}
+/* v143 피드백: 360° 둘러보기는 현장 3곳 이상 모일 때까지 숨김 */
+.fm-360,.rc-360{display:none!important}
+/* v143 피드백: 전·후 사진을 밀 때 사진이 '선택'돼 파랗게 칠해지던 문제 */
+.zba,.zba-w,.lk-hero,.rv0f,.rvp-row,.ht-img,.ba,.rd-b,.ai-b,.myph-out{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.zba img,.lk-hero img,.rv0f img,.rvp-row img,.ht-img img,.ba img,.myph-out img{-webkit-user-drag:none;user-drag:none;pointer-events:auto}
+.zba img::selection,.lk-hero img::selection{background:transparent}
+/* v143 피드백: 작은 조명·에어컨 사진을 칸에 꽉 채워 늘려 깨지던 문제 → 원래 크기로 가운데 */
+#qsw.ct .qsw-g img,#qsw.ct .qsw-sel>img{object-fit:scale-down;background:#fff;padding:6px;box-sizing:border-box}
+.ph.ct img{object-fit:scale-down;background:#fff}
+.zbox img{image-rendering:auto}
+/* v143 피드백: 종류 쉽게 보기 */
+.egd{margin:4px 0 12px;border:1.5px solid #e9dcc8;border-radius:14px;background:#fffaf2}.egd summary{cursor:pointer;padding:11px 14px;font-size:14.5px;color:#5c4632;list-style:none}.egd summary::-webkit-details-marker{display:none}.egd summary b{color:#167a8c}.egd summary small{color:#8b7a66;margin-left:4px}.egd summary::after{content:'▾';float:right;color:#b08a5c}.egd[open] summary::after{content:'▴'}
+.egd-l{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;padding:0 12px}.egd-l button{text-align:left;border:1.5px solid #ece2d2;background:#fff;border-radius:12px;padding:9px 11px;font:inherit;color:#23292e}.egd-l button b{display:block;font-size:14px;color:#167a8c}.egd-l button span{display:block;font-size:12.5px;color:#5f6b74;margin-top:2px;line-height:1.4}.egd-l button.on{border-color:#cf7a26;background:#fff4e6}
+.egd-n{font-size:12px;color:#7b8790;margin:8px 14px 12px}
+
+/* TV 상담 집 전체: 담은 방 사진 고르기 */
+.lk-tvs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0 4px}
+.lk-tvs button{position:relative;border:2px solid #eadfcd;border-radius:12px;overflow:hidden;padding:0;background:#fff;cursor:pointer;aspect-ratio:3/2}
+.lk-tvs button img{width:100%;height:100%;object-fit:cover;display:block}
+.lk-tvs button span{position:absolute;left:6px;bottom:6px;background:rgba(255,255,255,.94);color:#3a2f22;font-size:12px;font-weight:800;padding:2px 8px;border-radius:999px}
+.lk-tvs button.on{border-color:#c9944f;box-shadow:0 0 0 2px #f3dcb6}
+
+.ceil-c i.fk-chrome{background:linear-gradient(135deg,#7d838b,#f4f6f8 45%,#9aa1a9 70%,#e9ecef)!important}.ceil-c i.bk-teak{background:repeating-linear-gradient(100deg,#cfa673 0 3px,#e3c494 3px 6px)!important}.ceil-c i.bk-whiteoak{background:repeating-linear-gradient(100deg,#ddcbae 0 3px,#efe3cf 3px 6px)!important}.ceil-c i.bk-cocoa{background:repeating-linear-gradient(100deg,#5e3d2c 0 3px,#7e5540 3px 6px)!important}.ceil-c i.fk-bronze{background:linear-gradient(135deg,#3e2c21,#9a7658 50%,#5a4030)!important}.ceil-combo{padding-bottom:6px;border-bottom:1px dashed #e4ded4;margin-bottom:4px}.ceil-cb i+i{margin-left:-4px}.ceil-note{display:block;color:#8a8f94;font-size:11px;margin:2px 0 0 2px}
+.ceil>div.ceil-combo{display:grid;gap:4px}.ceil-brand{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:0}.ceil-brand em{font-style:normal;font-size:11px;font-weight:700;color:#8a7f72;min-width:96px}.ceil-c i.bk-black{background:linear-gradient(135deg,#2a2928,#5a5856)!important}
+/* 직원 피드백 1단계 */
+.mysel{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff7ea;border:1px solid #f0d9b5;border-radius:14px;padding:10px 14px;margin:0 0 12px}.mysel span{font-size:12px;font-weight:700;color:#a86a1f}.mysel b{flex:1;font-size:15px;color:#2b2620;min-width:0}.mysel-go{height:34px;padding:0 14px;border-radius:999px;border:1px solid #c88a3a;background:#fff;color:#a86a1f;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.rrbox{background:#f1f8f8;border-left:4px solid #1a8c96;border-radius:12px;padding:12px 14px;margin-top:14px}.rrbox .t{display:block;color:#167a8c;font-size:15px;margin-bottom:8px}.rrtab{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px}.rrtab button{flex:none;height:34px;padding:0 14px;border-radius:999px;border:1px solid #cfe0e2;background:#fff;font:inherit;font-size:13.5px;font-weight:600;color:#3d4a50;cursor:pointer}.rrtab button.on{background:#167a8c;border-color:#167a8c;color:#fff}
+.rrbox ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.rrbox li{display:flex;flex-direction:column;background:#fff;border-radius:10px;overflow:hidden;border:1px solid #e1ecee}.rrbox li img{width:100%;aspect-ratio:16/10;max-height:130px;object-fit:cover}.rrbox li span{padding:7px 9px;display:flex;flex-direction:column;gap:2px}.rrbox li em{font-style:normal;font-size:11.5px;font-weight:800;color:#c87328}.rrbox li b{font-size:13.5px;color:#222}.rrbox li small{font-size:12px;color:#5b6370;line-height:1.35}.rrn{margin:8px 0 0;font-size:12.5px;color:#5b6370}
+.rrw{margin-top:6px;font-size:12.5px;color:#167a8c;font-weight:700}.rrw b{display:block;color:#a86a1f;font-weight:700}.ftop{margin-top:6px;font-size:12px;color:#6b645c;line-height:1.5}.ftop i{font-style:normal;display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:#efe7dc;color:#8a5a20;font-size:10.5px;font-weight:800;margin:0 3px 0 4px}
+.mpick{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#fff7ea;border:1px solid #f0d9b5;border-radius:12px;padding:9px 12px;margin:0 0 12px}.mpick span{font-size:13px;font-weight:600;color:#8a5a20}.mpick .mdone,.mdone-b{height:42px;border-radius:12px;padding:0 16px}.mdone-b{width:100%;margin:12px 0 4px}
 .hrp-f{display:flex;gap:6px;margin:0 0 10px}.hrp-f button{border:1px solid #d6e4e8;background:#fff;border-radius:99px;padding:6px 12px;font:inherit;font-size:13px;color:#2f3b40}.hrp-f button.on{background:#e6f3f4;border-color:#1d8a93;color:#167a8c;font-weight:700}.hrp-f i{font-style:normal;color:#6b7280;font-size:12px}
 .hrp-s button{position:relative}.lb-ty{position:absolute;left:6px;top:6px;font-style:normal;font-size:11px;font-weight:700;padding:3px 8px;border-radius:99px;background:rgba(255,255,255,.94);color:#167a8c}.lb-ty.pvc{color:#7a5a2f}
 .hrp-im.lb2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.hrp-im figure{margin:0;position:relative}.hrp-im figure img{width:100%;display:block;border-radius:10px}.hrp-im figcaption{position:absolute;left:8px;top:8px;background:#fff;border-radius:99px;padding:3px 10px;font-size:12px;font-weight:700;color:#2f3b40}
 @media(max-width:640px){.hrp-im.lb2{grid-template-columns:1fr}}
+
+/* v142: 천장·실링팬 패널은 사진 아래 접기 */
+.ceil-d{margin:8px 0 12px;border:1px solid #eadfce;border-radius:12px;background:#fbf8f3}.ceil-d>summary{cursor:pointer;list-style:none;padding:10px 14px;font-weight:700;font-size:14px;color:#6b4f2c}.ceil-d>summary::-webkit-details-marker{display:none}.ceil-d>summary::after{content:'＋';float:right;color:#b08a5a}.ceil-d[open]>summary::after{content:'－'}.ceil-d>summary small{font-weight:500;color:#8a7f72;margin-left:6px;font-size:12px}.ceil-d .ceil{margin:0 8px 8px}
+
+/* 제안서: 전후 비교는 낮끼리, 밤 사진은 버튼으로 */
+.lk-nt{position:absolute;right:18px;top:86px;z-index:3;height:34px;padding:0 14px;border-radius:999px;border:0;background:rgba(255,255,255,.94);font:inherit;font-size:13px;font-weight:800;color:#a8783c;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.12)}.lk-nt.on{background:#a8783c;color:#fff}

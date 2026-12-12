@@ -6,7 +6,7 @@
     gray: { n: '모던 그레이', s: '차분한 그레이 · 호텔 같은 집', c: ['#ecebe9', '#b9b7b3', '#5f6267'] }
   };
   const SETS = [
-    { id: 'living', n: '거실 분위기 세트', d: '간접조명·실링팬 + 아트월 + 커튼 + 도배', cats: ['light', 'panel', 'curtain', 'wall'], img: 'elec/p-trend.jpg', tag: '거실이 확 바뀌는' },
+    { id: 'living', n: '거실 분위기 세트', d: '간접조명·실링팬 + 아트월 + 커튼 + 도배', cats: ['light', 'panel', 'curtain', 'wall'], img: 'real/gajwa-a0.jpg', tag: '거실이 확 바뀌는' },
     { id: 'refresh', n: '기본 새단장 세트', d: '도배 + 바닥 + 조명 — 이사 전 기본', cats: ['wall', 'floor', 'light'], img: 'room/l-84A.jpg' },
     { id: 'kitchen', n: '주방 새단장 세트', d: '주방 교체 + 필름 + 조명', cats: ['kitchen', 'film', 'light'], img: 'kitchen/H-오리진내추럴오크.jpg' },
     { id: 'full', n: '데코인홈 추천 전체 세트', d: '바닥·도배·방문·주방·조명·아트월·커튼·필름', cats: ['floor', 'wall', 'door', 'kitchen', 'light', 'panel', 'curtain', 'film'], img: 'elec/u1.jpg', tag: '풀 패키지' }

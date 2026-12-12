@@ -3,7 +3,10 @@
 const NAMES={cheolgeo:'철거',curtain:'커튼·블라인드',door:'방문',jungmun:'중문',kitchen:'주방',bath:'욕실',window:'창호',floor:'바닥',panel:'아트월·벽패널',wall:'도배',storage:'수납',light:'조명·실링팬',aircon:'에어컨',film:'필름'};
 const ROOT=location.pathname.replace(/(select|jungmun)\/.*$/,'');
 const K='dih_plan_v1';let mem=null;
-function load(){try{const s=localStorage.getItem(K);return s?JSON.parse(s):null}catch(e){return mem}}
+// TV 상담 견본(sw-*)은 방마다 잘라 낸 사진이라 안방·주방 등은 흰 바닥·천장이 섞여 있음 → 바닥은 거실 견본, 벽지는 아이방 견본(깨끗한 면)으로 맞춤
+const tvSw=u=>typeof u==='string'?u.replace(/(\/tv\/layers\/)(?:[a-z]+\/)?sw-(f\d)\.jpg/,'$1sw-$2.jpg').replace(/(\/tv\/layers\/)(?:[a-z]+\/)?sw-(w\d)\.jpg/,'$1kids/sw-$2.jpg'):u;
+function fixTV(p){if(p&&p.items)Object.values(p.items).forEach(it=>{if(it&&it.img)it.img=tvSw(it.img)});return p}
+function load(){try{const s=localStorage.getItem(K);return s?fixTV(JSON.parse(s)):null}catch(e){return mem}}
 function store(p){mem=p;try{localStorage.setItem(K,JSON.stringify(p))}catch(e){}}
 const abs=u=>u?new URL(u,location.href).href:'';
 window.PLAN={NAMES,
