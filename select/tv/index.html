@@ -267,7 +267,7 @@ const stage=$('stage');const state={floor:null,wall:null,curtain:null,spec:null,
 // specBy: 방마다 고른 '이 방 특별'(방을 옮겨도 기억), cg: 커튼 탭 안 [커튼|블라인드]
 let specBy={},cg='c',cgTouched=false;
 const vis=k=>DATA[k].items.filter(it=>(!it.r||it.r==room)&&(k!='curtain'||it.g==cg));
-const catName=k=>k=='spec'?(R().sp||DATA.spec.name):DATA[k].name;
+const catName=k=>k=='spec'?(R().sp||DATA.spec.name):k=='curtain'?((DATA.curtain.items.find(i=>i.id==state.curtain)||{g:cg}).g=='b'?'블라인드':'커튼'):DATA[k].name;
 const wallKey=T=>state.wall||((T.orig||[]).includes('w2')?'w2':'');let tab='floor',cmp=false,pos=50;const imgs={};
 // basePre: 마지막으로 누른 분위기(하나만 바꿔도 어디서 시작했는지 보여 주기), saved: 이번 손님이 제안서에 담은 방, sweeping: 분위기 바뀌는 효과 중
 let basePre=null,saved=new Set(),savedSig='',sweeping=false,touched=false;
