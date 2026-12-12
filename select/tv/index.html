@@ -574,7 +574,7 @@ function keepTV(){try{sessionStorage.setItem('di_tv_keep',JSON.stringify({want:[
 let stSel=new Set();
 const xDone=k=>{try{const P=JSON.parse(localStorage.getItem('dih_plan_v1')||'null');return !!(P&&P.list&&P.list.includes(XK[k][3]))}catch(e){return false}};
 function xOpts(){const v=XK[tab];return `<button class="opt xcard" data-x="${tab}"><img src="${v[2]}" alt=""><b>${v[0]}</b><span>실제 제품 사진으로 고르기 ▶</span></button>`;}
-function xOpen(k){const v=XK[k];$('xovT').textContent=v[0]+' 고르기';$('xovF').src='../?c='+v[3]+'&embed=1';const TK=tabKeys();const nx=TK[TK.indexOf(k)+1];$('xovNext').style.display=nx?'':'none';$('xovNext').dataset.nx=nx||'';$('app').classList.add('xon');}
+function xOpen(k){const v=XK[k];$('xovT').textContent=v[0]+' 고르기';$('xovF').src='../index.html?c='+v[3]+'&embed=1';const TK=tabKeys();const nx=TK[TK.indexOf(k)+1];$('xovNext').style.display=nx?'':'none';$('xovNext').dataset.nx=nx||'';$('app').classList.add('xon');}
 function xClose(){$('app').classList.remove('xon');$('xovF').src='about:blank';render();}
 $('xovX').onclick=xClose;$('xovNext').onclick=()=>{const nx=$('xovNext').dataset.nx;xClose();if(nx){tab=nx;render();if(XK[nx])xOpen(nx);else if(nx=='light')warmLt(room);}};
 function stUI(){const ord=[...stSel];const no=k=>ord.indexOf(k)+1;

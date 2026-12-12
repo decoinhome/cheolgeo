@@ -672,3 +672,6 @@ body:has(#gback){padding-top:54px}
 /* v143: 시공 전·후 슬라이더 — 탭·사진·버튼 폭을 하나로 맞춤 */
 .bah{--baw:min(100%,calc(72vh*.8),620px)}.bah .ba{width:var(--baw);max-height:none}.bah .lt-tabs,.bah .bah-go{width:var(--baw);margin-left:auto;margin-right:auto}.bah .lt-tabs{flex-wrap:wrap}
 .ai .ba{max-width:none;width:min(100%,calc(72vh*.8),620px)}
+
+/* v143 TV 플래너 안에 띄울 때(embed=1): 머리말·뒤로·업체줄 숨김 */
+html.embed .top,html.embed #planTop,html.embed #gback,html.embed #bizF,html.embed .src,html.embed #bigT{display:none!important}
