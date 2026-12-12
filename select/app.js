@@ -727,7 +727,7 @@ const put=()=>{const bd=document.getElementById('board');if(!bd||!/[?&]c=cart/.t
  const sum=bd.querySelector('.lk-sum'),ls=sum&&sum.closest('.lk-sec'),top=bd.querySelector('.pk-on')||document.getElementById('lkH');
  if(ls&&top&&top.nextElementSibling!==ls&&!ls.dataset.up){ls.dataset.up='1';top.after(ls)}
  const host=bd.parentNode;let fd=document.getElementById('simFold');
- if(!fd){const after=host.querySelector(':scope>.bk')||document.getElementById('rqDone')||bd;after.insertAdjacentHTML('afterend',`<details class="simfold" id="simFold" data-html2canvas-ignore><summary><span class="sf-im"><img src="real/ba-sacheon-mm-a.jpg" alt=""><img src="real/p360-sacheon-t2.jpg" alt=""><img src="real/f-mmliving.jpg" alt=""></span><b>비슷한 집 보기</b><small>분위기 예시(AI), 시공 전후 비교, 실제 현장 사진과 영상, 360° 둘러보기, 조명 시공</small></summary><div class="sf-b"></div></details>`);fd=document.getElementById('simFold')}
+ if(!fd){const after=host.querySelector(':scope>.bk')||document.getElementById('rqDone')||bd;after.insertAdjacentHTML('afterend',`<details class="simfold" id="simFold" data-html2canvas-ignore><summary><span class="sf-im"><img src="real/ba-sacheon-mm-a.jpg" alt=""><img src="real/ba-sacheon-mm-b.jpg" alt=""><img src="real/f-mmliving.jpg" alt=""></span><b>비슷한 집 보기</b><small>분위기 예시(AI), 시공 전후 비교, 실제 현장 사진과 영상, 조명 시공</small></summary><div class="sf-b"></div></details>`);fd=document.getElementById('simFold')}
  const fb=fd.querySelector('.sf-b');
  IDS.forEach(id=>{const e=document.getElementById(id);if(e&&e.parentNode!==fb)fb.appendChild(e)});
  const gal=[...host.querySelectorAll(':scope>.lk-sec, #board>.lk-sec')].find(x=>x.querySelector('.gal'));if(gal&&gal.parentNode!==fb)fb.appendChild(gal);
