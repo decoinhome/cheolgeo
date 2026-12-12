@@ -599,7 +599,7 @@ $('stRec').onclick=()=>{stSel=new Set(ST_ORDER);if(!mood)mood='mood.white';stUI(
 $('stGo').onclick=()=>closeStart(false);$('stTour').onclick=()=>{if(!stSel.size)stSel=new Set(ST_ORDER);closeStart(true);};
 $('opts').addEventListener('click',e=>{const b=e.target.closest('.xcard');if(b){e.stopPropagation();xOpen(b.dataset.x);}},true);
 $('chg').onclick=()=>openStart();
-if(qPre||(!restored&&!want.size&&!ent))openStart();else{render();setTimeout(()=>guide(!ent),400);}poke();
+if(qPre||(!restored&&!want.size&&!ent))openStart();else{render();setTimeout(()=>guide(!ent),400);if(!ent&&XK[tab])setTimeout(()=>xRoom(tab),600);}poke();
 </script>
 </body>
 </html>
