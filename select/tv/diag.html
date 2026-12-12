@@ -1,3 +1,6 @@
 <!doctype html><meta charset="utf-8"><body style="font:20px sans-serif;padding:30px"><pre id="o"></pre><script>
-let s='';try{const raw=localStorage.getItem('dih_plan_v1')||'';s+='plan len '+raw.length+'\n';let tot=0;for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);const l=(localStorage.getItem(k)||'').length;tot+=l;s+=k+' '+l+'\n'}s+='total '+tot+'\n';const P=JSON.parse(raw||'null');if(P){s+='tvLast '+P.tvLast+'\n';for(const [r,v] of Object.entries(P.tvRooms||{}))s+=r+' img '+(v.img||'').length+' title '+v.title+' names '+JSON.stringify(v.names)+'\n';for(const [k,v] of Object.entries(P.items||{}))s+='item '+k+' '+v.n+' '+JSON.stringify(v).length+'\n'}}catch(e){s+='ERR '+e}
-document.getElementById('o').textContent=s;</script>
+const o=document.getElementById('o');const log=t=>o.textContent+=t+'\n';
+async function t(src){const im=new Image();im.src=src;try{await im.decode();log(src+' ok '+im.naturalWidth+'x'+im.naturalHeight+' cur '+im.currentSrc)}catch(e){log(src+' decode ERR '+e)}
+ try{const c=document.createElement('canvas');c.width=200;c.height=100;c.getContext('2d').drawImage(im,0,0,200,100);log(' url '+c.toDataURL('image/jpeg',.8).length)}catch(e){log(' draw ERR '+e.name+' '+e.message)}}
+(async()=>{await t('layers/master.jpg');await t('layers/'+(new URLSearchParams(location.search).get('w')||'f2')+'.webp');
+ const r=await fetch('layers/master.jpg',{redirect:'manual'});log('fetch '+r.status+' '+r.type+' '+r.url)})();</script>
