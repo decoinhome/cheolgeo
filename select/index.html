@@ -22,7 +22,9 @@
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
-<script>/[?&]embed=1/.test(location.search)&&document.documentElement.classList.add('embed')</script>
+<script>/[?&]embed=1/.test(location.search)&&document.documentElement.classList.add('embed')</script><script>/* TV 상담 화면 안에 뜰 때는 청록 대신 TV와 같은 금색으로 */(function(){if(!/[?&]embed=1/.test(location.search))return;const M=[[/rgba?\(22, 122, 140/g,'184, 137, 77','154, 112, 56'],[/rgba?\(29, 138, 147/g,'184, 137, 77','154, 112, 56']];
+function fix(rs){for(const r of rs){if(r.cssRules)fix(r.cssRules);const st=r.style;if(!st)continue;for(let i=0;i<st.length;i++){const n=st[i],v=st.getPropertyValue(n);if(!/(22, 122, 140|29, 138, 147)/.test(v))continue;let w=v;M.forEach(([re,bg,tx])=>{w=w.replace(re,m=>m.replace(/\(.*/,'(')+(n==='color'||n==='-webkit-text-fill-color'?tx:bg))});st.setProperty(n,w,st.getPropertyPriority(n));}}}
+function run(){for(const s of document.styleSheets){try{fix(s.cssRules)}catch(e){}}}addEventListener('DOMContentLoaded',run);addEventListener('load',run);})();</script>
 <div class="top"><a class="br" href="./">DECO IN HOME</a><h1 id="tt">우리 집 토탈 플래너</h1><p id="ts">철거부터 마감까지 — 고르고, 평면도에 입혀 보고, 한 번에 상담하세요</p></div>
 <div id="planTop"></div>
 <div id="hub" class="wrap"></div><div id="bootAll" class="boot" aria-live="polite"><i></i><span>불러오는 중…</span></div>
