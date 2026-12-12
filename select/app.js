@@ -147,7 +147,7 @@ function matSheet(P,L,I){const E=x=>String(x==null?'':x).replace(/[<>&"]/g,c=>({
  const TR=P.tvRooms?Object.values(P.tvRooms).filter(Boolean).sort((a,b)=>(a.t||0)-(b.t||0)):[];
  const COL=[['floor','바닥'],['wall','벽지'],['curtain','커튼·블라인드'],['light','천장·조명']];
  const used=COL.filter(([k])=>TR.some(r=>r.names&&r.names[k]));
- const WIN={'거실':'좌·우 여닫이 + 가운데 픽스창','안방':'바닥 가까이 긴 베란다 창','작은방':'창 2개'};const wc=TR.some(r=>r.names&&r.names.curtain&&WIN[r.nm]);
+ const WIN={'거실':'3짝 · 좌·우 미닫이 + 가운데 픽스창','안방':'바닥 가까이 긴 베란다 창','작은방':'창 2개'};const wc=TR.some(r=>r.names&&r.names.curtain&&WIN[r.nm]);
  const ex=L.filter(k=>!['floor','wall','curtain','light'].includes(k));
  const CK={'svc.curtain':'curtain','svc.light':'light','svc.wall':'wall','int.area.film':'film','int.area.door':'jungmun','int.area.floor':'floor','int.area.storage':'storage','int.area.artwall':'panel','int.kitchen.part':'kitchen','int.bath.part':'bath'};
  const miss=C&&C.codes?C.codes.filter(c=>CK[c]&&!I[CK[c]]&&!TR.some(r=>r.names&&r.names[CK[c]])).map(c=>CL[c]):[];
@@ -158,7 +158,7 @@ function matSheet(P,L,I){const E=x=>String(x==null?'':x).replace(/[<>&"]/g,c=>({
   ...ex.map(k=>'· '+(PLAN.NAMES[k]||k)+': '+((I[k]||{}).n||'')),miss.length?'· 아직 안 고른 공사: '+miss.join(', ')+' (실측 때 같이 정해요)':'',wsc?'· 도배 범위: '+wsc:'',chk.length?'· 실측 때 확인: '+chk.join(', '):'','상담 010-9582-2143'].filter(Boolean).join('\n');
  return `<div class="lk-sec msheet"><div class="lk-h">실측 견적용 자재 정리표 <small style="color:#167a8c">실측 때 이 한 장으로 확인해요</small></div>
  ${want.length||mood?`<p class="ms-c">${want.length?`<b>하고 싶은 공사</b> ${want.map((w,i)=>`<i>${i+1}</i>${E(w)}`).join(' ')}`:''}${mood?` <b>느낌</b> ${E(CL[mood]||mood)}`:''}</p>`:''}
- ${TR.length&&used.length?`<table class="ms-t"><thead><tr><th>방</th>${used.map(([k,n])=>`<th>${n}${k==='wall'&&wsc?` <small>${wsc}</small>`:''}</th>`).join('')}${wc?'<th>창 모양</th>':''}</tr></thead><tbody>${TR.map(r=>`<tr><th>${E(r.nm)}</th>${used.map(([k])=>`<td>${E((r.names||{})[k]||'—')}</td>`).join('')}${wc?`<td>${E(r.names&&r.names.curtain&&WIN[r.nm]||'—')}</td>`:''}</tr>`).join('')}</tbody></table>`:''}
+ ${TR.length&&used.length?`<table class="ms-t"><thead><tr><th>방</th>${used.map(([k,n])=>`<th>${n}${k==='wall'&&wsc?` <small>${wsc}</small>`:''}</th>`).join('')}${wc?'<th>창 모양</th>':''}<th>실측 메모</th></tr></thead><tbody>${TR.map(r=>`<tr><th>${E(r.nm)}</th>${used.map(([k])=>`<td>${E((r.names||{})[k]||'—')}</td>`).join('')}${wc?`<td>${E(r.names&&r.names.curtain&&WIN[r.nm]||'—')}</td>`:''}<td class="ms-memo"></td></tr>`).join('')}</tbody></table>`:''}
  ${ex.length?`<table class="ms-t"><thead><tr><th>공사</th><th>고른 것</th><th>내용</th></tr></thead><tbody>${ex.map(k=>{const it=I[k]||{};return `<tr><th>${E(PLAN.NAMES[k]||k)}</th><td>${E(it.n||'')}</td><td>${E(it.sub||'')}</td></tr>`}).join('')}</tbody></table>`:''}
  ${miss.length?`<p class="ms-k ms-miss"><b>아직 안 고른 공사</b> ${miss.map(E).join(' · ')} <small>실측 때 같이 정해요</small></p>`:''}
  ${chk.length?`<p class="ms-k"><b>실측 때 확인할 것</b> ${chk.map(E).join(' · ')}</p>`:''}
