@@ -131,7 +131,7 @@ button{font-family:inherit}
 .stage.look{cursor:grab}.stage.look.drag{cursor:grabbing}.stage.look.drag img,.stage.look.drag canvas,.stage.look.drag .hots{transition:none!important}
 .lkhint{position:absolute;left:50%;bottom:5.5vw;transform:translateX(-50%);z-index:24;background:rgba(255,255,255,.94);color:var(--ink);font-weight:600;font-size:1.25vw;padding:.9vw 2vw;border-radius:.45vw;box-shadow:0 .5vw 1.6vw rgba(120,90,50,.18);pointer-events:none;opacity:0;transition:opacity .5s;white-space:nowrap}
 .stage.look .lkhint.on{opacity:1}
-.tools #look.on{background:var(--accent);color:#fff}
+.tools #look.on{background:var(--accent);color:#fff}.stage.look .tools{z-index:25}
 @media (orientation:portrait){.lkhint{font-size:3.4vw;padding:2vw 4vw;bottom:14vw}}
 
 .hot{position:absolute;transform:translate(-2.2vw,-50%);display:flex;align-items:center;gap:.7vw;pointer-events:auto;cursor:pointer;border:0;background:none;padding:0;font-family:inherit}
@@ -469,8 +469,8 @@ let rsArm=0,sess=0;$('reset').onclick=()=>{if(svBusy||wsBusy){toast('제안서�
  try{['dih_plan_v1','deco_ceil','di_combo','dih_consult'].forEach(k=>localStorage.removeItem(k));sessionStorage.removeItem('di_tv_keep');}catch(e){}ORDER.forEach(k=>state[k]=null);ceilOn=false;ltSel={};ltTone='N';ltNight=true;tab='floor';cmp=false;basePre=null;saved.clear();savedSig='';ent=false;want.clear();mood='';openStart();};
 
 // 끌어서 둘러보기: 지금 사진을 조금 크게 띄워 좌우로 끌면 시선이 움직이고, 가만두면 천천히 좌우로 둘러봐요
-let lookOn=false,lx=0,ly=0,lkDrag=null,lkMoved=false,lkLast=0,lkRaf=0,lkT0=0;const LXM=15,LYM=5;
-function lkSet(x,y){lx=Math.max(-LXM,Math.min(LXM,x));ly=Math.max(-LYM,Math.min(LYM,y));stage.style.setProperty('--lx',lx.toFixed(2)+'%');stage.style.setProperty('--ly',ly.toFixed(2)+'%');}
+let lookOn=false,lx=0,ly=0,lkDrag=null,lkMoved=false,lkLast=0,lkRaf=0,lkT0=0;const LXM=15;let LYM=5;
+function lkSet(x,y){LYM=innerHeight>innerWidth?1.5:5;if(x||y)$('lkhint').classList.remove('on');lx=Math.max(-LXM,Math.min(LXM,x));ly=Math.max(-LYM,Math.min(LYM,y));stage.style.setProperty('--lx',lx.toFixed(2)+'%');stage.style.setProperty('--ly',ly.toFixed(2)+'%');}
 function lkLoop(t){if(!lookOn){lkRaf=0;return;}if(!lkDrag&&Date.now()-lkLast>3500&&!stage.classList.contains('cmp')){if(!lkT0)lkT0=t-Math.asin(Math.max(-1,Math.min(1,lx/LXM)))/(2*Math.PI/26000);lkSet(LXM*Math.sin((t-lkT0)*2*Math.PI/26000),ly*.98);}else lkT0=0;lkRaf=requestAnimationFrame(lkLoop);}
 function lookSet(on){lookOn=on;stage.classList.toggle('look',on);$('look').classList.toggle('on',on);$('look').textContent=on?'둘러보기 끝내기':'끌어서 둘러보기';if(on){if(cmp){cmp=false;render();}lkLast=Date.now();$('lkhint').classList.add('on');setTimeout(()=>$('lkhint').classList.remove('on'),3200);if(!lkRaf)lkRaf=requestAnimationFrame(lkLoop);}else{lkSet(0,0);}}
 $('look').onclick=()=>lookSet(!lookOn);
