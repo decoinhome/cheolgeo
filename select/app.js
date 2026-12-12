@@ -142,7 +142,7 @@ async function scene(key,I,base,seg,mw){base=wellBase(key,base);const sig=key+'|
 /* v143 실측 견적용 자재 정리표 (담당자 → 대표 실측 견적) */
 function matSheet(P,L,I){const E=x=>String(x==null?'':x).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
  let C=null;try{C=JSON.parse(localStorage.getItem('dih_consult')||'null')}catch(e){}
- const CL={'svc.curtain':'커튼·블라인드','svc.light':'조명·실링팬','svc.wall':'도배','svc.interior':'인테리어','int.area.film':'필름','int.area.door':'중문','int.area.floor':'바닥','int.area.storage':'붙박이장','int.area.artwall':'아트월','int.kitchen.part':'부엌','int.bath.part':'욕실','mood.white':'하얗고 넓게','mood.wood':'따뜻한 나무색','mood.gray':'차분한 회색','mood.unknown':'느낌 아직 모름','want.recommend':'대신 골라 주세요'};
+ const CL={'svc.curtain':'커튼·블라인드','svc.light':'조명·실링팬','svc.wall':'도배','svc.interior':'인테리어','int.area.film':'필름','int.area.door':'중문','int.area.floor':'바닥','int.area.storage':'붙박이장','int.area.artwall':'아트월','int.kitchen.part':'부엌','int.bath.part':'욕실','mood.white':'하얗고 넓게','mood.wood':'따뜻한 나무색','mood.gray':'차분한 회색','mood.green':'자연 그린','mood.unknown':'느낌 아직 모름','want.recommend':'대신 골라 주세요'};
  const rec=!!(C&&C.codes&&C.codes.includes('want.recommend'));const want=C&&C.codes?C.codes.filter(c=>!/^(mood|want)\./.test(c)).map(c=>CL[c]||c):[];const mood=C&&C.codes?(C.codes.find(c=>/^mood\./.test(c))||''):'';
  const TR=P.tvRooms?Object.values(P.tvRooms).filter(Boolean).sort((a,b)=>(a.t||0)-(b.t||0)):[];
  const COL=[['floor','바닥'],['wall','벽지'],['curtain','커튼·블라인드'],['light','천장·조명']];
