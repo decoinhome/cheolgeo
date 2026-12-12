@@ -211,8 +211,10 @@ function move(e){const r=stage.getBoundingClientRect();setPos((e.clientX-r.left)
 // 저장하면 '우리 집 제안서'(dih_plan_v1)에 바닥·벽지·커튼으로 담기 → 한 번 더 누르면 제안서 열기
 const PK={floor:'floor',wall:'wall',curtain:'curtain'};
 // 지금 화면(바탕 사진 + 켜진 층)을 한 장으로 → 제안서 큰 사진에 그대로 씀
-async function snap(W=1400,q=.82){const base=$('base');try{await base.decode()}catch(e){}const H=Math.round(W*base.naturalHeight/base.naturalWidth);const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(base,0,0,W,H);
- const on=Object.values(imgs).filter(im=>im.classList.contains('on')).sort((a,b)=>(+a.style.zIndex)-(+b.style.zIndex));for(const im of on){try{await im.decode()}catch(e){}x.drawImage(im,0,0,W,H);}return c.toDataURL('image/jpeg',q);}
+// 저장용 사진: 화면 그림을 그대로 쓰면 다른 주소로 넘겨받은 그림이라 캔버스가 막혀서, 같은 그림을 교차 허용으로 새로 불러 합침
+const ldCO=src=>new Promise((ok,no)=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>ok(im);im.onerror=no;im.src=src+(src.includes('?')?'&':'?')+'co';});
+async function snap(W=1400,q=.82){const base=await ldCO($('base').src);const H=Math.round(W*base.naturalHeight/base.naturalWidth);const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(base,0,0,W,H);
+ const on=Object.values(imgs).filter(im=>im.classList.contains('on')).sort((a,b)=>(+a.style.zIndex)-(+b.style.zIndex));for(const im of on){x.drawImage(await ldCO(im.src),0,0,W,H);}return c.toDataURL('image/jpeg',q);}
 const titleOf=()=>{const i=PRESETS.findIndex(p=>ORDER.every(k=>(p.s[k]||null)==state[k]));return i>=0?PRESETS[i].nm:'나만의 조합'};
 const subOf=()=>ORDER.filter(k=>state[k]).map(k=>nameOf(k,state[k])+({floor:' 바닥',wall:' 벽지',curtain:''})[k]).join(' · ');
 $('save').onclick=async()=>{

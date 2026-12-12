@@ -1,6 +1,0 @@
-<!doctype html><meta charset="utf-8"><body style="font:20px sans-serif;padding:30px"><pre id="o"></pre><script>
-const o=document.getElementById('o');const log=t=>o.textContent+=t+'\n';
-async function t(src,co){const im=new Image();if(co)im.crossOrigin='anonymous';im.src=src;try{await im.decode();log(src+' ok '+im.naturalWidth+'x'+im.naturalHeight+' cur '+im.currentSrc)}catch(e){log(src+' decode ERR '+e)}
- try{const c=document.createElement('canvas');c.width=200;c.height=100;c.getContext('2d').drawImage(im,0,0,200,100);log(' url '+c.toDataURL('image/jpeg',.8).length)}catch(e){log(' draw ERR '+e.name+' '+e.message)}}
-(async()=>{await t('layers/master.jpg');log('--co');await t('layers/master.jpg?x',1);await t('layers/f2.webp',1);await t('layers/'+(new URLSearchParams(location.search).get('w')||'f2')+'.webp');
- const r=await fetch('layers/master.jpg',{redirect:'manual'});log('fetch '+r.status+' '+r.type+' '+r.url)})();</script>
