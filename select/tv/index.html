@@ -257,7 +257,7 @@ body{font-weight:500;letter-spacing:-.01em}
 .opts.xo{display:flex;flex-direction:column}.opts.xo .xcard{display:flex;flex-direction:column;height:100%;min-height:0}.opts.xo .xcard img{flex:1;min-height:0;aspect-ratio:auto}
 .xcard{display:block;width:100%;border:.15vw solid var(--line);background:#fff;border-radius:.6vw;overflow:hidden;cursor:pointer;padding:0;text-align:left;font-family:inherit}
 .xcard img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block}.xcard b{display:block;font-family:var(--serif);font-size:1.5vw;font-weight:600;padding:1vw 1.2vw .2vw}.xcard span{display:block;font-size:1vw;color:var(--accent);padding:0 1.2vw 1.2vw;font-weight:600}
-.xov{position:fixed;inset:0;z-index:70;background:#fffdf9;display:none;flex-direction:column}.app.xon .xov{display:flex}
+body>.toast{position:fixed;z-index:90;bottom:6vw;top:auto}.xov{position:fixed;inset:0;z-index:70;background:#fffdf9;display:none;flex-direction:column}.app.xon .xov{display:flex}
 .xhd{display:flex;align-items:center;gap:1vw;padding:.8vw 1.6vw;border-bottom:1px solid var(--line)}
 .xhd b{font-family:var(--serif);font-size:1.5vw;font-weight:600}.xhd span{font-size:.95vw;color:var(--sub);margin-right:auto}
 .xhd button{border:.15vw solid var(--line);background:#fff;border-radius:.5vw;padding:.6vw 1.3vw;font:600 1vw "Pretendard",sans-serif;cursor:pointer;color:var(--ink)}#xovNext{background:var(--accent);border-color:var(--accent);color:#fff}
@@ -438,7 +438,7 @@ function render(){
 }
 function setPos(p){pos=Math.max(0,Math.min(100,p));if(sweeping&&!cmp)return;$('before').style.clipPath=cmp?`inset(0 ${100-pos}% 0 0)`:'inset(0 100% 0 0)';$('split').style.left=pos+'%';}
 $('rooms').onclick=e=>{const b=e.target.closest('.room');if(!b)return;go(b.dataset.r);};
-let tt;function toast(m,d=1600){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),d);}
+let tt,tHome;function toast(m,d=1600){const t=$('toast');tHome=tHome||t.parentNode;const x=$('app').classList.contains('xon');if(x)d=Math.max(d,2600);const pa=x?document.body:tHome;if(t.parentNode!==pa)pa.appendChild(t);t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),d);}
 function applyPre(i){const p=PRESETS[i];basePre=+i;ORDER.filter(k=>want.size==0||want.has(k)||$('app').classList.contains('idle')).forEach(k=>{const id=p.s[k]||null;state[k]=id&&!isSoon(DATA[k].items.find(i=>i.id==id))?id:null;});sweep();render();}
 $('presets').onclick=e=>{const b=e.target.closest('.pre');if(!b)return;applyPre(b.dataset.i);};
 // 분위기를 누르면 '지금 우리 집' 위로 하얀 선이 왼쪽→오른쪽 지나가며 새 조합이 드러남
