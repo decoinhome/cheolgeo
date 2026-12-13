@@ -695,3 +695,4 @@ html.embed .top,html.embed #planTop,html.embed #gback,html.embed #bizF,html.embe
 /* v144 31차: 실측 메모 묶음 이름 굵게, 묶음 사이 세로줄 */.ms-t td.ms-memo b{color:#5a4a38;font-weight:700}.ms-t td.ms-memo .mg{display:inline-block;width:1px;height:.9em;background:#cdbba0;margin:0 7px;vertical-align:-1px}
 
 /* v144 32차: 고른 것은 체크해 둠 */.ms-t td.ms-memo i.ck{font-style:normal;color:#2f8a5b;font-weight:700}
+/* v144 33차: 실측 메모 손글씨 칸 넉넉히 */.msheet .ms-mm{font-size:14px;line-height:2.05}
