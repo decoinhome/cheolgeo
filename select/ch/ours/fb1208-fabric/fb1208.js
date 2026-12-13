@@ -12,6 +12,7 @@
   if (window.FB1208) return;
   var me = document.currentScript && document.currentScript.src || '';
   var BASE = me ? me.replace(/fb1208\.js(?:\?.*)?$/, '') : 'ours/fb1208-fabric/';
+  var PH = window.DECO_PH_BASE || BASE + 'ph/'; // r1213: 시공 사진은 공개 저장소가 아니라 우리 서버에서(ph-base.js)
   var api = window.FB1208 = { version: 'fb1208', sel: null, data: null, line: null };
   var TYPES = [['쉬폰 커튼', 'chiffon', '쉬폰 속지'], ['린넨 커튼', 'linen', '린넨 속지'], ['비암막 커튼', 'nonblackout', '비암막 겉지'], ['암막 커튼', 'blackout', '암막 겉지'], ['이중커튼', 'double', '이중(속지+겉지)']];
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -329,7 +330,7 @@
       var b = el('button', 'fb12-chip' + (api.sel && api.sel.name === x.n ? ' on' : '') + (x.ph.length ? ' ph' : '')); b.type = 'button';
       b.title = x.n; b.setAttribute('aria-label', x.n + (x.ph.length ? ' · 실제 시공 사진 있음' : ''));
       // 12/11 키즈·자수 무늬 원단: 색 동그라미가 흰색뿐이라 안 바뀌어 보임 → 실제 시공 사진을 동그라미에
-      var i = el('i'), pat = /키즈|자수/.test(x.l + x.n) && x.ph.length; i.style.background = pat ? x.h + ' url(' + BASE + 'ph/' + x.ph[0] + '.webp) center/cover' : x.h; b.appendChild(i);
+      var i = el('i'), pat = /키즈|자수/.test(x.l + x.n) && x.ph.length; i.style.background = pat ? x.h + ' url(' + PH + x.ph[0] + '.webp) center/cover' : x.h; b.appendChild(i);
       b.appendChild(el('span', '', x.c || x.n.replace(x.l, '').trim() || x.n));
       b.onclick = function () { choose(x); save(); };   // 손님이 고른 것만 그 방에 적음(방 옮길 때 자동으로 이어진 원단은 안 적음)
       sw.appendChild(b);
@@ -342,7 +343,7 @@
       pk.appendChild(t);
       if (x.ph.length) {
         var ph = el('div', 'fb12-ph');
-        x.ph.forEach(function (h) { var b = el('button'); b.type = 'button'; var im = el('img'); im.loading = 'lazy'; im.decoding = 'async'; im.alt = x.n + ' 실제 시공 사진'; im.src = BASE + 'ph/' + h + '.webp'; b.appendChild(im); b.onclick = function () { zoom(h, x.n); }; ph.appendChild(b); });
+        x.ph.forEach(function (h) { var b = el('button'); b.type = 'button'; var im = el('img'); im.loading = 'lazy'; im.decoding = 'async'; im.alt = x.n + ' 실제 시공 사진'; im.onerror = function () { drop(this.parentNode); if (!ph.children.length) drop(ph); }; im.src = PH + h + '.webp'; b.appendChild(im); b.onclick = function () { zoom(h, x.n); }; ph.appendChild(b); });
         pk.appendChild(ph);
       }
     }
@@ -411,7 +412,7 @@
     });
   }
   function zoom(h, name) {
-    var o = el('div', 'fb12-zoom'); var im = el('img'); im.src = BASE + 'ph/' + h + '.webp'; im.alt = name;
+    var o = el('div', 'fb12-zoom'); var im = el('img'); im.src = PH + h + '.webp'; im.alt = name;
     o.appendChild(im); o.appendChild(el('p', '', name + ' · 데코인홈 실제 시공 사진'));
     o.onclick = function () { o.remove(); }; document.body.appendChild(o);
   }
