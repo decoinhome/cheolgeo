@@ -554,6 +554,8 @@ async function snap(W=1400,q=.82){const base=await ldCO($('base').src);const H=M
  const on=Object.values(imgs).filter(im=>im.classList.contains('on')).sort((a,b)=>(+a.style.zIndex)-(+b.style.zIndex));for(const im of on){x.drawImage(await ldCO(im.src),0,0,W,H);}return c.toDataURL('image/jpeg',q);}
 const titleOf=()=>{const i=PRESETS.findIndex(p=>ORDER.every(k=>(p.s[k]||null)==state[k]));return i>=0?PRESETS[i].nm:'나만의 조합'};
 const subOf=(r=room)=>ORDER.filter(k=>state[k]).map(k=>nameOf(k,state[k])+({floor:' 바닥',wall:ceilOn?' 벽지(천장까지)':' 벽지',curtain:''})[k]).concat(ltSel[r]?[ltName(r)+' 조명']:[]).join(' · ');
+// 이번에 안 고른 공사는, 같은 곳(이 방·집 전체)에서 예전에 담아 둔 것이면 제안서에서 뺀다 (남은 값 때문에 공사 수가 틀어지지 않게)
+function dropOff(P,src){ORDER.filter(k=>!state[k]).forEach(k=>{const key=PK[k],it=P.items[key];if(it&&(it.rows||[]).some(r=>r.l=='고른 곳'&&r.v==src)){delete P.items[key];P.list=P.list.filter(x=>x!==key);}});}
 function putLight(P,names){const L=ROOMS.filter(r=>ltSel[r.id]&&LTO[ltSel[r.id]]).map(r=>({r,o:ltSel[r.id],tn:TONE[ltTon(r.id)]}));
  if(!L.length){if(P.items.light&&/TV 상담/.test(P.items.light.text||'')){delete P.items.light;P.list=P.list.filter(k=>k!=='light');}return;}
  if(!P.list.includes('light'))P.list.push('light');const f=L[0];
@@ -569,6 +571,7 @@ async function doSave(){
  const rid0=room,sg0=sigOf(),ss0=sess;let img='',imgN='';try{[img,imgN]=await snapDN(room,1400,.82)}catch(e){}
  if(ss0!=sess)return;if(room!=rid0||sigOf()!=sg0){toast('담는 사이 바뀌어서 멈췄어요. 한 번 더 눌러 주세요');return;}
  try{const K='dih_plan_v1';const P=JSON.parse(localStorage.getItem(K)||'null')||{list:[],items:{},plan:'84A',t:Date.now()};P.items=P.items||{};P.list=P.list||[];
+  dropOff(P,'TV 상담 · '+R().nm);
   ORDER.filter(k=>state[k]).forEach(k=>{const it=DATA[k].items.find(i=>i.id==state[k]);const key=PK[k];
    if(!P.list.includes(key))P.list.push(key);
    const cl=k=='wall'&&ceilOn;
@@ -653,6 +656,7 @@ async function doWSave(){$('wSave').textContent='담는 중…';
  const shots={},shotsN={},sg0=sigOf(),ss0=sess;for(const rid of WR){try{[shots[rid],shotsN[rid]]=await snapDN(rid,1100,.76)}catch(e){shots[rid]=''}}
  if(ss0!=sess)return;if(sigOf()!=sg0){toast('담는 사이 바뀌어서 멈췄어요. 한 번 더 눌러 주세요');return;}
  try{const K='dih_plan_v1';const P=JSON.parse(localStorage.getItem(K)||'null')||{list:[],items:{},plan:'84A',t:Date.now()};P.items=P.items||{};P.list=P.list||[];
+  dropOff(P,'TV 상담 · 집 전체');
   ORDER.filter(k=>state[k]).forEach(k=>{const it=DATA[k].items.find(i=>i.id==state[k]);const key=PK[k];if(!P.list.includes(key))P.list.push(key);const cl=k=='wall'&&ceilOn;
    P.items[key]={k:key,n:it.nm,sub:it.ds,img:new URL('layers/'+(k=='floor'?'':k=='wall'?'kids/':'')+'sw-'+it.id+'.jpg',location.href).href,rows:[{l:'고른 곳',v:'TV 상담 · 집 전체'}].concat(k=='wall'?[{l:'도배 범위',v:cl?'벽 + 천장':'벽만'}]:[]),text:'· '+DATA[k].name+': '+it.nm+(k=='wall'?(cl?' · 벽+천장':' · 벽만'):'')+' (TV 상담 · 집 전체)'};if(k=='wall')P.items[key].scope=cl?'ceil':'wall';});
   const names={};ORDER.filter(k=>state[k]).forEach(k=>names[k]=nameOf(k,state[k]));putLight(P,names);P.tvRooms=P.tvRooms||{};
