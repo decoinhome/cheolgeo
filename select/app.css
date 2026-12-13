@@ -697,3 +697,5 @@ html.embed .top,html.embed #planTop,html.embed #gback,html.embed #bizF,html.embe
 /* v144 32차: 고른 것은 체크해 둠 */.ms-t td.ms-memo i.ck{font-style:normal;color:#2f8a5b;font-weight:700}
 /* v144 33차: 실측 메모 손글씨 칸 넉넉히 */.msheet .ms-mm{font-size:14px;line-height:2.05}
 /* v144 34차: 정리표 작은 안내 글씨 읽히게 */.msheet .ms-t td small{font-size:13px!important;color:#7a6a56!important}.msheet .ms-k small{font-size:13.5px;color:#7a6a56}
+
+/* v144 35차: 실측 메모 묶음별로 나눠 보기 */.msheet .ms-mm{display:block;line-height:1.85}.msheet .ms-mm .g{display:block;padding:3px 8px;margin:0 0 3px;border-radius:5px;border-left:3px solid #e3d6c3;background:#fdfaf5}.msheet .ms-mm .g-li{border-left-color:#e8c98a;background:#fffaf0}.msheet .ms-mm .g-wa{border-left-color:#cfd9c6;background:#f8fbf5}.msheet .ms-mm .g-ba{border-left-color:#d8d1c8;background:#faf8f5}.msheet .ms-mm .g-wn{border-left-color:#8a6a3f;background:#fff}.msheet .ms-mm .g-wn b.sz{font-weight:700;color:#3b2f24}.msheet .ms-mm .g-nt{border-left-color:#d8cfc4;background:#fff;color:#6f6253}
