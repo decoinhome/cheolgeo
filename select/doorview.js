@@ -1,0 +1,27 @@
+/* v145 방문 달아 보기: 힉스필드로 만든 '방 입구 벽' 사진의 문짝 자리에 고른 방문 제품 사진을 넣고,
+   도어 색상을 고르면 제품 무늬(패널·홈)는 살린 채 색만 바꾸고, 원래 사진의 빛(그늘)을 다시 입힌다. */
+(function(){
+const ld=s=>new Promise(r=>{if(!s)return r(null);const i=new Image();i.crossOrigin='anonymous';i.onload=()=>r(i);i.onerror=()=>r(null);i.src=s});
+/* 장면: 문짝(leaf) 네모 = 사진 1600 기준 좌표 [왼,위,오른,아래] */
+const SCENES=window.DV_SCENES||[];
+function avg(im){const c=document.createElement('canvas');c.width=c.height=24;const x=c.getContext('2d');x.drawImage(im,0,0,24,24);const d=x.getImageData(0,0,24,24).data;let r=0,g=0,b=0;for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2]}const n=d.length/4;return [r/n,g/n,b/n]}
+async function render(cv,sc,opt){const [base,prod,col]=await Promise.all([ld(sc.img),ld(opt.prod),ld(opt.col)]);if(!base)return false;
+ const W=Math.min(opt.maxW||1600,base.naturalWidth),H=Math.round(W*base.naturalHeight/base.naturalWidth),k=W/1600;cv.width=W;cv.height=H;const x=cv.getContext('2d',{willReadFrequently:true});x.drawImage(base,0,0,W,H);
+ if(!prod)return true;const [l,t,r,b]=sc.leaf.map(v=>Math.round(v*k)),w=r-l,h=b-t;
+ /* 원래 문짝 그늘(위아래·옆 빛 차이)만 뽑아 둠 */
+ const B=x.getImageData(l,t,w,h),bd=B.data;let bs=0;for(let i=0;i<bd.length;i+=4)bs+=bd[i]*.3+bd[i+1]*.59+bd[i+2]*.11;const bm=bs/(bd.length/4)||200;
+ const sh=document.createElement('canvas');sh.width=w;sh.height=h;const sx=sh.getContext('2d');sx.putImageData(B,0,0);sx.filter='blur('+Math.max(6,Math.round(w/14))+'px)';sx.drawImage(sh,0,0);const S=sx.getImageData(0,0,w,h).data;
+ /* 제품 사진: 테두리 흰 여백 조금 잘라 문짝에 맞춤 */
+ const pc=document.createElement('canvas');pc.width=w;pc.height=h;const px=pc.getContext('2d',{willReadFrequently:true});const pw=prod.naturalWidth,ph=prod.naturalHeight,cut=.03;px.drawImage(prod,pw*cut,ph*cut,pw*(1-2*cut),ph*(1-2*cut),0,0,w,h);
+ const P=px.getImageData(0,0,w,h),pd=P.data;
+ let cr=null;if(col){const tc=document.createElement('canvas');tc.width=w;tc.height=h;const tx=tc.getContext('2d');const s=Math.max(w,h);tx.drawImage(col,0,0,s,s);cr=tx.getImageData(0,0,w,h).data}
+ let pm=0;for(let i=0;i<pd.length;i+=4)pm+=pd[i]*.3+pd[i+1]*.59+pd[i+2]*.11;pm=pm/(pd.length/4)||200;
+ for(let i=0;i<pd.length;i+=4){let R=pd[i],G=pd[i+1],Bv=pd[i+2];
+  if(cr){/* 색 바꾸기: 제품의 밝기 변화(무늬·손잡이)만 살리고 색은 고른 색상 */const L=(R*.3+G*.59+Bv*.11)/pm;const q=Math.min(1.25,Math.max(.35,L));R=cr[i]*q;G=cr[i+1]*q;Bv=cr[i+2]*q;
+   /* 손잡이(어둡거나 금속) 쪽은 원래 색 유지 */if(L<.55){const a=(.55-L)/.55;R=R*(1-a)+pd[i]*a;G=G*(1-a)+pd[i+1]*a;Bv=Bv*(1-a)+pd[i+2]*a}}
+  const sl=(S[i]*.3+S[i+1]*.59+S[i+2]*.11)/bm;const f=Math.min(1.15,Math.max(.6,.35+.65*sl));
+  pd[i]=Math.min(255,R*f);pd[i+1]=Math.min(255,G*f);pd[i+2]=Math.min(255,Bv*f)}
+ px.putImageData(P,0,0);x.drawImage(pc,l,t);
+ /* 문틀과 만나는 가장자리에 얇은 그림자 */x.save();x.strokeStyle='rgba(0,0,0,.18)';x.lineWidth=Math.max(1,W/800);x.strokeRect(l+.5,t+.5,w-1,h-1);x.restore();return true}
+window.DOORVIEW={render,SCENES,ld,avg};
+})();
