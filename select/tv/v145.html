@@ -606,7 +606,7 @@ const ltKey=rid=>{const o=ltSel[rid];if(!o||!LTH[rid]||!LTH[rid][o])return null;
 const ltName=rid=>{const o=ltSel[rid];return o?LTO[o].nm+' · '+TONE[ltTon(rid)][0]:''};
 // 바탕 → 고른 자재 층 → (조명) 빛 배율 곱하기 ×2 → 천장 얹기
 /* v145 안방·작은방 기본은 '기본등'(실링팬 달기 전) — 힉스필드로 실링팬 뺀 사진. 실링팬을 고를 때만 원래 실링팬 사진 */
-const BASIC={'r-bed1':['white','wood'],'r-bed2':['white','wood']};function rvBase(rid,night){const k=RK[rid],o=ltSel[rid]||'';let v=rmood;if(night){const L=(window.NIGHTK||{})[k]||[];if(L.includes(rmood))v+='-n';}if(!o&&(BASIC[k]||[]).includes(v))return 'layers/basic/'+k+'-'+v+'.jpg';return '../room/ai/'+k+'-'+v+'.jpg'}
+const BASIC={'r-bed1':['white','wood','gray','white-n'],'r-bed2':['white','wood','gray','white-n']};function rvBase(rid,night){const k=RK[rid],o=ltSel[rid]||'';let v=rmood;if(night){const L=(window.NIGHTK||{})[k]||[];if(L.includes(rmood))v+='-n';}if(!o&&(BASIC[k]||[]).includes(v))return 'layers/basic/'+k+'-'+v+'.jpg';return '../room/ai/'+k+'-'+v+'.jpg'}
 function rvOpt(rid,night){const k=RK[rid],L=LTO[ltSel[rid]||'']||{};const g=kk=>state[kk]?DATA[kk].items.find(i=>i.id==state[kk]):null;if(isCat(state.wall))catItem(state.wall);const Wl=g('wall'),F=g('floor'),C=g('curtain');
  const op={base:rvBase(rid,night),seg:'../room/seg/'+k+'.png',maxW:W_RV,ceil:ceilOn&&!/kit/.test(k),ceilImg:ceilOn&&ceilW?(catItem(ceilW)||{}).img:null,floor:F?F.img:null,wall:Wl?Wl.img:null,ct:night?({D:6500,N:4000,W:3000})[ltTon(rid)]:0};
  if(rid=='living'){const o=ltSel[rid]||'F1';const t=night?ltTon(rid):'day';op.over='layers/lt/'+o+'-'+t+'-c.webp';if(night)op.rb='layers/lt/'+o+'-'+t+'-rb.webp';}
@@ -899,7 +899,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 $('czB').onclick=e=>{e.stopPropagation();czOff=!czOff;render();toast(czOff?'방 전체로 봐요':'창 쪽으로 다가가 커튼을 크게 봐요',1800);};
 </script>
 <script>/* v145 첫 화면 */(()=>{const I=document.getElementById('intro');if(!I)return;if(/[?&](skip|embed)=/.test(location.search))I.classList.add('off');
-/* 전·후 각도가 같은 현장만 (13곳 대조 — 사화·달서·가좌·대상·고성·서면은 각도가 달라 뺌) */const BA=[['gamgye','창원 감계'],['sacheon-mm','사천'],['sapa','창원 사파'],['seokjeon','마산 석전'],['hyeoksin','진주 혁신'],['jeongchon','진주 정촌'],['gimhae','김해 주촌'],['metro-k','마산 메트로 주방'],['metro-l','마산 메트로 거실'],['daesin','부산 대신']];let bi=0;
+/* 전·후 각도가 같은 현장만 (13곳 대조 — 사화·달서·가좌·대상·고성·서면은 각도가 달라 뺌) */const BA=[['gamgye','창원 감계'],['sacheon-mm','사천'],['sapa','창원 사파'],['seokjeon','마산 석전'],['hyeoksin','진주 혁신'],['jeongchon','진주 정촌'],['gimhae','김해 주촌'],['metro-k','마산 메트로 주방'],['metro-l','마산 메트로 거실'],['daesin','부산 대신'],['sahwa-l','창원 사화'],['sahwa-t','창원 사화 타워'],['jucheon-p','김해 주촌 더프리미어'],['sacheon-e','사천 e편한세상'],['jinhae','진해 바다마을'],['daesang-f','창원 대상공원 더퍼스트'],['unicity','창원 유니시티']];let bi=0;
 const box=document.getElementById('baBox'),A=document.getElementById('baA'),B=document.getElementById('baB'),ch=document.getElementById('baCh');
 const show=i=>{bi=i;A.src='../real/ba-'+BA[i][0]+'-a.jpg';B.src='../real/ba-'+BA[i][0]+'-b.jpg';ch.querySelectorAll('button').forEach((b,j)=>b.classList.toggle('on',j===i));box.style.setProperty('--x','50%')};
 ch.innerHTML=BA.map((b,i)=>`<button type="button">${b[1]}</button>`).join('');ch.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>show(i));show(0);
