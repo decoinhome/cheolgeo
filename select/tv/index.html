@@ -590,7 +590,7 @@ function rvOpt(rid,night){const k=RK[rid],L=LTO[ltSel[rid]||'']||{};const g=kk=>
 let W_RV=1600;
 /* v145 필름: 주방 상부장·하부장 / 안방·작은방 붙박이장 위·아래 투톤 (343종, 영림·LX 등) */
 const FMR={kitchen:{nm:'주방 상·하부장',u:'상부장',l:'하부장'},master:{nm:'안방 붙박이장',u:'붙박이 위칸',l:'붙박이 아래칸',bi:1},kids:{nm:'작은방 붙박이장',u:'붙박이 위칸',l:'붙박이 아래칸',bi:1}};
-let fm={},fPart='l',fTg='';const BIV={'r-bed2':['white']};const fmIt=id=>(window.FILM||[]).find(p=>p.id==id);const fmImg=id=>{const p=fmIt(id);return p?'../'+p.img:null};
+let fm={},fPart='l',fTg='';const BIV={'r-bed2':['white','gray']};const fmIt=id=>(window.FILM||[]).find(p=>p.id==id);const fmImg=id=>{const p=fmIt(id);return p?'../'+p.img:null};
 const fmNm=rid=>{const f=fm[rid]||{},M=FMR[rid];if(!M||!(f.u||f.l))return '';const n=id=>{const p=fmIt(id);return p?(p.d.split('|').pop().trim()||p.n):''};return f.u&&f.l&&f.u!=f.l?M.u+' '+n(f.u)+' · '+M.l+' '+n(f.l):n(f.u||f.l)+(f.u&&f.l?'':' ('+(f.u?M.u:M.l)+')')};
 function filmUI(){const M=FMR[room];if(!M)return '';const L=window.FILM||[];const TG=[['','전체'],['white','화이트'],['wood','우드'],['gray','그레이'],['stone','스톤·마블'],['solid','단색'],['metal','메탈']];const f=fm[room]||{};
  const list=L.filter(p=>!fTg||(p.tags||[]).includes(fTg)).sort((a,b)=>((a.tags||[]).includes('dark')?1:0)-((b.tags||[]).includes('dark')?1:0));
