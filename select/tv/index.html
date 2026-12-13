@@ -644,7 +644,9 @@ const ltNm=rid=>ltSel[rid]&&LTO[ltSel[rid]]?LTO[ltSel[rid]].nm+' · '+TONE[ltTon
 let svBusy=false;const busy=b=>$('app').classList.toggle('busy',b);$('save').onclick=async()=>{if(svBusy||wsBusy||moving)return;svBusy=true;busy(true);try{await doSave();}finally{svBusy=false;busy(false);}};
 async function doSave(){
  if(savedSig&&sigOf()==savedSig){keepTV();location.href='../?c=cart';return;}
- if(!ORDER.some(k=>state[k])&&!ltSel[room]){toast('바닥·벽지·커튼·조명 중 하나를 먼저 골라 주세요');return;}
+ if(!ORDER.some(k=>state[k])&&!ltSel[room]){let P0=null;try{P0=JSON.parse(localStorage.getItem('dih_plan_v1')||'null')}catch(e){}
+  if(P0&&P0.tvRooms&&pkCount(pkGrid(false,P0)).got>0){try{pkStore(P0);localStorage.setItem('dih_plan_v1',JSON.stringify(P0))}catch(e){}keepTV();location.href='../?c=cart';return;}
+  toast('바닥·벽지·커튼·조명 중 하나를 먼저 골라 주세요');return;}
  localStorage.setItem('di_combo',JSON.stringify({room,...state,ceil:ceilOn}));
  const rid0=room,sg0=sigOf(),ss0=sess;let img='',imgN='';try{[img,imgN]=await snapDN(room,1400,.82)}catch(e){}
  if(ss0!=sess)return;if(room!=rid0||sigOf()!=sg0){toast('담는 사이 바뀌어서 멈췄어요. 한 번 더 눌러 주세요');return;}
