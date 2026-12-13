@@ -1,0 +1,13 @@
+/* r1213 전·후 번갈아 보기 — 토탈 플래너에서 가져옴(4.4초: 0~42% 시공 후, 50~92% 시공 전). 커튼 층만 깜빡, 방 사진은 그대로 */
+#cStage .r13-babtn{position:absolute;left:10px;top:52px;z-index:30;border:0;border-radius:999px;padding:7px 13px;font:inherit;font-size:13px;font-weight:600;color:#23292e;background:rgba(255,255,255,.94);box-shadow:0 2px 8px rgba(0,0,0,.22);cursor:pointer;display:inline-grid}
+#cStage .r13-babtn>span{grid-area:1/1}
+#cStage .r13-babtn .af,#cStage .r13-babtn .b4{visibility:hidden}
+#cStage.r13-ba .r13-babtn{color:#fff;background:rgba(22,122,140,.94)}
+#cStage.r13-ba .r13-babtn .off{visibility:hidden}
+#cStage.r13-ba .r13-babtn .af{visibility:visible;animation:r13ba 4.4s infinite}
+#cStage.r13-ba .r13-babtn .b4{visibility:visible;animation:r13ba 4.4s infinite;animation-delay:-2.2s}
+#cStage.r13-ba .simv :is(.s-rect,.s-rect2,.s-cfx),#cStage.r13-ba .r12-glow,#cStage.r13-ba .scene .cz{animation:r13ba 4.4s infinite}
+@keyframes r13ba{0%,42%{opacity:1}50%,92%{opacity:0}100%{opacity:1}}
+html.fb12-touring #cStage .r13-babtn{display:none}
+@media (prefers-reduced-motion:reduce){#cStage.r13-ba *{animation:none !important}#cStage.r13-ba .r13-babtn .b4{visibility:hidden}}
+@media (max-width:600px){#cStage .r13-babtn{left:8px;top:46px;padding:6px 11px;font-size:12px}}
