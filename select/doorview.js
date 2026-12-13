@@ -6,8 +6,9 @@ const ld=s=>new Promise(r=>{if(!s)return r(null);const i=new Image();i.crossOrig
 const SCENES=window.DV_SCENES||[];
 function avg(im){const c=document.createElement('canvas');c.width=c.height=24;const x=c.getContext('2d');x.drawImage(im,0,0,24,24);const d=x.getImageData(0,0,24,24).data;let r=0,g=0,b=0;for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2]}const n=d.length/4;return [r/n,g/n,b/n]}
 async function render(cv,sc,opt){const [base,prod,col]=await Promise.all([ld(sc.img),ld(opt.prod),ld(opt.col)]);if(!base)return false;
- const W=Math.min(opt.maxW||1600,base.naturalWidth),H=Math.round(W*base.naturalHeight/base.naturalWidth),k=W/1600;cv.width=W;cv.height=H;const x=cv.getContext('2d',{willReadFrequently:true});x.drawImage(base,0,0,W,H);
- if(!prod)return true;const [l,t,r,b]=sc.leaf.map(v=>Math.round(v*k)),w=r-l,h=b-t;
+ /* 문이 크게 보이게 문 둘레만 잘라 보여 줌 (crop = 1600 기준 [왼,위,폭,높이]) */const sr=base.naturalWidth/1600,C=sc.crop||[0,0,1600,base.naturalHeight/sr];
+ const W=Math.min(opt.maxW||1600,Math.round(C[2]*sr)),k=W/C[2],H=Math.round(C[3]*k);cv.width=W;cv.height=H;const x=cv.getContext('2d',{willReadFrequently:true});x.drawImage(base,C[0]*sr,C[1]*sr,C[2]*sr,C[3]*sr,0,0,W,H);
+ if(!prod)return true;const l=Math.round((sc.leaf[0]-C[0])*k),t=Math.round((sc.leaf[1]-C[1])*k),r=Math.round((sc.leaf[2]-C[0])*k),b=Math.round((sc.leaf[3]-C[1])*k),w=r-l,h=b-t;
  /* 원래 문짝 그늘(위아래·옆 빛 차이)만 뽑아 둠 */
  const B=x.getImageData(l,t,w,h),bd=B.data;let bs=0;for(let i=0;i<bd.length;i+=4)bs+=bd[i]*.3+bd[i+1]*.59+bd[i+2]*.11;const bm=bs/(bd.length/4)||200;
  const sh=document.createElement('canvas');sh.width=w;sh.height=h;const sx=sh.getContext('2d');sx.putImageData(B,0,0);sx.filter='blur('+Math.max(6,Math.round(w/14))+'px)';sx.drawImage(sh,0,0);const S=sx.getImageData(0,0,w,h).data;

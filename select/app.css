@@ -702,4 +702,4 @@ html.embed .top,html.embed #planTop,html.embed #gback,html.embed #bizF,html.embe
 /* v144 36차: 메모 글씨 한 단계 크게 */.msheet .ms-mm{font-size:14.5px}
 
 /* v145 방문 달아 보기 */
-.dvw{margin:14px 0 18px}.dvw-tab{display:flex;gap:8px;margin:8px 0;flex-wrap:wrap}.dvw-tab button{border:1px solid #e3ddd3;background:#fff;border-radius:999px;padding:7px 14px;font:inherit;font-size:14px;cursor:pointer}.dvw-tab button.on{background:#b8894d;border-color:#b8894d;color:#fff}.dvw-cv{width:100%;border-radius:14px;display:block;background:#f3efe8}
+.dvw{margin:14px 0 18px}.dvw-tab{display:flex;gap:8px;margin:8px 0;flex-wrap:wrap}.dvw-tab button{border:1px solid #e3ddd3;background:#fff;border-radius:999px;padding:7px 14px;font:inherit;font-size:14px;cursor:pointer}.dvw-tab button.on{background:#b8894d;border-color:#b8894d;color:#fff}.dvw-cv{width:100%;max-width:560px;margin:0 auto;border-radius:14px;display:block;background:#f3efe8}
