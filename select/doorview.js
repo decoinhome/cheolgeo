@@ -22,7 +22,14 @@ async function render(cv,sc,opt){const [base,prod,col]=await Promise.all([ld(sc.
    /* 손잡이(어둡거나 금속) 쪽은 원래 색 유지 */if(L<.55){const a=(.55-L)/.55;R=R*(1-a)+pd[i]*a;G=G*(1-a)+pd[i+1]*a;Bv=Bv*(1-a)+pd[i+2]*a}}
   const sl=(S[i]*.3+S[i+1]*.59+S[i+2]*.11)/bm;const f=Math.min(1.15,Math.max(.6,.35+.65*sl));
   pd[i]=Math.min(255,R*f);pd[i+1]=Math.min(255,G*f);pd[i+2]=Math.min(255,Bv*f)}
- px.putImageData(P,0,0);x.drawImage(pc,l,t);
+ px.putImageData(P,0,0);
+ /* 문틀도 문과 같은 색(같은 필름)으로: 문 색상을 골랐으면 그 견본, 아니면 제품 문짝 가운데 색 */
+ if(sc.frame){const F=sc.frame,fl=Math.round((F[0]-C[0])*k),ft=Math.round((F[1]-C[1])*k),fr=Math.round((F[2]-C[0])*k),fb=Math.round((F[3]-C[1])*k),fw=fr-fl,fh=fb-ft;
+  let fc;if(cr){let a=[0,0,0],n=0;for(let i=0;i<cr.length;i+=16){a[0]+=cr[i];a[1]+=cr[i+1];a[2]+=cr[i+2];n++}fc=a.map(v=>v/n)}else{const c=px.getImageData(Math.round(w*.3),Math.round(h*.15),Math.round(w*.4),Math.round(h*.25)).data;let a=[0,0,0],n=0;for(let i=0;i<c.length;i+=4){a[0]+=c[i];a[1]+=c[i+1];a[2]+=c[i+2];n++}fc=a.map(v=>v/n)}
+  const FD=x.getImageData(fl,ft,fw,fh),fd=FD.data;let fm=0,fn=0;for(let yy=0;yy<fh;yy++)for(let xx=0;xx<fw;xx++){const gx=fl+xx,gy=ft+yy;if(gx>=l&&gx<r&&gy>=t)continue;const i=(yy*fw+xx)*4;fm+=fd[i]*.3+fd[i+1]*.59+fd[i+2]*.11;fn++}fm=fm/(fn||1)||220;
+  for(let yy=0;yy<fh;yy++)for(let xx=0;xx<fw;xx++){const gx=fl+xx,gy=ft+yy;if(gx>=l&&gx<r&&gy>=t)continue;const i=(yy*fw+xx)*4;const L=(fd[i]*.3+fd[i+1]*.59+fd[i+2]*.11)/fm,q=Math.min(1.12,Math.max(.55,L));fd[i]=Math.min(255,fc[0]*q);fd[i+1]=Math.min(255,fc[1]*q);fd[i+2]=Math.min(255,fc[2]*q)}
+  x.putImageData(FD,fl,ft)}
+ x.drawImage(pc,l,t);
  /* 문틀과 만나는 가장자리에 얇은 그림자 */x.save();x.strokeStyle='rgba(0,0,0,.18)';x.lineWidth=Math.max(1,W/800);x.strokeRect(l+.5,t+.5,w-1,h-1);x.restore();return true}
 window.DOORVIEW={render,SCENES,ld,avg};
 })();
