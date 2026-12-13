@@ -515,7 +515,7 @@ $('rooms').onclick=e=>{const b=e.target.closest('.room');if(!b)return;if(b.datas
 let tt,tHome;function toast(m,d=2600){const t=$('toast');tHome=tHome||t.parentNode;const x=$('app').classList.contains('xon');if(x)d=Math.max(d,2600);const pa=x?document.body:tHome;if(t.parentNode!==pa)pa.appendChild(t);t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),d);}
 // 분위기는 고객이 고른 공사(탭)에만 입힌다 — 커튼·천장만 고른 고객에게 바닥·벽지가 몰래 담기지 않게 (견적 틀어짐 방지)
 function applyPre(i,dl,all){const p=PRESETS[i];basePre=+i;const TK=all?ORDER:tabKeys();ORDER.forEach(k=>{if(!TK.includes(k))return;const id=p.s[k]||null;state[k]=id&&!isSoon(DATA[k].items.find(i=>i.id==id))?id:null;});sweep(dl);render();}
-$('presets').onclick=e=>{const b=e.target.closest('.pre');if(!b)return;applyPre(b.dataset.i);};
+$('presets').onclick=e=>{const b=e.target.closest('.pre');if(!b)return;applyPre(b.dataset.i);/* 패널에서 분위기를 바꾸면 제안서의 '느낌'도 같이 바뀌게 */const m=MOOD.find(x=>x[2]==+b.dataset.i);if(m){mood=m[0];saveConsult();}};
 // 분위기를 누르면 '지금 우리 집' 위로 하얀 선이 왼쪽→오른쪽 지나가며 새 조합이 드러남
 let swRAF,swT,swEnd;function sweep(dl){if(cmp)return;const b=$('before'),ln=$('swl');cancelAnimationFrame(swRAF);clearTimeout(swT);clearTimeout(swEnd);sweeping=true;stage.classList.add('sweeping');b.style.clipPath='inset(0 0 0 0)';ln.style.display='block';ln.style.left='0%';const D=650;
  const fin=()=>{cancelAnimationFrame(swRAF);clearTimeout(swEnd);ln.style.display='none';sweeping=false;stage.classList.remove('sweeping');setPos(pos);};
