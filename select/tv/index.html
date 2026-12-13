@@ -340,6 +340,39 @@ body.looking #hint{display:none}.stage.look.drag .toast{opacity:0!important}.sta
 /* 18차: 저장하면 ③ 제안서 받기가 반짝여 다음 할 일을 알려 줌 */
 @keyframes nxt{0%,100%{box-shadow:0 0 0 0 rgba(199,154,91,.0)}50%{box-shadow:0 0 0 .5vw rgba(199,154,91,.45)}}
 .steps span.nxt{outline:.18vw solid #e6cfa6;outline-offset:.12vw;animation:nxt 1s ease-in-out 4}/* 15차: 커튼 크게 볼 때 잘리는 이동 점 숨김, 토글 버튼에 지금 상태 표시 */.stage.cz:not(.look):not(.cmp) .hots{opacity:0;pointer-events:none}#czB small{display:block;font-size:.72em;font-weight:500;opacity:.75;line-height:1.1}
+/* v144 '내가 고른 것' 띠 (사진 아래·원래 버튼 위, 반투명, 접기) */
+.pk{display:none}.pk.on{display:flex;position:absolute;left:1.4vw;right:1.4vw;bottom:5.6vw;z-index:24;align-items:stretch;gap:.7vw;background:rgba(255,253,249,.93);border:.1vw solid #ead9bf;border-radius:.9vw;padding:.7vw .8vw;box-shadow:0 .5vw 1.8vw rgba(120,90,50,.16);backdrop-filter:blur(6px)}
+.pk.fold{left:auto;right:1.4vw;padding:0;background:none;border:0;box-shadow:none}
+.pkf{border:.12vw solid #c79a5b;background:#fffdf9;color:#7a5320;border-radius:2vw;padding:.55vw 1.2vw;font:600 1vw 'Pretendard',sans-serif;cursor:pointer}
+.pkh{display:flex;flex-direction:column;justify-content:center;min-width:9.5vw;gap:.15vw}.pkh b{font-size:1.15vw;color:#7a5320}.pkh small{font-size:.85vw;color:var(--sub)}.pkh em{font-style:normal;color:#c2611c;font-weight:700}.pkh em.ok,.pkrh em.ok{color:#2f8a5b;font-weight:700;font-style:normal}.pkd{font-size:.72vw;color:#c2611c;font-weight:600}
+.pkr{flex:1;display:flex;gap:.6vw;min-width:0;overflow-x:auto;scrollbar-width:none}.pkn{align-self:center;font-size:.9vw;color:var(--sub)}
+.pkc{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:.5vw;text-align:left;border:.12vw solid #e3d6c3;background:#fff;border-radius:.6vw;padding:.45vw .7vw;font:500 .95vw 'Pretendard',sans-serif;color:var(--ink);cursor:pointer;position:relative}
+.pkc span{display:flex;flex-direction:column;min-width:0;line-height:1.3}.pkc i{font-style:normal;font-size:.75vw;font-weight:700}.pkc b{font-weight:600;font-size:.78vw;color:var(--sub)}
+.pkc.hand{background:#effaf4;border-color:#9fd3b5}.pkc.hand i{color:#2f8a5b}.pkc.mood{background:#f3f1ee;border-color:#d6cdc1}.pkc.mood i{color:#6f655b}
+.pkc.todo{background:#fff8f1;border:.12vw dashed #e59a5c;color:#b4561a}.pkc.todo i{color:#c2611c}.pkc.skip{background:#fff;color:#9a9087;text-decoration:line-through}.pkc.skip i{color:#9a9087}.pkc.none{background:#f7f5f2;border-color:#eee;color:#b0a79d;cursor:default}
+.pkc img{width:3.6vw;aspect-ratio:1;object-fit:cover;border-radius:.4vw;flex:none}.pkc u{position:absolute;right:.4vw;bottom:.35vw;text-decoration:none;font-size:.72vw;font-weight:600;color:#7a6b5c;border:.08vw solid #d9cbb7;background:#fff;border-radius:1vw;padding:.12vw .55vw}.pkc.skip u{color:#996a2e;border-color:#c79a5b;background:#fff7ea}
+.pkgo{border:0;background:#996a2e;color:#fff;border-radius:.6vw;padding:.4vw 1.1vw;font:600 .95vw 'Pretendard',sans-serif;cursor:pointer;white-space:nowrap;line-height:1.3}.pkgo.on{background:#996a2e;box-shadow:0 .3vw 1vw rgba(153,106,46,.35)}
+.pkx{position:absolute;right:.6vw;top:-1.9vw;border:.08vw solid #e3d6c3;background:#fffdf9;color:var(--sub);border-radius:.5vw .5vw 0 0;padding:.25vw .8vw;font:600 .78vw 'Pretendard',sans-serif;cursor:pointer}
+.pkT{display:none}.pkT.on{display:flex;flex-direction:column;position:absolute;inset:1.4vw;z-index:30;background:#fffdf9;border:.15vw solid #c79a5b;border-radius:1vw;padding:1.2vw 1.4vw;box-shadow:0 1vw 3vw rgba(120,90,50,.25);gap:.8vw}
+.pkTh{display:flex;align-items:baseline;gap:1vw}.pkTh b{font-size:1.45vw;color:var(--ink)}.pkTh small{font-size:.9vw;color:var(--sub)}.pkTh button{margin-left:auto;border:.08vw solid #e3d6c3;background:#fff;border-radius:.5vw;padding:.35vw .9vw;font:600 .9vw 'Pretendard',sans-serif;cursor:pointer;color:var(--ink)}
+.pkg{flex:1;display:grid;gap:.55vw;align-content:start;overflow:auto}.pkg>i{font-style:normal;font-weight:700;font-size:.95vw;color:var(--sub);align-self:end}.pkg>i.rh{align-self:stretch;display:flex;align-items:center;justify-content:center;background:#f4eee5;border-radius:.6vw;color:var(--ink);font-size:1.05vw}.pkg>i.rh.me{background:#996a2e;color:#fff}
+.pkg .pkc{min-height:4.6vw;padding:.5vw .7vw}
+.pkTf{display:flex;align-items:center;gap:.8vw}.pkTf span{flex:1;font-size:1vw;color:var(--sub)}.pkTf b{color:var(--ink)}.pkTf em{font-style:normal;color:#c2611c;font-weight:700}.pkTf small{font-size:.8vw}
+.pkn1{border:.12vw solid #e59a5c;background:#fff8f1;color:#b4561a;border-radius:.6vw;padding:.6vw 1.2vw;font:700 1vw 'Pretendard',sans-serif;cursor:pointer}.pkTf .pkgo{padding:.65vw 1.4vw;font-size:1.05vw}
+.app.st .pk,.app.idle .pk,.app.xon .pk,.stage.look .pk,.stage.cmp .pk,.app.st .pkT,.app.idle .pkT{display:none!important}
+.stage:has(.whole.on) .pk{display:none!important}
+@media (orientation:portrait){
+ .pk.on.ph{position:fixed;left:2.5vw;right:2.5vw;bottom:calc(2.5vw + env(safe-area-inset-bottom));z-index:45;padding:2.2vw 2.6vw;border-radius:3vw;border-width:.35vw;gap:2vw;align-items:center;background:rgba(255,253,249,.97)}
+ .pk.ph .pkh{min-width:0;flex:1;gap:.4vw}.pk.ph .pkh b{font-size:4vw}.pk.ph .pkh small{font-size:3.3vw}.pk.ph .pkd{font-size:2.7vw}
+ .pk.ph .pkgo{font-size:3.5vw;padding:2.4vw 3.6vw;border-radius:2vw}
+ .app{padding-bottom:22vw!important}
+ .pkT.on.ph{position:fixed;inset:auto 0 0 0;max-height:82vh;z-index:46;border-radius:5vw 5vw 0 0;border-width:.4vw 0 0;padding:4vw 4vw calc(4vw + env(safe-area-inset-bottom));gap:3vw}
+ .pkT.ph .pkTh{flex-wrap:wrap;gap:1vw 3vw}.pkT.ph .pkTh b{font-size:4.6vw}.pkT.ph .pkTh small{font-size:3vw;order:3;width:100%}.pkT.ph .pkTh button{font-size:3.3vw;padding:1.4vw 3vw;border-radius:2vw}
+ .pkl{overflow:auto;display:flex;flex-direction:column;gap:2vw}.pkrm{display:flex;flex-direction:column;gap:1.6vw}
+ .pkrh{display:flex;align-items:center;gap:2vw;border:0;background:#f4eee5;border-radius:2vw;padding:2.8vw 3.4vw;font:600 3.8vw 'Pretendard',sans-serif;color:var(--ink);cursor:pointer;text-align:left}.pkrh b{flex:1}.pkrh em{font-style:normal;color:#c2611c;font-size:3.4vw}.pkrh span{color:var(--sub)}.pkrm.o .pkrh{background:#996a2e;color:#fff}.pkrm.o .pkrh em{color:#fff}
+ .pkT.ph .pkc{min-height:14vw;padding:2vw 2.6vw;gap:2.4vw;border-width:.35vw;border-radius:2vw;font-size:3.6vw}.pkT.ph .pkc i{font-size:2.9vw}.pkT.ph .pkc img{width:11vw;border-radius:1.4vw}.pkT.ph .pkc u{font-size:3vw;padding:.8vw 2.6vw;border-radius:3vw;right:2vw;bottom:auto;top:50%;transform:translateY(-50%)}
+ .pkTf{flex-wrap:wrap;gap:2vw}.pkTf span{width:100%;flex:none;font-size:3.2vw}.pkTf small{font-size:2.8vw}.pkn1,.pkTf .pkgo{flex:1;font-size:3.6vw;padding:3vw 2vw;border-radius:2vw}
+}
 </style>
 </head>
 <body>
@@ -376,6 +409,7 @@ body.looking #hint{display:none}.stage.look.drag .toast{opacity:0!important}.sta
     <div class="whole" id="whole"><div class="hd"><h3>우리 집 전체</h3><div class="chips" id="wChips"></div><button id="wSave">집 전체 제안서에 담기</button><button id="wClose">닫기 ✕</button></div><div class="grid" id="wGrid"></div><small class="ai">AI 예시 사진</small></div>
     <div class="veil"></div>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <div class="pk" id="pk"></div><div class="pkT" id="pkT" role="dialog" aria-label="내가 고른 것 집 전체"></div>
     <div class="tools"><button id="all">집 전체 보기</button><button id="czB">방 전체 보기</button><button id="look">끌어서 둘러보기</button><button id="cmp">전후 비교</button><button id="full">전체 화면</button></div>
   </div>
   <div class="panel">
@@ -439,7 +473,50 @@ const codeK=c=>Object.keys(KC).find(k=>KC[k]==c)||Object.keys(XK).find(k=>XK[k][
 let want=new Set((QP.get('pick')||'').split(',').filter(okK));let mood='';
 (QP.get('q')||'').split(',').forEach(c=>{if(c=='svc.interior')return;const k=codeK(c);if(k)want.add(k);if(c.startsWith('mood.'))mood=c;});
 const qPre=!!QP.get('q');let restored=false;const tabKeys=()=>want.size?[...want]:[...ORDER,'light'];
-const stage=$('stage');const state={floor:null,wall:null,curtain:null};let tab='floor',cmp=false,pos=50,czOff=false;const imgs={};
+const stage=$('stage');const state={floor:null,wall:null,curtain:null};let tab='floor',cmp=false,pos=50,czOff=false;
+// ── v144 '내가 고른 것' 띠: 처음 고른 공사 × 방을 칸으로, 다섯 표시(직접·분위기·아직·안 함·없음). 원래 화면은 그대로, 위에 얹기만. 가격 없음.
+const src={};let pkFold=false,pkOpen=false,pkRm='';const skip=new Set((()=>{try{return JSON.parse(localStorage.getItem('dih_tv_skip')||'[]')}catch(e){return[]}})());
+const PKL={floor:'바닥',wall:'벽지',curtain:'커튼·블라인드',light:'천장·조명'};const PKS={hand:'✓ 직접',mood:'◐ 분위기',todo:'○ 아직',skip:'안 함',none:'없음'};
+const pkCols=()=>tabKeys().filter(k=>k=='light'||ORDER.includes(k));
+function pkIm(k,id,r){return !id?'':k=='light'?'layers/'+r.dir+'lt/th-'+id+'.jpg':k=='floor'?'layers/sw-'+id+'.jpg':'layers/kids/sw-'+id+'.jpg';}
+function pkIds(rid){const o={};ORDER.forEach(k=>{if(state[k])o[k]=state[k]});if(ltSel[rid])o.light=ltSel[rid];return o;}
+function pkSrc(rid){const o={};ORDER.forEach(k=>{if(state[k])o[k]=src[k]=='mood'?'mood':'hand'});if(ltSel[rid])o.light='hand';return o;}
+function pkSkipSave(){try{localStorage.setItem('dih_tv_skip',JSON.stringify([...skip]))}catch(e){}try{const P=JSON.parse(localStorage.getItem('dih_plan_v1')||'null');if(P&&P.tvRooms){pkStore(P);localStorage.setItem('dih_plan_v1',JSON.stringify(P));}}catch(e){}}
+function pkUnskip(rid,k){if(skip.delete(rid+':'+k))pkSkipSave();}
+// live: 지금 방은 화면에 입힌 그대로(저장 전 포함), 다른 방은 제안서에 담은 것만
+function pkGrid(live,P){if(!P){try{P=JSON.parse(localStorage.getItem('dih_plan_v1')||'null')}catch(e){}}const TV=(P&&P.tvRooms)||{};const C=pkCols();
+ return ROOMS.filter(r=>r.ready).map(r=>({r,cells:C.map(k=>{
+  if(k=='light'&&!LTR[r.id])return {k,s:'none',n:'조명 사진 준비 중'};
+  if(skip.has(r.id+':'+k))return {k,s:'skip'};
+  if(live&&r.id==room&&!ent){if(k=='light')return ltSel[r.id]?{k,s:'hand',n:ltName(r.id),im:pkIm(k,ltSel[r.id],r)}:{k,s:'todo'};return state[k]?{k,s:src[k]=='mood'?'mood':'hand',n:nameOf(k,state[k]),im:pkIm(k,state[k],r)}:{k,s:'todo'};}
+  const v=TV[r.id];const n=v&&v.names&&v.names[k];if(n)return {k,s:v.src&&v.src[k]=='mood'?'mood':'hand',n,im:pkIm(k,v.ids&&v.ids[k],r)};
+  return {k,s:'todo'};})}));}
+function pkCount(G){const a={hand:0,mood:0,todo:0,skip:0,none:0};G.forEach(g=>g.cells.forEach(c=>a[c.s]++));a.all=a.hand+a.mood+a.todo+a.skip;a.got=a.hand+a.mood;return a;}
+function pkStore(P){P.tvPick={cols:pkCols().map(k=>[k,PKL[k]]),rows:pkGrid(false,P).map(({r,cells})=>({id:r.id,nm:r.nm,cells:cells.map(c=>({k:c.k,s:c.s,n:c.n||''}))})),t:Date.now()};}
+const pkE=x=>String(x==null?'':x).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
+function pkCell(c,rid,big){const lab=c.s=='todo'?'아직 안 골랐어요':c.s=='skip'?'이 방은 안 해요':c.s=='none'?(c.n||'이 방엔 없음'):c.n;
+ return `<button type="button" class="pkc ${c.s}" data-pr="${rid}" data-pk="${c.k}"${c.s=='none'?' disabled':''}>${big&&c.im?`<img src="${c.im}" alt="" loading="lazy" onerror="this.remove()">`:''}<span><i>${c.s=='none'?'':PKS[c.s]}</i><b>${big?'':PKL[c.k]+' '}</b>${pkE(lab)}</span>${big&&c.s=='todo'?`<u data-sk="1">안 함</u>`:big&&c.s=='skip'?`<u data-sk="0">되돌리기</u>`:''}</button>`;}
+function pkUI(){const el=$('pk'),T=$('pkT');if(!el)return;const C=pkCols();if(!C.length){el.className='pk';T.className='pkT';return;}
+ const G=pkGrid(true),A=pkCount(G),pt=matchMedia('(orientation:portrait)').matches,me=G.find(g=>g.r.id==room&&!ent);const dirty=me&&savedSig!=sigOf()&&(ORDER.some(k=>state[k])||ltSel[room]);
+ const done=A.todo==0;const head=done?`<b>내가 고른 것</b><em class="ok">✓ 빠진 곳 없어요</em>`:`<b>내가 고른 것</b><small>${me&&!pt?'':ent?'집 전체 · ':room?R().nm+' · ':''}고른 ${A.got} · <em>아직 ${A.todo}</em>${A.skip?` · 안 함 ${A.skip}`:''}</small>`;
+ const go=done?`<button type="button" class="pkgo on" data-pg="cart">제안서 보기 →</button>`:`<button type="button" class="pkgo" data-pg="open">${pt?'펼치기 ▲':'집 전체 표<br>펼치기 ▲'}</button>`;
+ if(pkFold&&!pt){el.className='pk on fold';el.innerHTML=`<button type="button" class="pkf" data-pg="unfold">내가 고른 것 · ${done?'✓ 빠진 곳 없어요':'아직 '+A.todo} ▴</button>`;}
+ else{el.className='pk on'+(pt?' ph':'');el.innerHTML=`<div class="pkh">${head}${dirty?`<span class="pkd">저장 전 · 이 조합 저장을 눌러야 담겨요</span>`:''}</div>${!pt&&me?`<div class="pkr">${me.cells.map(c=>pkCell(c,room,0)).join('')}</div>`:!pt?'<div class="pkr"><span class="pkn">방을 고르면 그 방에서 고른 것이 여기 보여요</span></div>':''}${go}${pt?'':'<button type="button" class="pkx" data-pg="fold">접기 ▾</button>'}`;}
+ T.className='pkT'+(pkOpen?' on':'')+(pt?' ph':'');if(!pkOpen)return;
+ const foot=`<div class="pkTf"><span>직접 <b>${A.hand}</b> · 분위기 <b>${A.mood}</b> · 안 함 <b>${A.skip}</b> · <em>아직 ${A.todo}</em> <small>(전체 ${A.all}칸)</small></span>${A.todo?`<button type="button" class="pkn1" data-pg="next">아직인 곳 먼저 ▶ (${A.todo}칸)</button>`:''}<button type="button" class="pkgo on" data-pg="cart">제안서 보기 →</button></div>`;
+ const hd=`<div class="pkTh"><b>내가 고른 것 · 집 전체</b><small>칸을 누르면 그 방·그 항목으로 가요</small><button type="button" data-pg="close">닫기 ✕</button></div>`;
+ if(!pt){T.innerHTML=hd+`<div class="pkg" style="grid-template-columns:5.5vw repeat(${C.length},1fr)"><i></i>${C.map(k=>`<i class="ch">${PKL[k]}</i>`).join('')}${G.map(g=>`<i class="rh${g.r.id==room&&!ent?' me':''}">${g.r.nm}</i>${g.cells.map(c=>pkCell(c,g.r.id,1)).join('')}`).join('')}</div>`+foot;}
+ else{const op=pkRm||(!ent&&room)||'living';T.innerHTML=hd+`<div class="pkl">${G.map(g=>{const a=pkCount([g]);const o=g.r.id==op;return `<div class="pkrm${o?' o':''}"><button type="button" class="pkrh" data-rm="${g.r.id}"><b>${g.r.nm}</b>${a.todo?`<em>아직 ${a.todo}</em>`:'<em class="ok">✓ 다 골랐어요</em>'}<span>${o?'▾':'▸'}</span></button>${o?g.cells.map(c=>pkCell(c,g.r.id,1)).join(''):''}</div>`}).join('')}</div>`+foot;}}
+function pkGo(rid,k){pkOpen=false;tab=k;if(rid!=cur()){go(rid);}else render();setTimeout(()=>{try{toOpts()}catch(e){}},400);}
+document.addEventListener('click',e=>{const pk=e.target.closest('#pk,#pkT');if(!pk)return;
+ const sk=e.target.closest('[data-sk]');if(sk){const c=sk.closest('.pkc');const id=c.dataset.pr+':'+c.dataset.pk;sk.dataset.sk=='1'?skip.add(id):skip.delete(id);pkSkipSave();toast(sk.dataset.sk=='1'?'그 칸은 이번엔 안 하는 걸로 뺐어요 · 되돌리기 가능':'다시 고를 칸으로 돌렸어요');render();return;}
+ const rm=e.target.closest('[data-rm]');if(rm){pkRm=pkRm==rm.dataset.rm?'_':rm.dataset.rm;pkUI();return;}
+ const c=e.target.closest('.pkc');if(c&&!c.disabled){pkGo(c.dataset.pr,c.dataset.pk);return;}
+ const b=e.target.closest('[data-pg]');if(!b)return;const g=b.dataset.pg;
+ if(g=='fold'){pkFold=true;pkUI();}else if(g=='unfold'){pkFold=false;pkUI();}else if(g=='open'){pkOpen=true;pkRm='';pkUI();}else if(g=='close'){pkOpen=false;pkUI();}
+ else if(g=='cart'){pkOpen=false;pkUI();$('save').click();}
+ else if(g=='next'){const G=pkGrid(true);let f=null;const ord=[...G.filter(x=>x.r.id==room&&!ent),...G.filter(x=>!(x.r.id==room&&!ent))];ord.some(x=>x.cells.some(c=>{if(c.s=='todo'){f=[x.r.id,c.k];return true}}));if(f)pkGo(f[0],f[1]);}});
+const imgs={};
 // basePre: 마지막으로 누른 분위기(하나만 바꿔도 어디서 시작했는지 보여 주기), saved: 이번 손님이 제안서에 담은 방, sweeping: 분위기 바뀌는 효과 중
 let basePre=null,saved=new Set(),savedSig='',sweeping=false,touched=false;
 // ceilOn: 도배를 천장까지 (원본 사진은 그대로, 천장 부분만 고른 벽지 색 층 ceil-wN.webp를 얹음)
@@ -508,13 +585,13 @@ function render(){$('base').style.filter=baseF();
  $('save').innerHTML=keep?`제안서 보기 →<span class="cnt">${saved.size}</span>`:'이 조합 저장';
  const st=keep?3:(ORDER.some(k=>state[k])||ltSel[room])?2:1;
  $('steps').innerHTML=['분위기 고르기','하나씩 바꾸기','제안서 보기'].map((t,i)=>`<span data-st="${i+1}" role="button" tabindex="0" class="${i+1==st?'on':i+1<st?'done':''}"${i+1==st?' aria-current="step"':''}>${'①②③'[i]} ${t}</span>`).join('');{const m=$('stM');if(m)m.innerHTML=`<i class="sr">지금 단계 </i>${'①②③'[st-1]} ${['분위기 고르기','하나씩 바꾸기','제안서 보기'][st-1]}`;}document.querySelectorAll('#rooms button.room,#presets button.pre,#opts button.opt').forEach(b=>b.setAttribute('aria-pressed',b.classList.contains('on')));
- setPos(pos);tourUI();if($('whole')&&$('whole').classList.contains('on'))wholeUI();
+ pkUI();setPos(pos);tourUI();if($('whole')&&$('whole').classList.contains('on'))wholeUI();
 }
 function setPos(p){pos=Math.max(0,Math.min(100,p));if(sweeping&&!cmp)return;$('before').style.clipPath=cmp?`inset(0 ${100-pos}% 0 0)`:'inset(0 100% 0 0)';$('split').style.left=pos+'%';}
 $('rooms').onclick=e=>{const b=e.target.closest('.room');if(!b)return;if(b.dataset.w){wholeOpen();return;}go(b.dataset.r);};
 let tt,tHome;function toast(m,d=2600){const t=$('toast');tHome=tHome||t.parentNode;const x=$('app').classList.contains('xon');if(x)d=Math.max(d,2600);const pa=x?document.body:tHome;if(t.parentNode!==pa)pa.appendChild(t);t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),d);}
 // 분위기는 고객이 고른 공사(탭)에만 입힌다 — 커튼·천장만 고른 고객에게 바닥·벽지가 몰래 담기지 않게 (견적 틀어짐 방지)
-function applyPre(i,dl,all){const p=PRESETS[i];basePre=+i;const TK=all?ORDER:tabKeys();ORDER.forEach(k=>{if(!TK.includes(k))return;const id=p.s[k]||null;state[k]=id&&!isSoon(DATA[k].items.find(i=>i.id==id))?id:null;});sweep(dl);render();}
+function applyPre(i,dl,all){const p=PRESETS[i];basePre=+i;const TK=all?ORDER:tabKeys();ORDER.forEach(k=>{if(!TK.includes(k))return;const id=p.s[k]||null;state[k]=id&&!isSoon(DATA[k].items.find(i=>i.id==id))?id:null;if(!all)src[k]='mood';});sweep(dl);render();}
 $('presets').onclick=e=>{const b=e.target.closest('.pre');if(!b)return;applyPre(b.dataset.i);/* 패널에서 분위기를 바꾸면 제안서의 '느낌'도 같이 바뀌게 */const m=MOOD.find(x=>x[2]==+b.dataset.i);if(m){mood=m[0];saveConsult();}};
 // 분위기를 누르면 '지금 우리 집' 위로 하얀 선이 왼쪽→오른쪽 지나가며 새 조합이 드러남
 let swRAF,swT,swEnd;function sweep(dl){if(cmp)return;const b=$('before'),ln=$('swl');cancelAnimationFrame(swRAF);clearTimeout(swT);clearTimeout(swEnd);sweeping=true;stage.classList.add('sweeping');b.style.clipPath='inset(0 0 0 0)';ln.style.display='block';ln.style.left='0%';const D=650;
@@ -523,11 +600,11 @@ let swRAF,swT,swEnd;function sweep(dl){if(cmp)return;const b=$('before'),ln=$('s
 $('scope').onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.s=='1';if(v==ceilOn)return;ceilOn=v;render();if(v)toast(state.wall?'천장에도 같은 벽지를 입혔어요':'벽지를 고르면 천장에도 같이 입혀져요');};
 const toOpts=()=>{if(!matchMedia('(orientation:portrait)').matches||document.querySelector('.app.st'))return;const o=$('opts'),st=$('stage');if(!o||!st)return;const y=o.getBoundingClientRect().top+scrollY-st.getBoundingClientRect().height-12;if(Math.abs(y-scrollY)>20)scrollTo({top:Math.max(0,y),behavior:'smooth'});};
 $('tabs').onclick=e=>{const b=e.target.closest('.tab');if(b){tab=b.dataset.k;render();if(tab=='light')warmLt(room);xRoom(tab);setTimeout(toOpts,60);}};
-$('opts').onclick=e=>{const b=e.target.closest('button.opt');if(!b)return;if(tab=='light'){const o=b.dataset.lt||null;ltSel[room]=o;if(o){ltNight=true;toast('밤에 불 켠 모습이에요 · 왼쪽 위 ☀ 낮');}render();return;}state[tab]=state[tab]==b.dataset.id?null:b.dataset.id;render();};
+$('opts').onclick=e=>{const b=e.target.closest('button.opt');if(!b)return;if(tab=='light'){const o=b.dataset.lt||null;ltSel[room]=o;if(o){pkUnskip(room,'light');ltNight=true;toast('밤에 불 켠 모습이에요 · 왼쪽 위 ☀ 낮');}render();return;}state[tab]=state[tab]==b.dataset.id?null:b.dataset.id;src[tab]='hand';if(state[tab])pkUnskip(room,tab);render();};
 $('tone').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;ltTone=b.dataset.t;ltNight=true;render();};
 $('dn').onclick=e=>{const b=e.target.closest('button');if(!b)return;ltNight=b.dataset.n=='1';render();};
 let rsArm=0,sess=0;$('reset').onclick=()=>{if(svBusy||wsBusy){toast('제안서에 담는 중이에요. 잠깐만요');return;}if(Date.now()-rsArm>3000){rsArm=Date.now();toast('한 번 더 누르면 처음부터 시작해요 (고른 것·제안서 모두 지워요)',3000);return;}rsArm=0;sess++;toast('처음부터 다시 시작해요');
- try{['dih_plan_v1','deco_ceil','di_combo','dih_consult'].forEach(k=>localStorage.removeItem(k));sessionStorage.removeItem('di_tv_keep');}catch(e){}ORDER.forEach(k=>state[k]=null);ceilOn=false;ltSel={};ltTone='N';ltNight=true;tab='floor';cmp=false;basePre=null;saved.clear();savedSig='';ent=false;want.clear();mood='';openStart();};
+ try{['dih_plan_v1','deco_ceil','di_combo','dih_consult','dih_tv_skip'].forEach(k=>localStorage.removeItem(k));skip.clear();Object.keys(src).forEach(k=>delete src[k]);pkFold=false;sessionStorage.removeItem('di_tv_keep');}catch(e){}ORDER.forEach(k=>state[k]=null);ceilOn=false;ltSel={};ltTone='N';ltNight=true;tab='floor';cmp=false;basePre=null;saved.clear();savedSig='';ent=false;want.clear();mood='';openStart();};
 
 // 끌어서 둘러보기: 지금 사진을 조금 크게 띄워 좌우로 끌면 시선이 움직이고, 가만두면 천천히 좌우로 둘러봐요
 var lookOn=false;let lx=0,ly=0,lkDrag=null,lkMoved=false,lkLast=0,lkRaf=0,lkT0=0;const LXM=15;let LYM=5;
@@ -579,7 +656,7 @@ async function doSave(){
    P.items[key]={k:key,n:it.nm,sub:it.ds,img:new URL('layers/'+(k=='floor'?'':k=='wall'?'kids/':R().dir)+'sw-'+it.id+'.jpg',location.href).href,rows:[{l:'고른 곳',v:'TV 상담 · '+R().nm}].concat(k=='wall'?[{l:'도배 범위',v:cl?'벽 + 천장':'벽만'}]:[]),text:'· '+DATA[k].name+': '+it.nm+(k=='wall'?(cl?' · 벽+천장':' · 벽만'):'')+' (TV 상담 · '+R().nm+')'};if(k=='wall')P.items[key].scope=cl?'ceil':'wall';});
   const names={};ORDER.filter(k=>state[k]).forEach(k=>names[k]=nameOf(k,state[k]));
   putLight(P,names);if(ltNm(rid0))names.light=ltNm(rid0);
-  P.tvRooms=P.tvRooms||{};P.tvRooms[room]={room,nm:R().nm,img,imgN,b4:new URL('layers/'+R().dir+'master.jpg',location.href).href,title:titleOf(),sub:subOf(),names,t:Date.now()};P.tvLast=room;
+  P.tvRooms=P.tvRooms||{};P.tvRooms[room]={room,nm:R().nm,img,imgN,b4:new URL('layers/'+R().dir+'master.jpg',location.href).href,title:titleOf(),sub:subOf(),names,ids:pkIds(room),src:pkSrc(room),t:Date.now()};P.tvLast=room;pkStore(P);
   const put=()=>localStorage.setItem(K,JSON.stringify(P));
   try{put()}catch(e0){Object.values(P.tvRooms).forEach(v=>{if(v)v.imgN=''});try{put()}catch(e){Object.keys(P.tvRooms).filter(r=>r!=room).forEach(r=>P.tvRooms[r].img='');try{put()}catch(e2){P.tvRooms[room].img='';put();}}}}catch(e){}
  saved.add(room);savedSig=sigOf();render();const pt=matchMedia('(orientation:portrait)').matches;toast(pt?'제안서에 담았어요\n아래 제안서 보기를 눌러 보세요':'제안서에 담았어요 · 오른쪽 아래 제안서 보기를 눌러 보세요',4200);[$('save'),pt?null:document.querySelector('#steps [data-st="3"]')].forEach(n3=>{if(n3){n3.classList.add('nxt');setTimeout(()=>n3.classList.remove('nxt'),4200);}});}
@@ -661,7 +738,7 @@ async function doWSave(){$('wSave').textContent='담는 중…';
   ORDER.filter(k=>state[k]).forEach(k=>{const it=DATA[k].items.find(i=>i.id==state[k]);const key=PK[k];if(!P.list.includes(key))P.list.push(key);const cl=k=='wall'&&ceilOn;
    P.items[key]={k:key,n:it.nm,sub:it.ds,img:new URL('layers/'+(k=='floor'?'':k=='wall'?'kids/':'')+'sw-'+it.id+'.jpg',location.href).href,rows:[{l:'고른 곳',v:'TV 상담 · 집 전체'}].concat(k=='wall'?[{l:'도배 범위',v:cl?'벽 + 천장':'벽만'}]:[]),text:'· '+DATA[k].name+': '+it.nm+(k=='wall'?(cl?' · 벽+천장':' · 벽만'):'')+' (TV 상담 · 집 전체)'};if(k=='wall')P.items[key].scope=cl?'ceil':'wall';});
   const names={};ORDER.filter(k=>state[k]).forEach(k=>names[k]=nameOf(k,state[k]));putLight(P,names);P.tvRooms=P.tvRooms||{};
-  WR.forEach(rid=>{const T=ROOMS.find(r=>r.id==rid);const nm2={...names};if(ltNm(rid))nm2.light=ltNm(rid);P.tvRooms[rid]={room:rid,nm:T.nm,img:shots[rid],imgN:shotsN[rid]||'',b4:new URL('layers/'+T.dir+'master.jpg',location.href).href,title:titleOf(),sub:subOf(rid),names:nm2,t:Date.now()};});P.tvLast='living';
+  WR.forEach(rid=>{const T=ROOMS.find(r=>r.id==rid);const nm2={...names};if(ltNm(rid))nm2.light=ltNm(rid);P.tvRooms[rid]={room:rid,nm:T.nm,img:shots[rid],imgN:shotsN[rid]||'',b4:new URL('layers/'+T.dir+'master.jpg',location.href).href,title:titleOf(),sub:subOf(rid),names:nm2,ids:pkIds(rid),src:pkSrc(rid),t:Date.now()};});P.tvLast='living';pkStore(P);
   const put=()=>localStorage.setItem(K,JSON.stringify(P));
   try{put()}catch(e0){Object.values(P.tvRooms).forEach(v=>{if(v)v.imgN=''});try{put()}catch(e){WR.slice(1).forEach(r=>P.tvRooms[r].img='');try{put()}catch(e2){WR.forEach(r=>P.tvRooms[r].img='');put();}}}}catch(e){}
  WR.forEach(r=>{saved.add(r);if(shots[r])WIMG[r]={sig:wSig(r),url:shots[r]};});savedSig=sigOf();$('wSave').textContent='집 전체 제안서에 담기';render();wholeUI();toast('네 방 모두 제안서에 담았어요');}
@@ -671,11 +748,11 @@ $('enter').onclick=()=>go('living',50,74);
 // 현관 화면에서 오른쪽 분위기·자재를 누르면 거실로 들어가며 바로 입혀짐
 document.addEventListener('click',e=>{if(!ent||moving)return;if(e.target.closest('.xcard'))return;const tb=e.target.closest('.tab');if(tb&&XR[tb.dataset.k]=='entry')return;if(e.target.closest('.presets,.opts,.tabs,#save,#cmp')){ent=false;render();}},true);
 addEventListener('resize',()=>tourUI());$('base').addEventListener('load',()=>tourUI());$('entImg').addEventListener('load',()=>tourUI());
-function keepTV(){try{sessionStorage.setItem('di_tv_keep',JSON.stringify({want:[...want],mood,room,state,ceilOn,ltSel,ltTone,ltNight,basePre,saved:[...saved],savedSig}))}catch(e){}}
+function keepTV(){try{sessionStorage.setItem('di_tv_keep',JSON.stringify({want:[...want],mood,room,state,ceilOn,ltSel,ltTone,ltNight,basePre,saved:[...saved],savedSig,src}))}catch(e){}}
 (()=>{let k=null;try{k=JSON.parse(sessionStorage.getItem('di_tv_keep')||'null');sessionStorage.removeItem('di_tv_keep');}catch(e){}
  if(!k){try{const P=JSON.parse(localStorage.getItem('dih_plan_v1')||'null');let C=null;try{C=JSON.parse(localStorage.getItem('dih_consult')||'null')}catch(e){}const ts=(P&&P.tvRooms?Object.values(P.tvRooms).map(v=>v.t||0):[]).concat(P?[P.ts||0,P.t||0]:[],C?[C.t||0]:[]).filter(Boolean);if(ts.length&&Date.now()-Math.max(...ts)>20*60*1000)['dih_plan_v1','deco_ceil','di_combo','dih_consult'].forEach(x=>localStorage.removeItem(x));}catch(e){}return;}
  if(!ROOMS.find(r=>r.id==k.room&&r.ready))return;
- ORDER.forEach(o=>state[o]=k.state[o]||null);ceilOn=!!k.ceilOn;ltSel=k.ltSel||{};ltTone=k.ltTone||'N';ltNight=k.ltNight!==false;basePre=k.basePre;want=new Set((k.want||[]).filter(okK));mood=k.mood||'';restored=true;if(want.size)ORDER.filter(k=>!want.has(k)).forEach(o=>state[o]=null);(k.saved||[]).forEach(r=>saved.add(r));savedSig=k.savedSig||'';ent=false;
+ ORDER.forEach(o=>state[o]=k.state[o]||null);ceilOn=!!k.ceilOn;ltSel=k.ltSel||{};ltTone=k.ltTone||'N';ltNight=k.ltNight!==false;basePre=k.basePre;want=new Set((k.want||[]).filter(okK));mood=k.mood||'';restored=true;Object.assign(src,k.src||{});if(want.size)ORDER.filter(k=>!want.has(k)).forEach(o=>state[o]=null);(k.saved||[]).forEach(r=>saved.add(r));savedSig=k.savedSig||'';ent=false;
  if(k.room!=room){room=k.room;build();}})();
 
 // v143 시작 화면
