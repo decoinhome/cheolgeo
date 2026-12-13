@@ -488,7 +488,7 @@ function pkGrid(live,P){if(!P){try{P=JSON.parse(localStorage.getItem('dih_plan_v
  return ROOMS.filter(r=>r.ready).map(r=>({r,cells:C.map(k=>{
   if(k=='light'&&!LTR[r.id])return {k,s:'none',n:'조명 사진 준비 중'};
   if(skip.has(r.id+':'+k))return {k,s:'skip'};
-  if(live&&r.id==room&&!ent){if(k=='light')return ltSel[r.id]?{k,s:'hand',n:ltName(r.id),im:pkIm(k,ltSel[r.id],r)}:{k,s:'todo'};return state[k]?{k,s:src[k]=='mood'?'mood':'hand',n:nameOf(k,state[k]),im:pkIm(k,state[k],r)}:{k,s:'todo'};}
+  if(live&&r.id==room&&!ent){if(k=='light'&&ltSel[r.id])return {k,s:'hand',n:ltName(r.id),im:pkIm(k,ltSel[r.id],r)};if(k!='light'&&state[k])return {k,s:src[k]=='mood'?'mood':'hand',n:nameOf(k,state[k]),im:pkIm(k,state[k],r)};}
   const v=TV[r.id];const n=v&&v.names&&v.names[k];if(n)return {k,s:v.src&&v.src[k]=='mood'?'mood':'hand',n,im:pkIm(k,v.ids&&v.ids[k],r)};
   return {k,s:'todo'};})}));}
 function pkCount(G){const a={hand:0,mood:0,todo:0,skip:0,none:0};G.forEach(g=>g.cells.forEach(c=>a[c.s]++));a.all=a.hand+a.mood+a.todo+a.skip;a.got=a.hand+a.mood;return a;}
