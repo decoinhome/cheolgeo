@@ -14,10 +14,10 @@ async function render(cv,sc,opt){const [base,prod,col]=await Promise.all([ld(sc.
  /* 제품 사진: 테두리 흰 여백 조금 잘라 문짝에 맞춤 */
  const pc=document.createElement('canvas');pc.width=w;pc.height=h;const px=pc.getContext('2d',{willReadFrequently:true});const pw=prod.naturalWidth,ph=prod.naturalHeight,cut=.03;px.drawImage(prod,pw*cut,ph*cut,pw*(1-2*cut),ph*(1-2*cut),0,0,w,h);
  const P=px.getImageData(0,0,w,h),pd=P.data;
- let cr=null;if(col){const tc=document.createElement('canvas');tc.width=w;tc.height=h;const tx=tc.getContext('2d');const s=Math.max(w,h);tx.drawImage(col,0,0,s,s);cr=tx.getImageData(0,0,w,h).data}
+ let cr=null;if(col){const tc=document.createElement('canvas');tc.width=w;tc.height=h;const tx=tc.getContext('2d');/* 색상 견본은 가장자리 흰 여백·테두리가 있어 가운데만 잘라 씀 */const cw=col.naturalWidth,ch=col.naturalHeight;const sw=cw*.6,shh=ch*.5;const tile=w;for(let yy=0;yy<h;yy+=tile*shh/sw)for(let xx=0;xx<w;xx+=tile)tx.drawImage(col,cw*.2,ch*.25,sw,shh,xx,yy,tile,tile*shh/sw);cr=tx.getImageData(0,0,w,h).data}
  let pm=0;for(let i=0;i<pd.length;i+=4)pm+=pd[i]*.3+pd[i+1]*.59+pd[i+2]*.11;pm=pm/(pd.length/4)||200;
  for(let i=0;i<pd.length;i+=4){let R=pd[i],G=pd[i+1],Bv=pd[i+2];
-  if(cr){/* 색 바꾸기: 제품의 밝기 변화(무늬·손잡이)만 살리고 색은 고른 색상 */const L=(R*.3+G*.59+Bv*.11)/pm;const q=Math.min(1.25,Math.max(.35,L));R=cr[i]*q;G=cr[i+1]*q;Bv=cr[i+2]*q;
+  if(cr){/* 색 바꾸기: 제품의 밝기 변화(무늬·손잡이)만 살리고 색은 고른 색상 */const L=(R*.3+G*.59+Bv*.11)/pm;const q=Math.min(1.06,Math.max(.6,L));R=cr[i]*q;G=cr[i+1]*q;Bv=cr[i+2]*q;
    /* 손잡이(어둡거나 금속) 쪽은 원래 색 유지 */if(L<.55){const a=(.55-L)/.55;R=R*(1-a)+pd[i]*a;G=G*(1-a)+pd[i+1]*a;Bv=Bv*(1-a)+pd[i+2]*a}}
   const sl=(S[i]*.3+S[i+1]*.59+S[i+2]*.11)/bm;const f=Math.min(1.15,Math.max(.6,.35+.65*sl));
   pd[i]=Math.min(255,R*f);pd[i+1]=Math.min(255,G*f);pd[i+2]=Math.min(255,Bv*f)}
