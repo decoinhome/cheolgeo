@@ -480,7 +480,7 @@ const stage=$('stage');const state={floor:null,wall:null,curtain:null};let tab='
 const src={};let pkFold=false,pkOpen=false,pkRm='';const skip=new Set((()=>{try{return JSON.parse(localStorage.getItem('dih_tv_skip')||'[]')}catch(e){return[]}})());
 const PKL={floor:'바닥',wall:'벽지(도배)',curtain:'커튼·블라인드',light:'천장·조명'};const PKS={hand:'✓ 직접',mood:'◐ 분위기',todo:'아직',skip:'안 함',none:'없음'};
 const pkCols=()=>tabKeys().filter(k=>k=='light'||ORDER.includes(k));
-function pkIm(k,id,r){return !id?'':k=='light'?'layers/'+r.dir+'lt/th-'+id+'.jpg':k=='floor'?'layers/sw-'+id+'.jpg':'layers/kids/sw-'+id+'.jpg';}
+function pkIm(k,id,r){return !id?'':k=='light'?'layers/'+r.dir+'lt/td-'+id+'.jpg':k=='floor'?'layers/sw-'+id+'.jpg':'layers/kids/sw-'+id+'.jpg';}
 function pkIds(rid){const o={};ORDER.forEach(k=>{if(state[k])o[k]=state[k]});if(ltSel[rid])o.light=ltSel[rid];return o;}
 function pkSrc(rid){const o={};ORDER.forEach(k=>{if(state[k])o[k]=src[k]=='mood'?'mood':'hand'});if(ltSel[rid])o.light='hand';return o;}
 function pkSkipSave(){try{localStorage.setItem('dih_tv_skip',JSON.stringify([...skip]))}catch(e){}try{const P=JSON.parse(localStorage.getItem('dih_plan_v1')||'null');if(P&&P.tvRooms){pkStore(P);localStorage.setItem('dih_plan_v1',JSON.stringify(P));}}catch(e){}}
