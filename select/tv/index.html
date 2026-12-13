@@ -332,8 +332,8 @@ body.looking #hint{display:none}.stage.look.drag .toast{opacity:0!important}.sta
 .tab:only-child u{color:#fff!important}
 /* 20차: 움직임 줄이기 설정을 켠 기기에서는 반짝임·흔들림 끔 */
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}}
-#save.nxt{animation:nxt 1s ease-in-out 4;outline:.6vw solid #e6cfa6;outline-offset:.4vw}
-@media (orientation:portrait){.toast{font-size:2.3vw!important;line-height:1.4!important;padding:1.3vw 2.4vw!important;width:max-content!important;max-width:50vw!important;text-align:center!important;color:#3b3530!important;border:2px solid #c79a5b;top:auto!important;bottom:13vw!important;white-space:pre-line!important}.stM{display:inline-block!important;margin-left:.5vw!important;padding:.2vw .6vw!important;font-size:.9vw!important}.brand .chg{margin-right:0!important;padding-left:.6vw!important;padding-right:.6vw!important}}
+#save.nxt{animation:nxt 1s ease-in-out 4;outline:.3vw solid #e6cfa6;outline-offset:.2vw}@media (orientation:portrait){#save.nxt{outline-width:.6vw;outline-offset:.4vw}}
+@media (orientation:portrait){.toast{font-size:2.3vw!important;line-height:1.4!important;padding:1.3vw 2.4vw!important;width:max-content!important;max-width:50vw!important;text-align:center!important;color:#3b3530!important;border:2px solid #c79a5b;top:auto!important;bottom:13vw!important;white-space:pre-line!important}.stM{display:inline-block!important;margin-left:.5vw!important;padding:.25vw .7vw!important;font-size:1.05vw!important}.brand{flex-wrap:wrap!important;row-gap:.6vw}.brand .chg{margin-right:0!important;padding-left:.6vw!important;padding-right:.6vw!important}}
 .stM{display:none;margin-left:.7vw;font-size:.95vw;font-weight:700;color:#7d5626;background:#f3e6d0;border-radius:1vw;padding:.2vw .8vw;white-space:nowrap;align-self:center}
 /* 18차: PC 분위기 카드 이름은 한 줄로 */
 @media (orientation:landscape){.presets .pre{gap:.5vw!important}.presets .pre .pt{width:5.8vw!important}.presets .pre b{white-space:nowrap!important;font-size:.92vw!important;padding-right:.1vw!important}.presets .pre b small{white-space:normal!important}}
@@ -379,7 +379,7 @@ body.looking #hint{display:none}.stage.look.drag .toast{opacity:0!important}.sta
     <div class="tools"><button id="all">집 전체 보기</button><button id="czB">방 전체 보기</button><button id="look">끌어서 둘러보기</button><button id="cmp">전후 비교</button><button id="full">전체 화면</button></div>
   </div>
   <div class="panel">
-    <div class="brand"><h1 id="title">나만의 거실 만들기</h1><span class="stM" id="stM" aria-hidden="true"></span><button class="chg" id="chg">고칠 곳 다시 고르기</button><small>DECO IN HOME</small></div>
+    <div class="brand"><h1 id="title">나만의 거실 만들기</h1><span class="stM" id="stM"></span><button class="chg" id="chg">고칠 곳 다시 고르기</button><small>DECO IN HOME</small></div>
     <div class="rooms" id="rooms"></div>
     <div class="lbl pl">분위기 한 번에 고르기</div>
     <div class="presets" id="presets"></div>
@@ -506,8 +506,8 @@ function render(){$('base').style.filter=baseF();
  // 저장한 그대로면 '제안서 보기' 유지, 하나라도 바꾸면 다시 '이 조합 저장'
  const sig=sigOf();const keep=savedSig&&sig==savedSig;
  $('save').innerHTML=keep?`제안서 보기 →<span class="cnt">${saved.size}</span>`:'이 조합 저장';
- const st=keep?3:(ORDER.some(k=>state[k])||ltSel[room]||tab!='floor')?2:1;
- $('steps').innerHTML=['분위기 고르기','하나씩 바꾸기','제안서 받기'].map((t,i)=>`<span data-st="${i+1}" role="button" tabindex="0" class="${i+1==st?'on':i+1<st?'done':''}"${i+1==st?' aria-current="step"':''}>${'①②③'[i]} ${t}</span>`).join('');{const m=$('stM');if(m)m.textContent=`${'①②③'[st-1]} ${['분위기 고르기','하나씩 바꾸기','제안서 받기'][st-1]}`;}document.querySelectorAll('#rooms button.room,#presets button.pre,#opts button.opt').forEach(b=>b.setAttribute('aria-pressed',b.classList.contains('on')));
+ const st=keep?3:(ORDER.some(k=>state[k])||ltSel[room])?2:1;
+ $('steps').innerHTML=['분위기 고르기','하나씩 바꾸기','제안서 받기'].map((t,i)=>`<span data-st="${i+1}" role="button" tabindex="0" class="${i+1==st?'on':i+1<st?'done':''}"${i+1==st?' aria-current="step"':''}>${'①②③'[i]} ${t}</span>`).join('');{const m=$('stM');if(m)m.textContent=`${'①②③'[st-1]} ${['분위기 고르기','하나씩 바꾸기','제안서 받기'][st-1]}`;m.setAttribute('aria-label','지금 단계 '+m.textContent);}document.querySelectorAll('#rooms button.room,#presets button.pre,#opts button.opt').forEach(b=>b.setAttribute('aria-pressed',b.classList.contains('on')));
  setPos(pos);tourUI();if($('whole')&&$('whole').classList.contains('on'))wholeUI();
 }
 function setPos(p){pos=Math.max(0,Math.min(100,p));if(sweeping&&!cmp)return;$('before').style.clipPath=cmp?`inset(0 ${100-pos}% 0 0)`:'inset(0 100% 0 0)';$('split').style.left=pos+'%';}
@@ -578,7 +578,7 @@ async function doSave(){
   P.tvRooms=P.tvRooms||{};P.tvRooms[room]={room,nm:R().nm,img,imgN,b4:new URL('layers/'+R().dir+'master.jpg',location.href).href,title:titleOf(),sub:subOf(),names,t:Date.now()};P.tvLast=room;
   const put=()=>localStorage.setItem(K,JSON.stringify(P));
   try{put()}catch(e0){Object.values(P.tvRooms).forEach(v=>{if(v)v.imgN=''});try{put()}catch(e){Object.keys(P.tvRooms).filter(r=>r!=room).forEach(r=>P.tvRooms[r].img='');try{put()}catch(e2){P.tvRooms[room].img='';put();}}}}catch(e){}
- saved.add(room);savedSig=sigOf();render();const pt=matchMedia('(orientation:portrait)').matches;toast(pt?'제안서에 담았어요\n아래 제안서 보기를 눌러 보세요':'제안서에 담았어요 · 위 ③ 제안서 받기를 눌러 보세요',4200);const n3=pt?$('save'):document.querySelector('#steps [data-st="3"]');if(n3){n3.classList.add('nxt');setTimeout(()=>n3.classList.remove('nxt'),4200);}}
+ saved.add(room);savedSig=sigOf();render();const pt=matchMedia('(orientation:portrait)').matches;toast(pt?'제안서에 담았어요\n아래 제안서 보기를 눌러 보세요':'제안서에 담았어요 · 오른쪽 아래 제안서 보기를 눌러 보세요',4200);[$('save'),pt?null:document.querySelector('#steps [data-st="3"]')].forEach(n3=>{if(n3){n3.classList.add('nxt');setTimeout(()=>n3.classList.remove('nxt'),4200);}});}
 // 첫 화면 안내: 아무것도 안 골랐을 때 분위기 버튼이 은은하게 빛나고 말풍선 (10초 또는 첫 터치까지)
 let gT;function guide(on){const h=$('hint'),pr=$('presets');clearTimeout(gT);if(!on||ORDER.some(k=>state[k])||document.querySelector('.app.idle,.app.st')){h.classList.remove('on');pr.classList.remove('guide');return;}
  const cu=tab=='curtain'&&!!$('opts');h.innerHTML=cu?'<b>처음이세요? 오른쪽 커튼 하나를 눌러 보세요</b><span>창가 커튼이 바로 바뀌어요</span>':'<b>처음이세요? 오른쪽 분위기 하나를 눌러 보세요</b><span>누르는 순간 우리 집이 바뀌어요</span>';if(!cu)pr.classList.add('guide');const r=(cu?$('opts'):pr).getBoundingClientRect();h.style.left='0px';h.style.top='0px';const hr=h.getBoundingClientRect();h.style.left=(r.left-hr.width-r.width*.08)+'px';h.style.top=(r.top+r.height*.04)+'px';h.classList.add('on');gT=setTimeout(()=>guide(false),10000);}
@@ -685,7 +685,7 @@ addEventListener('message',e=>{const F=$('xovF');if(!F||e.source!==F.contentWind
 function stUI(){const ord=[...stSel];const no=k=>ord.indexOf(k)+1;
  $('stGrid').innerHTML=ST_ORDER.map(k=>{const v=KN[k];return `<button class="st-t ${stSel.has(k)?'on':''}" data-k="${k}" aria-pressed="${stSel.has(k)}"><img src="${v[2]}" alt=""><i>${no(k)||''}</i><b>${v[0]}</b><span>${v[1]}</span></button>`}).join('');
  $('stX').innerHTML=Object.entries(XK).map(([k,v])=>`<button class="st-t sm ${stSel.has(k)?'on':''}" data-k="${k}" aria-pressed="${stSel.has(k)}"><img src="${v[2]}" alt=""><i>${no(k)||''}</i><b>${v[0]}</b></button>`).join('');
- $('stMood').innerHTML=MOOD.map(m=>`<button class="${mood==m[0]?'on':''}" data-m="${m[0]}">${m[3]?`<img src="${m[3]}" alt="" loading="lazy" onerror="this.outerHTML='<i class=mq></i>'">`:'<i class="mq">?</i>'}<span>${m[1]}</span></button>`).join('');
+ $('stMood').innerHTML=MOOD.map(m=>`<button class="${mood==m[0]?'on':''}" aria-pressed="${mood==m[0]}" data-m="${m[0]}">${m[3]?`<img src="${m[3]}" alt="" loading="lazy" onerror="this.outerHTML='<i class=mq></i>'">`:'<i class="mq">?</i>'}<span>${m[1]}</span></button>`).join('');
  const n=stSel.size;$('stGo').disabled=!n;$('stGo').textContent=n?'우리 집에 입혀 보기 ▶':'①에서 하나 고르면 시작돼요';$('stGo').dataset.sum=n?ord.map(k=>okK(k)[0]).join(' → '):'';}
 function openStart(){stSel=new Set(want);cmp=false;wholeClose();guide(false);$('app').classList.add('st');stUI();render();scrollTo(0,0);}
 let recPick=false;function saveConsult(){try{localStorage.setItem('dih_consult',JSON.stringify({codes:[...want].map(k=>(KC[k]||(XK[k]&&XK[k][1]))).concat(mood?[mood]:[]).concat(recPick?['want.recommend']:[]),order:[...want],t:Date.now()}))}catch(e){}}
