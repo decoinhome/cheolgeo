@@ -688,3 +688,6 @@ html.embed .top,html.embed #planTop,html.embed #gback,html.embed #bizF,html.embe
 .msheet .ms-copy{width:100%;margin-top:4px}
 
 .ms-t td.ms-memo{min-width:7em;border-bottom:1px dashed #b9c6cc}.msheet .ms-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:6px 0 12px}.msheet .ms-wrap .ms-t{margin:0}.msheet .ms-t td,.msheet .ms-t th{word-break:keep-all;overflow-wrap:break-word;min-width:4.5em}html.embed{--acc:#b8894d}html.embed .btn.plan-next{background:#b8894d}html.embed .btn.plan-done{color:#9a7038;border-color:#b8894d}
+
+.msheet .ms-mm{display:block;font-size:13px;line-height:1.7;color:#6f6253;white-space:nowrap}
+.msheet .ms-who u{display:inline-block;min-width:7em;border-bottom:1px solid #b9a88f;margin:0 12px 0 2px;height:1.1em;vertical-align:-2px;text-decoration:none}.msheet .ms-who u.s{min-width:2.4em;margin-right:4px}
