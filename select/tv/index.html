@@ -899,7 +899,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 $('czB').onclick=e=>{e.stopPropagation();czOff=!czOff;render();toast(czOff?'방 전체로 봐요':'창 쪽으로 다가가 커튼을 크게 봐요',1800);};
 </script>
 <script>/* v145 첫 화면 */(()=>{const I=document.getElementById('intro');if(!I)return;if(/[?&](skip|embed)=/.test(location.search))I.classList.add('off');
-/* 전·후 각도가 같은 현장만 (13곳 대조 — 사화·달서·가좌·대상·고성·서면은 각도가 달라 뺌) */const BA=[['gamgye','창원 감계'],['sacheon-mm','사천'],['sapa','창원 사파'],['seokjeon','마산 석전'],['hyeoksin','진주 혁신'],['jeongchon','진주 정촌'],['gimhae','김해 주촌'],['metro-k','마산 메트로 주방'],['metro-l','마산 메트로 거실'],['daesin','부산 대신'],['sahwa-l','창원 사화'],['sahwa-t','창원 사화 타워'],['jucheon-p','김해 주촌 더프리미어'],['sacheon-e','사천 스카이마리나']];let bi=0;
+/* 전·후 각도가 같은 현장만 (13곳 대조 — 사화·달서·가좌·대상·고성·서면은 각도가 달라 뺌) */const BA=[['gamgye','창원 감계'],['sacheon-mm','사천'],['sapa','창원 사파'],['seokjeon','마산 석전'],['hyeoksin','진주 혁신'],['jeongchon','진주 정촌'],['gimhae','김해 주촌'],['metro-k','마산 메트로 주방'],['metro-l','마산 메트로 거실'],['daesin','부산 대신'],['sahwa-l','창원 사화'],['sahwa-t','창원 사화 타워'],['jucheon-p','김해 주촌 더프리미어'],['sacheon-e','사천 e편한세상']];let bi=0;
 const box=document.getElementById('baBox'),A=document.getElementById('baA'),B=document.getElementById('baB'),ch=document.getElementById('baCh');
 const show=i=>{bi=i;A.src='../real/ba-'+BA[i][0]+'-a.jpg';B.src='../real/ba-'+BA[i][0]+'-b.jpg';ch.querySelectorAll('button').forEach((b,j)=>b.classList.toggle('on',j===i));box.style.setProperty('--x','50%')};
 ch.innerHTML=BA.map((b,i)=>`<button type="button">${b[1]}</button>`).join('');ch.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>show(i));show(0);
