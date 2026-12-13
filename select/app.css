@@ -696,3 +696,4 @@ html.embed .top,html.embed #planTop,html.embed #gback,html.embed #bizF,html.embe
 
 /* v144 32차: 고른 것은 체크해 둠 */.ms-t td.ms-memo i.ck{font-style:normal;color:#2f8a5b;font-weight:700}
 /* v144 33차: 실측 메모 손글씨 칸 넉넉히 */.msheet .ms-mm{font-size:14px;line-height:2.05}
+/* v144 34차: 정리표 작은 안내 글씨 읽히게 */.msheet .ms-t td small{font-size:13px!important;color:#7a6a56!important}.msheet .ms-k small{font-size:13.5px;color:#7a6a56}

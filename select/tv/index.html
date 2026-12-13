@@ -486,7 +486,7 @@ function pkIm(k,id,r){return !id?'':k=='light'?'layers/'+r.dir+'lt/td-'+id+'.jpg
 function pkIds(rid){const o={};ORDER.forEach(k=>{if(state[k])o[k]=state[k]});if(ltSel[rid])o.light=ltSel[rid];return o;}
 function pkSrc(rid){const o={};ORDER.forEach(k=>{if(state[k])o[k]=src[k]=='mood'?'mood':'hand'});if(ltSel[rid])o.light='hand';return o;}
 function pkSkipSave(){try{localStorage.setItem('dih_tv_skip',JSON.stringify([...skip]))}catch(e){}try{const P=JSON.parse(localStorage.getItem('dih_plan_v1')||'null');if(P&&P.tvRooms){pkStore(P);localStorage.setItem('dih_plan_v1',JSON.stringify(P));}}catch(e){}}
-function pkRec(k,r){try{if(k=='light'){const L=LTR[r.id];if(!L)return null;const id=L.o[L.rec||0];return {id,n:(typeof LTO!='undefined'&&LTO[id]&&LTO[id].nm)||'',im:pkIm(k,id,r)}}const it=(k=='curtain'&&DATA[k].items.find(i=>i.id==({living:'c1',master:'c3'})[r.id]))||DATA[k].items.find(i=>!i.soon&&(r.has||[]).includes(i.id));return it?{id:it.id,n:it.nm,im:k=='wall'?'layers/master/sw-'+it.id+'.jpg':pkIm(k,it.id,r)}:null}catch(e){return null}}
+function pkRec(k,r){try{if(k=='light'){const L=LTR[r.id];if(!L)return null;const id=L.o[L.rec||0];return {id,n:(typeof LTO!='undefined'&&LTO[id]&&LTO[id].nm)||'',im:pkIm(k,id,r)}}const it=(k=='curtain'&&DATA[k].items.find(i=>i.id==({living:'c1',master:'c3'})[r.id]))||DATA[k].items.find(i=>!i.soon&&(r.has||[]).includes(i.id));return it?{id:it.id,n:it.nm,im:k=='wall'?'layers/pk/sw-'+it.id+'.jpg':pkIm(k,it.id,r)}:null}catch(e){return null}}
 function pkUnskip(rid,k){if(skip.delete(rid+':'+k))pkSkipSave();}
 // live: 지금 방은 화면에 입힌 그대로(저장 전 포함), 다른 방은 제안서에 담은 것만
 function pkGrid(live,P){if(!P){try{P=JSON.parse(localStorage.getItem('dih_plan_v1')||'null')}catch(e){}}const TV=(P&&P.tvRooms)||{};const C=pkCols();
