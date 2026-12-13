@@ -1,0 +1,28 @@
+/* r112_read: 기존 화면의 제목·상태·고객 표시를 유지하는 읽기 기준. */
+:root{--r112-body:var(--deco-body,1rem);--r112-leading:var(--deco-leading,1.5);--r112-hit:var(--deco-hit,44px)}
+html{font-size:100%;text-size-adjust:100%;-webkit-text-size-adjust:100%}
+body{font-size:var(--r112-body);line-height:var(--r112-leading)}
+html body :is(button,a[href],summary,[role=button],[onclick],input:not([type=hidden]),select,textarea){box-sizing:border-box;min-width:var(--r112-hit)!important;min-height:var(--r112-hit)!important}
+html body a[href]{align-items:center;vertical-align:middle;overflow-wrap:anywhere}
+html body :is(button,a[href],summary,[role=button]){touch-action:manipulation}
+html body :is(input,textarea)::placeholder{color:var(--d5-text2,#5c5d61);opacity:1}
+html[data-theme=dark] body :is(input,textarea)::placeholder{color:var(--d5-text2,#a9a9af)}
+html body .d5-example{opacity:1!important;color:var(--d5-text2,#5c5d61)}
+/* 재확인 창의 글자가 등장 효과 중에도 흐려지지 않게 한다. */
+html body dialog.admin-auth-sheet[open]{opacity:1!important}
+/* 보관함의 시간·시작 안내는 그라데이션의 밝은 끝에서도 같은 대비를 유지한다. */
+html body[data-game=ladder] footer{color:#ece4d6!important}
+html body:is([data-game=curtain],[data-game=fabric]) #timer{background-image:none!important;background-color:#1b1d21!important;color:#f2f2f3!important}
+html[data-r112-read-page=face-pop] #screenTitle :is(.title-hero,.title-footer){background-image:none!important;background-color:#1b1d21!important}
+html[data-r112-read-page=face-pop] #btnTitleSound{background-image:none!important;background-color:#24262a!important;color:#f2f2f3!important}
+html body :is(button:disabled,[aria-disabled=true]){opacity:1!important;color:var(--d5-text2,#5c5d61)}
+html body :is(.d5-row-sub,.crm-contact-links,.crm-contact,.crm-badges){font-size:var(--r112-body)!important;line-height:var(--r112-leading)!important}
+.crm-contact-links{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.crm-contact-links a{padding-inline:8px;text-underline-offset:3px}
+.crm-contact-links a:first-child{padding-inline-start:0}
+html body :is(.crm-toolbar,.crm-link-row,.da-row){flex-wrap:wrap}
+html body :is(.d5-row-main,.r110-item-main){min-width:0}
+html body :is(.d5-row-title,.d5-row-sub,.crm-contact){overflow-wrap:anywhere}
+html body :focus-visible{outline:2px solid var(--d5-focus,#212121);outline-offset:2px}
+/* 구판 시안의 원단 안내판도 어두운 화면 토큰에 맞춘다. 사진·원단 색상은 유지한다. */
+html[data-theme=dark] .fdesc>.f{background:var(--d5-bg2,#141415)!important;color:var(--d5-text2,#a9a9af)!important}

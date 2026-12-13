@@ -1,0 +1,23 @@
+@import url('../../root/v2/design/tokens.css');
+
+.r230-estimate {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  column-gap: var(--deco-space-4);
+  row-gap: var(--deco-space-1);
+  box-sizing: border-box;
+  margin-block: var(--deco-space-2) var(--deco-space-3);
+  padding: var(--deco-space-3) var(--deco-space-4);
+  border: 1px solid var(--deco-edge);
+  border-radius: var(--deco-radius-lg);
+  background: var(--deco-surface);
+  color: var(--deco-text);
+  font-size: var(--deco-body);
+  line-height: var(--deco-leading);
+  overflow-wrap: anywhere;
+}
+
+.r230-estimate[hidden] { display: none; }
+.r230-estimate output { color: inherit; font: inherit; font-variant-numeric: tabular-nums; }

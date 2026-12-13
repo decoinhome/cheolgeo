@@ -111,6 +111,8 @@ async function render(cv,key,opt){NIGHT=!!(arguments[2]&&arguments[2].night)||/-
     if(s.win){mx.globalCompositeOperation='destination-out';const [a,b,c,d]=s.win;poly(mx,[[a-6,b-6],[c+6,b-6],[c+6,d+6],[a-6,d+6]],W,Hh);mx.fill();mx.globalCompositeOperation='source-over'}
     (s.cab||[]).forEach(p=>{mx.globalCompositeOperation='destination-out';poly(mx,p,W,Hh);mx.fill();mx.globalCompositeOperation='source-over'});
     if(seg){const c=avg(wl);lx.save();lx.globalCompositeOperation='source-atop';lx.globalAlpha=.68;lx.fillStyle=`rgb(${c.map(v=>v|0)})`;lx.fillRect(0,0,W,Hh);lx.restore();segMask(mx,seg,[2,5],W,Hh,1)}shade(x,lx,mx,seg?.7:.55,W,Hh)}
+  /* v145 벽+천장: 천장에도 같은 벽지 (천장 = 뒷벽 위 다각형 ∩ 분할 0번) */
+  if(wl&&opt.ceil&&seg&&s0.back){const [x1,y1,x2,y2]=s0.back,[cl,cr]=s0.ct||[0,0];lx.clearRect(0,0,W,Hh);mx.clearRect(0,0,W,Hh);const c=avg(wl);lx.fillStyle=`rgb(${c.map(v=>v|0)})`;lx.fillRect(0,0,W,Hh);poly(mx,[[0,0],[1000,0],[1000,Math.max(cr,1)],[x2,y1],[x1,y1],[0,Math.max(cl,1)]],W,Hh);mx.fillStyle='#000';mx.fill();segMask(mx,seg,0,W,Hh,1);shade(x,lx,mx,.62,W,Hh)}
   const pn=await ld(opt.panel);if(pn&&s.walls&&s.back){lx.clearRect(0,0,W,Hh);mx.clearRect(0,0,W,Hh);const t=tileCanvas(pn,2,3,300);const p=s.walls[0];const q=p.map(pt);warp(lx,t,[q[0],q[1],q[2],[q[0][0],q[4][1]]],10);poly(mx,p,W,Hh);mx.fillStyle='#000';mx.fill();shade(x,lx,mx,.9,W,Hh)}
   if(cb&&s.cab&&!seg){lx.clearRect(0,0,W,Hh);mx.clearRect(0,0,W,Hh);const c=avg(cb);lx.fillStyle=`rgb(${c.map(v=>v|0)})`;lx.fillRect(0,0,W,Hh);
     s.cab.forEach(p=>{poly(mx,p,W,Hh);mx.fillStyle='#000';mx.fill()});(s.skip||[]).forEach(p=>{mx.globalCompositeOperation='destination-out';poly(mx,p,W,Hh);mx.fill();mx.globalCompositeOperation='source-over'});shade(x,lx,mx,.8,W,Hh)}
