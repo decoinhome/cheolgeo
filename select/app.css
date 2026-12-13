@@ -685,7 +685,7 @@ html.embed .top,html.embed #planTop,html.embed #gback,html.embed #bizF,html.embe
 .msheet .ms-t th,.msheet .ms-t td{border:1px solid #eadfcd;padding:9px 10px;text-align:left;vertical-align:top}
 .msheet .ms-t thead th{background:#f6eee0;color:#6b5636;font-weight:700}
 .msheet .ms-t tbody th{background:#fbf6ec;white-space:nowrap}
-.msheet .ms-copy{width:100%;margin-top:4px}
+.msheet .ms-copy{width:100%;margin-top:4px;background:#8a5a2b;color:#fff;border-color:#8a5a2b;font-weight:700}.msheet .ms-copy:hover{background:#74491f}.msheet .ms-who b+b,.msheet .ms-who b{margin-left:2px}
 
 .ms-t td.ms-memo{min-width:7em;border-bottom:1px dashed #b9c6cc}.msheet .ms-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:6px 0 12px}.msheet .ms-wrap .ms-t{margin:0}.msheet .ms-t td,.msheet .ms-t th{word-break:keep-all;overflow-wrap:break-word;min-width:4.5em}html.embed{--acc:#b8894d}html.embed .btn.plan-next{background:#b8894d}html.embed .btn.plan-done{color:#9a7038;border-color:#b8894d}
 
