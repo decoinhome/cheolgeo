@@ -334,7 +334,7 @@ body.looking #hint{display:none}.stage.look.drag .toast{opacity:0!important}.sta
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}}
 #save.nxt{animation:nxt 1s ease-in-out 4;outline:.6vw solid #e6cfa6;outline-offset:.4vw}
 @media (orientation:portrait){.toast{font-size:2.3vw!important;line-height:1.4!important;padding:1.3vw 2.4vw!important;width:max-content!important;max-width:50vw!important;text-align:center!important;color:#3b3530!important;border:2px solid #c79a5b;top:auto!important;bottom:13vw!important;white-space:pre-line!important}.stM{display:inline-block!important}}
-.stM{display:none;margin-left:2vw;font-size:2.6vw;font-weight:700;color:#7d5626;background:#f3e6d0;border-radius:3vw;padding:.6vw 2.2vw;vertical-align:middle}
+.stM{display:none;margin-left:.7vw;font-size:.95vw;font-weight:700;color:#7d5626;background:#f3e6d0;border-radius:1vw;padding:.2vw .8vw;white-space:nowrap;align-self:center}
 /* 18차: PC 분위기 카드 이름은 한 줄로 */
 @media (orientation:landscape){.presets .pre{gap:.5vw!important}.presets .pre .pt{width:5.8vw!important}.presets .pre b{white-space:nowrap!important;font-size:.92vw!important;padding-right:.1vw!important}.presets .pre b small{white-space:normal!important}}
 /* 18차: 저장하면 ③ 제안서 받기가 반짝여 다음 할 일을 알려 줌 */
@@ -507,7 +507,7 @@ function render(){$('base').style.filter=baseF();
  const sig=sigOf();const keep=savedSig&&sig==savedSig;
  $('save').innerHTML=keep?`제안서 보기 →<span class="cnt">${saved.size}</span>`:'이 조합 저장';
  const st=keep?3:(ORDER.some(k=>state[k])||ltSel[room]||tab!='floor')?2:1;
- $('steps').innerHTML=['분위기 고르기','하나씩 바꾸기','제안서 받기'].map((t,i)=>`<span data-st="${i+1}" role="button" tabindex="0" class="${i+1==st?'on':i+1<st?'done':''}"${i+1==st?' aria-current="step"':''}>${'①②③'[i]} ${t}</span>`).join('');{const m=$('stM');if(m)m.textContent=`${'①②③'[st-1]} ${['분위기 고르기','하나씩 바꾸기','제안서 받기'][st-1]} (${st}/3)`;}document.querySelectorAll('#rooms button.room,#presets button.pre,#opts button.opt').forEach(b=>b.setAttribute('aria-pressed',b.classList.contains('on')));
+ $('steps').innerHTML=['분위기 고르기','하나씩 바꾸기','제안서 받기'].map((t,i)=>`<span data-st="${i+1}" role="button" tabindex="0" class="${i+1==st?'on':i+1<st?'done':''}"${i+1==st?' aria-current="step"':''}>${'①②③'[i]} ${t}</span>`).join('');{const m=$('stM');if(m)m.textContent=`${'①②③'[st-1]} ${['분위기 고르기','하나씩 바꾸기','제안서 받기'][st-1]}`;}document.querySelectorAll('#rooms button.room,#presets button.pre,#opts button.opt').forEach(b=>b.setAttribute('aria-pressed',b.classList.contains('on')));
  setPos(pos);tourUI();if($('whole')&&$('whole').classList.contains('on'))wholeUI();
 }
 function setPos(p){pos=Math.max(0,Math.min(100,p));if(sweeping&&!cmp)return;$('before').style.clipPath=cmp?`inset(0 ${100-pos}% 0 0)`:'inset(0 100% 0 0)';$('split').style.left=pos+'%';}
