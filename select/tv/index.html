@@ -406,7 +406,7 @@ body.looking #hint{display:none}.stage.look.drag .toast{opacity:0!important}.sta
 .in-hero{position:relative;border-radius:1.4vw;overflow:hidden;background:#efe7da}
 .in-hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .in-hero:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,252,246,.9) 0,rgba(255,252,246,.55) 32%,rgba(255,252,246,0) 58%)}
-.in-tx{position:absolute;left:3.2vw;top:50%;transform:translateY(-50%);z-index:2;max-width:46%;color:#3b3027}
+.in-tx{position:absolute;left:3.2vw;top:50%;transform:translateY(-50%);z-index:2;max-width:56%;color:#3b3027}
 .in-tx small{display:block;font-size:.9vw;letter-spacing:.28em;color:#8a6a44;font-weight:700;margin-bottom:1.2vw}
 .in-tx h1{font-size:3.6vw;line-height:1.22;margin:0 0 1.2vw;font-weight:800;letter-spacing:-.02em}
 .in-tx p{font-size:1.25vw;line-height:1.6;margin:0 0 2vw;color:#5b4c3e}
@@ -427,7 +427,7 @@ body.looking #hint{display:none}.stage.look.drag .toast{opacity:0!important}.sta
 </head>
 <body>
 <div class="app" id="app">
-<div id="intro"><div class="in-hero"><video src="../real/f-hero-ai.mp4" autoplay muted loop playsinline preload="auto" poster="../room/ai/l-84A-white.jpg"></video><div class="in-tx"><small>DECO IN HOME · INTERIOR PLANNER</small><h1>우리 집,<br>이렇게 바뀝니다</h1><p>커튼·블라인드부터 천장·조명, 도배, 바닥, 필름, 도어까지<br>고르는 대로 우리 집에 바로 입혀 보세요.</p><button type="button" class="in-go" id="inGo">우리 집 꾸미기 시작</button><span class="in-tel">상담 문의 010-9582-2143</span></div></div>
+<div id="intro"><div class="in-hero"><video src="../real/f-hero-ai.mp4" autoplay muted loop playsinline preload="auto" poster="../room/ai/l-84A-white.jpg"></video><div class="in-tx"><small>DECO IN HOME · INTERIOR PLANNER</small><h1>우리 집,<br>이렇게 바뀝니다</h1><p>커튼·블라인드, 천장·조명, 도배, 바닥, 필름까지<br>고르는 대로 우리 집에 바로 입혀 보세요.</p><button type="button" class="in-go" id="inGo">우리 집 꾸미기 시작</button><span class="in-tel">상담 문의 010-9582-2143</span></div></div>
 <div class="in-ba"><h3>실제 현장 시공 전·후<small>가운데를 밀어 보세요</small></h3><div class="ba-box" id="baBox"><img class="ba-b" id="baB" alt="시공 전"><img class="ba-a" id="baA" alt="시공 후"><span class="ba-tag l">시공 전</span><span class="ba-tag r">시공 후</span><div class="ba-ln"><i>◀▶</i></div></div><div class="ba-ch" id="baCh"></div></div></div>
 <div class="start" id="start"><div class="st-in">
   <div class="st-hd"><small>DECO IN HOME · INTERIOR PLANNER</small><h2>무엇을 바꾸고 싶으세요?</h2><p>고객님이 말씀하신 순서대로 눌러 주세요. 그 순서대로 우리 집에 입혀 봐요.</p></div>
@@ -605,11 +605,12 @@ const ltTon=rid=>{const h=(LTH[rid]||{})[ltSel[rid]]||[];return h.includes(ltTon
 const ltKey=rid=>{const o=ltSel[rid];if(!o||!LTH[rid]||!LTH[rid][o])return null;const t=ltNight?ltTon(rid):'day';return {o,t,src:'rv/'+rid+'/'+o+'-'+t};};
 const ltName=rid=>{const o=ltSel[rid];return o?LTO[o].nm+' · '+TONE[ltTon(rid)][0]:''};
 // 바탕 → 고른 자재 층 → (조명) 빛 배율 곱하기 ×2 → 천장 얹기
-function rvBase(rid,night){const k=RK[rid],o=ltSel[rid]||'';let b='../room/ai/'+k+'-'+rmood;if(night){const L=(window.NIGHTK||{})[k]||[];if(L.includes(rmood))b+='-n';}return b+'.jpg'}
+/* v145 안방·작은방 기본은 '기본등'(실링팬 달기 전) — 힉스필드로 실링팬 뺀 사진. 실링팬을 고를 때만 원래 실링팬 사진 */
+const BASIC={};function rvBase(rid,night){const k=RK[rid],o=ltSel[rid]||'';let v=rmood;if(night){const L=(window.NIGHTK||{})[k]||[];if(L.includes(rmood))v+='-n';}if(!o&&(BASIC[k]||[]).includes(v))return 'layers/basic/'+k+'-'+v+'.jpg';return '../room/ai/'+k+'-'+v+'.jpg'}
 function rvOpt(rid,night){const k=RK[rid],L=LTO[ltSel[rid]||'']||{};const g=kk=>state[kk]?DATA[kk].items.find(i=>i.id==state[kk]):null;if(isCat(state.wall))catItem(state.wall);const Wl=g('wall'),F=g('floor'),C=g('curtain');
  const op={base:rvBase(rid,night),seg:'../room/seg/'+k+'.png',maxW:W_RV,ceil:ceilOn&&!/kit/.test(k),ceilImg:ceilOn&&ceilW?(catItem(ceilW)||{}).img:null,floor:F?F.img:null,wall:Wl?Wl.img:null,ct:night?({D:6500,N:4000,W:3000})[ltTon(rid)]:0};
  if(rid=='living'){const o=ltSel[rid]||'F1';const t=night?ltTon(rid):'day';op.over='layers/lt/'+o+'-'+t+'-c.webp';if(night)op.rb='layers/lt/'+o+'-'+t+'-rb.webp';}
- if((window.FANK||[]).includes(k))op.fanEx='../room/fan/'+k+'.png';if(L.fan&&(window.FANK||[]).includes(k)){op.fan=FANC2[L.fan[0]];op.fanK=L.fan[0];op.bladeK=L.fan[1];op.fanMask='../room/fan/'+k+'.png';op.fanBody='../room/fan/'+k+'-b.png';}
+ if((window.FANK||[]).includes(k)&&!/layers\/basic/.test(op.base))op.fanEx='../room/fan/'+k+'.png';if(L.fan&&(window.FANK||[]).includes(k)){op.fan=FANC2[L.fan[0]];op.fanK=L.fan[0];op.bladeK=L.fan[1];op.fanMask='../room/fan/'+k+'.png';op.fanBody='../room/fan/'+k+'-b.png';}
  if(C&&!/kit/.test(k)){const m=(C.col[0]+C.col[1]+C.col[2])/3;op.curtain={kind:C.kind,col:C.col.map(v=>m+(v-m)/1.9)};}
  const f=fm[rid]||{};if(rid=='kitchen'&&(f.u||f.l)){op.cabU=fmImg(f.u)||null;op.cabL=fmImg(f.l)||null;if(!op.cabU)op.cabU=null;}
  if(FMR[rid]&&FMR[rid].bi&&(f.u||f.l||tab=='film')){op.bi={img:'layers/bi/'+k+(BIV[k]?(()=>{const v=rmood+(/-n\.jpg$/.test(op.base)?'-n':'');return '-'+(BIV[k].includes(v)?v:BIV[k].includes(rmood)?rmood:'white')})():'')+'.jpg',mask:'layers/bi/'+k+'-m.png',up:fmImg(f.u),lo:fmImg(f.l)};}return op}
@@ -628,7 +629,7 @@ let ltTok=0,ltSig='';async function ltDraw(){const c=$('ltc');if(ent){ltTok++;lt
  try{await composeTo(t,room,1600)}catch(e){if(tok==ltTok)c.classList.remove('on');return;}if(tok!=ltTok)return;c.width=t.width;c.height=t.height;c.getContext('2d').drawImage(t,0,0);c.classList.add('on');}
 function ltOpts(){const L=LTR[room];if(!L)return `<div class="opt soon" style="grid-column:1/-1"><div class="sw">${R().nm} 조명 사진 준비 중</div><div class="nm">거실·안방·작은방에서 먼저 볼 수 있어요</div></div>`;
  if(room=='living')return L.o.map(o=>`<button class="opt ${(ltSel[room]||'F1')==o?'on':''}" data-lt="${o=='F1'?'':o}" title="${LTO[o].ds}"><div class="sw" style="background-image:url(layers/lt/th2-${o}.jpg)"></div>${o=='F1'?'<span class="rk">원래 천장</span>':''}<div class="nm">${LTO[o].nm}</div><div class="ds">${LTO[o].ds}</div></button>`).join('');
- return `<button class="opt none ${ltSel[room]?'':'on'}" data-lt=""><div class="sw" style="background-image:url(../room/ai/${RK[room]}-${rmood}.jpg)"></div><div class="nm">원래 천장</div><div class="ds">기본 등 그대로</div></button>`+L.o.map(o=>`<button class="opt ${ltSel[room]==o?'on':''}" data-lt="${o}" title="${LTO[o].ds}"><div class="sw ltsw" style="background-image:url(../room/ai/${RK[room]}-${rmood}.jpg)"><i class="fanb" style="background:rgb(${FANC2[LTO[o].fan[0]]})"></i></div><div class="nm">${LTO[o].nm}</div><div class="ds">${LTO[o].ds}</div></button>`).join('');}
+ return `<button class="opt none ${ltSel[room]?'':'on'}" data-lt=""><div class="sw" style="background-image:url(${(BASIC[RK[room]]||[]).includes(rmood)?'layers/basic/'+RK[room]+'-'+rmood:'../room/ai/'+RK[room]+'-'+rmood}.jpg)"></div><div class="nm">기본등</div><div class="ds">실링팬 달기 전 · 원래 천장</div></button>`+L.o.map(o=>`<button class="opt ${ltSel[room]==o?'on':''}" data-lt="${o}" title="${LTO[o].ds}"><div class="sw ltsw" style="background-image:url(../room/ai/${RK[room]}-${rmood}.jpg)"><i class="fanb" style="background:rgb(${FANC2[LTO[o].fan[0]]})"></i></div><div class="nm">${LTO[o].nm}</div><div class="ds">${LTO[o].ds}</div></button>`).join('');}
 
 
 // v145 대표님 벽지 샘플(원래 플래너 data/wall.js 105종·334색) — 누르면 방 벽에 바로 입힘
