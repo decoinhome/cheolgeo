@@ -1,0 +1,285 @@
+/* fb1208 — 손보기 1단계. 지연판 GPT 10점 고정값(.cret·roll-*·블라인드 하단바·암막 tw/ty)은 건드리지 않음. 사진(무대) 안에는 새 요소 없음. filter 안 씀. */
+
+/* ① 열림·반만·닫힘·조명: 큰 카드 4개 → 사진 아래 한 줄
+   (글자 크기는 다른 층이 inline !important 16px 로 고정 → zoom 으로 줄임) */
+html.fb1208 #cOps.ops{display:flex !important;flex-wrap:nowrap;gap:5px;margin:8px 0 4px;grid-template-columns:none}
+html.fb1208 #cOps.ops > button:not([hidden]){flex:1 1 auto;min-width:0;min-height:0;height:auto;padding:9px 6px;border-radius:999px;display:grid !important;grid-template-columns:0 auto auto;justify-content:center;align-items:stretch;column-gap:0;color:transparent !important;overflow:hidden;box-shadow:none;zoom:.8}
+html.fb1208 #cOps.ops > button > b{grid-column:2;grid-row:1;color:#2b2520;white-space:nowrap;background:inherit;position:relative;z-index:1;padding:10px 3px;margin:-10px 0;display:flex;align-items:center}   /* 화살표는 그림 글자(색 안 먹음) → 폭 0 칸에 두고 글자 칸 바탕으로 덮음 */
+html.fb1208 #cOps.ops > button > small{grid-column:3;grid-row:1;display:flex;align-items:center;color:#a0521d;margin-left:4px;white-space:nowrap}
+html.fb1208 #cOps.ops > button.on > b,html.fb1208 #cOps.ops > button.on > small{color:#fff}
+
+/* ③ 작은 평면도: 열림 단추·원단 아래, 평면도 작게 + 옆에 평형·방 단추 */
+@media (max-width:999px){
+html.fb1208 #fb12-plan{margin:6px 0 2px}
+html.fb1208 #fb12-plan .pmm{margin:0;display:grid !important;grid-template-columns:40% 1fr;gap:8px;align-items:start}
+html.fb1208 #fb12-plan .pmm-map{width:100% !important;height:auto !important}
+html.fb1208 #fb12-plan .pmm-map img{width:100% !important;height:auto !important}
+html.fb1208 #fb12-plan .pmm-dot{transform:scale(.7);transform-origin:center}
+html.fb1208 #fb12-plan .pmm-side{zoom:.72;min-width:0}
+html.fb1208 #fb12-plan .pmm-hd,html.fb1208 #fb12-plan .pmm-rooms{flex-wrap:wrap;gap:4px}
+}
+
+/* ④ 우리 원단으로 보기 */
+.fb12{margin:10px 0 12px;padding:12px 12px 10px;border:1px solid #e6ddd0;border-radius:14px;background:#f6f8f9}
+.fb12[hidden]{display:none}
+.fb12-hd{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.fb12-hd b{font-size:15px;color:#2b2520}
+.fb12-cnt{font-size:12.5px;color:#8a7d70}
+.fb12-types,.fb12-lines{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.fb12-types::-webkit-scrollbar,.fb12-lines::-webkit-scrollbar,.fb12-sw::-webkit-scrollbar{display:none}
+.fb12-types{margin-bottom:8px}
+.fb12-ty,.fb12-ln{flex:0 0 auto;border:1px solid #d8cfc2;background:#fff;color:#4a4038;border-radius:999px;padding:6px 11px;font:inherit;font-size:12.5px;cursor:pointer}
+.fb12-ty.on{background:#2b2520;border-color:#2b2520;color:#fff}
+.fb12-ln.on{background:#167a8c;border-color:#167a8c;color:#fff}
+.fb12-real{border-style:dashed}
+.fb12-sw{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:10px 2px 4px}
+.fb12-chip{flex:0 0 52px;display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:none;padding:0;font:inherit;cursor:pointer;color:#3b444b}
+.fb12-chip i{display:block;width:36px;height:36px;border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.12) inset,0 1px 2px rgba(0,0,0,.08);position:relative}
+.fb12-chip.ph i::after{content:"";position:absolute;right:-1px;top:-1px;width:9px;height:9px;border-radius:50%;background:#167a8c;border:2px solid #f6f8f9}
+.fb12-chip span{font-size:10.5px;line-height:1.2;max-width:52px;text-align:center;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:keep-all}
+.fb12-chip.on i{box-shadow:0 0 0 2px #fff,0 0 0 4px #167a8c}
+.fb12-chip.on span{color:#2b2520;font-weight:700}
+.fb12-pick{margin-top:6px}
+.fb12-pt b{display:block;font-size:14px;color:#2b2520}
+.fb12-pt small{display:block;font-size:11.5px;color:#8a7d70;margin-top:2px}
+.fb12-ph{display:flex;gap:6px;margin-top:8px}
+.fb12-ph button{flex:0 0 auto;width:30%;max-width:120px;aspect-ratio:1;padding:0;border:0;border-radius:10px;overflow:hidden;background:#eee;cursor:zoom-in}
+.fb12-ph img{width:100%;height:100%;object-fit:cover;display:block}
+.fb12-zoom{position:fixed;inset:0;z-index:9999;background:rgba(20,16,12,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;cursor:zoom-out}
+.fb12-zoom img{width:min(92vw,560px);height:auto;border-radius:12px}
+.fb12-zoom p{color:#eee;font-size:13px;margin:10px 0 0}
+.row.fb12-hide{display:none !important}
+
+/* 12/09 노트북·PC: 사진 왼쪽, 열림 단추·원단·평면도 오른쪽 칸(스크롤 없이 함께 보이게) */
+@media (min-width:1000px){
+html.fb1208 #p-curtain:not([hidden]){display:grid !important;grid-template-columns:minmax(0,1fr) 380px;column-gap:16px;align-items:start}
+html.fb1208 #p-curtain > *{grid-column:1}
+html.fb1208 #p-curtain > h2{grid-column:1 / -1}
+html.fb1208 #p-curtain > #cStage{grid-column:1;grid-row:2;margin-left:0;margin-right:0}
+html.fb1208 #p-curtain > #fb12-side{grid-column:2;grid-row:2 / span 2;position:sticky;top:8px;max-height:calc(100vh - 100px);overflow:auto;scrollbar-width:thin}
+html.fb1208 #p-curtain > .zv-open{grid-column:1;grid-row:3;justify-self:center;align-self:start;margin-top:8px}
+html.fb1208 #p-curtain > .pmsw{grid-column:1 / -1;grid-row:1}
+html.fb1208 #fb12-side #cOps.ops{margin-top:0;display:grid !important;grid-template-columns:1fr 1fr;gap:8px}
+/* 12/09 대표님 "노트북에서 누르기 힘들다" → 노트북은 2줄 큰 단추(높이 56px, 글자 줄이지 않음) */
+html.fb1208 #fb12-side #cOps.ops > button:not([hidden]){zoom:1;min-height:56px;padding:0 10px;font-size:17px !important;cursor:pointer}
+html.fb1208 #fb12-side #cOps.ops > button > b{padding:0 3px;margin:0}
+html.fb1208 #fb12-side .fb12{margin:8px 0}
+html.fb1208 #fb12-plan .pmm{margin:0;display:block !important}
+html.fb1208 #fb12-plan .pmm-map{width:100% !important;height:auto !important}
+html.fb1208 #fb12-plan .pmm-map img{width:100% !important;height:auto !important}
+html.fb1208 #fb12-plan .pmm-side{zoom:.8}
+html.fb1208 #fb12-plan .pmm-hd,html.fb1208 #fb12-plan .pmm-rooms{flex-wrap:wrap;gap:4px}
+}
+
+/* 12/09 방마다 골라 보기 → 다음 방 → 최종 보기 */
+html.fb1208 .fb12-steps{background:#fffaf3;border:1px solid #e8dccb;border-radius:14px;padding:10px 12px;margin:0 0 8px}
+html.fb1208 .fb12-st-hd b{font-size:15px;color:#2b2520}
+html.fb1208 .fb12-st-row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+html.fb1208 .fb12-st{border:1px solid #d9cbb8;background:#fff;border-radius:999px;padding:7px 12px;font-size:14px;color:#4a3f36;cursor:pointer}
+html.fb1208 .fb12-st.ok{border-color:#8a6a4a;color:#6b4a2b;font-weight:600}
+html.fb1208 .fb12-st.on{background:#2b2520;color:#fff;border-color:#2b2520}
+html.fb1208 .fb12-st-act{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+html.fb1208 .fb12-st-act button{min-height:48px;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer;border:1px solid #2b2520}
+html.fb1208 .fb12-st-next{background:#fff;color:#2b2520}
+html.fb1208 .fb12-st-fin{background:#a0521d;color:#fff;border-color:#a0521d !important}
+html.fb1208 .fb12-st-fin:disabled{opacity:.45;cursor:default}
+html.fb1208 .fb12-tour{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:30;display:flex;align-items:center;gap:8px;background:rgba(32,26,22,.88);color:#fff;border-radius:999px;padding:6px 8px;max-width:calc(100% - 20px);box-shadow:0 6px 20px rgba(0,0,0,.25)}
+html.fb1208 .fb12-tour button{background:#fff;color:#2b2520;border:0;border-radius:999px;min-width:44px;min-height:44px;padding:0 14px;font-size:16px;font-weight:700;cursor:pointer;white-space:nowrap}
+html.fb1208 .fb12-tour .fb12-tour-x{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.5)}
+html.fb1208 .fb12-tour span{display:flex;flex-direction:column;min-width:0;padding:0 4px}
+html.fb1208 .fb12-tour span b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.fb1208 .fb12-tour span small{font-size:13px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.fb12-touring #cStage .realtag,html.fb12-touring #cStage .widebtn{display:none}
+html.fb1208 .fb12-ex{position:absolute;inset:0;z-index:25;background:#111;border-radius:inherit;overflow:hidden}
+html.fb1208 .fb12-ex img{width:100%;height:100%;object-fit:cover;display:block}
+html.fb1208 .fb12-ex em{position:absolute;left:10px;top:10px;font-style:normal;font-size:13px;font-weight:700;color:#fff;background:rgba(32,26,22,.75);padding:5px 10px;border-radius:999px}
+html.fb1208 .fb12-tour .fb12-tour-ex{background:#a0521d;color:#fff}
+html.fb1208 .fb12-tour .fb12-tour-ex.on{background:#fff;color:#a0521d}
+@media (max-width:620px){html.fb1208 .fb12-tour .fb12-tour-auto{display:none}html.fb1208 .fb12-tour button{min-width:40px;padding:0 10px}}
+/* 12/10 폰: 최종 보기 줄이 단추끼리 겹침(대표님 캡처) → 두 줄(제목 / 단추) */
+@media (max-width:620px){html.fb1208 .fb12-tour{left:8px;right:8px;bottom:8px;transform:none;max-width:none;flex-wrap:wrap;justify-content:center;border-radius:18px;gap:6px;padding:8px}html.fb1208 .fb12-tour span{order:-1;flex:1 0 100%;text-align:center;align-items:center}html.fb1208 .fb12-tour button{min-height:40px;font-size:15px}}
+
+/* 12/09 색 한눈에 보기(바둑판) */
+html.fb1208 .fb12-grid-open{margin-left:auto;margin-right:8px;border:1px solid #a0521d;color:#a0521d;background:#fff;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:700;cursor:pointer}
+.fb12-gridw{position:fixed;inset:0;z-index:9999;background:rgba(20,16,13,.72);display:flex;align-items:center;justify-content:center;padding:16px}
+.fb12-gridbox{background:#fffaf3;border-radius:16px;max-width:1200px;width:100%;max-height:100%;overflow:auto;padding:12px 14px}
+.fb12-grid-hd{display:flex;align-items:center;gap:8px;margin-bottom:10px;position:sticky;top:-12px;background:#fffaf3;padding:6px 0;z-index:2}
+.fb12-grid-hd b{font-size:16px;color:#2b2520}
+.fb12-grid-x{margin-left:auto;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid #2b2520;background:#fff;font-weight:700;cursor:pointer}
+.fb12-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.fb12-cell{border:2px solid transparent;border-radius:12px;padding:0 0 6px;background:#fff;cursor:pointer;overflow:hidden;text-align:center}
+.fb12-cell.on{border-color:#a0521d}
+.fb12-cell:hover{border-color:#d9b38c}
+.fb12-cell-fr{position:relative;overflow:hidden;width:100%}
+.fb12-cell-fr > .fb12-clone{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none;margin:0 !important;max-width:none !important;min-width:0 !important;aspect-ratio:auto !important}
+.fb12-cell span{display:block;font-size:14px;font-weight:600;color:#2b2520;padding-top:6px}
+@media (max-width:620px){.fb12-grid{grid-template-columns:repeat(2,1fr);gap:6px}.fb12-cell span{font-size:12px}}
+
+/* 12/09 원단북 색 사진 탭 */
+.fb12-grid-tabs{display:flex;gap:6px;margin-left:12px}
+.fb12-grid-tabs button{border:1px solid #d9cbb8;background:#fff;border-radius:999px;padding:7px 14px;font-size:14px;font-weight:600;cursor:pointer;color:#4a3f36}
+.fb12-grid-tabs button.on{background:#2b2520;color:#fff;border-color:#2b2520}
+.fb12-grid-note{margin:0 0 10px;font-size:13px;color:#7a6a5a}
+.fb12-cell-ph{aspect-ratio:3/2}
+.fb12-cell-ph img{width:100%;height:100%;object-fit:cover;display:block}
+.fb12-cell span{display:flex !important;align-items:center;justify-content:center;gap:6px}
+.fb12-cell span i{width:14px;height:14px;border-radius:50%;border:1px solid rgba(0,0,0,.15);display:inline-block}
+@media (max-width:620px){.fb12-grid-hd{flex-wrap:wrap}.fb12-grid-tabs{order:3;margin:6px 0 0;width:100%}.fb12-grid-tabs button{flex:1;padding:7px 6px;font-size:13px}}
+.fb12-cell-fr .fb12-big{position:absolute;right:6px;bottom:6px;font-style:normal;font-size:12px;font-weight:700;background:rgba(32,26,22,.78);color:#fff;border-radius:999px;padding:4px 9px;cursor:zoom-in}
+.fb12-cell-ph{position:relative}
+.fb12-zoom img[src*="hf/col/"]{width:min(94vw,1100px);max-height:82vh;object-fit:contain}
+.fb12-zoom{z-index:10000}
+
+/* 12/09 이중커튼 속지·겉지 따로 고르기 */
+.fb12-layer{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.fb12-layer[hidden]{display:none}
+.fb12-lay{display:flex;flex-direction:column;align-items:flex-start;gap:2px;position:relative;border:1.5px solid #d9cbb8;background:#fff;border-radius:12px;padding:10px 12px 10px 38px;cursor:pointer;text-align:left;color:#3a2f27;min-height:56px}
+.fb12-lay b{font-size:15px}
+.fb12-lay small{font-size:12px;color:#7a6a5a}
+.fb12-lay i{position:absolute;left:11px;top:50%;margin-top:-10px;width:20px;height:20px;border-radius:50%;border:1px solid rgba(0,0,0,.18)}
+.fb12-lay:not(:has(i)){padding-left:12px}
+.fb12-lay.on{border-color:#2b2520;box-shadow:0 0 0 2px #2b2520 inset;background:#fbf7f1}
+.fb12-lay-tip{grid-column:1/-1;margin:0;font-size:12.5px;color:#167a8c}
+
+/* 12/09 블라인드 + 속지 맞춰 보기 */
+.fb12-bs{margin:14px 0;padding:14px;border:1px solid #e6d9c7;border-radius:16px;background:#fffaf4}
+.fb12-bs[hidden]{display:none}
+.fb12-bs-hd{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.fb12-bs-hd b{font-size:17px;color:#2b2520}
+.fb12-bs-hd small{font-size:12.5px;color:#7a6a5a}
+.fb12-bs-fr{display:block;position:relative;width:100%;padding:0;border:0;background:#eee;border-radius:12px;overflow:hidden;cursor:zoom-in;aspect-ratio:3/2}
+.fb12-bs-fr img{width:100%;height:100%;object-fit:cover;display:block}
+.fb12-bs-fr em{position:absolute;left:8px;bottom:8px;font-style:normal;font-size:12px;background:rgba(32,26,22,.72);color:#fff;border-radius:999px;padding:4px 10px}
+.fb12-bs-name{display:flex;align-items:center;gap:8px;margin:10px 0 6px;font-size:15px}
+.fb12-bs-name i{width:18px;height:18px;border-radius:50%;border:1px solid rgba(0,0,0,.18)}
+.fb12-bs-name small{font-size:12px;color:#167a8c;background:#f6ead9;border-radius:999px;padding:2px 8px}
+@media (min-width:1000px){.fb12-bs{max-width:760px;margin-left:auto;margin-right:auto}}
+#fb12-bs .fb12-sw{display:flex;flex-wrap:nowrap}
+#fb12-bs .fb12-chip{flex:0 0 52px;width:52px;min-width:0;min-height:0;height:auto;margin:0;padding:0;border:0;background:none;box-shadow:none}
+#fb12-bs .fb12-ln{flex:0 0 auto;width:auto;min-height:0;margin:0}
+
+html.fb1208 .fb12-ex-ang,html.fb1208 .fb12-ex-nt{position:absolute;right:10px;top:10px;font:inherit;font-size:13px;font-weight:700;color:#fff;background:rgba(32,26,22,.75);border:1px solid rgba(255,255,255,.35);padding:6px 12px;border-radius:999px;cursor:pointer}
+html.fb1208 .fb12-ex-nt{right:auto;left:10px}
+html.fb1208 .fb12-ex-ang,html.fb1208 .fb12-ex-nt{top:48px}
+/* 12/11 직원 피드백: 옆으로 넘기는 원단·색 줄은 PC에서 넘길 수 없고 표시도 없음 → 줄바꿈으로 전부 보이게 */
+html.fb1208 .fb12-types,html.fb1208 .fb12-lines,html.fb1208 .fb12-sw,html.fb1208 #fb12-bs .fb12-sw{flex-wrap:wrap !important;overflow:visible !important}
+html.fb1208 .fb12-ln.fb12-more{border-style:dashed;color:#167a8c;font-weight:700}
+/* ───── 12/11 단계식 고르기(직원 피드백: 한 번에 하나씩) — fb1208.js wz() ───── */
+html.fb12-wz .fb12-wzbar{background:#f6f8f9;border:1px solid #e3e8eb;border-radius:14px;padding:10px 12px;margin-bottom:10px}
+html.fb12-wz .fb12-wz-steps{list-style:none;margin:0 0 8px;padding:0;display:flex;gap:4px}
+html.fb12-wz .fb12-wz-steps li{flex:1 1 0;min-width:0}
+html.fb12-wz .fb12-wz-steps button{width:100%;border:0;border-radius:9px;background:#eef1f3;color:#8a949b;padding:6px 2px;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px}
+html.fb12-wz .fb12-wz-steps button b{font-size:12.5px}
+html.fb12-wz .fb12-wz-steps button small{font-size:10.5px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.fb12-wz .fb12-wz-steps li.ok button{background:#e3eef0;color:#1e2327}
+html.fb12-wz .fb12-wz-steps li.on button{background:#167a8c;color:#fff}
+html.fb12-wz .fb12-wz-steps button:disabled{opacity:.55;cursor:default}
+html.fb12-wz .fb12-wz-hd{display:flex;align-items:center;gap:8px}
+html.fb12-wz .fb12-wz-hd b{flex:1;font-size:17px;color:#1e2327}
+html.fb12-wz .fb12-wz-prev,html.fb12-wz .fb12-wz-skip{border:1px solid #d5dce0;background:#fff;border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer;color:#3b444b}
+html.fb12-wz .fb12-ty{display:inline-flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left}
+html.fb12-wz .fb12-ty small{font-size:11px;font-weight:400;opacity:.8}
+/* 단계마다 한 칸만 */
+#fb12-side[data-wz] > #cOps,#fb12-side[data-wz] > #cOps2,#fb12-side[data-wz] > #fb1208,#fb12-side[data-wz] > #fb12-plan,#fb12-side[data-wz] > #fb12-steps,#fb12-side[data-wz] > .m20d-connection{display:none !important}
+#fb12-side[data-wz="1"] > #fb12-steps,#fb12-side[data-wz="1"] > #fb12-plan{display:block !important}
+#fb12-side[data-wz="1"] .fb12-st-act{display:none}
+#fb12-side[data-wz="1"] .fb12-st-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#fb12-side[data-wz="1"] .fb12-st-row .fb12-st{padding:14px 8px;font-size:15px}
+#fb12-side[data-wz="1"] .fb12-st-hd{display:none}
+#fb12-side[data-wz="2"] > #fb1208,#fb12-side[data-wz="3"] > #fb1208,#fb12-side[data-wz="4"] > #fb1208{display:block !important}
+#fb12-side[data-wz] #fb1208 > *{display:none !important}
+#fb12-side[data-wz="2"] #fb1208 > .fb12-types{display:grid !important;grid-template-columns:1fr;gap:8px}
+#fb12-side[data-wz="2"] #fb1208 .fb12-ty{width:100%;padding:12px 14px;font-size:15px}
+#fb12-side[data-wz="3"] #fb1208 > .fb12-lines{display:flex !important}
+#fb12-side[data-wz="4"] #fb1208 > .fb12-hd,#fb12-side[data-wz="4"] #fb1208 > .fb12-sw,#fb12-side[data-wz="4"] #fb1208 > .fb12-pick{display:flex !important}
+#fb12-side[data-wz="4"] #fb1208 > .fb12-pick{display:block !important}
+#fb12-side[data-wz="4"] #fb1208 > .fb12-layer:not([hidden]),#fb12-side[data-wz="3"] #fb1208 > .fb12-layer:not([hidden]){display:flex !important}
+#fb12-side[data-wz="4"] #fb1208 .fb12-hd > b{display:none}
+#fb12-side[data-wz="5"] > #cOps,#fb12-side[data-wz="5"] > #fb12-steps{display:block !important}
+#fb12-side[data-wz="5"] > #cOps{display:grid !important}
+#fb12-side[data-wz="5"] > #cOps2:not([hidden]){display:flex !important}
+#fb12-side[data-wz="5"] .fb12-st-row{display:none}
+#fb12-side[data-wz="5"] .fb12-st-hd{display:none}
+/* 왼쪽 아래 중복 '커튼 종류' 줄 숨김(오른쪽 2단계와 같음), 시공 사례는 접어 둠 */
+html.fb12-wz #p-curtain .ctl .row:has(#cTypes),html.fb12-wz #p-curtain .ctl .row:has(#cLv){display:none}
+html.fb12-wz #p-curtain > .cc-bar:not(.fb12-open) > :not(.cc-head){display:none !important}
+html.fb12-wz .fb12-cc-tg{border:1px solid #d5dce0;background:#fff;border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer;margin-left:auto}
+/* 열기·닫기 단추는 모든 단계에서 보임(바로 확인), 5단계엔 고른 원단의 실제 시공 사진도 */
+#fb12-side[data-wz] > #cOps{display:grid !important}
+#fb12-side[data-wz="5"] > #fb1208{display:block !important}
+#fb12-side[data-wz="5"] #fb1208 > .fb12-pick{display:block !important}
+/* ───── 12/11 사진 카드(대표님 "투박함") ───── */
+html.fb12-wz #fb12-side{font-family:inherit;letter-spacing:-.01em}
+html.fb12-wz .fb12-wzbar{background:#fff;border:0;box-shadow:0 1px 0 rgba(30,35,39,.06),0 8px 24px -12px rgba(30,35,39,.18)}
+html.fb12-wz .fb12-wz-steps{gap:0;border-bottom:1px solid #e3e8eb;padding-bottom:8px}
+html.fb12-wz .fb12-wz-steps button,html.fb12-wz .fb12-wz-steps li.ok button,html.fb12-wz .fb12-wz-steps li.on button{background:none;border-radius:0;color:#8a949b;border-bottom:2px solid transparent;padding:4px 2px 6px}
+html.fb12-wz .fb12-wz-steps li.ok button{color:#3b444b}
+html.fb12-wz .fb12-wz-steps li.on button{color:#1e2327;border-bottom-color:#167a8c}
+html.fb12-wz .fb12-wz-hd b{font-size:16px;font-weight:700;padding-top:6px}
+#fb12-side .fb12-has-pic{position:relative;overflow:hidden;display:flex !important;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:left;min-height:96px;border:0 !important;border-radius:14px !important;padding:12px 14px !important;color:#fff !important;background:#167a8c !important;box-shadow:0 6px 18px -10px rgba(0,0,0,.45);transition:transform .15s ease,box-shadow .15s ease}
+#fb12-side .fb12-has-pic:hover{transform:translateY(-1px);box-shadow:0 10px 22px -10px rgba(0,0,0,.5)}
+#fb12-side .fb12-has-pic > .fb12-pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+#fb12-side .fb12-has-pic::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,22,26,0) 30%,rgba(14,22,26,.72));z-index:0}
+#fb12-side .fb12-has-pic > :not(.fb12-pic){position:relative;z-index:1;color:#fff !important;font-weight:700;text-shadow:0 1px 3px rgba(0,0,0,.4)}
+#fb12-side .fb12-has-pic small{font-weight:400 !important;opacity:.92}
+#fb12-side .fb12-has-pic.on,#fb12-side .fb12-has-pic.ok{box-shadow:0 0 0 3px #fff,0 0 0 5px #167a8c !important}
+#fb12-side .fb12-has-pic{font-size:15px !important}
+#fb12-side[data-wz="2"] #fb1208 > .fb12-types{grid-template-columns:1fr 1fr !important}
+#fb12-side[data-wz="2"] #fb1208 .fb12-ty:last-child{grid-column:1 / -1}
+#fb12-side[data-wz="1"] .fb12-st-row .fb12-st{min-height:104px !important;height:auto !important}
+/* 12/11 직원 피드백: 비암막(겉지)은 닫아도 빛이 비쳐 들어오게(암막과 구분) */
+html[data-fb12-sid="nonblackout"] #cStage .simv::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:3;mix-blend-mode:screen;background:radial-gradient(ellipse 34% 30% at 50% 50%,rgba(255,250,236,.9),rgba(255,244,222,.45) 45%,rgba(255,240,214,0) 75%)}
+html[data-fb12-sid="nonblackout"] #cStage .simv{filter:saturate(.95) brightness(1.06)}
+
+/* ───── 12/11 대표님 "아이보리·블랙이라 AI 티" → 토탈 플래너와 같은 색(흰 바탕·짙은 회색 글자·청록 강조) ───── */
+html.fb1208 body.app{--ink:#1e2327;--ink2:#3b444b;--muted:#5f6b74;--line:#e3e8eb;--line2:#eef1f3;--bd:#d5dce0;--pri:#167a8c;--pri-d:#0f5f6d;--pri-s:#e6f2f4;--paper:#ffffff;--acc:#167a8c;--warm:#167a8c;--warm-s:#e6f2f4;background:#fff;color:#1e2327}
+html.fb1208 body.app::before{background:#fff !important}
+html.fb1208 #cOps > button,html.fb1208 #cOps2 > button,html.fb1208 .fb12-st-act button{background:#fff;color:#1e2327;border-color:#d5dce0}
+html.fb1208 #cOps > button.on,html.fb1208 #cOps2 > button.on,html.fb1208 .fb12-st.on,html.fb1208 .fb12-ty.on,html.fb1208 .fb12-ln.on{background:#167a8c !important;color:#fff !important;border-color:#167a8c !important}
+html.fb1208 .fb12-st-fin{background:#167a8c !important;color:#fff !important;border-color:#167a8c !important}
+html.fb1208 #fb12-side .fb12,html.fb1208 #fb12-side .fb12-steps,html.fb1208 #fb12-side .fb12-plan,html.fb1208 .cc-bar{background:#fff;border-color:#e3e8eb}
+html.fb1208 #cOps b,html.fb1208 #cOps em,html.fb1208 #cOps small{color:#167a8c}
+html.fb1208 .bnav{background:rgba(255,255,255,.97) !important;border-top:1px solid #e3e8eb;box-shadow:0 -6px 20px -12px rgba(30,35,39,.25)}
+html.fb1208 .bnav button{color:#5f6b74 !important;background:transparent !important}
+html.fb1208 .bnav button.on{color:#167a8c !important;background:#e6f2f4 !important}
+html.fb1208 .bnav button.on *{color:#167a8c !important}
+html.fb1208 #cTag,html.fb1208 .realtag,html.fb1208 #bStage .tag{background:rgba(30,35,39,.62) !important;color:#fff !important;backdrop-filter:blur(6px)}
+html.fb1208 #cOps button small,html.fb1208 #cOps2 button small{color:#167a8c !important}
+html.fb1208 .fb12-grid-open{color:#167a8c !important;border-color:#167a8c !important}
+html.fb1208 #p-curtain .pmm{background:#f6f8f9 !important;border-color:#e3e8eb !important}
+html.fb1208 #p-curtain .pmm button,html.fb1208 #p-curtain .pmm select{background:#fff !important;color:#1e2327 !important;border:1px solid #d5dce0 !important}
+html.fb1208 #p-curtain .pmm button.on,html.fb1208 #p-curtain .pmm-rooms button.on{background:#167a8c !important;color:#fff !important;border-color:#167a8c !important}
+#fb12-side .fb12-has-pic::after{background:linear-gradient(180deg,rgba(14,22,26,.05),rgba(14,22,26,.78) 85%) !important}
+/* 12/11 직원 피드백: 이중커튼은 5단계에서도 속지·겉지 원단 단추를 보여 바로 다시 고르기 */
+#fb12-side[data-wz="5"] #fb1208 > .fb12-layer:not([hidden]){display:flex !important}
+/* 12/11 블라인드도 사진 옆 오른쪽 칸(커튼과 같은 모양) */
+@media (min-width:1000px){
+html.fb1208 #p-blind:not([hidden]){display:grid !important;grid-template-columns:minmax(0,1fr) 380px;column-gap:16px;align-items:start}
+html.fb1208 #p-blind > *{grid-column:1}
+html.fb1208 #p-blind > h2,html.fb1208 #p-blind > .pmsw{grid-column:1 / -1}
+html.fb1208 #p-blind > #bStage{grid-column:1;grid-row:2;margin-left:0;margin-right:0}
+html.fb1208 #p-blind > .zv-open{grid-column:1;grid-row:3;justify-self:center;margin-top:8px}
+html.fb1208 #p-blind > #fb12-bside{grid-column:2;grid-row:2 / span 3;position:sticky;top:8px;max-height:calc(100vh - 100px);overflow:auto;scrollbar-width:thin}
+html.fb1208 #fb12-bside #bOps.ops{margin-top:0;display:grid !important;grid-template-columns:1fr 1fr;gap:8px}
+html.fb1208 #fb12-bside #bOps.ops > button:not([hidden]){min-height:56px;font-size:17px !important}
+html.fb1208 #fb12-bside .fb12-bs{max-width:none;margin:10px 0 0}
+}
+html.fb1208 #fb12-bside #bOps > button.on{background:#167a8c !important;color:#fff !important;border-color:#167a8c !important}
+html.fb1208 #p-blind .pmm{background:#f6f8f9 !important;border-color:#e3e8eb !important}
+html.fb1208 #p-blind .pmm button,html.fb1208 #p-blind .pmm select{background:#fff !important;color:#1e2327 !important;border:1px solid #d5dce0 !important}
+html.fb1208 #p-blind .pmm button.on{background:#167a8c !important;color:#fff !important;border-color:#167a8c !important}
+html.fb1208 .pmsw{background:#eef1f3 !important}
+html.fb1208 .pmsw button.on{background:#167a8c !important;color:#fff !important}
+html.fb1208 #fb12-bs{background:#fff !important;border-color:#e3e8eb !important}
+/* 12/11 대표님 "컴퓨터로 켜니 가로 여백이 많다": PC에서 본문 폭 1080 → 화면의 94%(최대 1600) */
+@media (min-width:1200px){
+body.cb .page{max-width:min(1600px,94vw) !important}
+html.fb1208 #p-curtain:not([hidden]),html.fb1208 #p-blind:not([hidden]){grid-template-columns:minmax(0,1fr) 420px}
+html.fb1208 .bnav{max-width:min(1600px,94vw) !important}
+}
+/* 오른쪽 칸 안 블라인드 종류·색: 제목을 위에, 단추는 칸 폭 전체로 */
+html.fb1208 #fb12-bside .ctl{margin:10px 0 0;padding:10px 12px;background:#fff;border:1px solid #e3e8eb;border-radius:14px}
+html.fb1208 #fb12-bside .ctl .row{display:block !important;margin:0 0 10px}
+html.fb1208 #fb12-bside .ctl .row > b{display:block;margin:0 0 6px;font-size:14px;color:#1e2327}
+html.fb1208 #fb12-bside .ctl .seg,html.fb1208 #fb12-bside .ctl .sw{display:flex;flex-wrap:wrap;gap:6px}
+html.fb1208 #p-blind:not([hidden]) > .pmsw{grid-row:1}

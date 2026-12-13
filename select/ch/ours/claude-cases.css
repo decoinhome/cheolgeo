@@ -1,0 +1,99 @@
+/* 메신저 모델하우스 '시공 사례 입히기' 띠 (Claude 11/18). 사진 밖에만 두고 사진 위에는 아무것도 얹지 않는다. */
+.cc-bar {
+  margin: 8px 0 10px;
+  padding: 8px;
+  border: 1px solid #ddd2c2;
+  border-radius: 12px;
+  background: #faf8f4;
+  color: #2f2a25;
+}
+.cc-bar.on { border-color: #b98a5e; }
+.cc-head {
+  display: flex;
+  align-items: center;
+  gap: 2px 10px;
+  min-height: 40px;
+  padding: 0 2px 6px;
+}
+.cc-title { font-size: .95rem; }
+.cc-now { flex: 1 1 0; min-width: 0; font-size: .8125rem; color: #6b5d50; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.cc-bar.on .cc-now { color: #2f2a25; }
+.cc-now b { font-size: .875rem; }
+.cc-reset {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid #785335;
+  border-radius: 999px;
+  background: #fff;
+  color: #4a3324;
+  font: inherit;
+  font-size: .875rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.cc-reset[hidden] { display: none; }
+.cc-list {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(128px, 1fr);
+  gap: 6px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 2px;
+}
+.cc-case {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 56px;
+  padding: 5px;
+  border: 1px solid #ddd2c2;
+  border-radius: 9px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  scroll-snap-align: start;
+}
+.cc-case img { flex: none; width: 46px; height: 46px; border-radius: 6px; object-fit: cover; background: #eee6da; }
+.cc-case span { min-width: 0; line-height: 1.25; }
+.cc-case b, .cc-case small { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.cc-case b { font-size: .875rem; }
+.cc-case small { font-size: .75rem; color: #6b5d50; }
+.cc-case[aria-pressed="true"] { border: 2px solid #785335; padding: 4px; background: #f6ece0; }
+.cc-case[aria-pressed="true"]::after {
+  content: '✓';
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #785335;
+  color: #fff;
+  font-size: .75rem;
+  font-weight: 700;
+  line-height: 20px;
+  text-align: center;
+}
+.cc-case.wait { opacity: .6; }
+.cc-case:focus-visible, .cc-reset:focus-visible { outline: 3px solid #c88b4a; outline-offset: 1px; }
+
+/* PC: 사진 높이를 화면 높이에 맞춰 조금 줄여 사례 띠가 첫 화면 안(하단 메뉴 위)에 보이게 한다. 비율·내부 고정값은 그대로. */
+@media (min-width: 621px) {
+  body.cb .stage.issim.wide { max-width: min(100%, calc(74vh * var(--rr, 1.5)), calc((100dvh - 274px) * var(--rr, 1.5))); }
+  body.cb .stage.issim:not(.wide) { max-width: min(100%, calc(74vh * var(--rr, 1.3)), calc((100dvh - 274px) * var(--rr, 1.3))); }
+}
+@media (max-width: 620px) {
+  .cc-head { flex-wrap: wrap; }
+  .cc-title { flex: 1 1 auto; }
+  .cc-now { order: 3; flex-basis: 100%; }
+  .cc-list { grid-auto-columns: minmax(132px, 42%); }
+}
+
+/* 어두운 화면 설정이어도 링크판 본문은 밝은 색이므로 띠도 밝은 색 그대로 둔다(링크판과 같은 모습). */
+.cc-bar { color-scheme: light; }

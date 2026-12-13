@@ -1,0 +1,83 @@
+/* 하단 메뉴를 본문 스크롤 밖에 두어 평면도와 사례 선택을 가리지 않게 한다. */
+body.app.cb {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  height: 100dvh;
+  padding-bottom: 0;
+  overflow: hidden;
+}
+body.cb .page {
+  box-sizing: border-box;
+  min-width: 0;
+  width: 100%;
+  overflow: auto;
+  scrollbar-width: none;
+}
+body.cb .bnav {
+  position: relative;
+  inset: auto;
+  transform: none;
+  justify-self: center;
+  width: 100%;
+}
+@media (min-width: 900px) { body.cb .bnav { width: min(720px, 100%); } }
+body.cb .consult, body.cb #sheet { display: none !important; }
+
+.r132-picker {
+  margin: 10px 0;
+  border: 1px solid #ddd2c2;
+  border-radius: 12px;
+  background: #faf8f4;
+  color: #2f2a25;
+}
+.r132-picker summary {
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 11px 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.r132-picker summary[data-selection]::after {
+  content: attr(data-selection);
+  margin-inline-start: 8px;
+  font-size: .8125rem;
+  font-weight: 400;
+}
+.r132-options { padding: 0 8px 8px; }
+.r132-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+  gap: 6px;
+}
+.r132-options button {
+  min-height: 44px;
+  border: 1px solid #ddd2c2;
+  border-radius: 8px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.r132-options button[aria-pressed="true"] { border-color: #785335; }
+.r132-options button:not(.r132-case) { margin-top: 6px; padding: 0 12px; }
+.r132-case {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px;
+  text-align: start;
+}
+.r132-case img { width: 54px; height: 46px; border-radius: 5px; object-fit: cover; }
+.r132-case b, .r132-case small { display: block; }
+.r132-case small { font-size: .8125rem; }
+.r132-feedback { margin: 6px 0 0; font-size: .875rem; }
+@media (prefers-color-scheme: dark) {
+  .r132-picker { color: #f4e8d9; background: #2f2723; border-color: #746151; }
+  .r132-options button { background: #3b2f2a; border-color: #746151; }
+  .r132-options button[aria-pressed="true"] { border-color: #f0b05a; }
+}
+@media (max-width:760px) {
+  body.app::before { background-image:linear-gradient(180deg,rgba(251,246,238,.88),rgba(251,246,238,.97) 22%,var(--paper) 34%); }
+  .cb .hero { background-image:linear-gradient(120deg,rgba(29,23,20,.96),rgba(29,23,20,.82)); }
+  html:not([data-r172-photo-ready]) :is(.cret,.cret2) { background-image:none !important; }
+}

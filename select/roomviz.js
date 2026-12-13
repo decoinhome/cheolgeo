@@ -99,6 +99,9 @@ async function applyFan(x,W,Hh,opt){if(!opt.fan||!opt.fanMask)return;const [fmI,
    for(let j=0;j<3;j++)d[i+j]=d[i+j]*(1-a)+Math.min(255,Math.max(0,c[j]))*a}x.putImageData(id,0,0)}
 async function render(cv,key,opt){NIGHT=!!(arguments[2]&&arguments[2].night)||/-n\.jpg/.test(String((arguments[2]||{}).base||''));const s0=(opt&&opt.sc)||SC[key];if(!s0)return false;const s=geom(s0);const base=await ld((opt&&opt.base)||('room/'+key+'.jpg'));if(!base)return false;
   const W=Math.min((opt&&opt.maxW)||1400,base.width),Hh=Math.round(W*base.height/base.width);cv.width=W;cv.height=Hh;const x=cv.getContext('2d',{willReadFrequently:true});x.drawImage(base,0,0,W,Hh);
+  /* v145 천장 조명 예시(층): rb=빛 배율(흐리게), over=천장 부분 */
+  if(opt&&opt.rb){const rb=await ld(opt.rb);if(rb){const t=document.createElement('canvas');t.width=W;t.height=Hh;const tx=t.getContext('2d');tx.drawImage(rb,0,0,W,Hh);const R=tx.getImageData(0,0,W,Hh).data,B=x.getImageData(0,0,W,Hh),d=B.data;const k=opt.rbk||.5;for(let i=0;i<d.length;i+=4){for(let c=0;c<3;c++){const f=1+(R[i+c]/127.5-1)*k;d[i+c]=Math.min(255,d[i+c]*f)}}x.putImageData(B,0,0)}}
+  if(opt&&opt.over){const ov=await ld(opt.over);if(ov)x.drawImage(ov,0,0,W,Hh)}
   const [fl,wl,cb,sg,fm]=await Promise.all([ld(opt.floor),ld(opt.wall),ld(opt.cab),ld(opt.seg),ld(opt.film)]);const seg=sg?segCanvas(sg,W,Hh):null;
   const layer=document.createElement('canvas');layer.width=W;layer.height=Hh;const lx=layer.getContext('2d');
   const mask=document.createElement('canvas');mask.width=W;mask.height=Hh;const mx=mask.getContext('2d',{willReadFrequently:true});
@@ -111,6 +114,8 @@ async function render(cv,key,opt){NIGHT=!!(arguments[2]&&arguments[2].night)||/-
     if(s.win){mx.globalCompositeOperation='destination-out';const [a,b,c,d]=s.win;poly(mx,[[a-6,b-6],[c+6,b-6],[c+6,d+6],[a-6,d+6]],W,Hh);mx.fill();mx.globalCompositeOperation='source-over'}
     (s.cab||[]).forEach(p=>{mx.globalCompositeOperation='destination-out';poly(mx,p,W,Hh);mx.fill();mx.globalCompositeOperation='source-over'});
     if(seg){const c=avg(wl);lx.save();lx.globalCompositeOperation='source-atop';lx.globalAlpha=.68;lx.fillStyle=`rgb(${c.map(v=>v|0)})`;lx.fillRect(0,0,W,Hh);lx.restore();segMask(mx,seg,[2,5],W,Hh,1)}shade(x,lx,mx,seg?.7:.55,W,Hh)}
+  /* v145 벽+천장: 천장에도 같은 벽지 (천장 = 뒷벽 위 다각형 ∩ 분할 0번) */
+  if(wl&&opt.ceil&&seg&&s0.back){const [x1,y1,x2,y2]=s0.back,[cl,cr]=s0.ct||[0,0];lx.clearRect(0,0,W,Hh);mx.clearRect(0,0,W,Hh);const c=avg(wl);const tc=tileCanvas(wl,10,7,Math.round(W/10));lx.drawImage(tc,0,0,W,Math.round(W*7/10));lx.save();lx.globalCompositeOperation='source-atop';lx.globalAlpha=.6;lx.fillStyle=`rgb(${c.map(v=>v|0)})`;lx.fillRect(0,0,W,Hh);lx.restore();poly(mx,[[0,0],[1000,0],[1000,Math.max(cr,1)],[x2,y1],[x1,y1],[0,Math.max(cl,1)]],W,Hh);mx.fillStyle='#000';mx.fill();segMask(mx,seg,0,W,Hh,1);shade(x,lx,mx,.85,W,Hh)}
   const pn=await ld(opt.panel);if(pn&&s.walls&&s.back){lx.clearRect(0,0,W,Hh);mx.clearRect(0,0,W,Hh);const t=tileCanvas(pn,2,3,300);const p=s.walls[0];const q=p.map(pt);warp(lx,t,[q[0],q[1],q[2],[q[0][0],q[4][1]]],10);poly(mx,p,W,Hh);mx.fillStyle='#000';mx.fill();shade(x,lx,mx,.9,W,Hh)}
   if(cb&&s.cab&&!seg){lx.clearRect(0,0,W,Hh);mx.clearRect(0,0,W,Hh);const c=avg(cb);lx.fillStyle=`rgb(${c.map(v=>v|0)})`;lx.fillRect(0,0,W,Hh);
     s.cab.forEach(p=>{poly(mx,p,W,Hh);mx.fillStyle='#000';mx.fill()});(s.skip||[]).forEach(p=>{mx.globalCompositeOperation='destination-out';poly(mx,p,W,Hh);mx.fill();mx.globalCompositeOperation='source-over'});shade(x,lx,mx,.8,W,Hh)}

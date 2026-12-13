@@ -1,0 +1,56 @@
+/* 메신저의 읽기, 누름 영역, 색, 모서리, 간격 기준 */
+:root {
+  --deco-label: .875rem;
+  --deco-body: 1rem;
+  --deco-heading: 1.25rem;
+  --deco-leading: 1.5;
+  --deco-hit: 44px;
+  --deco-row: 52px;
+  --deco-icon: 20px;
+  --deco-icon-chevron: 8px;
+  --deco-radius: 10px;
+  --deco-radius-lg: 14px;
+  --deco-radius-pill: 999px;
+  --deco-space-1: 4px;
+  --deco-space-2: 8px;
+  --deco-space-3: 12px;
+  --deco-space-4: 16px;
+  --deco-space-5: 20px;
+  --deco-space-6: 24px;
+  --deco-space-8: 32px;
+
+  --deco-bg: #fff;
+  --deco-surface: #f4f5f6;
+  --deco-fill: #e9eaed;
+  --deco-text: #212121;
+  --deco-muted: #4f525a;
+  --deco-line: #d8d9de;
+  --deco-edge: #777982;
+  --deco-brand: #ffc221;
+  --deco-on-brand: #212121;
+  --deco-focus: #212121;
+}
+
+:root[data-theme=dark] {
+  --deco-bg: #101114;
+  --deco-surface: #1a1c21;
+  --deco-fill: #262930;
+  --deco-text: #f4f5f7;
+  --deco-muted: #bfc2ca;
+  --deco-line: #3d4049;
+  --deco-edge: #858995;
+  --deco-focus: var(--deco-brand);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --deco-bg: #101114;
+    --deco-surface: #1a1c21;
+    --deco-fill: #262930;
+    --deco-text: #f4f5f7;
+    --deco-muted: #bfc2ca;
+    --deco-line: #3d4049;
+    --deco-edge: #858995;
+    --deco-focus: var(--deco-brand);
+  }
+}

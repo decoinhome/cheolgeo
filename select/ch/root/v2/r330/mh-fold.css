@@ -1,0 +1,14 @@
+/* v32 r330 7) 모델하우스 폰 화면: '원단·색으로 시공 사례 찾기' 칸을 접힌 상태로 시작(제목·검색 칸 한 줄만).
+   [펼치기]를 누르거나 검색하면 펼친다. 큰 화면(761px 이상)은 그대로. 모델하우스 원본(ours/)은 고치지 않는 공통 층. */
+.r330-fold-btn { display: none; }
+@media (max-width: 760px) {
+  .c2f.r330-fold { position: relative; }
+  .c2f.r330-fold .r330-fold-btn { display: inline-flex; align-items: center; justify-content: center; position: absolute; top: 12px; right: 12px; min-height: 44px; min-width: 44px; padding: 0 14px;
+    font: inherit; font-size: 15px; font-weight: 700; border-radius: 12px; border: 1.5px solid var(--c2-pri, #3b2f2a); background: var(--c2-card, #fff); color: var(--c2-pri, #3b2f2a); cursor: pointer; }
+  .c2f.r330-fold > h2 { padding-right: 96px; min-height: 44px; display: flex; align-items: center; }
+  .c2f.r330-fold:not(.r330-open) { margin: 12px auto 72px; padding: 12px; }
+  .c2f.r330-fold:not(.r330-open) > :not(h2):not(.c2f-form):not(.r330-fold-btn) { display: none !important; }
+  .c2f.r330-fold:not(.r330-open) > .c2f-form { margin-top: 8px; }
+  .c2f.r330-fold.r330-tight:not(.r330-open) > .c2f-form { display: none !important; }
+  .c2f.r330-fold.r330-tight:not(.r330-open) { margin: 0; border-radius: 12px 12px 0 0; }
+}
