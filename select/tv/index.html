@@ -449,6 +449,18 @@ html.easy .ez{display:block;margin:.6vw 0 .5vw;padding:.8vw;border-radius:1vw;ba
 html.easy #look,html.easy #full,html.easy #all,html.easy #czB,html.easy #czn,html.easy #swl,html.easy .lkhint{display:none!important}
 html.easy .tab{font-size:1.05em}.kgrid .kn,.kgrid .opt b,.kgrid .opt span{color:#4a3820!important}
 @media (orientation:portrait){html.easy .ez{position:sticky;bottom:0;z-index:30;box-shadow:0 -1vw 3vw rgba(120,90,50,.15)}}
+
+/* 12/15 초보용: 시작 화면 큰 단추 + 처음 한 번 쓰는 법 3가지 */
+.ezGo{display:none}html.easy .ezGo{display:inline-block;margin:.8vw 0 .2vw;border:0;border-radius:3vw;padding:1vw 2.4vw;background:#a8742f;color:#fff;font:inherit;font-size:1.25vw;cursor:pointer;box-shadow:0 .5vw 1.5vw rgba(168,116,47,.3)}
+.ezC{display:none;position:fixed;inset:0;z-index:90;background:rgba(60,45,25,.45);align-items:center;justify-content:center}.ezC.on{display:flex}
+.ezCb{background:#fffaf2;border-radius:1.6vw;padding:2.2vw 2.6vw;max-width:46vw;box-shadow:0 2vw 5vw rgba(0,0,0,.2)}
+.ezCb h3{margin:0 0 1.2vw;font-size:1.8vw;color:#4a3519;text-align:center}
+.ezCb ol{list-style:none;margin:0;padding:0;display:grid;gap:.9vw}.ezCb li{display:flex;gap:1vw;align-items:center;background:#fff;border:1px solid #ecdcc4;border-radius:1vw;padding:.9vw 1.1vw}
+.ezCb li b{flex:0 0 2.6vw;height:2.6vw;border-radius:50%;background:#a8742f;color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.3vw}
+.ezCb li span{font-size:1.2vw;line-height:1.5;color:#4a3519}.ezCb em{font-style:normal;font-weight:800;color:#9a6a32}
+#ezCx{display:block;width:100%;margin-top:1.3vw;border:0;border-radius:1vw;padding:1.1vw;background:#a8742f;color:#fff;font:inherit;font-size:1.35vw;font-weight:800;cursor:pointer}
+html.easy #steps{display:none!important}
+@media (orientation:portrait){html.easy .ezGo{font-size:4.2vw;padding:3vw 6vw;border-radius:8vw}.ezCb{max-width:90vw;padding:6vw;border-radius:4vw}.ezCb h3{font-size:5.2vw;margin-bottom:4vw}.ezCb li{padding:3vw;gap:3vw;border-radius:3vw}.ezCb li b{flex-basis:8vw;height:8vw;font-size:4vw}.ezCb li span{font-size:3.8vw}#ezCx{font-size:4.4vw;padding:3.6vw;border-radius:3vw;margin-top:4vw}}
 </style>
 </head>
 <body>
@@ -456,7 +468,7 @@ html.easy .tab{font-size:1.05em}.kgrid .kn,.kgrid .opt b,.kgrid .opt span{color:
 <div id="intro"><div class="in-hero"><video src="../real/f-hero-ai.mp4" autoplay muted loop playsinline preload="auto" poster="../room/ai/l-84A-white.jpg"></video><div class="in-tx"><small>DECO IN HOME · INTERIOR PLANNER</small><h1>우리 집,<br>이렇게 바뀝니다</h1><p>커튼·블라인드, 천장·조명, 도배, 바닥, 필름까지<br>고르는 대로 우리 집에 바로 입혀 보세요.</p><button type="button" class="in-go" id="inGo">우리 집 꾸미기 시작</button><span class="in-tel">상담 문의 010-9582-2143</span></div></div>
 <div class="in-ba"><h3>실제 현장 시공 전·후<small>가운데를 밀어 보세요</small></h3><div class="ba-box" id="baBox"><img class="ba-b" id="baB" alt="시공 전"><img class="ba-a" id="baA" alt="시공 후"><span class="ba-tag l">시공 전</span><span class="ba-tag r">시공 후</span><div class="ba-ln"><i>◀▶</i></div><button type="button" class="ba-nav p" id="baP" aria-label="이전 현장">‹</button><button type="button" class="ba-nav n" id="baN" aria-label="다음 현장">›</button></div><div class="ba-ch" id="baCh"></div></div></div>
 <div class="start" id="start"><div class="st-in">
-  <div class="st-hd"><button type="button" class="st-back" id="stBack">← 처음 화면</button><small>DECO IN HOME · INTERIOR PLANNER</small><h2>무엇을 바꾸고 싶으세요?</h2><p>고객님이 말씀하신 순서대로 눌러 주세요. 그 순서대로 우리 집에 입혀 봐요.</p></div>
+  <div class="st-hd"><button type="button" class="st-back" id="stBack">← 처음 화면</button><small>DECO IN HOME · INTERIOR PLANNER</small><h2>무엇을 바꾸고 싶으세요?</h2><button type="button" class="ezGo" id="ezGo">처음이면 이것만 누르세요 · <b>바로 시작 ▶</b></button><p>고객님이 말씀하신 순서대로 눌러 주세요. 그 순서대로 우리 집에 입혀 봐요.</p></div>
   <div class="st-q"><em>1</em>우리 집에 바로 입혀 보기</div>
   <div class="st-grid" id="stGrid"></div>
   <div class="st-q"><em>2</em>인테리어 더 고치기 <span>선택 · 실제 제품 사진으로 골라요</span></div>
@@ -506,7 +518,12 @@ html.easy .tab{font-size:1.05em}.kgrid .kn,.kgrid .opt b,.kgrid .opt span{color:
     <div class="tel">상담 문의 <a href="tel:01095822143">010-9582-2143</a></div>
   </div>
   <div class="chov" id="chov"><button class="chx" id="chx">✕ 플래너로 돌아가기</button><iframe id="chf" title="커튼·블라인드 체험관"></iframe></div>
-  <div class="hint" id="hint"><b>처음이세요? 오른쪽 분위기 하나를 눌러 보세요</b><span>누르는 순간 우리 집이 바뀌어요</span></div>
+  <div class="ezC" id="ezC" role="dialog" aria-label="쓰는 법"><div class="ezCb"><h3>쓰는 법은 딱 3가지예요</h3>
+  <ol><li><b>1</b><span>오른쪽에서 마음에 드는 걸 <em>누르면</em><br>왼쪽 우리 집 사진이 바로 바뀌어요</span></li>
+  <li><b>2</b><span>오른쪽 아래 <em>다음 ▶</em> 을 누르면<br>다음 고를 것으로 넘어가요</span></li>
+  <li><b>3</b><span>다 고르면 <em>제안서</em>가 자동으로 나와요</span></li></ol>
+  <button id="ezCx">알겠어요 · 시작하기</button></div></div>
+<div class="hint" id="hint"><b>처음이세요? 오른쪽 분위기 하나를 눌러 보세요</b><span>누르는 순간 우리 집이 바뀌어요</span></div>
 </div>
 <script src="../roomviz.js"></script><script src="../data/ceil.js"></script><script src="cat.js"></script><script>window.CFG_KEEP=window.CFG;</script><script src="../data/film.js"></script><script>window.FILM=(window.CFG||{}).products||[];window.CFG=window.CFG_KEEP;</script>
 <script>
@@ -964,6 +981,17 @@ document.getElementById('stBack').onclick=()=>{I.classList.remove('off');const v
   setTimeout(upd,300);};
  $('opts').addEventListener('click',e=>{if(!on||!e.target.closest('.opt,.xcard'))return;const x=$('ezX');x.classList.remove('pulse');void x.offsetWidth;x.classList.add('pulse');});
  setInterval(upd,600);upd();
+})();
+
+;(function(){/* 12/15 초보용 */
+ const easy=()=>document.documentElement.classList.contains('easy');
+ const g=$('ezGo');if(g)g.onclick=()=>{const r=$('stRec');if(r)r.click();};
+ let shown=false;try{shown=sessionStorage.getItem('dhCoach')==='1'}catch(e){}
+ const tick=()=>{if(shown||!easy())return;const st=$('start'),it=$('intro');const vis=e=>e&&!e.classList.contains('off')&&getComputedStyle(e).display!='none';
+  if(!vis(st)&&!vis(it)){shown=true;try{sessionStorage.setItem('dhCoach','1')}catch(e){}setTimeout(()=>$('ezC').classList.add('on'),700);}};
+ setInterval(tick,800);
+ $('ezCx').onclick=()=>{$('ezC').classList.remove('on');const x=$('ezX');if(x){x.classList.remove('pulse');void x.offsetWidth;x.classList.add('pulse');}};
+ $('ezC').addEventListener('click',e=>{if(e.target.id=='ezC')$('ezCx').click();});
 })();
 </script></body>
 </html>
