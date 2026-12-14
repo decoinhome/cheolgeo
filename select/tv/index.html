@@ -670,10 +670,10 @@ function gridUI(title,sub,chips,cur,list){return `<div class="kcat"><h4>${title}
 function floorUI(){const L=DATA.floor.items;const B=[...new Set(L.map(i=>i.br))];return gridUI('대표님 바닥 샘플',L.length+'종 · 누르면 바로 깔려요',[['','전체']].concat(B.map(b=>[b,b])),fBr,L.filter(i=>!fBr||i.br==fBr));}
 function curUI(){return `<button class="chgo chbig" data-ch="1"><b>실제 원단으로 우리 집 창에 걸어 보기</b><span>방 고르기 → 종류 → 원단 → 색 · 열고 닫기, 블라인드 올리고 내리기까지</span><em>E-모델하우스 열기 ▶</em></button>`;}
 // v145 사내 통합프로그램 커튼·블라인드 체험관(운영 v41.5 복사본) — 열기·반만·닫기, 블라인드 올리기·내리기·채광
-function openCh(){const C=state.curtain?DATA.curtain.items.find(i=>i.id==state.curtain):null;const blind=C&&C.kind=='blind';const RN={living:'거실',master:'안방',kids:'작은방',kitchen:'거실'}[room]||'거실';
- const f=$('chf');$('chov').classList.add('on');const go=()=>{try{const d=f.contentDocument;const all=[...d.querySelectorAll('button,a,div,span,li')];const hit=re=>{const el=all.find(e=>e.children.length<4&&re.test((e.textContent||'').trim()));if(el)el.click();return !!el};
-  hit(new RegExp('^\\d\\.\\s*'+RN));setTimeout(()=>{if(blind)hit(/^블라인드$/);setTimeout(()=>{if(C){const T={'쉬폰 커튼':/^쉬폰 커튼$/,'린넨 커튼':/^린넨 커튼$/,'암막 커튼':/^암막 커튼$/,'비암막 커튼':/^비암막 커튼$/,'이중 커튼 (겉+속)':/^이중\s?커튼$/,'콤비 블라인드':/^콤비 블라인드$/,'우드 블라인드':/^우드 블라인드$/,'알루미늄 블라인드':/^알루미늄 블라인드$/,'허니콤 블라인드':/^허니콤 블라인드$/,'롤스크린':/^롤스크린$/}[C.typ];if(T)hit(T);}},400);},300);}catch(e){}};
- if(!f.src){f.onload=()=>setTimeout(go,900);f.src='../ch/index.html';}else go();}
+function openCh(){/* 12/14 대표님: E-모델하우스 원본 그대로 — 1단계(평면도·평수·방)부터, 시공 사례 목록(샘플)은 숨김 */
+ const f=$('chf');$('chov').classList.add('on');
+ const clean=()=>{try{const d=f.contentDocument;if(!d||d.getElementById('dhPlan'))return;const s=d.createElement('style');s.id='dhPlan';s.textContent='.m20-case-strip,.cc-bar{display:none!important}';d.head.appendChild(s);}catch(e){}};
+ if(!f.src){f.addEventListener('load',()=>{clean();setTimeout(clean,1500);setTimeout(clean,4000)});f.src='../ch/index.html';}else clean();}
 function catUI(){const sel=isCat(WCUR())?catOf(WCUR()):null;const di=sel?+WCUR().split(':')[1]:-1;const BR=[...new Set(WCAT.map(w=>w.b))];
  const list=WCAT.map((w,i)=>[w,i]).filter(([w])=>!kBr||w.b==kBr);
  return `<div class="kcat"><h4>${wTgt=='c'?'천장':'벽'} 벽지 샘플<small>${WCAT.length}종 · 누르면 ${wTgt=='c'?'천장에':'벽에'} 바로 입혀져요</small></h4>`+
