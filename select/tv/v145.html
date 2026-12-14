@@ -436,6 +436,19 @@ body.looking #hint{display:none}.stage.look.drag .toast{opacity:0!important}.sta
 .xcard.ltx{display:block;text-align:left;border:2px solid #c9a063;background:#fff7ea;border-radius:.9vw;padding:.9vw 1.1vw;cursor:pointer;font:inherit;min-height:0}.xcard.ltx b{display:block;font-size:1vw;color:#5a3f1c}.xcard.ltx span{display:block;font-size:.78vw;color:#996a2e;margin-top:.2vw}
 
 /* 12/14 검토: 도배·바닥에서 단계 칸 눌림, 샘플 작음 */.panel>.tabs{flex-shrink:0}.tabs.many .tab{min-height:3.6vw}.kgrid{grid-template-columns:repeat(3,1fr)!important;gap:.7vw}.kgrid .kn{font-size:1vw}
+
+/* 12/15 쉬운 모드(기본): 누구나 — 고르기 → 다음 ▶ 만 하면 끝. 원래 화면은 '전문가 모드'에 그대로 */
+.ez{display:none}
+body.easy .ez{display:block;margin:.6vw 0 .5vw;padding:.8vw;border-radius:1vw;background:#fff7ea;border:2px solid #d9b98a}
+.ezT{font-size:1vw;color:#6b4a22;text-align:center;margin-bottom:.6vw}.ezT b{color:#9a6a32}
+.ezB{display:flex;align-items:center;gap:.6vw}.ezB span{flex:1;text-align:center;font-size:1.15vw;font-weight:800;color:#5a3f1c}
+.ezB button{border:0;border-radius:.8vw;padding:.9vw 1.2vw;font:inherit;font-weight:800;cursor:pointer}
+#ezP{background:#efe6d8;color:#7a5a32;font-size:1vw}#ezX{background:#a8742f;color:#fff;font-size:1.25vw;padding:1vw 1.8vw}
+#ezX.pulse{animation:ezp 1s ease-in-out 3}@keyframes ezp{50%{transform:scale(1.08);box-shadow:0 0 0 .5vw rgba(168,116,47,.25)}}
+.ezM{margin-left:auto;border:1px solid #d9c4a3;background:#fff;color:#8a6a3e;border-radius:2vw;padding:.25vw .8vw;font:inherit;font-size:.75vw;cursor:pointer}
+body.easy #look,body.easy #full,body.easy #all,body.easy #czB,body.easy #czn,body.easy #swl,body.easy .lkhint{display:none!important}
+body.easy .tab{font-size:1.05em}
+@media (orientation:portrait){body.easy .ez{position:sticky;bottom:0;z-index:30;box-shadow:0 -1vw 3vw rgba(120,90,50,.15)}.ezT{font-size:3.2vw}.ezB span{font-size:3.6vw}#ezP{font-size:3.2vw}#ezX{font-size:4vw}.ezM{font-size:2.6vw}}
 </style>
 </head>
 <body>
@@ -478,7 +491,7 @@ body.looking #hint{display:none}.stage.look.drag .toast{opacity:0!important}.sta
     <div class="tools"><button id="all">집 전체 보기</button><button id="czB">방 전체 보기</button><button id="look">끌어서 둘러보기</button><button id="cmp">전후 비교</button><button id="full">전체 화면</button></div>
   </div>
   <div class="panel">
-    <div class="brand"><h1 id="title">나만의 거실 만들기</h1><span class="stM" id="stM" aria-live="polite"></span><button class="chg" id="chg"><span class="pcO">고칠 곳 </span>다시 고르기</button><small>DECO IN HOME</small></div>
+    <div class="brand"><h1 id="title">나만의 거실 만들기</h1><span class="stM" id="stM" aria-live="polite"></span><button class="chg" id="chg"><span class="pcO">고칠 곳 </span>다시 고르기</button><button class="ezM" id="ezM">전문가 모드</button><small>DECO IN HOME</small></div>
     <div class="rooms" id="rooms"></div>
     <div class="lbl pl">분위기 한 번에 고르기</div>
     <div class="presets" id="presets"></div>
@@ -488,6 +501,7 @@ body.looking #hint{display:none}.stage.look.drag .toast{opacity:0!important}.sta
     <div class="scope" id="tone"><span>빛 색</span><button data-t="D">주광 · 또렷</button><button data-t="N">주백 · 자연</button><button data-t="W">전구 · 포근</button></div>
     <div class="ltnote" id="ltnote">평천장 매입 조명은 천장 속 깊이 실측 후 확정해요</div>
     <div class="opts" id="opts"></div>
+    <div class="ez" id="ez"><div class="ezT">① 마음에 드는 것을 누르세요 &nbsp;→&nbsp; ② <b>다음 ▶</b></div><div class="ezB"><button id="ezP">◀ 이전</button><span id="ezN">1 / 4</span><button id="ezX">다음 ▶</button></div></div>
     <div class="foot"><button class="reset" id="reset">새 상담 시작</button><button class="save" id="save">이 조합 저장</button></div>
     <div class="tel">상담 문의 <a href="tel:01095822143">010-9582-2143</a></div>
   </div>
@@ -925,5 +939,31 @@ ch.innerHTML=BA.map((b,i)=>`<button type="button">${b[1]}</button>`).join('');ch
 let dr=false;const mv=e=>{const r=box.getBoundingClientRect();const x=Math.max(0,Math.min(1,((e.touches?e.touches[0].clientX:e.clientX)-r.left)/r.width));box.style.setProperty('--x',(x*100).toFixed(1)+'%')};
 box.addEventListener('pointerdown',e=>{dr=true;box.setPointerCapture(e.pointerId);mv(e)});box.addEventListener('pointermove',e=>{if(dr)mv(e)});box.addEventListener('pointerup',()=>dr=false);
 let t=0,stop=false;const nav=(d,e)=>{e.stopPropagation();stop=true;show((bi+d+BA.length)%BA.length)};['baP','baN'].forEach((id,n)=>{const b=document.getElementById(id);b.addEventListener('pointerdown',e=>e.stopPropagation());b.onclick=e=>nav(n?1:-1,e)});const auto=()=>{if(I.classList.contains('off')||stop)return;if(!dr){t+=.02;box.style.setProperty('--x',(50+38*Math.sin(t)).toFixed(1)+'%')}requestAnimationFrame(auto)};let idle=setTimeout(function a(){auto()},2500);box.addEventListener('pointerdown',()=>{stop=true;clearTimeout(idle)},{once:true});
-document.getElementById('stBack').onclick=()=>{I.classList.remove('off');const v=I.querySelector('video');try{v.play()}catch(e){}};document.getElementById('inGo').onclick=()=>{I.classList.add('off');const v=I.querySelector('video');try{v.pause()}catch(e){}};})()</script></body>
+document.getElementById('stBack').onclick=()=>{I.classList.remove('off');const v=I.querySelector('video');try{v.play()}catch(e){}};document.getElementById('inGo').onclick=()=>{I.classList.add('off');const v=I.querySelector('video');try{v.pause()}catch(e){}};})()
+/* 12/15 쉬운 모드: 다음 ▶ = 다음 고를 것 → 다 고르면 다음 방 → 마지막엔 제안서 */
+(function(){
+ const KEY='dhEasy';let on=true;try{on=localStorage.getItem(KEY)!=='0'}catch(e){}
+ const setM=v=>{on=v;document.body.classList.toggle('easy',on);$('ezM').textContent=on?'전문가 모드':'쉬운 모드로';try{localStorage.setItem(KEY,on?'1':'0')}catch(e){}};
+ setM(on);$('ezM').onclick=()=>setM(!on);
+ const RO=['living','master','kids','kitchen'];
+ const curR=()=>{try{return cur()}catch(e){return room}};
+ const nmOf=k=>{const b=document.querySelector('#tabs .tab[data-k="'+k+'"]');if(!b)return k;const c=b.cloneNode(true);c.querySelectorAll('u,small').forEach(x=>x.remove());return c.textContent.trim()};
+ const rNm=id=>({entry:'현관',living:'거실',master:'안방',kids:'작은방',kitchen:'주방'})[id]||'';
+ const upd=()=>{if(!on)return;const TK=tabKeys(),i=Math.max(0,TK.indexOf(tab)),r=curR(),ri=RO.indexOf(r);
+  $('ezN').textContent=rNm(r)+' · '+(i+1)+' / '+TK.length+' '+nmOf(TK[i]);
+  const last=i>=TK.length-1;$('ezX').textContent=last?(ri<0||ri>=RO.length-1?'다 골랐어요 · 제안서 ▶':rNm(RO[ri+1])+'으로 ▶'):'다음 ▶';
+  $('ezP').style.visibility=(i==0&&ri<=0)?'hidden':'visible';};
+ const clickTab=k=>{const b=document.querySelector('#tabs .tab[data-k="'+k+'"]');if(b)b.click();};
+ $('ezX').onclick=()=>{const TK=tabKeys(),i=TK.indexOf(tab),r=curR(),ri=RO.indexOf(r);
+  if(i>=0&&i<TK.length-1){clickTab(TK[i+1]);}
+  else if(ri>=0&&ri<RO.length-1||r=='entry'){go(r=='entry'?'living':RO[ri+1]);setTimeout(()=>{const T=tabKeys();clickTab(T[0]);},900);}
+  else{const s=document.querySelector('#steps [data-st="3"]');if(s)s.click();}
+  setTimeout(upd,300);};
+ $('ezP').onclick=()=>{const TK=tabKeys(),i=TK.indexOf(tab),r=curR(),ri=RO.indexOf(r);
+  if(i>0)clickTab(TK[i-1]);else if(ri>0){go(RO[ri-1]);setTimeout(()=>{const T=tabKeys();clickTab(T[T.length-1]);},900);}
+  setTimeout(upd,300);};
+ $('opts').addEventListener('click',e=>{if(!on||!e.target.closest('.opt,.xcard'))return;const x=$('ezX');x.classList.remove('pulse');void x.offsetWidth;x.classList.add('pulse');});
+ setInterval(upd,600);upd();
+})();
+</script></body>
 </html>
