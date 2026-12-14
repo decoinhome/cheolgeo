@@ -588,7 +588,7 @@ const imgs={};
 // basePre: 마지막으로 누른 분위기(하나만 바꿔도 어디서 시작했는지 보여 주기), saved: 이번 손님이 제안서에 담은 방, sweeping: 분위기 바뀌는 효과 중
 let basePre=null,saved=new Set(),savedSig='',sweeping=false,touched=false;
 // ceilOn: 도배를 천장까지 (원본 사진은 그대로, 천장 부분만 고른 벽지 색 층 ceil-wN.webp를 얹음)
-let ceilOn=false,ceilW=null,wTgt='w';const WCUR=()=>wTgt=='c'?ceilW:state.wall;const sigOf=()=>JSON.stringify({room,...state,ceil:ceilOn,lt:ltSel[room]||'',tn:ltTone,fm:fm[room]||0});
+let ceilOn=false,ceilW=null,wTgt='w';let WRM={}; /* 도배는 방마다 따로 (방 옮길 때 저장·복원) */const WCUR=()=>wTgt=='c'?ceilW:state.wall;const sigOf=()=>JSON.stringify({room,...state,ceil:ceilOn,lt:ltSel[room]||'',tn:ltTone,fm:fm[room]||0});
 // ── 천장·조명: 조명 예시 사진(AI)에서 빛만 뽑아 고른 자재 위에 입힘. 밤=조명 켠 모습, 낮=천장 모양만
 // lt/<옵션>-<빛>-r.webp: 빛 배율(예시÷원본, 반으로 줄여 저장) / -c.webp: 천장 부분(예시 그대로)
 const LTO={BD:{nm:'다운라이트',ds:'평천장 · 2인치 매입등'},BL:{nm:'라인조명',ds:'평천장 · 라인 매입등'},BM:{nm:'마그네틱',ds:'평천장 · 마그네틱 레일'},FA:{nm:'실링팬 올화이트',ds:'루씨에어 레이더3',fan:['white','white']},FO:{nm:'실링팬 화이트오크',ds:'루씨에어 레이더3',fan:['white','whiteoak']},FT:{nm:'실링팬 크롬티크',ds:'루씨에어 레이더3',fan:['chrome','teak']},FK:{nm:'실링팬 블랙·코코아',ds:'루씨에어 코타라',fan:['black','cocoa']},F1:{nm:'사각 방등',ds:'평천장 · 기본 등 그대로'},F2:{nm:'마그네틱 11자',ds:'평천장 · 커튼박스',deep:1},F3:{nm:'라인 사각',ds:'평천장 · 커튼박스',deep:1},F4:{nm:'벽 따라 다운',ds:'평천장 · 커튼박스'},
@@ -716,7 +716,7 @@ $('opts').onclick=e=>{if(tab=='wall'&&wTgt=='c'){const cb=e.target.closest('[dat
 $('tone').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;ltTone=b.dataset.t;ltNight=true;render();};
 $('dn').onclick=e=>{const b=e.target.closest('button');if(!b)return;ltNight=b.dataset.n=='1';render();};
 let rsArm=0,sess=0;$('reset').onclick=()=>{if(svBusy||wsBusy){toast('제안서에 담는 중이에요. 잠깐만요');return;}if(Date.now()-rsArm>3000){rsArm=Date.now();toast('한 번 더 누르면 처음부터 시작해요 (고른 것·제안서 모두 지워요)',3000);return;}rsArm=0;sess++;toast('처음부터 다시 시작해요');
- try{['dih_plan_v1','deco_ceil','di_combo','dih_consult','dih_tv_skip'].forEach(k=>localStorage.removeItem(k));skip.clear();Object.keys(src).forEach(k=>delete src[k]);pkFold=false;sessionStorage.removeItem('di_tv_keep');}catch(e){}ORDER.forEach(k=>state[k]=null);ceilOn=false;ltSel={};ltTone='N';ltNight=true;tab='floor';cmp=false;basePre=null;saved.clear();savedSig='';ent=false;want.clear();mood='';openStart();};
+ try{['dih_plan_v1','deco_ceil','di_combo','dih_consult','dih_tv_skip'].forEach(k=>localStorage.removeItem(k));skip.clear();Object.keys(src).forEach(k=>delete src[k]);pkFold=false;sessionStorage.removeItem('di_tv_keep');}catch(e){}ORDER.forEach(k=>state[k]=null);ceilOn=false;WRM={};ltSel={};ltTone='N';ltNight=true;tab='floor';cmp=false;basePre=null;saved.clear();savedSig='';ent=false;want.clear();mood='';openStart();};
 
 // 끌어서 둘러보기: 지금 사진을 조금 크게 띄워 좌우로 끌면 시선이 움직이고, 가만두면 천천히 좌우로 둘러봐요
 var lookOn=false;let lx=0,ly=0,lkDrag=null,lkMoved=false,lkLast=0,lkRaf=0,lkT0=0;const LXM=15;let LYM=5;
@@ -813,11 +813,11 @@ function go(id,ox,oy){if(moving||id==cur())return;wholeClose();if(id=='entry'&&l
  // 다가가는 동안 다음 방 사진(+고른 자재 층)을 미리 받아 둠 → 하얀 화면 뒤에서 바뀌어 빈 화면이 안 보임
  const T=ROOMS.find(x=>x.id==id),srcs=id=='entry'?['layers/entry.jpg']:['../room/ai/'+RK[id]+'-'+rmood+'.jpg'];
  const ld=src=>new Promise(ok=>{const im=new Image();im.onload=im.onerror=()=>ok();im.src=src;});
- Promise.all([new Promise(ok=>setTimeout(ok,560)),Promise.race([Promise.all(srcs.map(ld)),new Promise(ok=>setTimeout(ok,2500))])]).then(()=>{const was=cur();if(id=='entry'){ent=true;}else{ent=false;if(id!=room){room=id;build();}}
+ Promise.all([new Promise(ok=>setTimeout(ok,560)),Promise.race([Promise.all(srcs.map(ld)),new Promise(ok=>setTimeout(ok,2500))])]).then(()=>{const was=cur();if(id=='entry'){ent=true;}else{ent=false;if(id!=room){WRM[room]={w:state.wall,c:ceilOn,cw:ceilW};room=id;const s=WRM[id];state.wall=s?s.w:null;ceilOn=s?s.c:false;ceilW=s?s.cw:null;build();}}
   stage.classList.remove('zo');stage.classList.add('zi');stage.style.setProperty('--ox','50%');stage.style.setProperty('--oy','55%');render();void stage.offsetWidth;
   stage.classList.remove('zi');stage.classList.add('zback');
   setTimeout(()=>{stage.classList.remove('zback');moving=false;},650);
-  if(!ent){const r=R();toast(was=='entry'&&!ORDER.some(k=>state[k])?r.nm+'이에요 · 오른쪽에서 분위기를 골라 보세요':ORDER.some(k=>state[k])?r.nm+'에도 같은 조합을 입혀 봤어요':r.nm+'이에요');if(was=='entry')setTimeout(()=>guide(true),900);}
+  if(!ent){const r=R();toast(was=='entry'&&!ORDER.some(k=>state[k])?r.nm+'이에요 · 오른쪽에서 분위기를 골라 보세요':ORDER.some(k=>k!='wall'&&state[k])?r.nm+'에도 같은 조합을 입혀 봤어요 · 도배는 방마다 따로 골라요':r.nm+'이에요');if(was=='entry')setTimeout(()=>guide(true),900);}
  });}
 
 // ── 2단계: 집 전체 보기 — 지금 고른 조합을 거실·주방·안방·작은방에 한 화면으로. 누르면 그 방으로 들어감
