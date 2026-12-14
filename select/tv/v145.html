@@ -446,7 +446,7 @@ html.easy .ez{display:block;margin:.6vw 0 .5vw;padding:.8vw;border-radius:1vw;ba
 #ezP{background:#efe6d8;color:#7a5a32;font-size:1vw}#ezX{background:#a8742f;color:#fff;font-size:1.25vw;padding:1vw 1.8vw}
 #ezX.pulse{animation:ezp 1s ease-in-out 3}@keyframes ezp{50%{transform:scale(1.08);box-shadow:0 0 0 .5vw rgba(168,116,47,.25)}}
 .ezM{margin-left:auto;border:1px solid #d9c4a3;background:#fff;color:#8a6a3e;border-radius:2vw;padding:.25vw .8vw;font:inherit;font-size:.75vw;cursor:pointer}
-html.easy #look,html.easy #full,html.easy #all,html.easy #czB,html.easy #czn,html.easy #swl,html.easy .lkhint{display:none!important}
+html.easy #look,html.easy #full,html.easy #all,html.easy #czB,html.easy .tools #czB,html.easy #czn,html.easy #swl,html.easy .lkhint{display:none!important}
 html.easy .tab{font-size:1.05em}.kgrid .kn,.kgrid .opt b,.kgrid .opt span{color:#4a3820!important}
 @media (orientation:portrait){html.easy .ez{position:sticky;bottom:0;z-index:30;box-shadow:0 -1vw 3vw rgba(120,90,50,.15)}}
 
@@ -962,6 +962,7 @@ document.getElementById('stBack').onclick=()=>{I.classList.remove('off');const v
  const KEY='dhEasy';let on=true;try{on=localStorage.getItem(KEY)!=='0'}catch(e){}
  const setM=v=>{on=v;document.documentElement.classList.toggle("easy",on);$('ezM').textContent=on?'전문가 모드':'쉬운 모드로';try{localStorage.setItem(KEY,on?'1':'0')}catch(e){}};
  setM(on);$('ezM').onclick=()=>setM(!on);
+ /* 쉬운 모드는 방 전체가 보이게(커튼만 크게 확대하지 않음) */ if(on){try{czOff=true;render();}catch(e){}}
  const RO=['living','master','kids','kitchen'];
  const curR=()=>{try{return cur()}catch(e){return room}};
  const nmOf=k=>{const b=document.querySelector('#tabs .tab[data-k="'+k+'"]');if(!b)return k;const c=b.cloneNode(true);c.querySelectorAll('u,small').forEach(x=>x.remove());return c.textContent.trim()};
