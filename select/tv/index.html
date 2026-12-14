@@ -439,16 +439,16 @@ body.looking #hint{display:none}.stage.look.drag .toast{opacity:0!important}.sta
 
 /* 12/15 쉬운 모드(기본): 누구나 — 고르기 → 다음 ▶ 만 하면 끝. 원래 화면은 '전문가 모드'에 그대로 */
 .ez{display:none}
-body.easy .ez{display:block;margin:.6vw 0 .5vw;padding:.8vw;border-radius:1vw;background:#fff7ea;border:2px solid #d9b98a}
+html.easy .ez{display:block;margin:.6vw 0 .5vw;padding:.8vw;border-radius:1vw;background:#fff7ea;border:2px solid #d9b98a}
 .ezT{font-size:1vw;color:#6b4a22;text-align:center;margin-bottom:.6vw}.ezT b{color:#9a6a32}
 .ezB{display:flex;align-items:center;gap:.6vw}.ezB span{flex:1;text-align:center;font-size:1.15vw;font-weight:800;color:#5a3f1c}
 .ezB button{border:0;border-radius:.8vw;padding:.9vw 1.2vw;font:inherit;font-weight:800;cursor:pointer}
 #ezP{background:#efe6d8;color:#7a5a32;font-size:1vw}#ezX{background:#a8742f;color:#fff;font-size:1.25vw;padding:1vw 1.8vw}
 #ezX.pulse{animation:ezp 1s ease-in-out 3}@keyframes ezp{50%{transform:scale(1.08);box-shadow:0 0 0 .5vw rgba(168,116,47,.25)}}
 .ezM{margin-left:auto;border:1px solid #d9c4a3;background:#fff;color:#8a6a3e;border-radius:2vw;padding:.25vw .8vw;font:inherit;font-size:.75vw;cursor:pointer}
-body.easy #look,body.easy #full,body.easy #all,body.easy #czB,body.easy #czn,body.easy #swl,body.easy .lkhint{display:none!important}
-body.easy .tab{font-size:1.05em}
-@media (orientation:portrait){body.easy .ez{position:sticky;bottom:0;z-index:30;box-shadow:0 -1vw 3vw rgba(120,90,50,.15)}.ezT{font-size:3.2vw}.ezB span{font-size:3.6vw}#ezP{font-size:3.2vw}#ezX{font-size:4vw}.ezM{font-size:2.6vw}}
+html.easy #look,html.easy #full,html.easy #all,html.easy #czB,html.easy #czn,html.easy #swl,html.easy .lkhint{display:none!important}
+html.easy .tab{font-size:1.05em}
+@media (orientation:portrait){html.easy .ez{position:sticky;bottom:0;z-index:30;box-shadow:0 -1vw 3vw rgba(120,90,50,.15)}.ezT{font-size:3.2vw}.ezB span{font-size:3.6vw}#ezP{font-size:3.2vw}#ezX{font-size:4vw}.ezM{font-size:2.6vw}}
 </style>
 </head>
 <body>
@@ -943,7 +943,7 @@ document.getElementById('stBack').onclick=()=>{I.classList.remove('off');const v
 /* 12/15 쉬운 모드: 다음 ▶ = 다음 고를 것 → 다 고르면 다음 방 → 마지막엔 제안서 */
 (function(){
  const KEY='dhEasy';let on=true;try{on=localStorage.getItem(KEY)!=='0'}catch(e){}
- const setM=v=>{on=v;document.body.classList.toggle('easy',on);$('ezM').textContent=on?'전문가 모드':'쉬운 모드로';try{localStorage.setItem(KEY,on?'1':'0')}catch(e){}};
+ const setM=v=>{on=v;document.documentElement.classList.toggle("easy",on);$('ezM').textContent=on?'전문가 모드':'쉬운 모드로';try{localStorage.setItem(KEY,on?'1':'0')}catch(e){}};
  setM(on);$('ezM').onclick=()=>setM(!on);
  const RO=['living','master','kids','kitchen'];
  const curR=()=>{try{return cur()}catch(e){return room}};
