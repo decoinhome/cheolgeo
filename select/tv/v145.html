@@ -417,6 +417,9 @@ body.looking #hint{display:none}.stage.look.drag .toast{opacity:0!important}.sta
 .ba-box{position:relative;flex:1;min-height:0;border-radius:1.2vw;overflow:hidden;background:#eee6da;touch-action:none;cursor:ew-resize;user-select:none}
 .ba-box img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
 .ba-box .ba-a{clip-path:inset(0 0 0 var(--x,50%))}
+.ba-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:3.2vw;height:3.2vw;border:0;border-radius:50%;background:rgba(255,255,255,.9);color:#8a6a3e;font-size:2vw;line-height:1;box-shadow:0 .3vw 1vw rgba(0,0,0,.18);cursor:pointer}.ba-nav.p{left:1vw}.ba-nav.n{right:1vw}
+.st-back{position:absolute;top:1.2vw;right:1.6vw;border:1px solid #d9c9b4;background:#fff;color:#6b5a48;border-radius:2vw;padding:.5vw 1.2vw;font-size:.95vw;cursor:pointer;z-index:2}
+@media (orientation:portrait){.ba-nav{width:8vw;height:8vw;font-size:5vw}.st-back{font-size:3vw;padding:1.5vw 3vw;top:3vw;right:3vw}}
 .ba-box .ba-ln{position:absolute;top:0;bottom:0;left:var(--x,50%);width:.25vw;margin-left:-.125vw;background:#fff;box-shadow:0 0 1vw rgba(0,0,0,.25)}
 .ba-box .ba-ln i{position:absolute;top:50%;left:50%;width:3vw;height:3vw;margin:-1.5vw;border-radius:50%;background:#fff;box-shadow:0 .3vw 1vw rgba(0,0,0,.2);display:grid;place-items:center;font-style:normal;color:#b8894d;font-weight:800;font-size:1.1vw}
 .ba-tag{position:absolute;top:1vw;z-index:2;background:rgba(255,255,255,.88);border-radius:999px;padding:.35vw .9vw;font-size:.85vw;font-weight:700;color:#4a3c30}
@@ -428,9 +431,9 @@ body.looking #hint{display:none}.stage.look.drag .toast{opacity:0!important}.sta
 <body>
 <div class="app" id="app">
 <div id="intro"><div class="in-hero"><video src="../real/f-hero-ai.mp4" autoplay muted loop playsinline preload="auto" poster="../room/ai/l-84A-white.jpg"></video><div class="in-tx"><small>DECO IN HOME · INTERIOR PLANNER</small><h1>우리 집,<br>이렇게 바뀝니다</h1><p>커튼·블라인드, 천장·조명, 도배, 바닥, 필름까지<br>고르는 대로 우리 집에 바로 입혀 보세요.</p><button type="button" class="in-go" id="inGo">우리 집 꾸미기 시작</button><span class="in-tel">상담 문의 010-9582-2143</span></div></div>
-<div class="in-ba"><h3>실제 현장 시공 전·후<small>가운데를 밀어 보세요</small></h3><div class="ba-box" id="baBox"><img class="ba-b" id="baB" alt="시공 전"><img class="ba-a" id="baA" alt="시공 후"><span class="ba-tag l">시공 전</span><span class="ba-tag r">시공 후</span><div class="ba-ln"><i>◀▶</i></div></div><div class="ba-ch" id="baCh"></div></div></div>
+<div class="in-ba"><h3>실제 현장 시공 전·후<small>가운데를 밀어 보세요</small></h3><div class="ba-box" id="baBox"><img class="ba-b" id="baB" alt="시공 전"><img class="ba-a" id="baA" alt="시공 후"><span class="ba-tag l">시공 전</span><span class="ba-tag r">시공 후</span><div class="ba-ln"><i>◀▶</i></div><button type="button" class="ba-nav p" id="baP" aria-label="이전 현장">‹</button><button type="button" class="ba-nav n" id="baN" aria-label="다음 현장">›</button></div><div class="ba-ch" id="baCh"></div></div></div>
 <div class="start" id="start"><div class="st-in">
-  <div class="st-hd"><small>DECO IN HOME · INTERIOR PLANNER</small><h2>무엇을 바꾸고 싶으세요?</h2><p>고객님이 말씀하신 순서대로 눌러 주세요. 그 순서대로 우리 집에 입혀 봐요.</p></div>
+  <div class="st-hd"><button type="button" class="st-back" id="stBack">← 처음 화면</button><small>DECO IN HOME · INTERIOR PLANNER</small><h2>무엇을 바꾸고 싶으세요?</h2><p>고객님이 말씀하신 순서대로 눌러 주세요. 그 순서대로 우리 집에 입혀 봐요.</p></div>
   <div class="st-q"><em>1</em>우리 집에 바로 입혀 보기</div>
   <div class="st-grid" id="stGrid"></div>
   <div class="st-q"><em>2</em>인테리어 더 고치기 <span>선택 · 실제 제품 사진으로 골라요</span></div>
@@ -901,12 +904,12 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 $('czB').onclick=e=>{e.stopPropagation();czOff=!czOff;render();toast(czOff?'방 전체로 봐요':'창 쪽으로 다가가 커튼을 크게 봐요',1800);};
 </script>
 <script>/* v145 첫 화면 */(()=>{const I=document.getElementById('intro');if(!I)return;if(/[?&](skip|embed)=/.test(location.search))I.classList.add('off');
-/* 전·후 각도가 같은 현장만 (13곳 대조 — 사화·달서·가좌·대상·고성·서면은 각도가 달라 뺌) */const BA=[['gamgye','창원 감계'],['sacheon-mm','사천'],['sapa','창원 사파'],['seokjeon','마산 석전'],['hyeoksin','진주 혁신'],['jeongchon','진주 정촌'],['gimhae','김해 주촌'],['metro-k','마산 메트로 주방'],['metro-l','마산 메트로 거실'],['daesin','부산 대신'],['sahwa-l','창원 사화'],['sahwa-t','창원 사화 타워'],['jucheon-p','김해 주촌 더프리미어'],['sacheon-e','사천 e편한세상'],['jinhae','진해 바다마을'],['daesang-f','창원 대상공원 더퍼스트'],['unicity','창원 유니시티']];let bi=0;
+/* 전·후 각도가 같고 마감까지 끝난 현장만 (감계·사파·석전·혁신·정촌·김해주촌·대상공원은 정리 덜 된 사진이라 뺌, 12/14) */const BA=[['daesin','부산 대신'],['unicity','창원 유니시티'],['jinhae','진해 바다마을'],['sacheon-mm','사천'],['metro-l','마산 메트로 거실'],['sahwa-t','창원 사화 타워'],['sahwa-l','창원 사화'],['jucheon-p','김해 주촌 더프리미어'],['sacheon-e','사천 e편한세상'],['metro-k','마산 메트로 주방']];let bi=0;
 const box=document.getElementById('baBox'),A=document.getElementById('baA'),B=document.getElementById('baB'),ch=document.getElementById('baCh');
 const show=i=>{bi=i;A.src='../real/ba-'+BA[i][0]+'-a.jpg';B.src='../real/ba-'+BA[i][0]+'-b.jpg';ch.querySelectorAll('button').forEach((b,j)=>b.classList.toggle('on',j===i));box.style.setProperty('--x','50%')};
 ch.innerHTML=BA.map((b,i)=>`<button type="button">${b[1]}</button>`).join('');ch.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>show(i));show(0);
 let dr=false;const mv=e=>{const r=box.getBoundingClientRect();const x=Math.max(0,Math.min(1,((e.touches?e.touches[0].clientX:e.clientX)-r.left)/r.width));box.style.setProperty('--x',(x*100).toFixed(1)+'%')};
 box.addEventListener('pointerdown',e=>{dr=true;box.setPointerCapture(e.pointerId);mv(e)});box.addEventListener('pointermove',e=>{if(dr)mv(e)});box.addEventListener('pointerup',()=>dr=false);
-let t=0,stop=false;const auto=()=>{if(I.classList.contains('off')||stop)return;if(!dr){t+=.02;box.style.setProperty('--x',(50+38*Math.sin(t)).toFixed(1)+'%')}requestAnimationFrame(auto)};let idle=setTimeout(function a(){auto()},2500);box.addEventListener('pointerdown',()=>{stop=true;clearTimeout(idle)},{once:true});
-document.getElementById('inGo').onclick=()=>{I.classList.add('off');const v=I.querySelector('video');try{v.pause()}catch(e){}};})()</script></body>
+let t=0,stop=false;const nav=(d,e)=>{e.stopPropagation();stop=true;show((bi+d+BA.length)%BA.length)};['baP','baN'].forEach((id,n)=>{const b=document.getElementById(id);b.addEventListener('pointerdown',e=>e.stopPropagation());b.onclick=e=>nav(n?1:-1,e)});const auto=()=>{if(I.classList.contains('off')||stop)return;if(!dr){t+=.02;box.style.setProperty('--x',(50+38*Math.sin(t)).toFixed(1)+'%')}requestAnimationFrame(auto)};let idle=setTimeout(function a(){auto()},2500);box.addEventListener('pointerdown',()=>{stop=true;clearTimeout(idle)},{once:true});
+document.getElementById('stBack').onclick=()=>{I.classList.remove('off');const v=I.querySelector('video');try{v.play()}catch(e){}};document.getElementById('inGo').onclick=()=>{I.classList.add('off');const v=I.querySelector('video');try{v.pause()}catch(e){}};})()</script></body>
 </html>
