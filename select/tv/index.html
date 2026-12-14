@@ -607,7 +607,7 @@ const ltName=rid=>{const o=ltSel[rid];return o?LTO[o].nm+' · '+TONE[ltTon(rid)]
 // 바탕 → 고른 자재 층 → (조명) 빛 배율 곱하기 ×2 → 천장 얹기
 /* v145 안방·작은방 기본은 '기본등'(실링팬 달기 전) — 힉스필드로 실링팬 뺀 사진. 실링팬을 고를 때만 원래 실링팬 사진 */
 const BASIC={'r-bed1':['white','wood','gray','white-n','wood-n','gray-n'],'r-bed2':['white','wood','gray','white-n','wood-n','gray-n']};/* v145 안방·작은방 조명: 다운라이트·라인·마그네틱 (기본등 사진에서 천장만 바꾼 힉스필드 사진) */
-const A6=['white','white-n','wood','gray','wood-n','gray-n'];const BLT={'r-bed1':{BD:A6,BC:['gray-n'],BL:A6,BM:A6},'r-bed2':{BD:A6,BC:['wood'],BL:A6,BM:A6}};const bltOk=(k,o,v)=>((BLT[k]||{})[o]||[]).includes(v);
+const A6=['white','white-n','wood','gray','wood-n','gray-n'];const BLT={'r-bed1':{BD:A6,BC:A6,BL:A6,BM:A6},'r-bed2':{BD:A6,BC:A6,BL:A6,BM:A6}};const bltOk=(k,o,v)=>((BLT[k]||{})[o]||[]).includes(v);
 function rvBase(rid,night){const k=RK[rid],o=ltSel[rid]||'';let v=rmood;if(night){const L=(window.NIGHTK||{})[k]||[];if(L.includes(rmood))v+='-n';}if(o&&bltOk(k,o,v))return 'layers/blt/'+k+'-'+o+'-'+v+'.jpg';if(o&&BLT[k]&&BLT[k][o]&&!bltOk(k,o,v)&&(BASIC[k]||[]).includes(v))return 'layers/basic/'+k+'-'+v+'.jpg';if(!o&&(BASIC[k]||[]).includes(v))return 'layers/basic/'+k+'-'+v+'.jpg';return '../room/ai/'+k+'-'+v+'.jpg'}
 function rvOpt(rid,night){const k=RK[rid],L=LTO[ltSel[rid]||'']||{};const g=kk=>state[kk]?DATA[kk].items.find(i=>i.id==state[kk]):null;if(isCat(state.wall))catItem(state.wall);const Wl=g('wall'),F=g('floor'),C=g('curtain');
  const op={base:rvBase(rid,night),seg:'../room/seg/'+k+'.png',maxW:W_RV,ceil:ceilOn&&!/kit/.test(k),ceilImg:ceilOn&&ceilW?(catItem(ceilW)||{}).img:null,floor:F?F.img:null,wall:Wl?Wl.img:null,ct:night?({D:6500,N:4000,W:3000})[ltTon(rid)]:0};
