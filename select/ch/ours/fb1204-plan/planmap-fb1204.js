@@ -491,7 +491,7 @@
  {
   "id": "84A",
   "label": "34평 A",
-  "img": "ours/fb1204-plan/plan-84a.jpg",
+  "img": "img/curtain/plan/plan-84a.jpg",
   "ratio": 1.2414,
   "rooms": [
    {
