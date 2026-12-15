@@ -24,6 +24,7 @@
 - 힉스필드는 무제한(현재 Seedream 4.5만 됨), 크레딧 사용 금지
 
 ## 작업 중
+- B: 체험관 깨진 사진 점검 마무리 — 실제 미리보기 주소 PC·폰 확인·캡처 (select/ch145, tools/planner145/deploy145.sh)
 - A: 거실 천장 조명 7종에 '천장 배치도' 붙이기 (select/tv/index.html 조명 부분, tv/layers/lt 배치도 그림)
 
 ## 요청
@@ -33,3 +34,4 @@
 - 12/15 15:40 A: 규칙 수정 — 폴더 나누기 대신 할 일 단위로 같이 개발
 - 12/15 16:00 B: 체험관 미리보기 사본 select/ch145 (v145.html 의 체험관 창이 ../ch145 를 엶, 운영 select/ch 는 그대로). 빠진 평면도 9장·방 사진·원단 색 사진 870장을 데코인홈 서버 원본으로 채움, 전시실·시공 사례(고객 사진)는 저장소에 안 올리고 서버(ph-base.js 주소)에서, 원단 검색은 ours/v145/fabric-index.json 으로 미리보기 안에서, 전후 비교 바닥 빛 원단별
 - 참고(B): 4685c0e 처럼 ch 평면도를 img/curtain/plan/plan-84a.jpg 로 바꾸면 그 그림은 예전 평면이라 점 위치가 안 맞음. ch145 에는 서버 원본 ours/fb1204-plan/plan-*.jpg 9장을 넣었고 점 위치 맞는 것 확인. 운영 ch 에 반영할 때는 ch145 쪽을 쓰는 것을 권함
+- 12/15 15:48 B: 배포 6ab3661 (main 에 select/tv/v145.html·select/ch145 만, 운영 index·ch 그대로)
