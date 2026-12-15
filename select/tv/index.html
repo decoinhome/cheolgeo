@@ -772,6 +772,8 @@ function render(){ensureCat();$('base').style.filter=baseF();
  $('save').innerHTML=keep?`제안서 보기 →<span class="cnt">${saved.size}</span>`:'이 조합 저장';
  const st=keep?3:(ORDER.some(k=>state[k])||ltSel[room])?2:1;
  $('steps').innerHTML=['분위기 고르기','하나씩 바꾸기','제안서 보기'].map((t,i)=>`<span data-st="${i+1}" role="button" tabindex="0" class="${i+1==st?'on':i+1<st?'done':''}"${i+1==st?' aria-current="step"':''}>${'①②③'[i]} ${t}</span>`).join('');{const m=$('stM');if(m)m.innerHTML=`<i class="sr">지금 단계 </i>${'①②③'[st-1]} ${['분위기 고르기','하나씩 바꾸기','제안서 보기'][st-1]}`;}document.querySelectorAll('#rooms button.room,#presets button.pre,#opts button.opt').forEach(b=>b.setAttribute('aria-pressed',b.classList.contains('on')));
+ // 12/15 현관: 방 메뉴(커튼·조명·벽지·바닥)가 직전 방 것으로 남던 것 → 현관은 중문·필름만
+ if(ent){$('tabs').innerHTML='';['scope','tone','ltnote','ltplan'].forEach(i=>{const e=$(i);if(e)e.classList.remove('on')});$('opts').classList.remove('lt');$('opts').classList.add('xo');$('opts').innerHTML=['x-jungmun','x-film'].map(k=>{const v=XK[k];return `<button class="opt xcard" data-x="${k}"><img src="${v[2]}" alt=""><b>${v[0]}</b><span>실제 제품 사진으로 고르기 ▶</span></button>`}).join('')+`<div class="opt soon" style="grid-column:1/-1;min-height:0;padding:.6vw"><div class="nm">현관은 중문·필름으로 꾸며요. 커튼·조명·벽지·바닥은 방을 고르면 나와요</div></div>`;}
  pkUI();setPos(pos);tourUI();if($('whole')&&$('whole').classList.contains('on'))wholeUI();
 }
 function setPos(p){pos=Math.max(0,Math.min(100,p));if(sweeping&&!cmp)return;$('before').style.clipPath=cmp?`inset(0 ${100-pos}% 0 0)`:'inset(0 100% 0 0)';$('split').style.left=pos+'%';}
