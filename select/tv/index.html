@@ -71,7 +71,7 @@ button{font-family:inherit}
 .opts.lt:not(:has(.opt:nth-child(4))){grid-auto-rows:18.5vw;align-content:start}
 .opt .rk{position:absolute;left:.5vw;top:.5vw;background:var(--accent);color:#fff;font-size:.75vw;font-weight:600;padding:.2vw .6vw;border-radius:.45vw}
 .opt.none .sw{display:flex;align-items:center;justify-content:center;font-size:.9vw;font-weight:600;color:var(--sub)}
-.ltplan{display:none;margin:0 0 .5vw;align-items:center;gap:.8vw}.ltplan.on{display:flex}.ltplan svg{width:34%;max-width:200px;height:auto;display:block;flex:none}.ltplan small{font-size:.8vw;color:var(--sub);line-height:1.5;text-align:left}@media (orientation:portrait){.ltplan svg{width:40%}.ltplan small{font-size:11px}}
+.ltplan{display:none;margin:0 0 .5vw;align-items:center;gap:.8vw}.ltplan.on{display:flex}.ltplan svg{width:40%;max-width:240px;height:auto;display:block;flex:none}.ltplan small{font-size:.95vw;color:var(--sub);line-height:1.5;text-align:left}@media (orientation:portrait){.ltplan svg{width:46%}.ltplan small{font-size:12px}}
 .ltnote{display:none;font-size:.82vw;color:var(--sub);text-align:center;margin-top:-.4vw}.ltnote.on{display:block}
 .dn{position:absolute;left:1.4vw;top:4.6vw;z-index:22;display:none;background:rgba(255,255,255,.92);border-radius:.45vw;padding:.3vw;gap:.2vw;box-shadow:0 .3vw 1vw rgba(0,0,0,.12)}
 .dn.on{display:flex}.dn button{border:0;background:transparent;border-radius:.45vw;padding:.45vw 1vw;font-size:1vw;font-weight:600;color:var(--sub);cursor:pointer;font-family:inherit}
@@ -654,13 +654,15 @@ const LTR={living:{o:['F1','F2','F3','F4','C1','C2','C4'],rec:0}},LTH={living:LT
 
 // 12/15 천장 배치도: 고른 조명을 위에서 본 그림(창 쪽이 위). 오늘의집 비포·에프터 828세트에서 많이 쓰는 구성 참고, 그림은 직접 그림
 function ltPlanSVG(c){const G='#d6a85c',R='#8a8a8a',o=[];const dl=(x,y)=>o.push(`<circle cx="${x}" cy="${y}" r="4.2" fill="#fff4dc" stroke="${G}" stroke-width="1.6"/>`),cob=(x,y)=>o.push(`<circle cx="${x}" cy="${y}" r="3.2" fill="#c98d3e"/><path d="M${x-7} ${y+7} Q${x} ${y+2} ${x+7} ${y+7}" stroke="#f0d49e" stroke-width="2" fill="none"/>`),ln=(a,b,c2,d,col=G,w=4)=>o.push(`<line x1="${a}" y1="${b}" x2="${c2}" y2="${d}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`),rail=(x,y,w,h)=>o.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="${R}" stroke-width="3"/>`),cof=()=>o.push(`<rect x="52" y="40" width="96" height="72" rx="10" fill="#fffaf0" stroke="${G}" stroke-width="3.2"/>`),fan=(x=100,y=76)=>{[0,120,240].forEach(a=>{const r=a*Math.PI/180;ln(x,y,x+22*Math.cos(r),y+22*Math.sin(r),'#9a9a9a',5)});o.push(`<circle cx="${x}" cy="${y}" r="5" fill="#9a9a9a"/>`)},pen=(x,y)=>o.push(`<circle cx="${x}" cy="${y}" r="6.5" fill="#f4dcae" stroke="${G}" stroke-width="1.5"/>`);
+ if(/^(F[1-4]|C)/.test(c)){o.push('<g opacity=".7"><rect x="30" y="58" width="20" height="46" rx="5" fill="#f3eee6"/><text x="40" y="84" font-size="7" fill="#b5aa9a" text-anchor="middle">소파</text><rect x="156" y="62" width="12" height="38" rx="2" fill="#f3eee6"/><text x="162" y="84" font-size="7" fill="#b5aa9a" text-anchor="middle">TV</text></g>')}
+ if(/^K/.test(c))o.push('<rect x="70" y="68" width="60" height="16" rx="3" fill="#f3eee6"/><text x="100" y="95" font-size="7" fill="#b5aa9a" text-anchor="middle">식탁</text>');
  const walls=()=>{for(let y=36;y<=118;y+=20){cob(22,y);cob(178,y)}};
- ({F1:()=>o.push('<rect x="76" y="58" width="48" height="36" rx="3" fill="#fff" stroke="#bdbdbd" stroke-width="2"/>'),
+ ({F1:()=>o.push('<rect x="74" y="56" width="52" height="40" rx="4" fill="#fff8e6" stroke="#d8cfc0" stroke-width="2"/>'),
   F2:()=>{ln(72,38,72,116,R,3);ln(128,38,128,116,R,3);[48,76,104].forEach(y=>{dl(72,y);dl(128,y)})},
   F3:()=>o.push(`<rect x="56" y="42" width="88" height="68" rx="2" fill="none" stroke="${G}" stroke-width="4"/>`),
   F4:walls,C1:()=>{cof();fan();[[30,34],[170,34],[30,118],[170,118]].forEach(p=>dl(...p))},
-  C2:()=>{cof();ln(30,36,30,118,R,3);ln(170,36,170,118,R,3);[48,76,104].forEach(y=>{dl(30,y);dl(170,y)})},
-  C4:()=>{cof();walls()},BD:()=>{[44,76,108].slice(0,2);[[60,50],[85,50],[115,50],[140,50],[60,102],[85,102],[115,102],[140,102]].forEach(p=>dl(...p))},
+  C2:()=>{cof();ln(26,36,26,118,R,3);ln(174,36,174,118,R,3);[48,76,104].forEach(y=>{dl(26,y);dl(174,y)})},
+  C4:()=>{cof();walls()},BD:()=>{[[54,50],[74,50],[126,50],[146,50],[54,104],[74,104],[126,104],[146,104]].forEach(p=>dl(...p))},
   BC:walls,BL:()=>{ln(78,36,78,118);ln(122,36,122,118)},BM:()=>{rail(48,40,104,72);[[70,40],[130,40],[48,76],[152,76],[70,112],[130,112]].forEach(p=>dl(...p))},
   FA:fan,FO:fan,FT:fan,FK:fan,B1:()=>[[66,52],[134,52],[66,100],[134,100]].forEach(p=>dl(...p)),B3:()=>{ln(72,38,72,116,R,3);ln(128,38,128,116,R,3);[56,96].forEach(y=>{dl(72,y);dl(128,y)})},
   K1:()=>{[78,100,122].forEach(x=>pen(x,76));[[36,40],[164,40],[36,112],[164,112]].forEach(p=>dl(...p))},
