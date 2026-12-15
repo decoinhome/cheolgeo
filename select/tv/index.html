@@ -71,6 +71,7 @@ button{font-family:inherit}
 .opts.lt:not(:has(.opt:nth-child(4))){grid-auto-rows:18.5vw;align-content:start}
 .opt .rk{position:absolute;left:.5vw;top:.5vw;background:var(--accent);color:#fff;font-size:.75vw;font-weight:600;padding:.2vw .6vw;border-radius:.45vw}
 .opt.none .sw{display:flex;align-items:center;justify-content:center;font-size:.9vw;font-weight:600;color:var(--sub)}
+.ltplan{display:none;margin:.2vw auto .7vw;width:62%;max-width:360px;text-align:center}.ltplan.on{display:block}.ltplan svg{width:100%;height:auto;display:block}.ltplan small{font-size:.78vw;color:var(--sub)}@media (orientation:portrait){.ltplan{width:72%}.ltplan small{font-size:11px}}
 .ltnote{display:none;font-size:.82vw;color:var(--sub);text-align:center;margin-top:-.4vw}.ltnote.on{display:block}
 .dn{position:absolute;left:1.4vw;top:4.6vw;z-index:22;display:none;background:rgba(255,255,255,.92);border-radius:.45vw;padding:.3vw;gap:.2vw;box-shadow:0 .3vw 1vw rgba(0,0,0,.12)}
 .dn.on{display:flex}.dn button{border:0;background:transparent;border-radius:.45vw;padding:.45vw 1vw;font-size:1vw;font-weight:600;color:var(--sub);cursor:pointer;font-family:inherit}
@@ -517,6 +518,7 @@ html.easy #steps{display:none!important}
     <div class="tabs" id="tabs"></div>
     <div class="scope" id="scope"><span>고를 곳</span><button data-s="w">벽</button><button data-s="c">천장</button><button data-s="x">천장 원래대로</button></div>
     <div class="scope" id="tone"><span>빛 색</span><button data-t="D">주광 · 또렷</button><button data-t="N">주백 · 자연</button><button data-t="W">전구 · 포근</button></div>
+    <div class="ltplan" id="ltplan"></div>
     <div class="ltnote" id="ltnote">평천장 매입 조명은 천장 속 깊이 실측 후 확정해요</div>
     <div class="opts" id="opts"></div>
     <div class="ez" id="ez"><div class="ezT">마음에 드는 것을 <b>누르고</b> &nbsp;→&nbsp; <b>다음 ▶</b></div><div class="ezB"><button id="ezP">◀ 이전</button><span id="ezN">1 / 4</span><button id="ezX">다음 ▶</button></div></div>
@@ -649,6 +651,23 @@ const FANC2={white:[246,244,240],chrome:[200,204,210],bronze:[96,70,52],black:[5
 const LTH0={"living": {"F1": ["day", "N", "D", "W"], "F2": ["day", "N", "D", "W"], "F3": ["day", "N", "D"], "F4": ["day", "N", "D", "W"], "C1": ["day", "N", "D", "W"], "C2": ["day", "N", "D", "W"], "C4": ["day", "N", "D", "W"]}, "master": {"B1": ["day", "N", "W"], "B3": ["day", "N", "W"]}, "kitchen": {"K1": ["day", "N", "W"], "K2": ["day", "N", "W"], "K3": ["day", "N", "W"]}};
 // 거실: 듀엣이 만든 천장 조명 7종(평천장 기본 방등·마그네틱·라인·우물…)을 원본 거실에 그대로 얹음(천장 부분 층). 안방·작은방: 원본 실링팬
 const LTR={living:{o:['F1','F2','F3','F4','C1','C2','C4'],rec:0}},LTH={living:LTH0.living};['master','kids'].forEach(rid=>{LTR[rid]={o:['BD','BC','BL','BM','FA','FO','FT','FK'],rec:0};LTH[rid]={};LTR[rid].o.forEach(x=>LTH[rid][x]=['day','N','D','W']);});
+
+// 12/15 천장 배치도: 고른 조명을 위에서 본 그림(창 쪽이 위). 오늘의집 비포·에프터 828세트에서 많이 쓰는 구성 참고, 그림은 직접 그림
+function ltPlanSVG(c){const G='#d6a85c',R='#8a8a8a',o=[];const dl=(x,y)=>o.push(`<circle cx="${x}" cy="${y}" r="4.2" fill="#fff4dc" stroke="${G}" stroke-width="1.6"/>`),cob=(x,y)=>o.push(`<circle cx="${x}" cy="${y}" r="3.2" fill="#c98d3e"/><path d="M${x-7} ${y+7} Q${x} ${y+2} ${x+7} ${y+7}" stroke="#f0d49e" stroke-width="2" fill="none"/>`),ln=(a,b,c2,d,col=G,w=4)=>o.push(`<line x1="${a}" y1="${b}" x2="${c2}" y2="${d}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`),rail=(x,y,w,h)=>o.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="${R}" stroke-width="3"/>`),cof=()=>o.push(`<rect x="52" y="40" width="96" height="72" rx="10" fill="#fffaf0" stroke="${G}" stroke-width="3.2"/>`),fan=(x=100,y=76)=>{[0,120,240].forEach(a=>{const r=a*Math.PI/180;ln(x,y,x+22*Math.cos(r),y+22*Math.sin(r),'#9a9a9a',5)});o.push(`<circle cx="${x}" cy="${y}" r="5" fill="#9a9a9a"/>`)},pen=(x,y)=>o.push(`<circle cx="${x}" cy="${y}" r="6.5" fill="#f4dcae" stroke="${G}" stroke-width="1.5"/>`);
+ const walls=()=>{for(let y=36;y<=118;y+=20){cob(22,y);cob(178,y)}};
+ ({F1:()=>o.push('<rect x="76" y="58" width="48" height="36" rx="3" fill="#fff" stroke="#bdbdbd" stroke-width="2"/>'),
+  F2:()=>{ln(72,38,72,116,R,3);ln(128,38,128,116,R,3);[48,76,104].forEach(y=>{dl(72,y);dl(128,y)})},
+  F3:()=>o.push(`<rect x="56" y="42" width="88" height="68" rx="2" fill="none" stroke="${G}" stroke-width="4"/>`),
+  F4:walls,C1:()=>{cof();fan();[[30,34],[170,34],[30,118],[170,118]].forEach(p=>dl(...p))},
+  C2:()=>{cof();ln(30,36,30,118,R,3);ln(170,36,170,118,R,3);[48,76,104].forEach(y=>{dl(30,y);dl(170,y)})},
+  C4:()=>{cof();walls()},BD:()=>{[44,76,108].slice(0,2);[[60,50],[85,50],[115,50],[140,50],[60,102],[85,102],[115,102],[140,102]].forEach(p=>dl(...p))},
+  BC:walls,BL:()=>{ln(78,36,78,118);ln(122,36,122,118)},BM:()=>{rail(48,40,104,72);[[70,40],[130,40],[48,76],[152,76],[70,112],[130,112]].forEach(p=>dl(...p))},
+  FA:fan,FO:fan,FT:fan,FK:fan,B1:()=>[[66,52],[134,52],[66,100],[134,100]].forEach(p=>dl(...p)),B3:()=>{ln(72,38,72,116,R,3);ln(128,38,128,116,R,3);[56,96].forEach(y=>{dl(72,y);dl(128,y)})},
+  K1:()=>{[78,100,122].forEach(x=>pen(x,76));[[36,40],[164,40],[36,112],[164,112]].forEach(p=>dl(...p))},
+  K2:()=>{ln(100,36,100,118,R,3);[78,100,122].forEach(x=>pen(x,76));dl(100,44);dl(100,108)},
+  K3:()=>{cof();[78,100,122].forEach(x=>pen(x,76))}}[c]||(()=>{}))();
+ return `<svg viewBox="0 0 200 140" role="img" aria-label="천장 배치도"><rect x="10" y="18" width="180" height="112" rx="3" fill="#fff" stroke="#b9b2a8" stroke-width="2"/><rect x="60" y="14" width="80" height="6" rx="2" fill="#cfe4f2"/><line x1="14" y1="26" x2="186" y2="26" stroke="#e2d9cc" stroke-width="1.5" stroke-dasharray="4 3"/><text x="100" y="11" font-size="8" fill="#8aa6b8" text-anchor="middle">창 쪽 · 점선 커튼박스</text>${o.join('')}</svg>`}
+function ltPlan(){const el=$('ltplan');if(!el)return;const c=tab=='light'&&ltSel[room];if(!c||!LTO[c]){el.classList.remove('on');el.innerHTML='';return}el.innerHTML=ltPlanSVG(c)+'<small>위에서 본 천장 배치 · '+LTO[c].nm+'</small>';el.classList.add('on')}
 const TONE={D:['주광','6500K'],N:['주백','4000K'],W:['전구','3000K']};
 let ltSel={},ltTone='N',ltNight=true;
 const ltTon=rid=>{const h=(LTH[rid]||{})[ltSel[rid]]||[];return h.includes(ltTone)?ltTone:'N'};
@@ -743,7 +762,7 @@ function render(){ensureCat();$('base').style.filter=baseF();
  const heroId=hOK&&HERO.includes(exact)?'hero-'+exact:hOv?'hero-'+hOv:'';
  
  Object.keys(imgs).forEach(id=>imgs[id].classList.toggle('on',ORDER.some(k=>state[k]==id)||id==mixId||id==ceilId||id==heroId));
- $('scope').classList.toggle('on',tab=='wall'&&!/kit/.test(RK[room]));$('scope').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.s==wTgt));const lk=LTH[room]&&ltSel[room]?LTH[room][ltSel[room]]:null;$('tone').classList.toggle('on',tab=='light'&&!!lk);$('tone').querySelectorAll('button').forEach(b=>{const ok=lk&&lk.includes(b.dataset.t);b.disabled=!ok;b.style.opacity=ok?'':'.35';b.classList.toggle('on',ltNight&&ltTon(room)==b.dataset.t)});$('ltnote').classList.toggle('on',tab=='light'&&!!ltSel[room]&&!!LTO[ltSel[room]].deep);$('dn').classList.toggle('on',!!lk);$('dn').querySelectorAll('button').forEach(b=>b.classList.toggle('on',(b.dataset.n=='1')==ltNight));$('ltai').classList.toggle('on',!!lk);$('scope').querySelectorAll('button').forEach(b=>b.classList.toggle('on',(b.dataset.s=='1')==ceilOn));
+ $('scope').classList.toggle('on',tab=='wall'&&!/kit/.test(RK[room]));$('scope').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.s==wTgt));const lk=LTH[room]&&ltSel[room]?LTH[room][ltSel[room]]:null;$('tone').classList.toggle('on',tab=='light'&&!!lk);$('tone').querySelectorAll('button').forEach(b=>{const ok=lk&&lk.includes(b.dataset.t);b.disabled=!ok;b.style.opacity=ok?'':'.35';b.classList.toggle('on',ltNight&&ltTon(room)==b.dataset.t)});$('ltnote').classList.toggle('on',tab=='light'&&!!ltSel[room]&&!!LTO[ltSel[room]].deep);ltPlan();$('dn').classList.toggle('on',!!lk);$('dn').querySelectorAll('button').forEach(b=>b.classList.toggle('on',(b.dataset.n=='1')==ltNight));$('ltai').classList.toggle('on',!!lk);$('scope').querySelectorAll('button').forEach(b=>b.classList.toggle('on',(b.dataset.s=='1')==ceilOn));
  $('pick').innerHTML=cmp?'':ORDER.filter(k=>state[k]).map(k=>`<span><b>${DATA[k].name}</b>${nameOf(k,state[k])}${k=='wall'&&ceilOn?' · 천장 '+(ceilW?nameOf('wall',ceilW):'같게'):''}</span>`).join('')+(fmNm(room)?`<span><b>필름</b>${fmNm(room)}</span>`:'')+(ltSel[room]?`<span><b>조명</b>${ltName(room)}</span>`:'');ltDraw();
  stage.classList.toggle('cmp',cmp);{const ct=tab=='curtain'&&!!DATA.curtain;stage.classList.toggle('czt',ct);stage.classList.toggle('cz',ct&&!czOff);$('czB').innerHTML=`<span class="${czOff?'':'on'}">커튼 크게</span><span class="${czOff?'on':''}">방 전체</span>`;$('czB').setAttribute('aria-label',czOff?'지금 방 전체 · 누르면 커튼 크게':'지금 커튼 크게 · 누르면 방 전체');{const cn=$('czn');const cid=state.curtain;cn.innerHTML=ct&&cid?`<b>고른 커튼·블라인드</b>${nameOf('curtain',cid)}`:'';cn.classList.toggle('on',ct&&!!cid&&!cmp);}}$('cmp').classList.toggle('on',cmp);$('cmp').textContent=cmp?'비교 끝내기':'전후 비교';
  // 저장한 그대로면 '제안서 보기' 유지, 하나라도 바꾸면 다시 '이 조합 저장'
