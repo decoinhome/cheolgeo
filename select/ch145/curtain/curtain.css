@@ -1,0 +1,719 @@
+/* 데코인홈 커튼·블라인드 체험관 — common.css 의 색·버튼을 그대로 쓰고 이 화면에 필요한 것만 더합니다 */
+body.cb{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+body.cb .page{max-width:1080px}
+/* 11/16 Claude: 방 전체 보기 정면 커튼 접지·옆끝 그림자(curtain.js simCurtain 의 .s-cfx) */
+.s-cfx{position:absolute;inset:0;pointer-events:none;display:none}
+.s-cfx i{position:absolute;display:block;pointer-events:none;transition:left 1.35s cubic-bezier(.45,.05,.22,1),width 1.35s cubic-bezier(.45,.05,.22,1),opacity .8s}
+.s-cfx .fl{background:radial-gradient(ellipse 52% 100% at 50% 0,rgba(30,22,14,.48) 0,rgba(30,22,14,.22) 35%,rgba(30,22,14,0) 100%)}
+.s-cfx.sheer .fl{background:radial-gradient(ellipse 52% 100% at 50% 0,rgba(30,22,14,.26) 0,rgba(30,22,14,.12) 35%,rgba(30,22,14,0) 100%)}
+.s-cfx .in.l{background:linear-gradient(90deg,rgba(30,22,14,.17),rgba(30,22,14,0))}
+.s-cfx .in.r{background:linear-gradient(270deg,rgba(30,22,14,.17),rgba(30,22,14,0))}
+.s-cfx .ou.l{background:linear-gradient(270deg,rgba(30,22,14,.12),rgba(30,22,14,0))}
+.s-cfx .ou.r{background:linear-gradient(90deg,rgba(30,22,14,.12),rgba(30,22,14,0))}
+.s-cfx.sheer .in.l{background:linear-gradient(90deg,rgba(30,22,14,.14),rgba(30,22,14,0))}
+.s-cfx.sheer .in.r{background:linear-gradient(270deg,rgba(30,22,14,.14),rgba(30,22,14,0))}
+.s-cfx.sheer .ou.l{background:linear-gradient(270deg,rgba(30,22,14,.12),rgba(30,22,14,0))}
+.s-cfx.sheer .ou.r{background:linear-gradient(90deg,rgba(30,22,14,.12),rgba(30,22,14,0))}
+.s-pnl>.cret,.s-pnl>.cret2{display:none}
+.stage.wide .simv.curtain .s-rect:not(.s-side)>.s-pnl>.cret{display:block;position:absolute;top:0;bottom:0;width:3.2%;min-width:3px;pointer-events:none;z-index:2;width:14%;background:center/100% 100% no-repeat;mix-blend-mode:overlay}
+/* 11/16 Claude: 끝단 말림 — 원단 사진의 결로 만든 굴곡 지도에 창 빛을 비춘 음영판(노멀맵 조명, 128=변화 없음)을 overlay 로 얹음. 안쪽 끝=창 쪽, 바깥 끝=벽 쪽 */
+.stage.wide .simv.curtain .s-rect:not(.s-side)>.s-pnl>.cret2{display:block;position:absolute;top:0;bottom:0;width:6%;min-width:3px;pointer-events:none;z-index:2;background:center/100% 100% no-repeat;mix-blend-mode:overlay}
+.stage.wide .simv.curtain .s-rect:not(.s-side)>.s-pnl.l>.cret{right:0;background-image:url(../img/curtain/sim/roll-bo-in5-r.png)}
+.stage.wide .simv.curtain .s-rect:not(.s-side)>.s-pnl.r>.cret{left:0;background-image:url(../img/curtain/sim/roll-bo-in5-l.png)}
+.stage.wide .simv.curtain .s-rect:not(.s-side)>.s-pnl.l>.cret2{left:0;background-image:url(../img/curtain/sim/roll-bo-out2-l.png)}
+.stage.wide .simv.curtain .s-rect:not(.s-side)>.s-pnl.r>.cret2{right:0;background-image:url(../img/curtain/sim/roll-bo-out2-r.png)}
+.stage.wide .simv.curtain:is([data-sid=chiffon],[data-sid=linen]) .s-rect:not(.s-side)>.s-pnl.l>.cret{background-image:url(../img/curtain/sim/roll-sh-in6-r.png)}
+.stage.wide .simv.curtain:is([data-sid=chiffon],[data-sid=linen]) .s-rect:not(.s-side)>.s-pnl.r>.cret{background-image:url(../img/curtain/sim/roll-sh-in6-l.png)}
+.stage.wide .simv.curtain:is([data-sid=chiffon],[data-sid=linen]) .s-rect:not(.s-side)>.s-pnl.l>.cret2{background-image:url(../img/curtain/sim/roll-sh-out3-l.png)}
+.stage.wide .simv.curtain:is([data-sid=chiffon],[data-sid=linen]) .s-rect:not(.s-side)>.s-pnl.r>.cret2{background-image:url(../img/curtain/sim/roll-sh-out3-r.png)}
+.cb .hero{background:#1d1714;color:#fbf2e4;border-radius:14px;padding:18px 18px 16px;margin:6px 0 12px;background-image:linear-gradient(120deg,rgba(29,23,20,.96),rgba(29,23,20,.82)),url(../img/living-cove.jpg);background-size:cover;background-position:center 60%}
+.cb .hero .brandline{color:#f0b05a;font-size:13px}
+.cb .hero h1{margin:2px 0 4px;font-size:clamp(23px,4.6vw,32px);font-weight:800;letter-spacing:-.02em;line-height:1.3}
+.cb .hero h1 em{font-style:normal;color:#f0b05a}
+.cb .hero p{margin:0;color:#e6d6c0;font-size:16px}
+
+/* 메인 메뉴 */
+.cmenu{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.cmenu button{font:inherit;text-align:left;display:flex;flex-direction:column;gap:2px;background:#fff;border:1px solid var(--line);border-left:6px solid var(--warm);border-radius:12px;padding:12px 14px;min-height:84px;cursor:pointer;color:var(--ink);box-shadow:0 1px 2px rgba(59,47,42,.06)}
+.cmenu button i{font-style:normal;color:var(--warm);font-weight:800;font-size:14px}
+.cmenu button b{font-size:18px;line-height:1.3}
+.cmenu button span{color:var(--muted);font-size:13.5px}
+.cmenu button:hover{background:var(--pri-s);border-color:var(--pri)}
+.cmenu button.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.cmenu button.on span{color:#F1D9B5}.cmenu button.on i{color:#f0b05a}
+@media (max-width:760px){.cmenu{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.cmenu button{min-height:72px;padding:10px 12px}.cmenu button b{font-size:16.5px}.cmenu button span{font-size:12.5px}}
+
+.space{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-bottom:12px}
+.space>b{font-size:15px;color:var(--ink2)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{font:inherit;font-size:16px;min-height:46px;padding:0 15px;border:1px solid var(--bd);background:#fff;color:var(--ink);border-radius:10px;cursor:pointer}
+.seg button:hover{border-color:var(--pri)}
+.seg button.on{background:var(--pri);border-color:var(--pri);color:#fff;font-weight:700}
+.space .seg button{min-height:42px;font-size:15px}
+
+.panel{background:#fff;border:1px solid var(--line);border-top:4px solid var(--warm);border-radius:14px;padding:14px;box-shadow:0 1px 2px rgba(59,47,42,.06)}
+.ph{margin:0 0 10px;font-size:21px;font-weight:800}
+.hint{margin:-4px 0 10px;color:var(--muted);font-size:15px}
+.desc{margin:10px 0 0;background:var(--paper);border:1px solid var(--line2);border-radius:10px;padding:10px 12px;font-size:15.5px;color:var(--ink2)}
+.desc b{color:var(--ink)}
+
+/* 무대(사진 + 가상 커튼·블라인드) */
+.stage{position:relative;overflow:hidden;border-radius:12px;background:#120d09;box-shadow:0 6px 24px rgba(30,20,10,.22);aspect-ratio:var(--r,1.775);user-select:none;-webkit-user-select:none}
+/* 사진 비율 그대로의 장면 — 휴대폰에서는 무대를 세로로 키우고 창 쪽을 가운데로 잘라 보여 줌 */
+.stage .scene{position:absolute;top:0;bottom:0;left:50%;height:100%;aspect-ratio:var(--r,1.775);transform:translateX(-50%)}
+/* 11/13 대표님 "좀 뒤에서 보는 게 좋다, 전체 느낌을 보는 거니까": 휴대폰에서도 5:4로 양옆을 자르지 않고 방 사진 전체(벽·천장·바닥)를 보여 준다 */
+.stage .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.stage .dim{position:absolute;inset:0;background:#0b0705;opacity:0;transition:opacity 1.3s ease;pointer-events:none;z-index:3}
+.tag{position:absolute;left:10px;top:10px;z-index:6;background:rgba(0,0,0,.58);color:#fff;font-size:14px;font-weight:700;padding:4px 11px;border-radius:999px}
+.note{position:absolute;right:8px;bottom:6px;z-index:6;background:rgba(0,0,0,.45);color:#eee;font-size:11px;padding:2px 8px;border-radius:999px}
+@media (max-width:520px){.note{font-size:9.5px;right:4px;bottom:4px}.tag{font-size:12px;left:6px;top:6px}}
+
+/* ── 커튼 ── */
+.cz{position:absolute;z-index:2;--col:#f6f2ea;--sc:#ffffff;--fw:8%;--fd:.16;--fl:.10;--op:1;--tex:none}
+.cz .rod{position:absolute;left:-2%;right:-2%;top:0;height:2.2%;min-height:3px;background:linear-gradient(#d9d2c6,#8e8579);border-radius:3px;z-index:4;box-shadow:0 1px 2px rgba(0,0,0,.35)}
+.cz .rod::before,.cz .rod::after{content:"";position:absolute;top:50%;width:1.6%;min-width:5px;aspect-ratio:1;border-radius:50%;background:#7c7368;transform:translateY(-50%)}
+.cz .rod::before{left:-.5%}.cz .rod::after{right:-.5%}
+.cz .pelmet{display:none;position:absolute;left:-3%;right:-3%;top:-3%;height:8%;z-index:5;background:linear-gradient(#efe6d6,#d8cbb5);border-radius:2px;box-shadow:0 3px 6px rgba(0,0,0,.25)}
+.cz .pnl{position:absolute;top:1.2%;bottom:0;width:50.8%;transition:transform 1.25s cubic-bezier(.45,.05,.22,1);will-change:transform}
+.cz .pnl.l{left:0;transform-origin:0 50%}
+.cz .pnl.r{right:0;transform-origin:100% 50%}
+/* 실제 시공 사진에서 잘라낸 원단 무늬(흑백)에 색을 곱해 입힘 → 진짜 주름·그림자 */
+.cz .pnl.main{z-index:3;opacity:var(--op);
+  background-image:
+    linear-gradient(180deg,rgba(255,255,255,.05),rgba(0,0,0,0) 30%,rgba(0,0,0,.05) 85%,rgba(0,0,0,.14)),
+    var(--tex),
+    var(--img,url(../img/curtain/tex/heavy.jpg));
+  background-size:100% 100%,auto,auto 100%;
+  background-repeat:no-repeat,repeat,repeat-x;
+  background-color:var(--col);
+  background-blend-mode:normal,multiply,multiply}
+.cz .pnl.main::after{content:"";position:absolute;top:0;bottom:0;width:6%;pointer-events:none}
+.cz .pnl.l.main::after{right:0;background:linear-gradient(90deg,transparent,rgba(0,0,0,.14))}
+.cz .pnl.r.main::after{left:0;background:linear-gradient(270deg,transparent,rgba(0,0,0,.14))}
+.cz .pnl.sheer{display:none;z-index:2;opacity:.8;background:url(../img/curtain/tex/sheer.jpg) 0 0/auto 100% repeat-x,#fbf9f4;background-blend-mode:multiply;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+.cz.double .pnl.sheer{display:block}
+.cz.hotel .pelmet{display:block}
+.cz.hotel .rod{opacity:0}
+.cz.hotel .pnl{bottom:-1.5%}
+.cz.sheerlook .pnl.main{box-shadow:0 0 18px rgba(255,248,230,.25) inset}
+/* 쉬폰: 바깥이 뿌옇게 가려짐 / 린넨: 결 사이로 바깥이 더 또렷하게 비침 */
+.cz.chiffon .pnl.main{-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.cz.linen .pnl.main{-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+
+/* 허니콤 원코드 탑다운: 위 레일이 내려오며 윗부분이 열림 */
+.bz .trail{display:none;position:absolute;left:0;right:0;top:var(--td,0%);height:3.2%;min-height:4px;background:linear-gradient(#fbfaf7,#d6cfc3);box-shadow:0 2px 3px rgba(0,0,0,.25);transition:top 1.1s cubic-bezier(.45,.05,.25,1);z-index:2}
+.bz.honeycomb .trail{display:block}
+.bz.honeycomb .layer.lyf{top:var(--td,0%);transition:top 1.1s cubic-bezier(.45,.05,.25,1),opacity .9s,background-color .5s}
+#bOps{grid-template-columns:repeat(var(--n,4),minmax(0,1fr))}
+@media (max-width:560px){#bOps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* 롤스크린 일반 원단: 비침 없음 */
+.bz.roller.roll .layer.lyf{opacity:1}
+
+/* 암막 원단 블라인드 */
+.bz.bo.roll .layer.lyf,.bz.bo.honeycomb .layer.lyf{opacity:1;box-shadow:inset 0 0 0 9999px rgba(0,0,0,.04)}
+.bz.bo.combi .layer{background-image:repeating-linear-gradient(180deg,var(--col) 0 9px,rgba(255,255,255,.32) 9px 18px)}
+.bz.bo.combi .layer.lyb{opacity:1}
+
+/* ── 블라인드 ── */
+.bz{position:absolute;z-index:2;--col:#efe7d8;--col2:#d8ccb6}
+.bz .head{position:absolute;left:-1.5%;right:-1.5%;top:-1%;height:7%;min-height:8px;background:linear-gradient(#fbfaf7,#d9d3c8);border-radius:2px;box-shadow:0 2px 4px rgba(0,0,0,.28);z-index:4}
+.bz .win{position:absolute;inset:0;overflow:hidden;z-index:3}
+.bz .fab{position:absolute;inset:0;transform:translateY(0);transition:transform 1.3s cubic-bezier(.45,.05,.25,1);will-change:transform}
+.bz.motorized .fab{transition:transform 3.2s linear}
+.bz .layer{position:absolute;inset:0 0 3.5% 0;transition:background-position .9s ease,opacity .9s ease,background-color .5s}
+.bz .rail{position:absolute;left:0;right:0;bottom:0;height:3.5%;min-height:4px;background:linear-gradient(var(--col2),#8c8478);border-radius:0 0 2px 2px;box-shadow:0 2px 3px rgba(0,0,0,.3)}
+.bz .slats{display:none;position:absolute;inset:0 0 3.5% 0;flex-direction:column;perspective:700px}
+.bz .slats i{flex:1;display:block;margin:-.4px 0;transform:rotateX(0deg);transition:transform .9s ease;background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(0,0,0,0) 45%,rgba(0,0,0,.22)),var(--slat,var(--col));box-shadow:0 1px 1px rgba(0,0,0,.18)}
+.bz .slats::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(90deg,transparent 14.6%,rgba(240,235,225,.75) 14.6%,rgba(240,235,225,.75) 15.2%,transparent 15.2%,transparent 84.8%,rgba(240,235,225,.75) 84.8%,rgba(240,235,225,.75) 85.4%,transparent 85.4%)}
+.bz.venetian .layer{display:none}
+.bz.venetian .slats{display:flex}
+/* 콤비: 불투명 줄 + 비치는 줄 두 겹 */
+.bz.combi .layer{background-image:repeating-linear-gradient(180deg,var(--col) 0 9px,rgba(255,255,255,.18) 9px 18px);background-size:100% 18px}
+.bz.combi .layer.lyb{background-position:0 0;opacity:.96}
+.bz.combi.shade .layer.lyb{background-position:0 9px}
+/* 허니콤: 육각 셀 주름 */
+.bz.honeycomb .layer.lyb{display:none}
+.bz.honeycomb .layer.lyf{background:repeating-linear-gradient(180deg,rgba(255,255,255,.22) 0,rgba(0,0,0,0) 3px,rgba(0,0,0,.12) 5.5px,rgba(0,0,0,.24) 6px,rgba(255,255,255,.18) 6.5px),var(--col);opacity:1}
+.bz.honeycomb.shade .layer.lyf{opacity:1;background-color:var(--col2)}
+/* 롤스크린·전동: 매끈한 원단 */
+.bz.roll .layer.lyb{display:none}
+.bz.roll .layer.lyf{background:repeating-linear-gradient(0deg,rgba(0,0,0,.035) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 1px,transparent 1px 3px),linear-gradient(180deg,rgba(255,255,255,.12),rgba(0,0,0,.08)),var(--col);opacity:.74}
+.bz.roll.shade .layer.lyf{opacity:1}
+.bz .motor{display:none;position:absolute;right:2%;top:12%;bottom:12%;width:9%;background:linear-gradient(#e8e4dc,#bdb6aa);border-radius:3px}
+.bz.motorized .motor{display:block}
+.bz .motor .led{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#7a7a7a}
+.bz.running .motor .led{background:#3ee07a;box-shadow:0 0 6px #3ee07a;animation:blink .5s infinite alternate}
+@keyframes blink{to{opacity:.35}}
+.motorbadge{position:absolute;right:10px;top:10px;z-index:7;background:rgba(20,40,28,.85);color:#bff5cf;font-size:14px;font-weight:700;padding:5px 12px;border-radius:999px}
+.motorbadge .gear{display:inline-block;font-style:normal;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* 조작 버튼 — 크게 */
+.ops{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 4px}
+.ops.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.ops button{font:inherit;min-height:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:1px solid var(--bd);background:#fff;color:var(--muted);border-radius:12px;cursor:pointer;font-size:14px;letter-spacing:.06em;touch-action:manipulation}
+.ops button b{font-size:17px;color:var(--ink);letter-spacing:0}
+.ops button small{font-size:12.5px;color:var(--acc);letter-spacing:0;font-weight:700}
+.ops button:hover{border-color:var(--pri)}
+.ops button.on{background:var(--pri);border-color:var(--pri);color:#F1D9B5}
+.ops button.on b{color:#fff}.ops button.on small{color:#f0b05a}
+.ops button:active{transform:scale(.97)}
+@media (max-width:560px){.ops.four{grid-template-columns:repeat(2,minmax(0,1fr))}.ops button b{font-size:16px}}
+
+.ctl{display:grid;gap:10px;margin-top:10px}
+.row{display:grid;grid-template-columns:118px minmax(0,1fr);gap:8px;align-items:center}
+.row>b{font-size:16px}
+@media (max-width:560px){.row{grid-template-columns:1fr;gap:4px}.row>b{font-size:15px}.seg.types button{flex:1 1 calc(50% - 6px)}}
+.sw{display:flex;flex-wrap:wrap;gap:8px}
+.sw button{font:inherit;font-size:15px;min-height:44px;display:inline-flex;align-items:center;gap:8px;padding:0 12px 0 6px;border:1px solid var(--bd);background:#fff;border-radius:999px;cursor:pointer;color:var(--ink)}
+.sw button i{width:30px;height:30px;border-radius:50%;border:1px solid rgba(0,0,0,.15);display:block}
+.sw button.on{border:2px solid var(--pri);font-weight:700}
+
+/* ── 전시실 ── */
+.rooms{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:8px}
+.rooms button{font:inherit;font-size:17px;font-weight:700;min-height:52px;border:1px solid var(--bd);background:#fff;color:var(--ink);border-radius:12px;cursor:pointer}
+.rooms button.on{background:#1d1714;border-color:#1d1714;color:#f0b05a}
+@media (max-width:520px){.rooms{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.prods{margin-bottom:10px}
+.viewer,.lightbox{position:relative;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.viewer{background:#16110d;border-radius:12px;aspect-ratio:3/2;max-height:72vh;width:100%}
+@media (max-width:560px){.viewer{aspect-ratio:4/5;max-height:70vh}}
+.track{display:flex;height:100%;transition:transform .45s cubic-bezier(.3,.1,.2,1);will-change:transform}
+.track.drag{transition:none}
+.slide{flex:0 0 100%;height:100%;display:flex;align-items:center;justify-content:center;position:relative}
+.slide img{max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
+.slide .loading{color:#bba98f;font-size:15px}
+.ph-slot{margin:18px;flex:1;height:calc(100% - 36px);border:2px dashed #8a7763;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#e9dcc8;gap:8px;padding:16px;background:repeating-linear-gradient(135deg,rgba(255,255,255,.02) 0 12px,rgba(255,255,255,.05) 12px 24px)}
+.ph-slot b{font-size:19px;color:#f0b05a}
+.ph-slot span{font-size:14.5px;color:#cdbda6}
+.ph-slot code{font-size:13px;background:rgba(0,0,0,.4);color:#ffe2b4;padding:3px 8px;border-radius:6px;word-break:break-all}
+.arr{position:absolute;top:50%;transform:translateY(-50%);z-index:4;width:52px;height:52px;border-radius:50%;border:0;background:rgba(255,255,255,.9);color:#1d1714;font-size:34px;line-height:1;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;padding-bottom:4px}
+.arr.prev{left:10px}.arr.next{right:10px}
+.arr:disabled{opacity:.3;cursor:default}
+@media (max-width:520px){.arr{width:44px;height:44px;font-size:28px}.arr.prev{left:6px}.arr.next{right:6px}}
+.cnt{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:4;background:rgba(0,0,0,.6);color:#fff;font-size:14px;padding:3px 12px;border-radius:999px}
+.full{position:absolute;right:10px;top:10px;z-index:4;font:inherit;font-size:14px;font-weight:700;min-height:40px;padding:0 12px;border:0;border-radius:999px;background:rgba(0,0,0,.6);color:#fff;cursor:pointer}
+.cap{margin:8px 2px 0;color:var(--ink2);font-size:15.5px;min-height:1.4em}
+.thumbs{display:flex;gap:6px;overflow-x:auto;padding:6px 0 2px}
+.thumbs button{flex:0 0 auto;width:76px;height:56px;padding:0;border:2px solid transparent;border-radius:8px;overflow:hidden;background:#ddd;cursor:pointer}
+.thumbs button.on{border-color:var(--warm)}
+.thumbs img{width:100%;height:100%;object-fit:cover;display:block}
+.lightbox{position:fixed;inset:0;z-index:50;background:#0b0806}
+.lightbox .x{position:absolute;right:12px;top:calc(12px + env(safe-area-inset-top));z-index:5;font:inherit;font-size:16px;font-weight:700;min-height:46px;padding:0 16px;border:0;border-radius:999px;background:#f0b05a;color:#1d1714;cursor:pointer}
+.lightbox .slide img{object-fit:contain}
+
+/* ── 전·후 비교 ── */
+.cases{margin-bottom:10px}
+.ba{position:relative;overflow:hidden;border-radius:12px;background:#16110d;aspect-ratio:1200/676;touch-action:pan-y;user-select:none;-webkit-user-select:none;--pos:50%}
+.ba img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.ba .after{position:absolute;inset:0;clip-path:inset(0 0 0 var(--pos));-webkit-clip-path:inset(0 0 0 var(--pos))}
+.ba .bar{position:absolute;top:0;bottom:0;left:var(--pos);width:3px;margin-left:-1.5px;background:#fff;box-shadow:0 0 8px rgba(0,0,0,.5);z-index:3;pointer-events:none}
+.ba .knob{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:58px;height:58px;border-radius:50%;background:#fff;color:#1d1714;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 12px rgba(0,0,0,.45);white-space:nowrap}
+.ba .lb{position:absolute;top:10px;z-index:4;background:rgba(0,0,0,.62);color:#fff;font-weight:800;font-size:15px;letter-spacing:.08em;padding:4px 12px;border-radius:999px;pointer-events:none}
+.ba .lb.l{left:10px}.ba .lb.r{right:10px;background:rgba(181,84,28,.9)}
+.ba .lb.mid{left:50%;transform:translateX(-50%);top:auto;bottom:10px;background:rgba(255,255,255,.88);color:#1d1714;font-size:13px}
+.ba input[type=range]{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;z-index:5;touch-action:pan-y;-webkit-appearance:none;appearance:none;background:transparent}
+.ba .demo-cz{position:absolute}
+@media (max-width:520px){.ba .lb{font-size:12px;top:6px;padding:3px 9px}.ba .lb.l{left:6px}.ba .lb.r{right:6px}.ba .knob{width:48px;height:48px;font-size:11px}}
+.ba.portrait{aspect-ratio:3/4}
+
+/* ── 상담 ── */
+.consult{margin-top:14px;background:var(--warm-s);border:1px solid #f0cf9e;border-radius:12px;padding:12px}
+.consult .pk{font-size:15px;color:var(--ink2);margin:0 0 8px}
+.consult .pk b{color:var(--ink)}
+.consult .btns{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px}
+.consult .btns a,.consult .btns button{font:inherit;font-size:16.5px;font-weight:700;min-height:54px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;cursor:pointer;border:1px solid var(--bd);background:#fff;color:var(--ink);text-align:center;padding:0 8px;line-height:1.25}
+.consult .btns .main{background:var(--pri);border-color:var(--pri);color:#fff}
+@media (max-width:560px){.consult .btns{grid-template-columns:1fr 1fr}.consult .btns .main{grid-column:1/-1}}
+
+.sheet{position:fixed;inset:0;z-index:60;background:rgba(20,14,10,.55);display:flex;align-items:flex-end;justify-content:center;padding:0}
+.sheet .box{background:#fff;width:min(620px,100%);max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));border-top:4px solid var(--warm)}
+@media (min-width:700px){.sheet{align-items:center}.sheet .box{border-radius:16px}}
+.sheet h3{margin:0 0 6px;font-size:20px}
+.sheet .pick{background:var(--warm-s);border-radius:10px;padding:8px 12px;margin:0 0 12px;font-size:15.5px;white-space:pre-line}
+.sheet .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.sheet .acts .btn2{min-height:50px}
+
+/* 하단 메뉴 */
+.bnav{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(4,1fr);background:rgba(29,23,20,.97);padding:6px 6px calc(6px + env(safe-area-inset-bottom));gap:4px;box-shadow:0 -4px 16px rgba(0,0,0,.18)}
+.bnav button{font:inherit;font-size:13.5px;font-weight:700;min-height:56px;border:0;border-radius:10px;background:transparent;color:#d9c9b4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer}
+.bnav button i{font-style:normal;font-size:19px;line-height:1.1}
+@media (max-width:420px){.bnav button{font-size:12.5px;white-space:nowrap;letter-spacing:-.02em}}
+.bnav button.on{background:#3b2f2a;color:#f0b05a}
+@media (min-width:900px){.bnav{left:50%;right:auto;transform:translateX(-50%);width:min(720px,100%);border-radius:14px 14px 0 0}}
+.foot{margin:18px 0 0;text-align:center;color:var(--muted);font-size:14px}
+.foot small{font-size:12.5px}
+
+/* ── 실제 시공 사진 모드: 같은 현장의 열림/닫힘 사진 두 장을 밀어서 전환 ── */
+.stage .realv{position:absolute;inset:0;display:none;z-index:4;background:#120d09}
+.stage.isreal .realv{display:block}
+.stage.isreal .scene,.stage.isreal .dim{display:none}
+.stage.isreal{aspect-ratio:var(--rr,1.43);max-width:min(100%,calc(74vh * var(--rr,1.43)));margin-left:auto;margin-right:auto}
+.realv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.realv .r1{clip-path:inset(var(--rc,0 0 0 100%));-webkit-clip-path:inset(var(--rc,0 0 0 100%));transition:clip-path 1.4s cubic-bezier(.45,.05,.22,1),-webkit-clip-path 1.4s cubic-bezier(.45,.05,.22,1)}
+.stage.slowmo .realv .r1{transition-duration:3s;transition-timing-function:linear}
+.realtag{position:absolute;left:10px;bottom:8px;z-index:6;background:rgba(181,84,28,.92);color:#fff;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;display:none}
+.stage.isreal .realtag{display:block}
+.stage.isreal .note{display:none}
+.row.realhide{display:none}
+/* ── 실제 사진 장면: 닫힌 실제 시공 사진의 픽셀이 접히고(커튼) 올라감(블라인드) ── */
+.stage .simv{position:absolute;inset:0;display:none;z-index:4;background:#15100c;--tint:transparent;--tinta:0;--tb:1}
+.stage.issim .simv{display:block}
+.stage.issim .scene,.stage.issim .note{display:none}
+.stage.issim .dim{z-index:5}
+.stage.issim .realtag{display:block}
+.stage.issim{aspect-ratio:var(--rr,1.3);max-width:min(100%,calc(74vh * var(--rr,1.3)));margin-left:auto;margin-right:auto}
+.simv .s-base{position:absolute;inset:0;width:100%;height:100%;display:block}
+.simv .s-rect{position:absolute}
+.simv .s-pnl,.simv .s-win,.simv .s-head{display:none}
+.simv.curtain .s-pnl{display:block}
+.simv.blind .s-win,.simv.blind .s-head{display:block}
+.simv.noanim *{transition:none!important}
+/* 커튼: 실제 사진의 왼쪽 절반·오른쪽 절반이 각각 옆으로 접힘 */
+.s-pnl{position:absolute;top:0;bottom:0;width:50.15%;background-repeat:no-repeat;isolation:isolate;filter:brightness(var(--tb)) saturate(var(--sat,1)) brightness(var(--wb,1));
+  transition:transform 1.35s cubic-bezier(.45,.05,.22,1),opacity .6s,filter .6s,box-shadow .8s;will-change:transform}
+.s-pnl.l{left:0;transform-origin:0 50%}
+.s-pnl.r{right:0;transform-origin:100% 50%}
+.s-pnl::after{content:"";position:absolute;inset:0;background:var(--tint);mix-blend-mode:color;opacity:var(--tinta);transition:opacity .5s,background-color .5s;pointer-events:none}
+.s-pnl.l.sh{box-shadow:26px 0 30px -18px rgba(0,0,0,.5)}
+.s-pnl.r.sh{box-shadow:-26px 0 30px -18px rgba(0,0,0,.5)}
+.simv .s-fg{position:absolute;inset:0;display:none;background-size:100% 100%;background-repeat:no-repeat;pointer-events:none}
+.s-pnl{transition:transform 1.35s cubic-bezier(.45,.05,.22,1),opacity 1.1s ease-in-out,filter .6s,box-shadow .8s}
+
+/* 이중커튼: 겉지·속지 따로 조작 */
+.simv .s-rect2{position:absolute;display:none}
+.ops2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0 4px}
+.ops2 .grp{background:var(--paper);border:1px solid var(--line2);border-radius:12px;padding:8px}
+.ops2 .grp>b{display:block;font-size:15px;margin:0 2px 2px}
+.ops.two{grid-template-columns:repeat(2,minmax(0,1fr));margin:4px 0 0}
+@media (max-width:560px){.ops2{grid-template-columns:1fr}}
+
+/* 블라인드: 닫힌 실제 사진이 창 안에서 위로 올라감 */
+.simv .s-win{position:absolute;inset:0;overflow:hidden}
+.simv .s-fab{position:absolute;inset:0;background-repeat:no-repeat;transition:transform 1.4s cubic-bezier(.45,.05,.25,1),clip-path 1.2s cubic-bezier(.45,.05,.25,1),-webkit-clip-path 1.2s cubic-bezier(.45,.05,.25,1);will-change:transform;-webkit-mask-size:100% 100%;mask-size:100% 100%}
+.simv .s-fab2{position:absolute;inset:0;background-repeat:no-repeat;opacity:0;transition:opacity .9s ease}
+.simv .s-head{position:absolute;left:0;right:0;top:0;background-repeat:no-repeat;box-shadow:0 2px 4px rgba(0,0,0,.18)}
+.simv .s-trail{position:absolute;left:0;right:0;top:0;background-repeat:no-repeat;opacity:0;transition:top 1.2s cubic-bezier(.45,.05,.25,1),opacity .4s;box-shadow:0 2px 3px rgba(0,0,0,.2)}
+.stage.slowmo .simv .s-fab,.stage.motorslow .simv .s-fab{transition-duration:3.2s;transition-timing-function:linear}
+.stage.issim .motorbadge{z-index:8}
+/* 상단 안내 문구 */
+.cb .hero .lead{margin:4px 0 6px;color:#fbf2e4;font-size:clamp(19px,3.4vw,25px);font-weight:800;letter-spacing:-.02em;line-height:1.35}
+.cb .hero .lead em{font-style:normal;color:#f0b05a}
+.cb .hero p{line-height:1.55}
+
+.simv .s-mix{position:absolute;inset:0;mix-blend-mode:multiply;opacity:0;transition:opacity .4s;pointer-events:none}
+.mixnote{margin:0;background:var(--warm-s);border:1px solid #f0cf9e;border-radius:10px;padding:8px 12px;font-size:14.5px;color:var(--ink2)}
+
+/* 휴대폰: 사진을 화면 폭에 가깝게 */
+@media (max-width:620px){body.cb .page{padding-left:8px;padding-right:8px}.panel{padding:10px 6px}.stage,.viewer,.ba{border-radius:8px}.realtag{font-size:10.5px;left:6px;bottom:6px;padding:2px 8px}.tag{max-width:calc(100% - 12px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+
+/* 고른 제품 목록 */
+.consult .now{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap;margin-bottom:8px}
+.consult .now span{font-size:14px;color:var(--ink2);display:flex;flex-direction:column;min-width:0;flex:1 1 200px}
+.consult .now b{font-size:16.5px;color:var(--ink);line-height:1.35}
+.consult .add{font:inherit;font-size:15.5px;font-weight:700;min-height:46px;padding:0 16px;border:1.5px solid var(--pri);background:#fff;color:var(--pri);border-radius:999px;cursor:pointer;flex:0 0 auto}
+.consult .add.on{background:var(--pri);color:#fff}
+.consult .picks{background:#fff;border:1px solid #f0cf9e;border-radius:10px;padding:8px 10px;margin-bottom:10px}
+.consult .ph2{margin:0 0 4px;font-size:15px;font-weight:700;display:flex;align-items:center;gap:6px}
+.consult .ph2 .pn{color:var(--acc)}
+.consult .clr{margin-left:auto;font:inherit;font-size:13px;border:0;background:none;color:var(--muted);text-decoration:underline;cursor:pointer;min-height:32px}
+.consult .pl{list-style:none;margin:0;padding:0}
+.consult .pl li{display:flex;align-items:center;gap:8px;padding:5px 0;border-top:1px solid var(--line2);font-size:15.5px}
+.consult .pl li:first-child{border-top:0}
+.consult .pl li span{flex:1;min-width:0}
+.consult .pl li button{font:inherit;width:36px;height:36px;border:1px solid var(--bd);background:#fff;border-radius:50%;cursor:pointer;color:var(--muted);flex:0 0 auto}
+.consult .pe{margin:2px 0;font-size:14px;color:var(--muted)}
+/* 알루미늄 날개 열림: 깔끔한 가는 줄 + 창밖 비침 */
+.simv .s-lines{position:absolute;inset:0;opacity:0;transition:opacity .4s;pointer-events:none}
+.simv .s-fab.seethru{background-image:none !important}
+.simv .s-fab.seethru .s-fab2{filter:blur(1.1px)}
+
+/* 11/13 방 전체로 보기 ↔ 시공 현장 사진 */
+.stage .widebtn{position:absolute;right:10px;top:10px;z-index:9;display:none;border:0;border-radius:999px;padding:6px 12px;font:inherit;font-size:12.5px;font-weight:600;background:rgba(255,255,255,.9);color:#2b211a;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.stage.issim .widebtn{display:block}
+.stage.issim.wide{aspect-ratio:var(--rr,1.5);max-width:min(100%,calc(74vh * var(--rr,1.5)))}
+@media (max-width:620px){.stage .widebtn{right:6px;top:auto;bottom:6px;font-size:11px;padding:4px 9px}}
+
+.stage .roomseg{position:absolute;left:10px;top:10px;z-index:9;display:none;gap:2px;padding:3px;border-radius:999px;background:rgba(255,255,255,.9);box-shadow:0 2px 8px rgba(0,0,0,.25);max-width:calc(100% - 210px);overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.stage .roomseg::-webkit-scrollbar{display:none}
+.stage.issim.wide .roomseg{display:flex}
+.stage .roomseg button{border:0;background:none;border-radius:999px;padding:5px 11px;font:inherit;font-size:12.5px;font-weight:600;color:#6b5d50;cursor:pointer;white-space:nowrap}
+.stage .roomseg button.on{background:#2b211a;color:#fff}
+@media (max-width:620px){.stage .roomseg{top:auto;bottom:6px;left:6px;max-width:calc(100% - 150px)}.stage .roomseg button{font-size:11px;padding:4px 8px}.stage.issim.wide .realtag{display:none}}
+
+/* 창 칸마다 블라인드 한 조각 */
+.simv .s-bpanes{position:absolute;inset:0;display:none;pointer-events:none}
+.simv.panes .s-bpanes{display:block}
+.simv.panes .s-rect{display:none}
+.simv .s-bp{position:absolute}
+.simv .s-bp .s-win{box-shadow:0 1px 3px rgba(0,0,0,.12)}
+/* 방 전체로 보기: 흰 속지는 원단 사진의 하늘빛을 빼고 밝게(--sat/--wb), 겉지는 원래 색 그대로 */
+.simv .s-rect2 > .s-pnl{filter:brightness(var(--tb))}
+.simv .s-base2,.simv .s-base3,.simv .s-base4,.simv .s-base5,.simv .s-base6,.simv .s-base7{position:absolute;inset:0;width:100%;height:100%;display:none;opacity:0;transition:opacity 1.3s ease-in-out;pointer-events:none}
+/* 창으로 드는 햇빛이 블라인드 원단에 비침(가운데가 가장 밝게) */
+.simv .s-sun{position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;opacity:0;transition:opacity .6s;background:radial-gradient(ellipse 75% 70% at 50% 48%,rgba(255,250,236,.62),rgba(255,248,232,.32) 70%,rgba(255,246,228,.14) 100%)}
+/* 창살(난간) 있는 창: 블라인드에 비치는 햇빛도 아래 절반은 난간 세로살 모양으로 */
+.simv.rail .s-sun{background:linear-gradient(rgba(255,250,236,.34),rgba(255,248,232,.26)) 0 0/100% 47% no-repeat,linear-gradient(90deg,rgba(255,248,232,.3) 0,rgba(255,248,232,.3) 86%,transparent 86%) 0 100%/4.2% 50.5% repeat-x}
+/* TV 화면 반사: 차광 때 블라인드 반사가 어둡고 흐릿한 줄로 */
+.simv .s-tv{position:absolute;inset:0;display:none;opacity:0;pointer-events:none;transition:opacity 1s ease;background:repeating-linear-gradient(180deg,rgba(78,84,92,.0) 0,rgba(78,84,92,.0) 2.2%,rgba(40,44,50,.25) 2.2%,rgba(40,44,50,.25) 4.4%),linear-gradient(180deg,rgba(52,56,62,.82),rgba(44,48,54,.86))}
+.simv .s-tv.lite{background:repeating-linear-gradient(180deg,rgba(235,238,240,.0) 0,rgba(235,238,240,.0) 1.6%,rgba(120,126,132,.18) 1.6%,rgba(120,126,132,.18) 2.4%),linear-gradient(180deg,rgba(176,184,192,.62),rgba(160,168,176,.66))}
+/* 제품 설명 안 주의사항 */
+.dnote{display:block;margin-top:8px;padding:8px 10px;border-radius:8px;background:#fbf3e6;color:#6b4a2b;font-size:.92em;line-height:1.55}
+/* 차광 블라인드 뒤로 비치는 창 빛 — 방을 어둡게 덮는 층 위에서 창 칸마다 */
+.stage .wglow{position:absolute;inset:0;z-index:6;pointer-events:none;display:none;opacity:0;transition:opacity 1.2s ease;mix-blend-mode:screen}
+.stage .wglow i{position:absolute;overflow:hidden}
+.stage .wglow b{position:absolute;left:0;right:0;top:0;height:100%;transition:top 1.3s,height 1.3s;box-shadow:inset 0 0 5px 1.5px rgba(255,248,232,.75),inset 0 0 11px 3px rgba(255,244,226,.35);background:radial-gradient(ellipse 72% 66% at 50% 50%,rgba(222,230,238,.55) 0,rgba(212,220,230,.4) 62%,rgba(200,208,216,.18) 100%)}
+/* 창틀 둘레로 새는 빛: 블라인드와 창틀 사이 틈 */
+.stage .wglow u{position:absolute;box-shadow:0 0 3px 1px rgba(255,248,232,.85),0 0 13px 4px rgba(255,240,215,.45),inset 0 0 3px 1px rgba(255,248,232,.7)}
+.stage:not(.issim) .wglow{display:none !important}
+.stage .wglow.fab b{background:radial-gradient(ellipse 74% 70% at 50% 52%,rgba(226,236,250,.9) 0,rgba(214,226,242,.72) 55%,rgba(196,208,224,.36) 85%,rgba(180,190,204,.14) 100%)}
+/* 일반 원단: 창 면적만큼 비침(테두리 빛은 은은하게) / 암막 원단: 원단은 어둡고 창틀 테두리로만 빛이 샘 */
+.stage .wglow.fab u{opacity:1}
+.stage .wglow.fab b{box-shadow:none}
+.stage .wglow.rim b{background:none}
+/* 밑단 고르게: 일정한 물결 */
+.simv .s-pnl.hem{-webkit-mask:linear-gradient(#000,#000) top/100% calc(100% - 5px) no-repeat,radial-gradient(ellipse 50% 100% at 50% 0,#000 98%,transparent 100%) bottom/12px 6px repeat-x;mask:linear-gradient(#000,#000) top/100% calc(100% - 5px) no-repeat,radial-gradient(ellipse 50% 100% at 50% 0,#000 98%,transparent 100%) bottom/12px 6px repeat-x}
+/* 이중커튼 겉지: 가운데에서 열리는 양개 — 두 장이 만나는 가운데 선 */
+.simv .s-rect2 > .s-pnl.l{box-shadow:inset -2px 0 3px rgba(40,30,20,.28)}
+.simv .s-rect2 > .s-pnl.r{box-shadow:inset 2px 0 3px rgba(40,30,20,.28)}
+/* 간접조명: 커튼박스 LED — 윗선은 밝은 빛줄, 아래로 커튼/블라인드를 따라 따뜻하게 퍼짐 */
+.stage .cove{position:absolute;inset:0;z-index:7;pointer-events:none;opacity:0;transition:opacity 1s ease}
+.stage .cove.lit{opacity:var(--cvo,.62)}
+.stage:not(.issim) .cove{display:none}
+.stage .cove i{position:absolute;mix-blend-mode:screen;background:linear-gradient(180deg,rgba(255,214,150,.95) 0,rgba(255,196,120,.62) 2.5%,rgba(255,184,104,.34) 14%,rgba(255,176,96,.14) 42%,rgba(255,170,90,0) 100%);-webkit-mask:linear-gradient(90deg,transparent 0,#000 6%,#000 94%,transparent 100%);mask:linear-gradient(90deg,transparent 0,#000 6%,#000 94%,transparent 100%)}
+.stage .cove i::before{content:"";position:absolute;left:2%;right:2%;top:-3px;height:5px;border-radius:3px;background:rgba(255,238,205,.95);box-shadow:0 0 10px 4px rgba(255,205,140,.75),0 0 30px 12px rgba(255,190,120,.4)}
+.ops.one{grid-template-columns:1fr;margin:0}
+#cOps.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:560px){#cOps.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.dnote .dtip{display:block;margin-top:7px;padding:7px 9px;border-radius:7px;background:#fff;border:1px solid #e8d3b4;color:#4a3420}
+.dnote .dtip small{color:#8a6a4a}
+/* 조명 색: 4000K 주백색 · 6500K 주광색 (기본은 3000K 전구색) */
+.stage .cove[data-k=k4] i{background:linear-gradient(180deg,rgba(255,236,205,.95) 0,rgba(255,226,190,.6) 2.5%,rgba(255,220,180,.32) 14%,rgba(255,216,176,.13) 42%,rgba(255,214,174,0) 100%)}
+.stage .cove[data-k=k4] i::before{background:rgba(255,246,228,.97);box-shadow:0 0 10px 4px rgba(255,228,190,.75),0 0 30px 12px rgba(255,220,180,.4)}
+.stage .cove[data-k=k6] i{background:linear-gradient(180deg,rgba(236,244,255,.95) 0,rgba(222,234,255,.6) 2.5%,rgba(214,228,255,.32) 14%,rgba(210,224,255,.13) 42%,rgba(206,220,255,0) 100%)}
+.stage .cove[data-k=k6] i::before{background:rgba(246,250,255,.97);box-shadow:0 0 10px 4px rgba(214,230,255,.75),0 0 30px 12px rgba(200,220,255,.4)}
+/* 쉬폰·린넨 밑단: 실제 시공 사진처럼 거의 일직선 + 주름마다 아주 살짝 들고 남(2px) + 두 겹 접어 박은 밑단 띠(조금 더 하얗고 덜 비침) */
+.simv .s-pnl.hem.hsoft{-webkit-mask:linear-gradient(#000,#000) top/100% calc(100% - 2px) no-repeat,linear-gradient(#000,#000) 0 100%/60% 2px repeat-x;-webkit-mask-size:100% calc(100% - 2px),15px 2px;mask:linear-gradient(#000,#000) top/100% calc(100% - 2px) no-repeat,linear-gradient(#000,#000) 0 100%/60% 2px repeat-x;mask-size:100% calc(100% - 2px),15px 2px}
+.simv .s-pnl.hem.hsoft::before{content:"";position:absolute;left:0;right:0;bottom:2px;height:2.4%;min-height:4px;background:linear-gradient(180deg,rgba(255,255,255,0),rgba(255,255,255,.14) 40%,rgba(255,255,255,.1));pointer-events:none;z-index:1}
+/* 간접조명 은은하게: 빛줄은 가늘게, 아래로 퍼지는 빛은 짧게 */
+.stage .cove i{height:auto}
+.stage .cove i::before{height:3px;box-shadow:0 0 6px 2px rgba(255,205,140,.6),0 0 18px 6px rgba(255,190,120,.28)}
+.stage .cove[data-k=k4] i::before{box-shadow:0 0 6px 2px rgba(255,228,190,.6),0 0 18px 6px rgba(255,220,180,.28)}
+.stage .cove[data-k=k6] i::before{box-shadow:0 0 6px 2px rgba(214,230,255,.6),0 0 18px 6px rgba(200,220,255,.28)}
+/* 커튼 아래쪽 그늘 밝게(원단 사진 하단이 어두운 경우) */
+.simv .s-pnl.lift::before{content:"";position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;background:linear-gradient(180deg,rgba(255,250,244,0) 35%,rgba(255,250,244,.14) 65%,rgba(255,250,244,.26) 100%)}
+/* 커튼 원단만 10% 어둡게(11/14) */
+.simv.curtain .s-rect > .s-pnl{filter:brightness(var(--tb)) saturate(var(--sat,1)) brightness(var(--wb,1)) brightness(.9)}
+.simv.curtain .s-rect2 > .s-pnl{filter:brightness(var(--tb)) brightness(.9)}
+/* 블라인드 원단만 10% 어둡게(11/14) */
+.simv.blind .s-fab{filter:brightness(.9)}
+/* TV 반사(열림): 흐린 밝은 판 대신 또렷한 가로 날개선 */
+.simv .s-tv.lite{background:repeating-linear-gradient(180deg,rgba(150,156,162,.55) 0,rgba(150,156,162,.55) 1px,rgba(46,50,56,0) 1px,rgba(46,50,56,0) 3.2%),linear-gradient(180deg,rgba(58,63,70,.55),rgba(50,54,60,.6))}
+.desc.cnote{margin-top:8px;background:#fbf6ec;border:1px solid #efe1c8;line-height:1.65}
+/* 양개 커튼 가운데 절개선(두 폭이 만나는 곳) — 그 외 이음선 없음 (11/14) */
+.simv.curtain:not(.noseam) .s-rect>.s-pnl.l{box-shadow:inset -1px 0 0 rgba(60,50,40,.22),inset -6px 0 6px -4px rgba(60,50,40,.16)}
+.simv.curtain:not(.noseam) .s-rect>.s-pnl.r{box-shadow:inset 1px 0 0 rgba(255,255,255,.35),inset 5px 0 5px -4px rgba(60,50,40,.10)}
+.ops.five{grid-template-columns:repeat(5,minmax(0,1fr))}
+.ops button[hidden]{display:none}
+@media (max-width:560px){.ops.five{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* 방 전체로 보기 반만 열기: 바닥 햇빛을 커튼 사이 열린 폭만큼만(11/14) */
+.simv .s-base6.cmask{-webkit-mask-image:linear-gradient(90deg,transparent 0,transparent 31%,#000 41%,#000 59%,transparent 69%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,transparent 31%,#000 41%,#000 59%,transparent 69%,transparent 100%)}
+/* 이중커튼 현장 사진: 속지를 열어 모으면 창문 빛(파란 비침) 없이 원단 색만(11/14) */
+.stage:not(.wide) .simv[data-sid=double] .s-rect>.s-pnl.sh{filter:saturate(0) sepia(.28) brightness(.84)!important}
+/* 창 뒤 빛: 원단이 창 자리만 은은하게 환해짐 */
+.simv .s-glow{position:absolute;display:none;pointer-events:none;opacity:0;transition:opacity 1.3s ease-in-out;mix-blend-mode:soft-light;background:radial-gradient(ellipse 62% 64% at 50% 48%,rgba(255,255,255,.95) 0,rgba(236,244,255,.7) 45%,rgba(236,244,255,.25) 75%,rgba(236,244,255,0) 100%);filter:blur(8px)}
+.simv .s-glow::after{content:'';position:absolute;inset:8% 10%;background:radial-gradient(ellipse at 50% 50%,rgba(246,250,255,.38),rgba(246,250,255,0) 72%);mix-blend-mode:screen}
+/* 창문만 가린 암막: 커튼 끝 틈으로 새는 빛 */
+.stage .s-leak{position:absolute;display:none;pointer-events:none;opacity:0;transition:opacity 1.3s ease-in-out;z-index:6;-webkit-mask:linear-gradient(180deg,transparent 0,#000 6%,#000 90%,transparent 100%);mask:linear-gradient(180deg,transparent 0,#000 6%,#000 90%,transparent 100%)}
+.stage .s-leak::before{content:'';position:absolute;inset:0;mix-blend-mode:screen;background:linear-gradient(90deg,rgba(255,244,222,0) 0,rgba(255,244,222,.55) 22%,rgba(255,238,210,.32) 40%,rgba(255,232,200,.12) 70%,rgba(255,232,200,0) 100%)}
+.stage .s-leak i{position:absolute;top:0;bottom:0;left:22%;width:2px;background:rgba(255,248,232,.95);box-shadow:0 0 6px 2px rgba(255,236,205,.8),0 0 16px 5px rgba(255,226,190,.45)}
+/* 커튼박스 그림자: 커튼 윗단이 박스 안으로 들어가 보이게(좁게, 11/14) */
+.stage.wide .simv.curtain .s-rect::after,.stage.wide .simv.curtain .s-rect2::after{content:'';position:absolute;left:0;right:0;top:0;height:.45%;min-height:1px;pointer-events:none;z-index:3;background:linear-gradient(180deg,rgba(58,46,36,.3) 0,rgba(58,46,36,0) 100%)}
+/* 비암막 밑단 아래 얇은 빛 띠 */
+.simv .s-hemlit{position:absolute;display:none;pointer-events:none;opacity:0;transition:opacity 1.3s ease-in-out;mix-blend-mode:screen;background:linear-gradient(180deg,rgba(255,246,228,.5) 0,rgba(255,240,215,.22) 45%,rgba(255,236,210,0) 100%);-webkit-mask:linear-gradient(90deg,transparent 0,#000 10%,#000 90%,transparent 100%);mask:linear-gradient(90deg,transparent 0,#000 10%,#000 90%,transparent 100%)}
+/* 린넨·쉬폰 현장: 반만 열기 왼쪽은 창 쪽으로 은은하게 밝게, 다 열면 아래쪽 살짝 어둡게(11/14) */
+.simv .s-pnl.gR::before{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(255,250,240,0) 40%,rgba(255,250,240,.3) 100%)}
+.simv .s-pnl.dkB::before{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(40,30,22,0) 50%,rgba(40,30,22,.3) 100%)}
+
+/* 측면창 블라인드: 벽에서 떨어진 두께감 */
+.simv .s-bp.sq{filter:none;box-shadow:-1px 0 1px rgba(45,32,20,.22)}
+.simv .s-side>.s-pnl.l{box-shadow:inset 10px 0 12px -6px rgba(40,30,20,.21)}
+.simv .s-side>.s-pnl.r{box-shadow:none}
+
+/* 모아 둔 커튼: 창과 만나는 쪽 가장자리에 햇빛이 스미는 그라데이션(11/15) */
+.simv .s-pnl.l.gW::before{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(255,253,247,0) 0%,rgba(255,253,247,.12) 35%,rgba(255,253,247,.42) 70%,rgba(255,253,247,.8) 100%)}
+.simv .s-pnl.r.gW::before{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(270deg,rgba(255,253,247,0) 0%,rgba(255,253,247,.12) 35%,rgba(255,253,247,.42) 70%,rgba(255,253,247,.8) 100%)}
+
+/* 측면창 커튼(11/15 다시): 세로줄처럼 보이지 않게 주름을 넓고 불규칙하게, 밑단은 굴곡(clip-path), 가까운 쪽 가장자리는 말려 들어가는 음영 */
+.simv .s-side .pl,.simv .s-side2 .pl{position:absolute;inset:0;display:block;pointer-events:none;z-index:2;background:repeating-linear-gradient(90deg,rgba(50,40,30,.09) 0,rgba(50,40,30,.02) calc(var(--pp,38px)*.14),rgba(255,255,255,.24) calc(var(--pp,38px)*.42),rgba(255,255,255,.05) calc(var(--pp,38px)*.8),rgba(50,40,30,.09) var(--pp,38px)),repeating-linear-gradient(90deg,rgba(50,40,30,0) 0,rgba(50,40,30,.069) calc(var(--pp,38px)*.7),rgba(255,255,255,.09) calc(var(--pp,38px)*1.2),rgba(50,40,30,0) calc(var(--pp,38px)*1.61)),var(--og,none)}
+.simv .s-side .s-pnl.l>.pl,.simv .s-side2 .s-pnl.l>.pl{--og:linear-gradient(90deg,rgba(40,30,20,.13),rgba(40,30,20,.038))}
+.simv .s-side .s-pnl.r>.pl,.simv .s-side2 .s-pnl.r>.pl{--og:linear-gradient(90deg,rgba(40,30,20,.045),rgba(255,255,255,.08))}
+.simv .s-side .eg,.simv .s-side2 .eg{position:absolute;top:0;bottom:0;right:0;width:24px;display:block;z-index:3;pointer-events:none;background:linear-gradient(90deg,rgba(255,255,255,0) 0,rgba(255,255,255,.36) 36%,rgba(255,255,255,.1) 54%,rgba(40,30,20,.1) 76%,rgba(40,30,20,.24) 100%)}
+/* 쉬폰 현장 사진: 닫힘·열림(패널)의 빛 밝기를 반만 열기(사진 그대로)와 같게 — 패널 어둡게(.9) 보정을 끔(11/15) */
+.stage:not(.wide) .simv.curtain[data-sid=chiffon] .s-rect>.s-pnl{filter:brightness(var(--tb)) saturate(var(--sat,1)) brightness(var(--wb,1))}
+/* 안방: 커튼박스 그림자 2cm(11/15) */
+.stage.wide .simv.curtain[data-bg=master] .s-rect::after,.stage.wide .simv.curtain[data-bg=master] .s-rect2::after{height:.45%;min-height:1px;background:linear-gradient(180deg,rgba(58,46,36,.34) 0,rgba(58,46,36,0) 100%)}
+/* 측면창 바닥 빛(11/15) */
+.simv .s-sidelit{position:absolute;inset:0;display:none;pointer-events:none;opacity:0;transition:opacity 1.3s ease-in-out;mix-blend-mode:screen;background:linear-gradient(100deg,rgba(222,232,246,.12),rgba(232,238,248,.24));filter:blur(13px)}
+/* 린넨 반만 열기 왼쪽 커튼: 창 쪽 가장자리만 실제 빛 받은 원단(11/15) */
+.simv .s-pnl>.litedge{position:absolute;inset:0;display:block;pointer-events:none;background-repeat:no-repeat;opacity:0;transition:opacity .9s ease-in-out;z-index:1;-webkit-mask-image:linear-gradient(90deg,transparent 0,transparent 30%,rgba(0,0,0,.25) 48%,rgba(0,0,0,.7) 66%,#000 84%,#000 100%);mask-image:linear-gradient(90deg,transparent 0,transparent 30%,rgba(0,0,0,.25) 48%,rgba(0,0,0,.7) 66%,#000 84%,#000 100%)}
+/* 쉬폰·린넨 창 빛: 주름이 묻히지 않게 약하게, 가장자리는 넓게 번지며 사라지게(11/15) */
+.simv .s-glow[data-k=sheer]{background:radial-gradient(ellipse 66% 68% at 50% 48%,rgba(255,255,255,.62) 0,rgba(240,246,255,.46) 38%,rgba(240,246,255,.2) 68%,rgba(240,246,255,0) 100%);filter:blur(16px)}
+.simv .s-glow[data-k=sheer]::after{background:radial-gradient(ellipse at 50% 50%,rgba(246,250,255,.14),rgba(246,250,255,0) 75%)}
+/* 11/15: 쉬폰·린넨 방 전체 보기 — 커튼박스 그림자 5cm(모든 방). 맨 뒤에 두어 앞의 1cm·3cm·안방 2cm 규칙보다 우선 */
+.stage.wide .simv.curtain[data-sid=chiffon] .s-rect::after,.stage.wide .simv.curtain[data-sid=linen] .s-rect::after,.stage.wide .simv.curtain[data-bg][data-sid=chiffon] .s-rect::after,.stage.wide .simv.curtain[data-bg][data-sid=linen] .s-rect::after{height:1.15%;min-height:3px;background:linear-gradient(180deg,rgba(58,46,36,.3) 0,rgba(58,46,36,.135) 45%,rgba(58,46,36,0) 100%)}
+/* 11/15: 쉬폰·린넨 방 전체 보기 — 열어서 모아 둔 커튼을 10% 더 하얗게 */
+.stage.wide .simv.curtain[data-sid=chiffon] .s-rect>.s-pnl.sh,.stage.wide .simv.curtain[data-sid=linen] .s-rect>.s-pnl.sh{filter:brightness(var(--tb)) saturate(var(--sat,1)) brightness(var(--wb,1)) brightness(1)}
+/* 암막 커튼 둘레 빛 테두리(11/15) */
+.stage .s-rim{position:absolute;display:none;pointer-events:none;opacity:0;transition:opacity 1.3s ease-in-out;z-index:6;box-shadow:0 0 0 1px rgba(255,246,228,.38),0 0 5px 2px rgba(255,236,205,.27),0 0 14px 4px rgba(255,226,190,.126),inset 0 0 5px 1px rgba(255,236,205,.18)}
+.stage .s-rim::after{content:"";position:absolute;left:50%;top:1.5%;bottom:1.5%;width:1px;background:rgba(255,246,228,.36);box-shadow:0 0 4px 1px rgba(255,236,205,.23)}   /* 가운데 만나는 선으로 새는 빛 */
+/* 쉬폰·린넨 닫힘: 창 폭만큼 바닥에 깔리는 은은한 빛(주름 결·난간 그림자, 11/15) */
+.simv .s-flit{position:absolute;display:none;pointer-events:none;opacity:0;transition:opacity 1.3s ease-in-out;mix-blend-mode:screen;filter:blur(1.5px);background:repeating-linear-gradient(90deg,rgba(255,248,232,.30) 0,rgba(255,248,232,.16) 1.1%,rgba(255,248,232,.34) 2.3%,rgba(255,248,232,.12) 3.2%,rgba(255,248,232,.30) 4.6%);-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 6%,#000 30%,rgba(0,0,0,.4) 36%,#000 42%,rgba(0,0,0,.75) 55%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 6%,#000 30%,rgba(0,0,0,.4) 36%,#000 42%,rgba(0,0,0,.75) 55%,transparent 100%)}
+/* 쉬폰·린넨 뒤로 비치는 창틀·풍경을 번지게(11/15) */
+.simv .s-dif{position:absolute;display:none;pointer-events:none;-webkit-backdrop-filter:blur(3px) saturate(.6) brightness(1.04);backdrop-filter:blur(3px) saturate(.6) brightness(1.04);transition:left 1.35s cubic-bezier(.45,.05,.22,1),width 1.35s cubic-bezier(.45,.05,.22,1)}
+/* 블라인드: 콤비 투광 바닥 줄무늬 빛 / 차광 바닥 반사 흐림(11/15) */
+.simv .s-bflit{position:absolute;display:none;pointer-events:none;opacity:0;transition:opacity 1s ease-in-out;mix-blend-mode:screen;filter:blur(.6px);background:repeating-linear-gradient(180deg,rgba(255,246,226,.5) 0,rgba(255,246,226,.5) 5.5%,rgba(255,246,226,0) 5.5%,rgba(255,246,226,0) 12%);-webkit-mask-image:linear-gradient(180deg,#000 0,#000 45%,transparent 100%);mask-image:linear-gradient(180deg,#000 0,#000 45%,transparent 100%)}
+.simv .s-bveil{position:absolute;display:none;pointer-events:none;opacity:0;transition:opacity 1s ease-in-out;-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);-webkit-mask-image:radial-gradient(ellipse 52% 62% at 50% 34%,#000 50%,transparent 100%);mask-image:radial-gradient(ellipse 52% 62% at 50% 34%,#000 50%,transparent 100%)}
+.simv .s-bdim{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity 1s ease-in-out;background:rgb(26,20,14)}
+/* 우드·알루미늄: 날개 열림이면 바닥 빛이 살 모양 가는 줄무늬(11/15) */
+.simv .s-bflit[data-k=venetian]{background:repeating-linear-gradient(180deg,rgba(255,246,226,.5) 0,rgba(255,246,226,.5) 3%,rgba(255,246,226,0) 3%,rgba(255,246,226,0) 5.6%)}
+.simv .s-slatlit{position:absolute;display:none;pointer-events:none;opacity:0;transition:opacity 1s ease-in-out;mix-blend-mode:multiply;background:repeating-linear-gradient(180deg,rgba(120,98,76,.55) 0,rgba(120,98,76,.55) 9%,rgba(255,255,255,0) 9%,rgba(255,255,255,0) 20%)}
+.simv .s-slatlit[data-m=closed]{background:rgb(196,180,162);filter:blur(1.5px)}
+/* 측면 커튼을 열어 모았을 때: 9시 방향(왼쪽)으로 그림자를 드리워 벽에서 떠 보이게(11/15 밤) */
+.simv.curtain .s-side>.s-pnl.sh{filter:brightness(var(--tb)) saturate(var(--sat,1)) brightness(var(--wb,1)) brightness(.95) drop-shadow(-34px 8px 20px rgba(45,32,20,.2))}
+.simv.curtain .s-side2>.s-pnl.sh{filter:brightness(var(--tb)) brightness(.9) drop-shadow(-34px 8px 20px rgba(45,32,20,.2))}
+/* 측면 커튼을 열어 양옆에 모았을 때: 둥글게 말린 기둥처럼 보이게(가운데 밝고 양 가장자리 어둡게) + 주름 음영(11/15 밤) */
+.simv .s-side .s-pnl.sh>.pl,.simv .s-side2 .s-pnl.sh>.pl{background:linear-gradient(90deg,rgba(40,30,20,.32) 0,rgba(255,255,255,.16) 30%,rgba(255,255,255,.04) 56%,rgba(40,30,20,.34) 100%),repeating-linear-gradient(90deg,rgba(50,40,30,.2) 0,rgba(255,255,255,.14) calc(var(--pp,38px)*.5),rgba(50,40,30,.2) var(--pp,38px))}
+.simv .s-side .s-pnl.sh>.eg,.simv .s-side2 .s-pnl.sh>.eg{display:none}
+/* 옆으로 새는 빛: 폭을 1/3로(번짐도 같이 줄임) */
+.stage .s-leak i{width:1px;box-shadow:0 0 2px 1px rgba(255,236,205,.7),0 0 5px 2px rgba(255,226,190,.35)}
+/* 측면 커튼 뭉치(열림): 방 쪽으로 불룩 나온 볼륨 + 그 그림자(11/15 밤) */
+.simv .s-vol{position:absolute;display:none;pointer-events:none;opacity:0;transition:opacity .45s ease}
+.simv .s-volsh{position:absolute;display:none;pointer-events:none;opacity:0;transition:opacity .45s ease;background:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(40,30,20,.3),rgba(40,30,20,.12) 55%,rgba(40,30,20,0) 100%);filter:blur(3px)}
+/* 11/15 밤: 측면 커튼 그림자는 오른쪽만 남김 */
+.simv.curtain .s-side>.s-pnl.sh{filter:brightness(var(--tb)) saturate(var(--sat,1)) brightness(var(--wb,1)) brightness(.95)}
+.simv.curtain .s-side2>.s-pnl.sh{filter:brightness(var(--tb)) brightness(.9)}
+.simv .s-side>.s-pnl.l{box-shadow:none}
+.simv .s-volsh{background:linear-gradient(90deg,rgba(40,30,20,.3),rgba(40,30,20,.1) 45%,rgba(40,30,20,0) 100%);filter:blur(2.5px)}
+.simv.curtain[data-sid=linen] .s-rect>.s-pnl{transition:transform 1.35s cubic-bezier(.45,.05,.22,1),opacity 1.1s ease-in-out,filter .6s,box-shadow .8s,background-size 1.35s cubic-bezier(.45,.05,.22,1)}
+/* 쉬폰: 뒤 샷시 틀은 비쳐 보이게(번짐 약하게, 11/15 밤) */
+.simv.curtain[data-sid=chiffon] .s-dif{-webkit-backdrop-filter:blur(1.2px) saturate(.7) brightness(1.02);backdrop-filter:blur(1.2px) saturate(.7) brightness(1.02)}
+/* 린넨: 쉬폰보다 더 비치게 — 뒤 창틀·풍경을 거의 번지지 않게(11/15 밤) */
+.simv.curtain[data-sid=linen] .s-dif{-webkit-backdrop-filter:blur(.6px) saturate(.85);backdrop-filter:blur(.6px) saturate(.85)}
+/* 린넨 현장 열림: 모은 커튼 자연스럽게(11/15 밤) — 창 쪽 흰 덧칠을 줄이고 둥글게 말린 음영, 줄무늬 대비 낮춤 */
+.simv.curtain[data-sid=linen] .s-rect>.s-pnl.sh.dkB{filter:contrast(.86) brightness(1.03)}
+.simv.curtain[data-sid=linen] .s-rect>.s-pnl.l.gW.dkB::before{background:linear-gradient(90deg,rgba(40,30,20,.16) 0,rgba(255,253,247,.06) 22%,rgba(255,253,247,.2) 60%,rgba(255,253,247,.36) 86%,rgba(40,30,20,.1) 100%),linear-gradient(180deg,rgba(40,30,22,0) 62%,rgba(40,30,22,.14) 100%)}
+.simv.curtain[data-sid=linen] .s-rect>.s-pnl.r.gW.dkB::before{background:linear-gradient(270deg,rgba(40,30,20,.16) 0,rgba(255,253,247,.06) 22%,rgba(255,253,247,.2) 60%,rgba(255,253,247,.36) 86%,rgba(40,30,20,.1) 100%),linear-gradient(180deg,rgba(40,30,22,0) 62%,rgba(40,30,22,.14) 100%)}
+/* TV 에 비친 블라인드: 실제 날개 간격(1.84%)에 맞춤(11/15 밤) */
+.simv .s-tv{background:repeating-linear-gradient(180deg,rgba(78,84,92,0) 0,rgba(78,84,92,0) .92%,rgba(40,44,50,.25) .92%,rgba(40,44,50,.25) 1.84%),linear-gradient(180deg,rgba(52,56,62,.82),rgba(44,48,54,.86))}
+.simv .s-tv.lite{background:repeating-linear-gradient(180deg,rgba(150,156,162,.5) 0,rgba(150,156,162,.5) 1px,rgba(46,50,56,0) 1px,rgba(46,50,56,0) 1.84%),linear-gradient(180deg,rgba(58,63,70,.55),rgba(50,54,60,.6))}
+/* 콤비: 투광일 때 TV 에 비치는 굵은 가로 빛 띠 */
+.simv .s-tv.lite[data-k=combi]{background:repeating-linear-gradient(180deg,rgba(190,198,206,.34) 0,rgba(190,198,206,.34) 1.9%,rgba(46,50,56,0) 1.9%,rgba(46,50,56,0) 4.1%),linear-gradient(180deg,rgba(70,76,84,.3),rgba(58,62,70,.36))}
+/* TV 비침: 화면 기울기에 맞춰 원근으로 그림 → 줄 간격은 TV 화면 높이 기준(11/15 밤) */
+.simv .s-tv.lite[data-k=combi]{background:repeating-linear-gradient(180deg,rgba(190,198,206,.34) 0,rgba(190,198,206,.34) 6.4%,rgba(46,50,56,0) 6.4%,rgba(46,50,56,0) 14%),linear-gradient(180deg,rgba(70,76,84,.3),rgba(58,62,70,.36))}
+.simv .s-tv.lite[data-k=slat]{background:repeating-linear-gradient(180deg,rgba(150,156,162,.5) 0,rgba(150,156,162,.5) .5%,rgba(46,50,56,0) .5%,rgba(46,50,56,0) 3.7%),linear-gradient(180deg,rgba(58,63,70,.55),rgba(50,54,60,.6))}
+/* 11/15 밤: 창틀 둘레가 빛나는 테두리 삭제(원단에 비치는 빛은 그대로) */
+.stage .wglow u{display:none !important}
+.stage .wglow b{box-shadow:none !important}
+/* 11/15 밤: 암막 빛 테두리 — 더 어둡고 흐리게, 창틀에서 벽면으로 스며드는 느낌 */
+.stage .s-rim{box-shadow:0 0 4.5px 1px rgba(255,238,210,.117),0 0 10px 3.6px rgba(255,228,195,.072),0 0 20px 8px rgba(255,224,188,.04);filter:blur(1.6px);clip-path:inset(1px -60px -60px -60px);-webkit-clip-path:inset(1px -60px -60px -60px)}   /* 11/16: 빛 테두리 범위를 절반으로 */
+.stage .s-rim::after{top:4%;background:rgba(255,246,228,.11);box-shadow:0 0 5px 1px rgba(255,236,205,.08)}   /* 11/16: 위쪽 테두리 없앰, 나머지는 흐리게 */
+
+/* 11/15 GPT 지적: 블라인드 위·아래 깊이 — 방 전체로 보기(창 칸별)에서 하단바 두께·음영, 헤드레일 그림자 */
+.stage.wide .simv.blind .s-fab::after{content:"";position:absolute;left:-.5%;right:-.5%;bottom:0;height:7px;z-index:4;pointer-events:none;border-radius:1px;background:linear-gradient(180deg,#fbfaf7 0,#ebe7e0 35%,#cfc9bf 75%,#a8a196 100%);box-shadow:0 2px 3px rgba(40,32,24,.32),0 5px 9px rgba(40,32,24,.14)}
+.stage.wide .simv.blind .s-head{box-shadow:0 2px 3px rgba(40,32,24,.3),0 4px 10px rgba(40,32,24,.16)}
+.stage.wide .simv.blind .s-head::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:rgba(60,50,40,.35)}
+/* 11/15 GPT 지적: 커튼이 평평한 직사각형 패널 같음 — 방 전체로 보기에서 두꺼운 원단(암막·비암막·이중 겉지)만
+   바깥 끝·안쪽 끝을 둥글게 어둡게(볼륨), 밑단 아래 바닥에 좁고 부드러운 접지 그림자 */
+.stage.wide .simv.curtain:not([data-sid=chiffon]):not([data-sid=linen]) .s-rect>.s-pnl.l,.stage.wide .simv.curtain .s-rect2>.s-pnl.l{box-shadow:inset 22px 0 26px -16px rgba(40,30,20,.44),inset -12px 0 16px -10px rgba(40,30,20,.24),0 9px 10px -6px rgba(30,22,15,.5)}
+.stage.wide .simv.curtain:not([data-sid=chiffon]):not([data-sid=linen]) .s-rect>.s-pnl.r,.stage.wide .simv.curtain .s-rect2>.s-pnl.r{box-shadow:inset -22px 0 26px -16px rgba(40,30,20,.44),inset 12px 0 16px -10px rgba(40,30,20,.24),0 9px 10px -6px rgba(30,22,15,.5)}
+.stage.wide .simv.curtain[data-sid=chiffon] .s-rect>.s-pnl,.stage.wide .simv.curtain[data-sid=linen] .s-rect>.s-pnl{box-shadow:0 7px 8px -5px rgba(30,22,15,.4)}
+
+/* 11/15 GPT 2차: 콤비 투광 망사 띠 — 원단 사진(다른 현장의 창틀·역광)을 거의 빼고, 그 아래 고른 반투명 망사 막을 깔아 실제 창밖이 은은하게(파란 하늘 채도도 절반으로) */
+.simv .s-win::before{content:"";position:absolute;left:0;right:0;top:calc(var(--h0,0) * 100%);height:calc((var(--h1,1) - var(--h0,0)) * 100%);pointer-events:none;opacity:0;transition:top 1.2s cubic-bezier(.45,.05,.25,1),height 1.2s cubic-bezier(.45,.05,.25,1),opacity .4s;background:repeating-linear-gradient(180deg,rgba(255,255,255,.06) 0,rgba(255,255,255,.06) 1px,rgba(0,0,0,0) 1px,rgba(0,0,0,0) 3px),linear-gradient(180deg,rgba(230,228,224,.28),rgba(224,222,218,.3))}
+.simv .s-win.thru::before{opacity:1}
+/* 11/15 GPT 2차: 48평 측창 블라인드가 정면보다 너무 짙은 회색 — 밝기 차이는 조금 남기고 색·대비를 정면에 맞춤 */
+.simv .s-bp.sq .s-fab{filter:brightness(1.2) contrast(.84) !important}
+/* 11/15 GPT 2차: 커튼 위끝이 평평 — 천장 커튼박스 안으로 들어가 보이게 위끝 그늘을 조금 더 깊게 */
+.stage.wide .simv.curtain .s-rect::after,.stage.wide .simv.curtain .s-rect2::after{height:.55%;min-height:2px;background:linear-gradient(180deg,rgba(50,40,30,.42) 0,rgba(50,40,30,.12) 45%,rgba(50,40,30,0) 100%)}
+/* 11/16 GPT 3차: 커튼이 '수평으로 자른 평평한 패널' 같음 — 방 전체로 보기에서 두꺼운 원단 주름 골을 더 깊게(명암 대비↑) */
+.stage.wide .simv.curtain:not([data-sid=chiffon]):not([data-sid=linen]) .s-rect>.s-pnl,.stage.wide .simv.curtain:not([data-sid=chiffon]):not([data-sid=linen]) .s-rect>.s-pnl.sh{filter:brightness(var(--tb)) saturate(var(--sat,1)) brightness(var(--wb,1)) brightness(.92) contrast(1.22)}
+.stage.wide .simv.curtain .s-rect2>.s-pnl{filter:brightness(var(--tb)) brightness(.92) contrast(1.22)}
+/* 11/16 GPT 4차: 콤비 원단 — 가운데 넓은 흰 번짐을 누르고(가운데만 살짝 어둡게) 불투명 띠에 가는 원단 결을 남김 */
+.stage.wide .simv.blind .s-fab::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;mix-blend-mode:multiply;background:repeating-linear-gradient(180deg,rgba(90,84,76,.05) 0,rgba(90,84,76,.05) 1px,rgba(0,0,0,0) 1px,rgba(0,0,0,0) 3px),radial-gradient(ellipse 58% 52% at 50% 52%,rgba(170,163,152,.55) 0,rgba(200,194,185,.25) 55%,rgba(255,255,255,0) 100%)}
+/* 하단바를 더 두껍게(작은 창도 보이게) + 블라인드 전체가 벽·창에서 살짝 떠 보이는 짧은 그림자 */
+.stage.wide .simv.blind .s-fab::after{height:max(3px,1.8%);box-shadow:0 1px 2px rgba(40,32,24,.3),0 3px 5px rgba(40,32,24,.12)}   /* 11/16: 하단 바 두께 — 실제는 2~3cm */
+.stage.wide .simv.blind .s-win{box-shadow:0 3px 3px rgba(40,30,20,.22),0 7px 10px -2px rgba(40,30,20,.1)}
+/* 11/16 GPT 4차: 암막 밑단 주름 끝이 검정·금색 점선 톱니처럼 보임 — 두꺼운 원단 밑단 몇 % 만 대비를 낮추고 살짝 흐리게(원단 끝처럼) */
+.stage.wide .simv.curtain:not([data-sid=chiffon]):not([data-sid=linen]) .s-rect>.s-pnl.hem.hsoft::before,.stage.wide .simv.curtain .s-rect2>.s-pnl.hem.hsoft::before{bottom:0;height:3.2%;min-height:6px;background:none;-webkit-backdrop-filter:none;backdrop-filter:none}   /* 11/16: 밑단 가로 띠 없앰 — 세로 주름이 밑단 끝까지 그대로 내려옴 */
+/* 11/16: 닫기·반열기 때 원단을 통과해 번진 바닥 빛(쉬폰·린넨·이중커튼 속지) */
+.simv .s-softl{position:absolute;inset:0;width:100%;height:100%;display:none;opacity:0;transition:opacity 1.3s ease-in-out;pointer-events:none}
+.stage .s-rim.site{box-shadow:0 0 6px 1px rgba(255,238,210,.3),0 0 14px 5px rgba(255,228,195,.17),0 0 28px 10px rgba(255,224,188,.09)}   /* 11/16: 암막 현장 사진의 빛 테두리(사진이 커서 조금 더 또렷하게) */
+.stage .s-rim.site::after{background:rgba(255,246,228,.2)}
+/* 11/16 GPT 5차 ① 커튼 이음부 — 위끝은 천장 커튼박스 틈 안으로(짙은 틈 + 그 아래 그늘), 안쪽 옆끝은 겹친 두께(밝은 테두리 + 창 쪽으로 떨어지는 짧은 그림자), 밑단 바로 아래 짧고 진한 접지 그림자 */
+.stage.wide .simv.curtain .s-rect::after,.stage.wide .simv.curtain .s-rect2::after,.stage.wide .simv.curtain[data-sid] .s-rect::after,.stage.wide .simv.curtain[data-bg][data-sid] .s-rect::after{height:1.7%;min-height:4px;background:linear-gradient(180deg,rgba(32,26,20,.78) 0,rgba(32,26,20,.62) 22%,rgba(45,36,28,.22) 55%,rgba(45,36,28,0) 100%)}
+.stage.wide .simv.curtain:not([data-sid=chiffon]):not([data-sid=linen]) .s-rect>.s-pnl.l,.stage.wide .simv.curtain .s-rect2>.s-pnl.l{box-shadow:inset 22px 0 26px -16px rgba(40,30,20,.44),inset -2px 0 0 rgba(255,248,236,.22),inset -6px 0 5px -2px rgba(40,30,20,.34),5px 0 7px -3px rgba(30,22,15,.38),0 3px 3px -1px rgba(30,22,15,.5),0 9px 10px -6px rgba(30,22,15,.4)}
+.stage.wide .simv.curtain:not([data-sid=chiffon]):not([data-sid=linen]) .s-rect>.s-pnl.r,.stage.wide .simv.curtain .s-rect2>.s-pnl.r{box-shadow:inset -22px 0 26px -16px rgba(40,30,20,.44),inset 2px 0 0 rgba(255,248,236,.22),inset 6px 0 5px -2px rgba(40,30,20,.34),-5px 0 7px -3px rgba(30,22,15,.38),0 3px 3px -1px rgba(30,22,15,.5),0 9px 10px -6px rgba(30,22,15,.4)}
+.stage.wide .simv.curtain[data-sid=chiffon] .s-rect>.s-pnl.l,.stage.wide .simv.curtain[data-sid=linen] .s-rect>.s-pnl.l{box-shadow:inset -2px 0 0 rgba(255,255,255,.28),inset -5px 0 4px -2px rgba(60,50,40,.2),3px 0 5px -2px rgba(30,22,15,.18),0 3px 3px -1px rgba(30,22,15,.32),0 7px 8px -5px rgba(30,22,15,.3)}
+.stage.wide .simv.curtain[data-sid=chiffon] .s-rect>.s-pnl.r,.stage.wide .simv.curtain[data-sid=linen] .s-rect>.s-pnl.r{box-shadow:inset 2px 0 0 rgba(255,255,255,.28),inset 5px 0 4px -2px rgba(60,50,40,.2),-3px 0 5px -2px rgba(30,22,15,.18),0 3px 3px -1px rgba(30,22,15,.32),0 7px 8px -5px rgba(30,22,15,.3)}
+/* ② 측창 커튼: 세로 홈이 벽판처럼 딱딱함 — 홈 명암을 반으로 */
+.stage.wide .simv .s-side .s-pnl.sh>.pl,.stage.wide .simv .s-side2 .s-pnl.sh>.pl{background:linear-gradient(90deg,rgba(40,30,20,.18) 0,rgba(255,255,255,.09) 30%,rgba(255,255,255,.02) 56%,rgba(40,30,20,.2) 100%),repeating-linear-gradient(90deg,rgba(50,40,30,.1) 0,rgba(255,255,255,.07) calc(var(--pp,38px)*.5),rgba(50,40,30,.1) var(--pp,38px));filter:blur(.4px)}
+/* ② 25평 B: 원단 사진만 주변보다 선명 — 아주 살짝 흐리게 */
+.stage.wide .simv.curtain[data-bg=living-25b]:not([data-sid=chiffon]):not([data-sid=linen]) .s-rect>.s-pnl{filter:brightness(var(--tb)) saturate(var(--sat,1)) brightness(var(--wb,1)) brightness(.92) contrast(1.16) blur(.45px)}
+/* ② 블라인드 원단 결을 조금 더(넓은 밝은 면이 판처럼 보이지 않게) */
+.stage.wide .simv.blind .s-fab::before{background:repeating-linear-gradient(180deg,rgba(90,84,76,.085) 0,rgba(90,84,76,.085) 1px,rgba(0,0,0,0) 1px,rgba(0,0,0,0) 3px),repeating-linear-gradient(90deg,rgba(90,84,76,.03) 0,rgba(90,84,76,.03) 1px,rgba(0,0,0,0) 1px,rgba(0,0,0,0) 4px),radial-gradient(ellipse 58% 52% at 50% 52%,rgba(165,158,147,.6) 0,rgba(198,192,183,.28) 55%,rgba(255,255,255,0) 100%)}
+/* 11/16 낮(대표님 지시): 커튼 상단 그림자 강도 15% 줄임 — 34평 A(우선 이 방만), 이중커튼(모든 방) */
+.stage.wide .simv.curtain[data-bg=living-34a][data-sid] .s-rect::after,.stage.wide .simv.curtain[data-bg=living-34a] .s-rect2::after,.stage.wide .simv.curtain[data-bg][data-sid=double] .s-rect::after,.stage.wide .simv.curtain[data-sid=double] .s-rect2::after{background:linear-gradient(180deg,rgba(32,26,20,.663) 0,rgba(32,26,20,.527) 22%,rgba(45,36,28,.187) 55%,rgba(45,36,28,0) 100%)}
+/* 11/16 낮: 측면창 블라인드 창 빛(앞 창보다 5% 약하게), 우드·알루미늄 원단 위 햇빛은 위아래 구분 없이 한 톤 */
+.stage .wglow i.sq{opacity:.9}
+.stage.wide .simv.blind[data-sid=wood] .s-sun,.stage.wide .simv.blind[data-sid=aluminum] .s-sun{background:rgba(255,250,236,.3)}
+/* 11/16 낮: 우드·알루미늄은 원단 결 덧칠을 뺌 — 살 줄과 겹쳐 얼룩(믹스처럼 위아래 톤이 달라 보임)이 생기던 원인 */
+.stage.wide .simv.blind[data-sid=wood] .s-fab::before,.stage.wide .simv.blind[data-sid=aluminum] .s-fab::before{background:none}
+/* 11/16 낮: TV 에 비친 블라인드를 더 흐리게, 방 전체 보기 콤비 블라인드 그림자 10% 약하게 */
+.simv .s-tv.lite{filter:blur(.8px)}
+.stage.wide .simv.blind[data-sid^=combi] .s-win{filter:drop-shadow(0 3px 2px rgba(40,30,20,.252)) drop-shadow(0 7px 9px rgba(40,30,20,.108))}
+.stage.wide .simv.blind[data-sid^=combi] .s-fab::after{box-shadow:0 1px 2px rgba(40,32,24,.27),0 3px 5px rgba(40,32,24,.108)}
+/* 11/16 오후: 블라인드가 움직일 때 원단과 창 빛·망사 층이 따로 움직여 둘로 나뉘어 보이던 것 — 같은 속도·같은 곡선으로 */
+.stage .wglow b{transition:top 1.4s cubic-bezier(.45,.05,.25,1),height 1.4s cubic-bezier(.45,.05,.25,1)}
+.simv .s-win::before{transition:top 1.4s cubic-bezier(.45,.05,.25,1),height 1.4s cubic-bezier(.45,.05,.25,1),opacity .4s}
+.stage.slowmo .wglow b,.stage.motorslow .wglow b,.stage.slowmo .simv .s-win::before,.stage.motorslow .simv .s-win::before{transition-duration:3.2s,3.2s,.4s;transition-timing-function:linear}
+/* 만든 직사광선 조각(사진에 조각이 없는 방) */
+.simv .s-dsun{position:absolute;inset:0;display:none;opacity:0;pointer-events:none;transition:opacity 1.2s ease-in-out;mix-blend-mode:screen;filter:blur(.8px)}
+.simv .s-dsun i{position:absolute;inset:0}
+/* 11/16 오후: 우드 블라인드는 하단 바가 두껍지 않음(살과 같은 두께) — 덧그린 하단 바 없앰 */
+.stage.wide .simv.blind[data-sid=wood] .s-fab::after{display:none}
+/* 11/16 오후: 방 전체 보기 우드 블라인드가 회색으로 보임 → 더 화이트로 */
+.stage.wide .simv.blind[data-sid=wood] .s-bp:not(.sq) .s-fab,.stage.wide .simv.blind[data-sid=wood]>.s-win .s-fab{filter:brightness(1.17) saturate(.85)}
+.stage.wide .simv.blind[data-sid=wood] .s-head{filter:brightness(1.12)}
+/* 11/16 오후(전체 검토): 측면창 블라인드 밝기 보정을 앞 창과 같게(콤비는 따로 맞춰 둠) */
+.stage.wide .simv.blind:not([data-sid^=combi]):not([data-sid=wood]) .s-bp.sq .s-fab{filter:brightness(.92) !important}
+.stage.wide .simv.blind[data-sid=wood] .s-bp.sq .s-fab{filter:brightness(1.15) saturate(.85) !important}
+/* 11/16 오후(대표님 지시): 커튼 상단 그림자가 너무 진하고 좁음 → 넓게, 아래로 갈수록 서서히 사라지는 그라데이션(모든 커튼·모든 방) */
+.stage.wide .simv.curtain[data-bg][data-sid] .s-rect::after,.stage.wide .simv.curtain[data-bg][data-sid] .s-rect2::after{height:7%;min-height:12px;background:linear-gradient(180deg,rgba(40,32,24,.15) 0,rgba(40,32,24,.1) 14%,rgba(40,32,24,.055) 36%,rgba(40,32,24,.022) 64%,rgba(40,32,24,0) 100%)}   /* 11/16 저녁(대표님): 상단 그림자 강도 절반(.3 → .15) */
+/* 11/16 오후(대표님 참고 사진): 블라인드 밑단 — 뭉개진 그림자 띠를 없애고, 실제처럼 얇고 또렷한 하단 바 한 줄로 */
+.stage.wide .simv.blind .s-win,.stage.wide .simv.blind[data-sid^=combi] .s-win{filter:none}
+.stage.wide .simv.blind .s-fab::after,.stage.wide .simv.blind[data-sid^=combi] .s-fab::after{left:0;right:0;height:max(2px,1.1%);border-radius:0;background:linear-gradient(180deg,#f4f2ed 0,#eae7e0 55%,#d9d5cc 100%);box-shadow:0 1px 0 rgba(60,50,40,.24)}
+/* 11/16 오후: 암막 커튼은 원단에 밝기 차이가 없게 — 양옆 가장자리 음영을 아주 옅게 */
+.stage.wide .simv.curtain[data-sid=blackout] .s-rect>.s-pnl.l{box-shadow:inset 8px 0 10px -8px rgba(40,30,20,.16),0 3px 3px -1px rgba(30,22,15,.3)}
+.stage.wide .simv.curtain[data-sid=blackout] .s-rect>.s-pnl.r{box-shadow:inset -8px 0 10px -8px rgba(40,30,20,.16),0 3px 3px -1px rgba(30,22,15,.3)}
+/* 11/16 15:00(대표님: 블라인드 하단 다시): ① 콤비 망사 줄에 옅은 회색 막 — 흰 창틀 앞의 망사 줄이 불투명 줄과 붙어 밑단이 두꺼운 흰 띠처럼 보이던 것 ② 하단 바는 가늘지만 또렷하게(윗면 밝게·아랫면 그늘·벽에 가는 그림자) */
+.stage.wide .simv.blind .s-win::after{content:"";position:absolute;left:0;right:0;top:calc((var(--h1,1) - 1)*100%);height:100%;z-index:2;pointer-events:none;opacity:var(--mon,0);transition:top 1.4s cubic-bezier(.45,.05,.25,1),opacity .4s;background:linear-gradient(180deg,rgba(96,104,112,.18) 0,rgba(96,104,112,.18) 87%,rgba(118,122,128,.46) 92%,rgba(118,122,128,.46) 100%);-webkit-mask-image:repeating-linear-gradient(180deg,#000 0,#000 var(--mmesh,calc(var(--mper,8%)*.42)),transparent var(--mmesh,calc(var(--mper,8%)*.42)),transparent var(--mper,8%)),linear-gradient(180deg,#000 calc(100% - max(3px,1.6%)),transparent calc(100% - max(3px,1.6%)));mask-image:repeating-linear-gradient(180deg,#000 0,#000 var(--mmesh,calc(var(--mper,8%)*.42)),transparent var(--mmesh,calc(var(--mper,8%)*.42)),transparent var(--mper,8%)),linear-gradient(180deg,#000 calc(100% - max(3px,1.6%)),transparent calc(100% - max(3px,1.6%)));-webkit-mask-composite:source-in;mask-composite:intersect}   /* 맨 아래(창틀 앞) 망사 줄은 조금 더 진하게 — 흰 창틀이 비쳐 불투명 줄과 한 덩어리로 보이지 않게 */
+.stage.slowmo .simv.blind .s-win::after,.stage.motorslow .simv.blind .s-win::after{transition-duration:3.2s,.4s;transition-timing-function:linear}
+.stage.wide .simv.blind .s-fab::after,.stage.wide .simv.blind[data-sid^=combi] .s-fab::after{height:max(2.5px,1.5%);background:linear-gradient(180deg,#ffffff 0,#f1eee8 40%,#cfcac0 78%,#a9a399 100%);box-shadow:0 1px 1px rgba(50,40,30,.42),0 2px 3px rgba(50,40,30,.16)}/* 11/16 GPT 8~10차: 블라인드 하단바 양끝 짧은 입체 음영 */
+.stage.wide .simv.blind .s-fab::after{background:linear-gradient(90deg,rgba(40,32,24,.24) 0,rgba(40,32,24,0) 4.5%,rgba(40,32,24,0) 95.5%,rgba(40,32,24,.24) 100%),linear-gradient(180deg,#fbfaf7 0,#ebe7e0 35%,#cfc9bf 75%,#a8a196 100%)}
+/* 부엌 A(좁은 가로창): 불투명 띠는 명암·결을 또렷하게, 망사 막은 옅게 — 흰 판처럼 안 보이게 */
+.stage.wide .simv.blind[data-bg=kitchen-a] .s-fab{filter:brightness(.86) contrast(1.16) !important}
+.stage.wide .simv.blind[data-bg=kitchen-a] .s-win.thru::before{opacity:.55}
+
+/* 11/17 톤 점검(대표님: 전체적으로 톤 안 맞는 것 검토): 알루미늄 '화이트'가 푸른 회색으로 보이던 것 — 우드 화이트와 같은 계열의 밝은 톤으로(가는 살 그늘만큼만 살짝 어둡게) */
+.stage.wide .simv.blind[data-sid=aluminum] .s-bp:not(.sq) .s-fab,.stage.wide .simv.blind[data-sid=aluminum]>.s-win .s-fab{filter:brightness(1.22) sepia(.04)}
+.stage.wide .simv.blind.blind[data-sid=aluminum] .s-bp.sq .s-fab{filter:brightness(1.21) sepia(.04) !important}/* 11/17: 창 한 칸 방(드레스룸·부엌 A/B·세탁실)에서는 우드·알루미늄 화이트 규칙이 안 걸려 회색으로 보이던 것 — 거실과 같은 톤으로 */
+.stage.wide .simv.blind.blind[data-sid=wood] .s-rect>.s-win .s-fab{filter:brightness(1.17) saturate(.85) !important}
+.stage.wide .simv.blind.blind[data-sid=aluminum] .s-rect>.s-win .s-fab{filter:brightness(1.22) sepia(.04) !important}/* 11/17: 부엌 A 는 콤비용 밝기 규칙(.86)이 우드·알루미늄에도 걸려 회색으로 보이던 것 — 다른 방과 같은 화이트 톤으로 */
+.stage.wide .simv.blind.blind[data-sid=wood][data-bg=kitchen-a] .s-fab{filter:brightness(1.17) saturate(.85) !important}
+.stage.wide .simv.blind.blind[data-sid=aluminum][data-bg=kitchen-a] .s-fab{filter:brightness(1.22) sepia(.04) !important}/* 11/17(대표님: 알루미늄이 원단처럼 보임, 살 보이게 두께 키워): 살을 원단 사진에 그리면 화면을 줄일 때 뭉쳐서 안 보이거나 굵은 띠가 됨 → 화면에서 직접 그림. 살마다 위쪽 그늘 줄 + 밝은 윗모서리 + 아랫면 그늘. 줄 수 --sn 은 JS 가 창 높이에 맞춰 넣음(우드보다 가늘게) */
+.stage.wide .simv.blind[data-sid=aluminum] .s-fab:not(.seethru)::before{background:linear-gradient(180deg,rgba(60,62,70,.3) 0,rgba(60,62,70,.26) 16%,rgba(255,255,255,.2) 24%,rgba(255,255,255,.06) 42%,rgba(255,255,255,0) 56%,rgba(60,62,70,0) 76%,rgba(60,62,70,.09) 100%) 0 0/100% var(--sp,calc(100% / var(--sn,44))) repeat-y}/* 11/17(대표님: 롤스크린은 가로 줄무늬 없는 솔리드 원단): 모든 블라인드에 깔리던 3px 가로·세로 직조 줄을 롤스크린에서는 뺌(가운데 음영만 남김). 허니콤도 셀 줄과 겹쳐 얼룩이 생겨서 같이 뺌 */
+.stage.wide .simv.blind[data-sid^=roller] .s-fab::before,.stage.wide .simv.blind[data-sid^=honeycomb] .s-fab::before{background:radial-gradient(ellipse 58% 52% at 50% 52%,rgba(165,158,147,.6) 0,rgba(198,192,183,.28) 55%,rgba(255,255,255,0) 100%)}/* 11/17: 측면창(기울여 그리는 창)은 살 그늘 줄이 날카로우면 줄여 그릴 때 물결무늬가 생김 → 끊김 없이 부드럽게 이어지는 그늘로 */
+.stage.wide .simv.blind[data-sid=aluminum] .s-bp.sq .s-fab:not(.seethru)::before{background:linear-gradient(180deg,rgba(40,42,50,.27) 0,rgba(40,42,50,.42) 15%,rgba(40,42,50,.12) 36%,rgba(40,42,50,0) 55%,rgba(40,42,50,.06) 78%,rgba(40,42,50,.27) 100%) 0 0/100% calc(100% / var(--sn,44)) repeat-y}
+/* 11/17 GPT 13차: 하단바 — 앞면은 밝게, 아랫면에만 좁은 음영, 양끝은 짧은 끝면 + 아래 창틀에 떨어지는 짧은 그림자 */
+.stage.wide .simv.blind .s-fab::after{background:linear-gradient(90deg,rgba(60,50,40,.34) 0,rgba(60,50,40,.12) 1.2%,rgba(60,50,40,0) 2.4%,rgba(60,50,40,0) 97.6%,rgba(60,50,40,.12) 98.8%,rgba(60,50,40,.34) 100%),linear-gradient(180deg,#fbfaf7 0,#f3f0ea 18%,#ece8e1 70%,#c9c2b7 86%,#9d968b 100%);box-shadow:0 1px 1px rgba(40,32,24,.35),0 3px 4px -1px rgba(40,32,24,.18)}
+/* 불투명 띠·망사 띠 재질 차이 — 망사 막에 가는 그물 결, 불투명 띠는 명암을 조금 더(부엌B, 34A, 25A) */
+.simv .s-win.thru::before{background:repeating-linear-gradient(180deg,rgba(255,255,255,.12) 0,rgba(255,255,255,.12) 1px,rgba(0,0,0,0) 1px,rgba(0,0,0,0) 2px),repeating-linear-gradient(90deg,rgba(120,112,100,.07) 0,rgba(120,112,100,.07) 1px,rgba(0,0,0,0) 1px,rgba(0,0,0,0) 2px),linear-gradient(180deg,rgba(230,228,224,.26),rgba(224,222,218,.28))}
+.stage.wide .simv.blind[data-bg=kitchen-b] .s-fab,.stage.wide .simv.blind[data-bg=living-34a] .s-fab,.stage.wide .simv.blind[data-bg=living-25a] .s-fab{filter:brightness(.88) contrast(1.1) !important}
+/* 11/17 GPT 15차: 측창 커튼 밑단 바로 아래 바닥 접촉 그림자(측창 원근을 그대로 따라감) */
+.stage.wide .simv.curtain .s-side::before,.stage.wide .simv.curtain .s-side2::before{content:"";position:absolute;left:0;right:0;bottom:-3.4%;height:4.4%;pointer-events:none;z-index:0;background:linear-gradient(180deg,rgba(30,22,14,0) 0,rgba(30,22,14,.55) 22%,rgba(30,22,14,.2) 55%,rgba(30,22,14,0) 100%);-webkit-mask-image:linear-gradient(90deg,#000 0,#000 32%,rgba(0,0,0,.35) 42%,rgba(0,0,0,.35) 58%,#000 68%,#000 100%);mask-image:linear-gradient(90deg,#000 0,#000 32%,rgba(0,0,0,.35) 42%,rgba(0,0,0,.35) 58%,#000 68%,#000 100%)}
+/* 11/17 Claude: 측창 밑단 그림자를 틀 전체가 아니라 각 패널 밑에만(두 패널 사이 빈 구간에는 그림자 없음) */
+.stage.wide .simv.curtain .s-side::before,.stage.wide .simv.curtain .s-side2::before{display:none}
+.stage.wide .simv.blind[data-sid=aluminum] .s-bp.sq .s-fab:not(.seethru)::before{background:linear-gradient(180deg,rgba(40,42,50,.27) 0,rgba(40,42,50,.42) 15%,rgba(40,42,50,.12) 36%,rgba(40,42,50,0) 55%,rgba(40,42,50,.06) 78%,rgba(40,42,50,.27) 100%) 0 0/100% calc(100% / var(--sn,44)) repeat-y}/* 11/17 오후(대표님: 암막 커튼처럼 빛 테두리, 세기는 암막 커튼 참고): 암막 원단 블라인드(롤스크린·허니콤·콤비 암막)를 내리면 옆·아래 틈으로 새는 빛 테두리. 암막 커튼(.s-rim)과 같은 세기로 보이게 — 이 빛은 방 어둠 층(약 75%) 아래에 그려지므로 값은 3.6배. 위쪽(헤드레일)은 없음. 내린 만큼(--h1) 켜짐 */
+.stage.wide .simv.blind[data-sid$="-bo"] .s-win{--rk:calc(var(--h1,0)*var(--h1,0)*var(--h1,0));box-shadow:0 0 4.5px 1px rgba(255,238,210,calc(.42*var(--rk))),0 0 10px 3.6px rgba(255,228,195,calc(.26*var(--rk))),0 0 20px 8px rgba(255,224,188,calc(.145*var(--rk)));clip-path:inset(0 -60px -60px -60px);-webkit-clip-path:inset(0 -60px -60px -60px);transition:box-shadow 1.4s ease-in-out}
+/* 11/17 오후: 다른 작업에서 방별(34평 A·25평 A·부엌 B)로 건 원단 밝기 규칙(.88)이 우드·알루미늄에도 걸려 다시 회색이 되는 것 방지 — 우드·알루미늄 화이트 톤은 모든 방에서 같게 */
+.stage.wide .simv.blind.blind[data-sid=wood] .s-fab{filter:brightness(1.17) saturate(.85) !important}
+.stage.wide .simv.blind.blind[data-sid=aluminum] .s-fab{filter:brightness(1.22) sepia(.04) !important}/* 11/17 오후(대표님: 허니콤 하단에도 상단처럼 바): 하단 바가 2.5px 에 원단과 같은 색이라 안 보이던 것 — 상단 바처럼 두께·명암이 보이게 */
+.stage.wide .simv.blind[data-sid^=honeycomb] .s-fab::after{height:max(3.6px,2.8%) !important;background:linear-gradient(90deg,rgba(60,50,40,.3) 0,rgba(60,50,40,0) 2%,rgba(60,50,40,0) 98%,rgba(60,50,40,.3) 100%),linear-gradient(180deg,#fffdf8 0,#f6f1e8 40%,#e2d9cb 78%,#b9ae9d 100%);box-shadow:0 -1px 1px rgba(70,56,42,.3),0 1px 1px rgba(40,32,24,.4),0 3px 4px -1px rgba(40,32,24,.2)}/* 11/17 오후(대표님: 린넨 시공 현장 사진을 새 현장으로): 상태별 실제 사진 3장을 겹쳐 놓고 서서히 바꾸는 층 */
+.simv .s-ph3{position:absolute;inset:0;z-index:30;display:none;pointer-events:none;background:#15100c}
+.simv .s-ph3 img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity 1.2s ease-in-out}
+/* 11/17 오후(대표님): 방 전체 보기 커튼 — ① 가운데 만나는 자리의 밝은 세로선 수정 ② 사각 테두리처럼 보이는 어두운 음영 30% 감소 ③ 이중커튼 속지 중심선이 너무 어두움
+   - 끝단 말림 음영판(.cret/.cret2, overlay)은 contrast 로 세기만 낮춤(128=변화 없음 쪽으로): 가운데 50%, 바깥 끝 30%
+   - 패널 가장자리 inset 음영·접지 그림자(.s-cfx)는 값의 70%로, 안쪽 끝의 밝은 1~2px 줄은 뺌 */
+.stage.wide .simv.curtain .s-rect:not(.s-side)>.s-pnl>.cret{filter:contrast(.5)}
+.stage.wide .simv.curtain .s-rect:not(.s-side)>.s-pnl>.cret2{filter:contrast(.7)}
+.stage.wide .simv.curtain:not([data-sid=chiffon]):not([data-sid=linen]) .s-rect>.s-pnl.l,.stage.wide .simv.curtain .s-rect2>.s-pnl.l{box-shadow:inset 22px 0 26px -16px rgba(40,30,20,.31),inset -6px 0 5px -2px rgba(40,30,20,.2),5px 0 7px -3px rgba(30,22,15,.27),0 3px 3px -1px rgba(30,22,15,.35),0 9px 10px -6px rgba(30,22,15,.28)}
+.stage.wide .simv.curtain:not([data-sid=chiffon]):not([data-sid=linen]) .s-rect>.s-pnl.r,.stage.wide .simv.curtain .s-rect2>.s-pnl.r{box-shadow:inset -22px 0 26px -16px rgba(40,30,20,.31),inset 6px 0 5px -2px rgba(40,30,20,.2),-5px 0 7px -3px rgba(30,22,15,.27),0 3px 3px -1px rgba(30,22,15,.35),0 9px 10px -6px rgba(30,22,15,.28)}
+.stage.wide .simv.curtain[data-sid=blackout] .s-rect>.s-pnl.l{box-shadow:inset 8px 0 10px -8px rgba(40,30,20,.11),0 3px 3px -1px rgba(30,22,15,.21)}
+.stage.wide .simv.curtain[data-sid=blackout] .s-rect>.s-pnl.r{box-shadow:inset -8px 0 10px -8px rgba(40,30,20,.11),0 3px 3px -1px rgba(30,22,15,.21)}
+.stage.wide .simv.curtain[data-sid=chiffon] .s-rect>.s-pnl.l,.stage.wide .simv.curtain[data-sid=linen] .s-rect>.s-pnl.l{box-shadow:inset -5px 0 4px -2px rgba(60,50,40,.14),3px 0 5px -2px rgba(30,22,15,.13),0 3px 3px -1px rgba(30,22,15,.22),0 7px 8px -5px rgba(30,22,15,.21)}
+.stage.wide .simv.curtain[data-sid=chiffon] .s-rect>.s-pnl.r,.stage.wide .simv.curtain[data-sid=linen] .s-rect>.s-pnl.r{box-shadow:inset 5px 0 4px -2px rgba(60,50,40,.14),-3px 0 5px -2px rgba(30,22,15,.13),0 3px 3px -1px rgba(30,22,15,.22),0 7px 8px -5px rgba(30,22,15,.21)}
+/* 이중커튼 속지(.s-rect)는 암막용 진한 음영 대신 쉬폰과 같은 옅은 음영·쉬폰용 끝단 음영판으로 */
+.stage.wide .simv.curtain[data-sid=double] .s-rect>.s-pnl.l{box-shadow:inset -5px 0 4px -2px rgba(60,50,40,.1),0 3px 3px -1px rgba(30,22,15,.2) !important}
+.stage.wide .simv.curtain[data-sid=double] .s-rect>.s-pnl.r{box-shadow:inset 5px 0 4px -2px rgba(60,50,40,.1),0 3px 3px -1px rgba(30,22,15,.2) !important}
+.stage.wide .simv.curtain[data-sid=double] .s-rect:not(.s-side)>.s-pnl.l>.cret{background-image:url(../img/curtain/sim/roll-sh-in6-r.png);filter:contrast(.35)}
+.stage.wide .simv.curtain[data-sid=double] .s-rect:not(.s-side)>.s-pnl.r>.cret{background-image:url(../img/curtain/sim/roll-sh-in6-l.png);filter:contrast(.35)}
+.stage.wide .simv.curtain[data-sid=double] .s-rect:not(.s-side)>.s-pnl.l>.cret2{background-image:url(../img/curtain/sim/roll-sh-out3-l.png)}
+.stage.wide .simv.curtain[data-sid=double] .s-rect:not(.s-side)>.s-pnl.r>.cret2{background-image:url(../img/curtain/sim/roll-sh-out3-r.png)}
+.s-cfx .fl{background:radial-gradient(ellipse 52% 100% at 50% 0,rgba(30,22,14,.34) 0,rgba(30,22,14,.15) 35%,rgba(30,22,14,0) 100%)}
+.s-cfx.sheer .fl{background:radial-gradient(ellipse 52% 100% at 50% 0,rgba(30,22,14,.18) 0,rgba(30,22,14,.084) 35%,rgba(30,22,14,0) 100%)}
+.s-cfx .in.l{background:linear-gradient(90deg,rgba(30,22,14,.12),rgba(30,22,14,0))}
+.s-cfx .in.r{background:linear-gradient(270deg,rgba(30,22,14,.12),rgba(30,22,14,0))}
+.s-cfx .ou.l{background:linear-gradient(270deg,rgba(30,22,14,.084),rgba(30,22,14,0))}
+.s-cfx .ou.r{background:linear-gradient(90deg,rgba(30,22,14,.084),rgba(30,22,14,0))}
+.s-cfx.sheer .in.l{background:linear-gradient(90deg,rgba(30,22,14,.1),rgba(30,22,14,0))}
+.s-cfx.sheer .in.r{background:linear-gradient(270deg,rgba(30,22,14,.1),rgba(30,22,14,0))}
+.s-cfx.sheer .ou.l{background:linear-gradient(270deg,rgba(30,22,14,.084),rgba(30,22,14,0))}
+.s-cfx.sheer .ou.r{background:linear-gradient(90deg,rgba(30,22,14,.084),rgba(30,22,14,0))}
+/* 11/17 오후(대표님): 암막 '창문만' 빛 테두리 = 커튼 사각형 둘레 + 가운데 선. 가운데 선은 둘레 밝기의 40% */
+.stage .s-leak.box{-webkit-mask:none;mask:none;box-shadow:0 0 6px 0 rgba(255,240,215,.42),0 0 14px 3px rgba(255,230,198,.24),0 0 28px 9px rgba(255,224,188,.11)}   /* 11/17: 대표님 — 또렷한 줄(광선검) 금지. 선 없이 벽 쪽으로 번지는 빛만 */
+.stage .s-leak.box::before{display:none}
+.stage .s-leak.box i{left:50%;top:2%;bottom:2%;width:5px;margin-left:-2.5px;background:linear-gradient(90deg,rgba(255,244,222,0),rgba(255,244,222,.17) 50%,rgba(255,244,222,0));box-shadow:none;filter:blur(.8px)}   /* 가운데 = 둘레 밝기의 40%, 흐리게 */
+/* 11/17 오후(대표님: 상단·하단 그림자 더 줄여): 방 전체 보기 커튼 — 상단 그림자 절반(.15 → .075), 밑단·바닥 접지 그림자 절반 */
+.stage.wide .simv.curtain.curtain[data-bg][data-sid] .s-rect::after,.stage.wide .simv.curtain.curtain[data-bg][data-sid] .s-rect2::after{height:7%;min-height:12px;background:linear-gradient(180deg,rgba(40,32,24,.075) 0,rgba(40,32,24,.05) 14%,rgba(40,32,24,.028) 36%,rgba(40,32,24,.011) 64%,rgba(40,32,24,0) 100%)}
+.stage.wide .simv.curtain.curtain:not([data-sid=chiffon]):not([data-sid=linen]) .s-rect>.s-pnl.l,.stage.wide .simv.curtain.curtain .s-rect2>.s-pnl.l{box-shadow:inset 22px 0 26px -16px rgba(40,30,20,.31),inset -6px 0 5px -2px rgba(40,30,20,.2),5px 0 7px -3px rgba(30,22,15,.27),0 3px 3px -1px rgba(30,22,15,.17),0 9px 10px -6px rgba(30,22,15,.14)}
+.stage.wide .simv.curtain.curtain:not([data-sid=chiffon]):not([data-sid=linen]) .s-rect>.s-pnl.r,.stage.wide .simv.curtain.curtain .s-rect2>.s-pnl.r{box-shadow:inset -22px 0 26px -16px rgba(40,30,20,.31),inset 6px 0 5px -2px rgba(40,30,20,.2),-5px 0 7px -3px rgba(30,22,15,.27),0 3px 3px -1px rgba(30,22,15,.17),0 9px 10px -6px rgba(30,22,15,.14)}
+.stage.wide .simv.curtain.curtain[data-sid=blackout] .s-rect>.s-pnl.l{box-shadow:inset 8px 0 10px -8px rgba(40,30,20,.11),0 3px 3px -1px rgba(30,22,15,.1)}
+.stage.wide .simv.curtain.curtain[data-sid=blackout] .s-rect>.s-pnl.r{box-shadow:inset -8px 0 10px -8px rgba(40,30,20,.11),0 3px 3px -1px rgba(30,22,15,.1)}
+.stage.wide .simv.curtain.curtain[data-sid=chiffon] .s-rect>.s-pnl.l,.stage.wide .simv.curtain.curtain[data-sid=linen] .s-rect>.s-pnl.l{box-shadow:inset -5px 0 4px -2px rgba(60,50,40,.14),3px 0 5px -2px rgba(30,22,15,.13),0 3px 3px -1px rgba(30,22,15,.11),0 7px 8px -5px rgba(30,22,15,.1)}
+.stage.wide .simv.curtain.curtain[data-sid=chiffon] .s-rect>.s-pnl.r,.stage.wide .simv.curtain.curtain[data-sid=linen] .s-rect>.s-pnl.r{box-shadow:inset 5px 0 4px -2px rgba(60,50,40,.14),-3px 0 5px -2px rgba(30,22,15,.13),0 3px 3px -1px rgba(30,22,15,.11),0 7px 8px -5px rgba(30,22,15,.1)}
+.stage.wide .simv.curtain.curtain[data-sid=double] .s-rect>.s-pnl.l{box-shadow:inset -5px 0 4px -2px rgba(60,50,40,.1),0 3px 3px -1px rgba(30,22,15,.1) !important}
+.stage.wide .simv.curtain.curtain[data-sid=double] .s-rect>.s-pnl.r{box-shadow:inset 5px 0 4px -2px rgba(60,50,40,.1),0 3px 3px -1px rgba(30,22,15,.1) !important}
+.stage .s-cfx .fl{background:radial-gradient(ellipse 52% 100% at 50% 0,rgba(30,22,14,.17) 0,rgba(30,22,14,.075) 35%,rgba(30,22,14,0) 100%)}
+.stage .s-cfx.sheer .fl{background:radial-gradient(ellipse 52% 100% at 50% 0,rgba(30,22,14,.09) 0,rgba(30,22,14,.042) 35%,rgba(30,22,14,0) 100%)}
+/* 11/17 오후 2차(대표님: 줄인지 모르겠다, 상단·하단 더): 원인 — 그림자 크기가 px 고정이라 휴대폰(커튼 높이 약 50px)에서는 상단 그림자(최소 12px)가 커튼의 1/4 을 덮고, 밑단 그림자(3~10px)도 3배쯤 크게 보였음. 크기를 커튼 높이 비율로(최소값 작게), 세기도 더 낮춤 */
+.stage.wide .simv.curtain.curtain.curtain[data-bg][data-sid] .s-rect::after,.stage.wide .simv.curtain.curtain.curtain[data-bg][data-sid] .s-rect2::after{height:4%;min-height:2px;background:linear-gradient(180deg,rgba(40,32,24,.06) 0,rgba(40,32,24,.03) 45%,rgba(40,32,24,0) 100%)}
+.stage.wide .simv.curtain.curtain.curtain:not([data-sid=chiffon]):not([data-sid=linen]) .s-rect>.s-pnl.l,.stage.wide .simv.curtain.curtain.curtain .s-rect2>.s-pnl.l{box-shadow:inset 22px 0 26px -16px rgba(40,30,20,.31),inset -6px 0 5px -2px rgba(40,30,20,.2),5px 0 7px -3px rgba(30,22,15,.27),0 1px 1.5px -.5px rgba(30,22,15,.1)}
+.stage.wide .simv.curtain.curtain.curtain:not([data-sid=chiffon]):not([data-sid=linen]) .s-rect>.s-pnl.r,.stage.wide .simv.curtain.curtain.curtain .s-rect2>.s-pnl.r{box-shadow:inset -22px 0 26px -16px rgba(40,30,20,.31),inset 6px 0 5px -2px rgba(40,30,20,.2),-5px 0 7px -3px rgba(30,22,15,.27),0 1px 1.5px -.5px rgba(30,22,15,.1)}
+.stage.wide .simv.curtain.curtain.curtain[data-sid=blackout] .s-rect>.s-pnl.l{box-shadow:inset 8px 0 10px -8px rgba(40,30,20,.11),0 1px 1.5px -.5px rgba(30,22,15,.07)}
+.stage.wide .simv.curtain.curtain.curtain[data-sid=blackout] .s-rect>.s-pnl.r{box-shadow:inset -8px 0 10px -8px rgba(40,30,20,.11),0 1px 1.5px -.5px rgba(30,22,15,.07)}
+.stage.wide .simv.curtain.curtain.curtain[data-sid=chiffon] .s-rect>.s-pnl.l,.stage.wide .simv.curtain.curtain.curtain[data-sid=linen] .s-rect>.s-pnl.l{box-shadow:inset -5px 0 4px -2px rgba(60,50,40,.14),3px 0 5px -2px rgba(30,22,15,.13),0 1px 1.5px -.5px rgba(30,22,15,.07)}
+.stage.wide .simv.curtain.curtain.curtain[data-sid=chiffon] .s-rect>.s-pnl.r,.stage.wide .simv.curtain.curtain.curtain[data-sid=linen] .s-rect>.s-pnl.r{box-shadow:inset 5px 0 4px -2px rgba(60,50,40,.14),-3px 0 5px -2px rgba(30,22,15,.13),0 1px 1.5px -.5px rgba(30,22,15,.07)}
+.stage.wide .simv.curtain.curtain.curtain[data-sid=double] .s-rect>.s-pnl.l{box-shadow:inset -5px 0 4px -2px rgba(60,50,40,.1),0 1px 1.5px -.5px rgba(30,22,15,.07) !important}
+.stage.wide .simv.curtain.curtain.curtain[data-sid=double] .s-rect>.s-pnl.r{box-shadow:inset 5px 0 4px -2px rgba(60,50,40,.1),0 1px 1.5px -.5px rgba(30,22,15,.07) !important}
+.stage.wide .s-cfx .fl{background:radial-gradient(ellipse 52% 100% at 50% 0,rgba(30,22,14,.09) 0,rgba(30,22,14,.04) 35%,rgba(30,22,14,0) 100%)}
+.stage.wide .s-cfx.sheer .fl{background:radial-gradient(ellipse 52% 100% at 50% 0,rgba(30,22,14,.05) 0,rgba(30,22,14,.02) 35%,rgba(30,22,14,0) 100%)}
+/* 11/17 저녁(대표님: 원코드 탑다운은 위쪽에 줄이 보여야 함, 너무 두껍지 않게 비율 맞춰): 위 레일에서 내려온 원단 윗단까지 가는 줄 두 가닥(창 폭의 14%·86% 자리). 원단이 가린 아래쪽은 안 보이고, 열린 위쪽(--h0)에만 보임 */
+.stage.wide .simv.blind[data-sid^=honeycomb] .s-win{background:linear-gradient(rgba(226,224,216,.95),rgba(226,224,216,.95)) 14% 0/clamp(.5px,1.1%,1.2px) calc(var(--h0,0)*100%) no-repeat,linear-gradient(rgba(226,224,216,.95),rgba(226,224,216,.95)) 86% 0/clamp(.5px,1.1%,1.2px) calc(var(--h0,0)*100%) no-repeat}
+/* 11/17 저녁(대표님: 콤비에 세로선 지워): ① 원단 직조 세로줄·망사 그물 세로줄을 콤비에서 뺌 ② 망사 줄로 비쳐 보이던 창틀 세로선(점선처럼 끊겨 보임)은 망사 막 뒤를 흐려서 안 보이게 — 밖은 색·밝기만 은은하게 비침 */
+.stage.wide .simv.blind[data-sid^=combi] .s-fab::before{background:radial-gradient(ellipse 58% 52% at 50% 52%,rgba(165,158,147,.6) 0,rgba(198,192,183,.28) 55%,rgba(255,255,255,0) 100%)}
+.simv.blind[data-sid^=combi] .s-win.thru::before{background:linear-gradient(180deg,rgba(230,228,224,.26),rgba(224,222,218,.28))}
+.stage.wide .simv.blind[data-sid^=combi] .s-win::after{background:linear-gradient(180deg,rgba(150,158,166,.3) 0,rgba(150,158,166,.3) 87%,rgba(130,136,142,.5) 92%,rgba(130,136,142,.5) 100%)}   /* 망사 막을 더 짙게: 뒤 창틀(밝음)과 유리(하늘)의 밝기 차이가 절반 아래로 줄어 세로선이 안 보임. 뒤를 흐리는 방식(backdrop-filter)은 블라인드 층에 톤 필터가 걸려 있어 듣지 않음 */
+
+/* 11/17 저녁(대표님: 알루미늄 하단 색이 안 맞음, 상단 바 색에 맞춰): 하단 바가 흰색으로 떠 보이던 것 — 위 레일과 같은 회백색으로 */
+.stage.wide .simv.blind.blind[data-sid=aluminum] .s-fab::after{background:linear-gradient(90deg,rgba(60,50,40,.2) 0,rgba(60,50,40,0) 2.4%,rgba(60,50,40,0) 97.6%,rgba(60,50,40,.2) 100%),linear-gradient(180deg,#a9a8a4 0,#a3a29e 60%,#8f8e8a 100%);box-shadow:0 1px 1px rgba(40,32,24,.3)}
+/* 11/17 GPT 16차: 하단바 — 끝면은 얇은 테두리처럼 안 보이게 연하게, 아랫면은 더 어둡게(앞면과 차이), 창틀에서 조금 떠 보이게 그림자 아래로 */
+.stage.wide .simv.blind .s-fab::after{background:linear-gradient(90deg,rgba(60,50,40,.18) 0,rgba(60,50,40,.06) 1.5%,rgba(60,50,40,0) 3%,rgba(60,50,40,0) 97%,rgba(60,50,40,.06) 98.5%,rgba(60,50,40,.18) 100%),linear-gradient(180deg,#fdfcf9 0,#f5f2ec 18%,#ede9e2 62%,#bdb6aa 80%,#8a8378 100%);box-shadow:0 2px 2px rgba(40,32,24,.3),0 5px 6px -1px rgba(40,32,24,.2)}
+/* 부엌 A·B 불투명 띠: 조금 어둡게(유리 위 흰 막처럼 안 보이게), 망사 막은 옅게 유지 */
+.stage.wide .simv.blind[data-bg=kitchen-a] .s-fab,.stage.wide .simv.blind[data-bg=kitchen-b] .s-fab{filter:brightness(.82) contrast(1.14) !important}
+
+/* 11/17 밤(대표님: 허니콤 현장 사진 — 상단 바처럼 하단 바): 상단 바와 같은 색·두께의 바를 원단 맨 아래에. 원단 밝기(.9)는 줄무늬 층으로 옮겨 바는 상단 바와 같은 밝기 */
+.stage:not(.wide) .simv.blind[data-sid^=honeycomb] .s-fab{filter:none}
+.stage:not(.wide) .simv.blind[data-sid^=honeycomb] .s-fab::after{content:"";position:absolute;left:0;right:0;bottom:0;height:max(3.5px,2.5%);z-index:4;pointer-events:none;background:linear-gradient(180deg,#fbfdfb 0,#fbfdfb 62%,#eceeeb 84%,#d6d8d4 100%);box-shadow:0 -1px 2px rgba(0,0,0,.2),0 -3px 5px -1px rgba(0,0,0,.12)}
+/* 11/17 밤(대표님: 암막 블라인드에도 빛 테두리, 광선검 금지 — 암막 커튼에 만든 대로): 방 어둠 층 위에 얹는 흐린 빛(.s-brim, JS 가 블라인드 자리에 맞춤). 줄 없이 벽 쪽으로 번지기만, 가운데 만나는 자리는 둘레의 40%. 예전에 어둠 층 아래에 그리던 테두리는 끔 */
+.stage.wide .simv.blind.blind[data-sid$="-bo"] .s-win{box-shadow:none;clip-path:none;-webkit-clip-path:none}
+.stage .s-brim{position:absolute;pointer-events:none;opacity:0;transition:opacity 1.3s ease-in-out;z-index:6;--bk:1;box-shadow:0 0 calc(6px*var(--bk)) 0 rgba(255,240,215,.42),0 0 calc(14px*var(--bk)) calc(3px*var(--bk)) rgba(255,230,198,.24),0 0 calc(28px*var(--bk)) calc(9px*var(--bk)) rgba(255,224,188,.11)}
+.stage .s-brim i{position:absolute;top:4%;bottom:2%;width:calc(8px*var(--bk));margin-left:calc(-4px*var(--bk));background:linear-gradient(90deg,rgba(255,244,222,0),rgba(255,244,222,.16) 50%,rgba(255,244,222,0));filter:blur(1.6px)}
+/* 11/17 밤(대표님: 이중커튼 겉지 상단 그림자 밝기 20% 올려): 겉지 원단 윗부분의 그늘 위에 옅은 밝은 막 — 맨 위에서 약 20% 밝게, 아래로 갈수록 사라짐 */
+.stage.wide .simv.curtain[data-sid=double] .s-rect2>.s-pnl::before{content:"";position:absolute;left:0;right:0;top:0;height:15%;pointer-events:none;background:linear-gradient(180deg,rgba(255,248,236,.15) 0,rgba(255,248,236,.1) 40%,rgba(255,248,236,0) 100%)}
+/* 11/17 밤(대표님: 알루미늄은 하단바 없음 / 현장 사진 바닥의 이해 안 되는 빛 영역): 알루미늄 하단 바 없앰. 현장 사진 바닥 빛은 창 아래 은은한 띠 — 살을 닫고 내리면 가장자리 없이 부드럽게 사라짐, 살을 열면 그대로 */
+.stage.wide .simv.blind.blind[data-sid=aluminum] .s-fab::after{display:none}
+.simv.blind.blind[data-sid=aluminum] .s-slatlit{display:none !important}   /* 바닥의 각진 햇빛 조각은 사진에서 지움 → 그 자리를 어둡게 덮던 층도 끔 */
+/* 11/17 밤(대표님: 전체 검토, 톤 안 맞는 것): 롤스크린 현장 사진 — 원단에 비치는 창 빛이 따뜻한 방에 비해 푸른빛(183,208,221)이라 채도를 낮춰 흰 원단 톤으로 */
+.stage:not(.wide) .simv.blind[data-sid=roller] .s-fab{filter:brightness(.95) saturate(.4)}

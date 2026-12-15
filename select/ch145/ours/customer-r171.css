@@ -1,0 +1,152 @@
+#r171-customer-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  border: 1px solid var(--line, #e6d9c6);
+  border-radius: 12px;
+  background: #fff;
+}
+
+#r171-customer-actions p {
+  margin: 0;
+  color: var(--ink2, #4a403a);
+  font-size: 15px;
+}
+
+.r171-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.r171-customer-dialog {
+  width: min(560px, calc(100% - 24px));
+  max-height: min(90dvh, 760px);
+  padding: clamp(14px, 4vw, 24px);
+  border: 1px solid var(--line, #e6d9c6);
+  border-radius: 16px;
+  color: var(--ink, #221c18);
+  background: var(--paper, #fbf6ee);
+  font: inherit;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.r171-customer-dialog::backdrop {
+  background: rgb(34 28 24 / 65%);
+}
+
+.r171-customer-dialog > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.r171-customer-dialog h2 {
+  margin: 0;
+  font-size: 22px;
+}
+
+.r171-customer-dialog ol {
+  display: grid;
+  gap: 8px;
+  padding-inline-start: 26px;
+  margin: 0;
+}
+
+.r171-customer-dialog li b {
+  display: inline-block;
+  min-width: 3em;
+  color: var(--ink, #221c18);
+}
+
+.r171-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+  border: 0;
+}
+
+.r171-fields label {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  font-size: 15px;
+}
+
+.r171-fields input:not([type="checkbox"]),
+.r171-fields textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid var(--bd, #cdbba3);
+  border-radius: 8px;
+  color: inherit;
+  background: #fff;
+  font: inherit;
+  font-size: 16px;
+}
+
+.r171-fields textarea {
+  resize: vertical;
+}
+
+.r171-fields .r171-wide {
+  grid-column: 1 / -1;
+}
+
+.r171-fields .r171-consent {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 8px;
+  padding: 8px 0;
+  cursor: pointer;
+}
+
+.r171-consent input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--pri, #3b2f2a);
+}
+
+.r171-consent small {
+  display: block;
+  margin-top: 4px;
+  color: var(--ink2, #4a403a);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.r171-status {
+  margin: 12px 0 0;
+  color: var(--ink2, #4a403a);
+}
+
+.r171-status:empty {
+  display: none;
+}
+
+.r171-retry {
+  margin-top: 8px;
+}
+
+#r171-customer-actions :focus-visible,
+.r171-customer-dialog :focus-visible {
+  outline: 2px solid var(--acc, #b5541c);
+  outline-offset: 2px;
+}
+
+@media (max-width: 420px) {
+  .r171-fields {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 9px;
+  }
+}

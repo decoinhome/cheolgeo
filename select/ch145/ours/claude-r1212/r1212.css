@@ -1,0 +1,41 @@
+/* r1212 — 체험관 개선 한 겹 (12/12). 원본 CSS 는 그대로 */
+/* ② 4단계 색 이름 줄임 없이 */
+html.r1212 #fb12-side[data-wz="4"] .fb12-sw{gap:10px 6px}
+html.r1212 #fb12-side[data-wz="4"] .fb12-chip{flex:0 0 68px;width:68px}
+html.r1212 #fb12-side[data-wz="4"] .fb12-chip i{width:40px;height:40px}
+html.r1212 #fb12-side[data-wz="4"] .fb12-chip span{max-width:68px;font-size:11.5px;-webkit-line-clamp:3;overflow:visible;display:block;white-space:normal}
+/* ① 이 색으로 완성 */
+html.r1212 .fb12-wz-skip.r12-go{background:#167a8c !important;border-color:#167a8c !important;color:#fff !important;font-weight:700;padding:8px 16px !important}
+html.r1212 .r12-tip{margin:6px 2px 0;font-size:12.5px;color:#5b6670;line-height:1.4}
+/* ③ 창가로 다가가기 — 같은 사진을 창 쪽으로 크게(scale 속성: 원래 transform 은 그대로 둠) */
+#cStage > .r12-z{transition:scale .7s cubic-bezier(.2,.7,.2,1)}
+#cStage.r12-near > .r12-z{scale:1.7}
+#cStage .r12-nearbtn{position:absolute;right:10px;bottom:10px;z-index:30;border:0;border-radius:999px;padding:8px 14px;font:inherit;font-size:13px;font-weight:600;color:#fff;background:rgba(22,122,140,.92);box-shadow:0 2px 8px rgba(0,0,0,.25);cursor:pointer}
+#cStage.r12-near .r12-nearbtn{background:rgba(40,36,32,.82)}
+#cStage .r12-panes{position:absolute;inset:0;pointer-events:none;z-index:20;animation:r12in .5s .5s both}
+#cStage .r12-panes span{position:absolute;transform:translate(-50%,6px);font-size:12px !important;line-height:1.2 !important;letter-spacing:0;padding:3px 8px !important;border-radius:999px;background:rgba(255,255,255,.9);color:#2b3a40;white-space:nowrap;font-weight:600;box-shadow:0 1px 4px rgba(0,0,0,.18)}
+@keyframes r12in{from{opacity:0}to{opacity:1}}
+html.fb12-touring #cStage .r12-nearbtn{display:none}
+@media (max-width:600px){#cStage .r12-nearbtn{right:8px;bottom:8px;padding:7px 12px;font-size:12px}#cStage .r12-panes span{font-size:10.5px !important;padding:2px 6px !important}}
+/* ④ 암막 닫힘 빛 샘: 커튼 둘레 벽·바닥으로 번지는 빛(줄 없이). 위쪽은 커튼박스가 막아 약하게, 가운데 만나는 곳은 은은하게 */
+#cStage .r12-glow{position:absolute;z-index:6;pointer-events:none;opacity:0;transition:opacity 1.3s ease-in-out,scale .7s cubic-bezier(.2,.7,.2,1);
+  box-shadow:0 0 10px 1px rgba(255,241,218,.55),0 0 24px 6px rgba(255,232,200,.30),0 0 46px 14px rgba(255,226,190,.14);
+  clip-path:inset(4% -90px -90px -90px);-webkit-clip-path:inset(4% -90px -90px -90px)}
+#cStage .r12-glow.on{opacity:1}
+#cStage .r12-glow::before{content:"";position:absolute;left:-4%;right:-4%;top:100%;height:16%;background:radial-gradient(60% 100% at 50% 0,rgba(255,236,206,.34),rgba(255,236,206,0) 72%);filter:blur(2px)}
+#cStage .r12-glow::after{content:"";position:absolute;left:50%;top:5%;bottom:2%;width:8px;margin-left:-4px;background:linear-gradient(90deg,rgba(255,244,222,0),rgba(255,244,222,.38) 50%,rgba(255,244,222,0));filter:blur(1.5px)}
+@media (max-width:600px){#cStage .r12-glow{box-shadow:0 0 6px 1px rgba(255,241,218,.55),0 0 14px 4px rgba(255,232,200,.30),0 0 28px 8px rgba(255,226,190,.14);clip-path:inset(4% -50px -50px -50px);-webkit-clip-path:inset(4% -50px -50px -50px)}#cStage .r12-glow::after{width:5px;margin-left:-2.5px}}
+/* ⑤ 블라인드 + 속지: 속지를 고르면 예시 사진 한 번 반짝 */
+#fb12-bs .fb12-bs-fr.r12-flash{animation:r12flash .9s ease-out}
+@keyframes r12flash{0%{box-shadow:0 0 0 0 rgba(22,122,140,.0)}25%{box-shadow:0 0 0 4px rgba(22,122,140,.55)}100%{box-shadow:0 0 0 0 rgba(22,122,140,0)}}
+/* ⑥ 원단 결: 색은 그대로, 결만 한 겹(soft-light). 링클프리 = 매끈한 잔결+은은한 광, 시그니쳐 = 도톰한 짜임, 끌림 = 가로로 흐르는 슬럽 결 */
+#cStage[data-r12tex]:not(.r12-texo) .simv.curtain .s-rect > .s-pnl::before,
+#cStage.r12-texo .simv.curtain .s-rect2 > .s-pnl::before{content:"";position:absolute;inset:0;pointer-events:none;mix-blend-mode:soft-light;z-index:1;height:auto}
+#cStage[data-r12tex=wf] .s-pnl::before{opacity:.55;background:linear-gradient(90deg,rgba(255,255,255,0) 0,rgba(255,255,255,.35) 18%,rgba(255,255,255,0) 32%,rgba(255,255,255,0) 60%,rgba(255,255,255,.28) 74%,rgba(255,255,255,0) 88%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='1' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .35 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E") 0 0/120px}
+#cStage[data-r12tex=sig] .s-pnl::before{opacity:.7;background:repeating-linear-gradient(0deg,rgba(0,0,0,.16) 0 1px,rgba(255,255,255,.12) 1px 2px,rgba(0,0,0,0) 2px 4px),repeating-linear-gradient(90deg,rgba(0,0,0,.12) 0 1px,rgba(255,255,255,.1) 1px 2px,rgba(0,0,0,0) 2px 4px)}
+#cStage[data-r12tex=kl] .s-pnl::before{opacity:.8;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.006 0.45' numOctaves='2' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='240' height='160' filter='url(%23n)'/%3E%3C/svg%3E") 0 0/240px 160px}
+/* ⑦ 첫 화면: 방 카드 숨쉬듯 + 안내 한 줄 */
+html.r12-first #fb12-side[data-wz="1"] .fb12-st-row .fb12-st:not(.on){animation:r12breath 2.4s ease-in-out infinite}
+@keyframes r12breath{0%,100%{box-shadow:0 0 0 0 rgba(22,122,140,0)}50%{box-shadow:0 0 0 3px rgba(22,122,140,.35)}}
+.r12-first-tip{margin:2px 2px 8px;font-size:13px;font-weight:600;color:#167a8c}
+@media (prefers-reduced-motion:reduce){html.r12-first #fb12-side .fb12-st{animation:none}}

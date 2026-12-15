@@ -1,0 +1,5 @@
+/* 좁은 사례 카드에서도 분류와 사진 장수를 읽을 수 있게 한다. */
+.m3-strip .cc-case small:not(.m3-description),
+.m3-browser .cc-case small:not(.m3-description) {
+  white-space: normal;
+}

@@ -1,0 +1,60 @@
+.m3-strip .cc-case small:not(.m3-description), .m3-browser .cc-case small:not(.m3-description) {
+  white-space: normal;
+}
+.cb .consult, .cb #sheet { display: none !important; }
+
+#p-compare .seg button, #p-compare .r200-case-choice { min-height: 44px; }
+#p-compare .r200-case-choice { margin-bottom: 8px; }
+#p-compare .r200-case-choice[aria-pressed="true"] { background: var(--pri); color: #fff; }
+#p-compare .cap { margin: 8px 0; }
+.ba:focus-within { outline: 3px solid #b5541c; outline-offset: 3px; }
+.ba .r200-compare-overlay.stage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  border-radius: 0;
+  box-shadow: none;
+  pointer-events: none;
+}
+.ba .r200-compare-overlay img { object-fit: inherit; }
+.ba .r200-compare-overlay *, .ba .r200-compare-overlay *::before, .ba .r200-compare-overlay *::after {
+  animation: none !important;
+  transition: none !important;
+}
+.r200-compare-actions { margin-top: 12px; }
+
+@media (min-width: 761px) {
+  #ba { width: min(100%, calc(max(240px, 100dvh - 410px) * var(--r200-ratio, 1.5))); margin-inline: auto; }
+}
+
+@media (max-width: 420px) {
+  .r171-customer-dialog .r171-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .r171-fields label:has([name="region"], [name="product"]) { grid-column: 1 / -1; }
+}
+
+@media (prefers-color-scheme: dark) {
+  #r171-customer-actions, .r171-customer-dialog {
+    --line: #786355;
+    --bd: #9a8275;
+    --ink: #f5ebe1;
+    --ink2: #e1cfc0;
+    --acc: #e5bb87;
+    color-scheme: dark;
+    color: var(--ink);
+    background: #292320;
+    border-color: var(--line);
+  }
+  .r171-customer-dialog .r171-fields :is(input:not([type="checkbox"]), textarea),
+  #r171-customer-actions .btn2:not(.pri), .r171-customer-dialog .btn2:not(.pri) {
+    color: var(--ink);
+    background: #372f2b;
+  }
+  .r171-customer-dialog :is(input, textarea)::placeholder { color: #c1ada0; opacity: 1; }
+  #r171-customer-actions .btn2.pri, .r171-customer-dialog .btn2.pri, .r200-compare-actions .btn2.pri {
+    color: #28201a;
+    background: #e5bb87;
+    border-color: #e5bb87;
+  }
+}

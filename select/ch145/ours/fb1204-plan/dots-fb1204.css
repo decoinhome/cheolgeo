@@ -1,0 +1,5 @@
+/* fb1204 — 평면도 방 점: 공용 읽기 보정(r112)이 누르는 단추를 44px 로 키워 방 이름을 가리던 문제.
+   누르는 자리는 44px 그대로(투명), 보이는 점만 가운데 작은 원으로 그림. */
+.pmm .pmm-map .pmm-dot{width:44px!important;height:44px!important;margin:-22px 0 0 -22px!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important;animation:none!important;font-size:0!important}
+.pmm .pmm-map .pmm-dot::before{content:"";position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-8px 0 0 -8px;border-radius:50%;background:#fff;border:2px solid #8a7f73;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.pmm .pmm-map .pmm-dot.on::before{background:#e8742c;border-color:#fff;box-shadow:0 0 0 3px rgba(232,116,44,.4)}
