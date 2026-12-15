@@ -1,0 +1,329 @@
+<!doctype html>
+<html data-m20c lang="ko">
+<head><link rel="stylesheet" href="root/v2/r112/read/read.css"><script defer data-r112-read src="root/v2/r112/read/entry.js"></script>
+<meta charset="utf-8"><meta name="robots" content="noai, noimageai" data-decoin-copyright><meta name="copyright" content="© 2026 주식회사 데코인홈. 모든 권리 보유. 무단 복제·배포·AI 학습 이용 금지"><link rel="stylesheet" media="print" data-copyright-style href="root/v2/r240/copyright/style.css"><script async fetchpriority="low" data-version="v24.0" src="root/v2/r240/copyright/entry.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>E-모델하우스 | 데코인홈</title><meta name="claude:search" content="커튼·블라인드 체험관 고객 화면의 개발용 복사본. 방 사진에서 커튼과 블라인드를 종류·원단·색별로 바꿔 보고, 평면도·전시실·시공 전후 비교 화면을 둘러보는 인테리어 체험 앱.">
+<meta name="description" content="우리 집에 어울리는 커튼과 블라인드를 직접 열고 닫고, 실제 시공 사진으로 비교해 보세요.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="데코인홈 커튼 &amp; 블라인드 체험관">
+<meta property="og:description" content="커튼·블라인드를 직접 움직여 보는 온라인 체험 전시실">
+<meta name="theme-color" content="#1d1714">
+<link rel="icon" href="icons/icon.svg">
+
+
+
+
+
+
+
+
+
+
+
+
+<link rel="preload" as="image" fetchpriority="high" href="ours/modelhouse20-c/small/bg-site/living-34a.jpg">
+<style>html[data-m20c] { color-scheme: light; }
+html[data-m20c] [hidden] { display: none !important; }
+html[data-m20c]:not([data-m20c-ready]) body {
+  margin: 0;
+  background: #fbf6ee;
+  color: #221c18;
+  font: 1.0625rem/1.6 "Malgun Gothic", system-ui, sans-serif;
+}
+html[data-m20c]:not([data-m20c-ready]) .page {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1080px;
+  margin-inline: auto;
+  padding: 12px 14px;
+}
+html[data-m20c]:not([data-m20c-ready]) .page > :not(#p-curtain),
+html[data-m20c]:not([data-m20c-ready]) :is(.bnav, .m20c-skip),
+html[data-m20c]:not([data-m20c-ready]) #p-curtain > :not(#cStage, #m20c-first-status) {
+  visibility: hidden;
+  position: absolute;
+}
+html[data-m20c]:not([data-m20c-ready]) #p-curtain[hidden]:has(#m20c-first-photo) { display: block !important; }
+html[data-m20c]:not([data-m20c-ready]) #cStage:has(#m20c-first-photo) {
+  position: relative;
+  margin: 0 auto;
+  width: 100%;
+  max-width: min(100%, 111vh);
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #211a16;
+}
+#m20c-first-status { margin: .65rem auto; text-align: center; font-size: .9375rem; }
+#m20c-first-photo {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  z-index: 7;
+}
+#r171-customer-actions > p { display: none; }
+@media (prefers-color-scheme: dark) {
+  html[data-m20c] { color-scheme: dark; }
+  html[data-m20c]:not([data-m20c-ready]) body { background: #211b18; color: #f8ece0; }
+}
+</style>
+<script defer src="ours/modelhouse20-c/boot.js"></script>
+</head>
+<body class="app cb">
+<div class="page">
+  <nav class="topnav">
+    
+    
+  </nav>
+
+  <header class="hero">
+    <div class="brandline">DECO IN HOME</div>
+    <p class="lead">우리 집에 어울리는 <em>커튼과 블라인드</em>를 직접 체험해 보세요.</p>
+    <p>버튼 하나로 열고 닫고, 올리고 내려 보세요. 실제 시공 사진으로 우리 집 창가의 분위기와 채광을 미리 확인할 수 있습니다.</p>
+  </header>
+
+  <!-- 메인 메뉴 -->
+  <div class="cmenu" role="tablist" aria-label="체험관 메뉴">
+    <button type="button" role="tab" data-go="curtain"><i>①</i><b>커튼 체험하기</b><span>열고 닫고, 종류 바꿔 보기</span></button>
+    <button type="button" role="tab" data-go="blind"><i>②</i><b>블라인드 체험하기</b><span>올리고 내리고, 빛 조절</span></button>
+    <button type="button" role="tab" data-go="gallery"><i>③</i><b>실제 시공 전시실</b><span>거실 실제 시공 사진</span></button>
+    <button type="button" role="tab" data-go="compare"><i>④</i><b>시공 전·후 비교하기</b><span>밀어서 바로 비교</span></button>
+  </div>
+
+  <!-- 우리 집 공간 (상담 문자에 함께 들어갑니다) -->
+  <div class="space" id="spaceRow" hidden>
+    <b>우리 집 공간</b>
+    <div class="seg" id="spaceSeg"></div>
+  </div>
+
+  <!-- ① 커튼 체험 -->
+  <section class="panel" id="p-curtain" data-panel="curtain" hidden>
+    <h2 class="ph">① 커튼 체험하기</h2>
+    <div class="stage" id="cStage"><img id="m20c-first-photo" src="ours/modelhouse20-c/small/bg-site/living-34a.jpg" alt="34평 A 거실 사진" width="640" height="427" decoding="async" fetchpriority="high">
+      <div class="scene">
+      <img class="bg" id="cBg" alt="실제 시공 거실 사진 (배경)" decoding="async">
+      <div class="cz" id="cZone">
+        <div class="pelmet"></div>
+        <div class="rod"><i></i></div>
+        <div class="pnl sheer l"></div><div class="pnl sheer r"></div>
+        <div class="pnl main l"></div><div class="pnl main r"></div>
+      </div>
+      </div>
+      <div class="dim" id="cDim"></div>
+      <span class="tag" id="cTag">쉬폰 커튼</span>
+      <span class="note">배경: 실제 시공 거실 사진 · 커튼은 가상 체험 이미지</span>
+    </div>
+
+    <p id="m20c-first-status" role="status">체험 화면을 준비하고 있어요.</p>
+<div class="ops" id="cOps">
+      <button type="button" data-c="open">◀ ▶<b>커튼 열기</b></button>
+      <button type="button" data-c="half">◀▶<b>반만 열기</b></button>
+      <button type="button" data-c="close">▶ ◀<b>커튼 닫기</b></button>
+    </div>
+
+    <div class="ctl">
+      <div class="row"><b>커튼 종류</b><div class="seg types" id="cTypes"></div></div>
+      <div class="row" id="cLvRow"><b>암막률</b><div class="seg" id="cLv"></div></div>
+      <div class="row"><b>색상</b><div class="sw" id="cColors"></div></div>
+    </div>
+    <p class="desc" id="cDesc"></p>
+    <div class="consult" data-from="curtain"></div>
+  </section>
+
+  <!-- ② 블라인드 체험 -->
+  <section class="panel" id="p-blind" data-panel="blind" hidden>
+    <h2 class="ph">② 블라인드 체험하기</h2>
+    <div class="stage" id="bStage">
+      <div class="scene">
+      <img class="bg" id="bBg" alt="실제 시공 거실 창문 사진 (배경)" decoding="async">
+      <div class="bz" id="bZone">
+        <div class="win">
+          <div class="fab" id="bFab"><div class="layer lyb"></div><div class="layer lyf"></div><div class="slats"></div><div class="trail"></div><div class="rail"></div></div>
+        </div>
+        <div class="head"><span class="motor" id="bMotor"><i class="led"></i></span></div>
+      </div>
+      </div>
+      <div class="dim" id="bDim"></div>
+      <span class="tag" id="bTag">콤비 블라인드</span>
+      <span class="motorbadge" id="bBadge" hidden><i class="gear">⚙</i> 전동 모터 작동 중…</span>
+      <span class="note">배경: 실제 시공 거실 사진 · 블라인드는 가상 체험 이미지</span>
+    </div>
+
+    <div class="ops four" id="bOps">
+      <button type="button" data-b="up">▲<b>블라인드 올리기</b></button>
+      <button type="button" data-b="down">▼<b>블라인드 내리기</b></button>
+      <button type="button" data-b="mid">◆<b>중간 높이</b></button>
+      <button type="button" data-b="light">☀<b>채광 조절</b><small id="bLight"></small></button>
+      <button type="button" data-b="td" hidden>⇕<b>원코드 탑다운</b><small id="bTd"></small></button>
+    </div>
+
+    <div class="ctl">
+      <div class="row"><b>블라인드 종류</b><div class="seg types" id="bTypes"></div></div>
+      <div class="row" id="bFabRow"><b>원단</b><div class="seg" id="bFabs"></div></div>
+      <div class="row"><b>색상</b><div class="sw" id="bColors"></div></div>
+      <p class="mixnote" id="bNote" hidden>※ 참고: <b>믹스</b>는 블라인드 아래쪽 약 1/4에 다른 색을 넣는 배색 방식입니다. 화면은 예시일 뿐이며, 배색 컬러는 원하시는 다양한 색상으로 자유롭게 바꿀 수 있으니 상담 때 말씀해 주세요.</p>
+    </div>
+    <p class="desc" id="bDesc"></p>
+    <div class="consult" data-from="blind"></div>
+  </section>
+
+  <!-- ③ 실제 시공 전시실 -->
+  <section class="panel" id="p-gallery" data-panel="gallery" hidden>
+    <h2 class="ph">③ 실제 시공 전시실</h2>
+    <p class="hint">거실 전시실입니다. 제품을 고르면 실제 시공 사진을 크게 보여 드립니다. 좌우 화살표나 손가락으로 넘겨 보세요.</p>
+    <div class="rooms" id="gRooms"></div>
+    <div class="seg prods" id="gProds"></div>
+    <div class="viewer" id="gView">
+      <div class="track" id="gTrack"></div>
+      <button type="button" class="arr prev" id="gPrev" aria-label="이전 사진">‹</button>
+      <button type="button" class="arr next" id="gNext" aria-label="다음 사진">›</button>
+      <span class="cnt" id="gCnt"></span>
+      <button type="button" class="full" id="gFull" aria-label="크게 보기">⤢ 크게 보기</button>
+    </div>
+    <p class="cap" id="gCap"></p>
+    <div class="thumbs" id="gThumbs"></div>
+    <div class="consult" data-from="gallery"></div>
+  </section>
+
+  <!-- ④ 시공 전·후 비교 -->
+  <section class="panel" id="p-compare" data-approved-pairs="" data-panel="compare" hidden>
+    <h2 class="ph">④ 시공 전·후 비교하기</h2>
+    <p class="hint">거실 기준으로 제품을 고르고, 가운데 막대를 손가락이나 마우스로 좌우로 밀어 보세요.</p>
+    <div class="seg cases" id="kCases"></div>
+    <div class="ba" id="ba">
+      <img class="before" id="baB" alt="시공 전 사진" decoding="async">
+      <div class="after" id="baA"><img id="baAimg" alt="시공 후 사진" decoding="async"><div class="demo-cz" id="baDemo" hidden></div><div class="demo-bz" id="baDemoB" hidden></div></div>
+      <div class="bar" id="baBar"><span class="knob">◀ ▶</span></div>
+      <span class="lb l">BEFORE</span><span class="lb r">AFTER</span>
+      <span class="lb mid">BEFORE | AFTER</span>
+      <input type="range" id="baRange" min="0" max="100" step="0.1" value="50" aria-label="시공 전·후 비교 위치">
+    </div>
+    <p class="cap" id="kCap"></p>
+    <div class="consult" data-from="compare"></div>
+  </section>
+
+  <footer class="foot">데코인홈 · 커튼 &amp; 블라인드 체험관<br><small>화면 속 커튼·블라인드 움직임은 체험용 가상 이미지이며, 실제 원단 색감은 방문 상담 때 샘플로 확인해 주세요.</small></footer>
+</div>
+
+<!-- 하단 메뉴 -->
+<nav class="bnav" aria-label="체험관 하단 메뉴">
+  <button type="button" data-go="curtain"><i>🪟</i>커튼 체험</button>
+  <button type="button" data-go="blind"><i>▤</i>블라인드 체험</button>
+  <button type="button" data-go="gallery"><i>🏠</i>전시실</button>
+  <button type="button" data-go="compare"><i>⇆</i>전후 비교</button>
+</nav>
+
+<!-- 크게 보기 -->
+<div class="lightbox" id="lb" hidden>
+  <div class="track" id="lbTrack"></div>
+  <button type="button" class="arr prev" id="lbPrev" aria-label="이전 사진">‹</button>
+  <button type="button" class="arr next" id="lbNext" aria-label="다음 사진">›</button>
+  <span class="cnt" id="lbCnt"></span>
+  <button type="button" class="x" id="lbX" aria-label="닫기">✕ 닫기</button>
+</div>
+
+<!-- 상담 신청 -->
+<div class="sheet" id="sheet" hidden>
+  <div class="box" role="dialog" aria-modal="true" aria-labelledby="shT">
+    <h3 id="shT">마음에 드는 제품 상담하기</h3>
+    <p class="pick" id="shPick"></p>
+    <div class="grid2">
+      <label class="fl">성함<input id="shNm" autocomplete="name"></label>
+      <label class="fl">사는 곳 (아파트·동네)<input id="shAd" autocomplete="address-level2"></label>
+      <label class="fl">희망 시기<input id="shWh" placeholder="예) 이사 전, 다음 달 초"></label>
+      <label class="fl">통화 편한 시간<input id="shTm" placeholder="예) 평일 저녁"></label>
+    </div>
+    <label class="fl" style="margin-top:10px">더 알려 주실 내용<textarea id="shMemo" rows="2" placeholder="예) 창 2개, 방 커튼도 같이 보고 싶어요"></textarea></label>
+    <div class="acts">
+      <a class="btn2 pri" id="shSms" href="#">💬 문자로 상담 신청</a>
+      <button type="button" class="btn2" id="shCopy">내용 복사</button>
+      <button type="button" class="btn2" id="shX">닫기</button>
+    </div>
+    <p class="msg" id="shMsg"></p>
+  </div>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+<script src="ours/fb1204-plan/mh35-fb1204.js" defer></script>
+<script src="ours/fb1204-plan/m20b-fb1204.js" defer></script>
+
+
+<script src="ph-base.js"></script>
+<script src="ours/fb1208-fabric/fb1208.js" defer></script>
+
+
+
+<template id="m20b-room-photos" data-paths="img/curtain/bg-site/dress-v2.jpg img/curtain/bg-site/entry-room-nolight.jpg img/curtain/bg-site/entry-room.jpg img/curtain/bg-site/kitchen-a.jpg img/curtain/bg-site/kitchen-b.jpg img/curtain/bg-site/laundry-nolight.jpg img/curtain/bg-site/laundry.jpg img/curtain/bg-site/living-25a-nolight.jpg img/curtain/bg-site/living-25a-nolight2.jpg img/curtain/bg-site/living-25a.jpg img/curtain/bg-site/living-25b-nolight.jpg img/curtain/bg-site/living-25b.jpg img/curtain/bg-site/living-29-nolight.jpg img/curtain/bg-site/living-29-nolight2.jpg img/curtain/bg-site/living-29.jpg img/curtain/bg-site/living-34a-nolight.jpg img/curtain/bg-site/living-34a.jpg img/curtain/bg-site/living-34b-nolight.jpg img/curtain/bg-site/living-34b-nolight2.jpg img/curtain/bg-site/living-34b.jpg img/curtain/bg-site/living-40-nolight.jpg img/curtain/bg-site/living-40.jpg img/curtain/bg-site/living-45-nolight.jpg img/curtain/bg-site/living-45-nolight2.jpg img/curtain/bg-site/living-45-nolight3.jpg img/curtain/bg-site/living-45-nolight4.jpg img/curtain/bg-site/living-45-nolight5.jpg img/curtain/bg-site/living-45.jpg img/curtain/bg-site/master-nolight.jpg img/curtain/bg-site/master-nolight2.jpg img/curtain/bg-site/master.jpg img/curtain/bg-site/small-nolight.jpg img/curtain/bg-site/small.jpg img/curtain/bg-site/dl/master-nolight.jpg img/curtain/bg-site/dl/master.jpg img/curtain/bg-site/dl/small-nolight.jpg img/curtain/bg-site/dl/small.jpg img/curtain/plan/plan-114.jpg img/curtain/plan/plan-161.jpg img/curtain/plan/plan-59a.jpg img/curtain/plan/plan-59b.jpg img/curtain/plan/plan-72.jpg img/curtain/plan/plan-84a.jpg img/curtain/plan/plan-84b.jpg ours/fb1204-plan/plan-114.jpg ours/fb1204-plan/plan-59a.jpg ours/fb1204-plan/plan-59b.jpg ours/fb1204-plan/plan-59c.jpg ours/fb1204-plan/plan-72.jpg ours/fb1204-plan/plan-72b.jpg ours/fb1204-plan/plan-84a.jpg ours/fb1204-plan/plan-84b.jpg"></template>
+
+
+
+<a class="m20c-skip" href="#p-curtain">체험 내용으로 바로 가기</a>
+<template id="m20c-media" data-photos="img/curtain/bg-site/dl/master.jpg:2 img/curtain/bg-site/dl/master-nolight.jpg:2 img/curtain/bg-site/dl/small.jpg:2 img/curtain/bg-site/dl/small-nolight.jpg:2 img/curtain/bg-site/dress-v2.jpg:2 img/curtain/bg-site/entry-room.jpg:2 img/curtain/bg-site/entry-room-nolight.jpg:2 img/curtain/bg-site/kitchen-a.jpg:2 img/curtain/bg-site/kitchen-b.jpg:2 img/curtain/bg-site/laundry.jpg:2 img/curtain/bg-site/laundry-nolight.jpg:2 img/curtain/bg-site/living-25a.jpg:2 img/curtain/bg-site/living-25a-nolight.jpg:2 img/curtain/bg-site/living-25a-nolight2.jpg:2 img/curtain/bg-site/living-25b.jpg:2 img/curtain/bg-site/living-25b-nolight.jpg:2 img/curtain/bg-site/living-29.jpg:2 img/curtain/bg-site/living-29-nolight.jpg:2 img/curtain/bg-site/living-29-nolight2.jpg:2 img/curtain/bg-site/living-34a.jpg:2 img/curtain/bg-site/living-34a-nolight.jpg:2 img/curtain/bg-site/living-34b.jpg:2 img/curtain/bg-site/living-34b-nolight.jpg:2 img/curtain/bg-site/living-34b-nolight2.jpg:2 img/curtain/bg-site/living-40.jpg:2 img/curtain/bg-site/living-40-nolight.jpg:2 img/curtain/bg-site/living-45.jpg:2 img/curtain/bg-site/living-45-nolight.jpg:2 img/curtain/bg-site/living-45-nolight2.jpg:2 img/curtain/bg-site/living-45-nolight3.jpg:2 img/curtain/bg-site/living-45-nolight4.jpg:2 img/curtain/bg-site/living-45-nolight5.jpg:2 img/curtain/bg-site/master.jpg:2 img/curtain/bg-site/master-nolight.jpg:2 img/curtain/bg-site/master-nolight2.jpg:2 img/curtain/bg-site/small.jpg:2 img/curtain/bg-site/small-nolight.jpg:2 img/curtain/bg/dress.jpg:2 img/curtain/bg/dress-nolight.jpg:2 img/curtain/bg/entry-room.jpg:2 img/curtain/bg/entry-room-nolight.jpg:2 img/curtain/bg/kitchen-1.jpg:2 img/curtain/bg/kitchen-2.jpg:2 img/curtain/bg/kitchen-2-nolight.jpg:2 img/curtain/bg/laundry.jpg:2 img/curtain/bg/laundry-nolight.jpg:2 img/curtain/bg/living.jpg:1 img/curtain/bg/living-34a.jpg:2 img/curtain/bg/living-34a-chalf.jpg:2 img/curtain/bg/living-34a-midlight.jpg:2 img/curtain/bg/living-34a-nolight.jpg:2 img/curtain/bg/living-34a-shadelight.jpg:2 img/curtain/bg/living-34a-slatlight.jpg:2 img/curtain/bg/living-34a-soft.jpg:2 img/curtain/bg/living-34a-tdlight.jpg:2 img/curtain/bg/living-site.jpg:1 img/curtain/bg/master.jpg:2 img/curtain/bg/master-nolight.jpg:2 img/curtain/bg/small.jpg:2 img/curtain/bg/small-nolight.jpg:2 img/curtain/sim/aluminum-open.jpg:1 img/curtain/sim/blackout-closed.jpg:2 img/curtain/sim/blackout-half.jpg:2 img/curtain/sim/blackout-open.jpg:2 img/curtain/sim/chiffon-half.jpg:2 img/curtain/sim/chiffon-open.jpg:2 img/curtain/sim/combi-bo-dark.jpg:1 img/curtain/sim/combi-bo-open.jpg:1 img/curtain/sim/combi-dark.jpg:1 img/curtain/sim/combi-open.jpg:1 img/curtain/sim/double-open.jpg:1 img/curtain/sim/honeycomb-bo-open.jpg:1 img/curtain/sim/honeycomb-open.jpg:1 img/curtain/sim/linen3-close.jpg:1 img/curtain/sim/linen3-half.jpg:1 img/curtain/sim/linen3-open.jpg:1 img/curtain/sim/linen-closed.jpg:1 img/curtain/sim/linen-half.jpg:1 img/curtain/sim/linen-open.jpg:1 img/curtain/sim/nonblackout-open.jpg:1 img/curtain/sim/roller-bo-open.jpg:1 img/curtain/sim/roller-open.jpg:1 img/curtain/sim/wood-open.jpg:1 img/curtain/gallery/living/aluminum-1.jpg:2 img/curtain/gallery/living/aluminum-2.jpg:2 img/curtain/gallery/living/aluminum-3.jpg:2 img/curtain/gallery/living/aluminum-4.jpg:2 img/curtain/gallery/living/blackout-1.jpg:2 img/curtain/gallery/living/blackout-2.jpg:2 img/curtain/gallery/living/blackout-3.jpg:2 img/curtain/gallery/living/blackout-4.jpg:2 img/curtain/gallery/living/chiffon-1.jpg:2 img/curtain/gallery/living/chiffon-2.jpg:2 img/curtain/gallery/living/chiffon-3.jpg:2 img/curtain/gallery/living/chiffon-4.jpg:2 img/curtain/gallery/living/combi-1.jpg:2 img/curtain/gallery/living/combi-2.jpg:2 img/curtain/gallery/living/combi-3.jpg:2 img/curtain/gallery/living/combi-4.jpg:2 img/curtain/gallery/living/double-1.jpg:2 img/curtain/gallery/living/double-2.jpg:2 img/curtain/gallery/living/double-3.jpg:2 img/curtain/gallery/living/double-4.jpg:2 img/curtain/gallery/living/honeycomb-1.jpg:2 img/curtain/gallery/living/honeycomb-2.jpg:2 img/curtain/gallery/living/honeycomb-3.jpg:2 img/curtain/gallery/living/honeycomb-4.jpg:2 img/curtain/gallery/living/linen-1.jpg:2 img/curtain/gallery/living/linen-2.jpg:2 img/curtain/gallery/living/linen-3.jpg:2 img/curtain/gallery/living/linen-4.jpg:2 img/curtain/gallery/living/nonblackout-1.jpg:2 img/curtain/gallery/living/nonblackout-2.jpg:2 img/curtain/gallery/living/nonblackout-3.jpg:2 img/curtain/gallery/living/nonblackout-4.jpg:2 img/curtain/gallery/living/roller-1.jpg:2 img/curtain/gallery/living/roller-2.jpg:2 img/curtain/gallery/living/roller-3.jpg:2 img/curtain/gallery/living/roller-4.jpg:2 img/curtain/gallery/living/wood-1.jpg:2 img/curtain/gallery/living/wood-2.jpg:2 img/curtain/gallery/living/wood-3.jpg:2 img/curtain/gallery/living/wood-4.jpg:2"></template>
+<template id="m20c-guide"><ol><li><b>상담</b><p>꾸미고 싶은 공간과 원하는 밝기, 방문 희망일을 알려 주세요.</p></li><li><b>방문 확인</b><p>창 크기와 주변 공간을 확인하고 원단 샘플을 함께 봐요.</p></li><li><b>품목과 일정 결정</b><p>원단, 색, 작동 방식을 고르면 준비 기간과 방문 가능일을 안내해요.</p></li><li><b>제작과 마무리</b><p>정한 일정에 맞춰 진행하고 마친 뒤 열고 닫는 방법을 확인해요.</p></li><li><b>사용 중 문의</b><p>쓰다가 불편한 점이 있으면 상담 때 안내받은 연락처로 문의해 주세요.</p></li></ol><p class="m20c-timing">준비 기간과 방문 가능일은 상담에서 확인해 주세요.</p></template>
+<template id="m20c-resources" data-estimate-label="예상 금액" data-estimate-fallback="상담 때 안내"><link rel="stylesheet" href="common.css">
+<link rel="stylesheet" href="curtain/curtain.css">
+<link rel="stylesheet" href="ours/zoom-r170.css">
+<link rel="stylesheet" href="ours/claude-cases.css">
+<link rel="stylesheet" href="ours/model3/picker.css">
+<link rel="stylesheet" href="ours/pubcase-r172.css">
+<link rel="stylesheet" href="ours/customer-r171.css">
+<link rel="stylesheet" href="ours/r200-model.css">
+<link rel="stylesheet" href="ours/modelhouse20-a/experience.css">
+<link rel="stylesheet" href="ours/modelhouse20-b/customer.css">
+<link rel="stylesheet" href="ours/fb1201-before/before.css">
+<link rel="stylesheet" href="ours/fb1204-plan/dots-fb1204.css">
+<link rel="stylesheet" href="ours/fb1208-fabric/fb1208.css">
+<script type="application/json" data-src="curtain/photos.js"></script>
+<script type="application/json" data-src="ours/modelhouse20-c/media.js"></script>
+<script type="application/json" data-src="ours/modelhouse20-c/zoom.js"></script>
+<script type="application/json" data-src="ours/r132-scene.js"></script>
+<script type="application/json" data-src="ours/r200-compare.js"></script>
+<script type="application/json" data-src="ours/fb1201-before/before.js"></script>
+<script type="application/json" data-src="ours/modelhouse20-a/experience.js"></script>
+<script type="application/json" data-src="curtain/curtain.js"></script>
+<script type="application/json" data-src="ours/fb1204-plan/planmap-fb1204.js"></script>
+<script type="application/json" data-src="curtain/planmap.js"></script>
+<script type="application/json" data-src="ours/modelhouse20-a/fabric.js"></script>
+<script type="application/json" data-src="ours/model3/m20d-picker.js"></script>
+<script type="application/json" data-src="ours/customer-r171.js"></script>
+<script type="application/json" data-src="ours/model3/m20d-choices.js"></script>
+<script type="application/json" data-src="ours/modelhouse20-b/consultation.js"></script>
+<script type="application/json" data-src="ours/modelhouse20-b/plans.js"></script>
+<link rel="stylesheet" href="ours/r132.css">
+<script type="application/json" data-src="ours/r132-layout.js"></script>
+<link rel="stylesheet" href="ours/modelhouse20-c/customer.css">
+<script type="application/json" data-src="ours/modelhouse20-c/customer.js"></script><link rel="stylesheet" href="ours/modelhouse20-d/tools.css">
+<script type="application/json" data-src="ours/modelhouse20-d/privacy.js"></script>
+<script type="application/json" data-src="ours/modelhouse20-d/offline.js"></script>
+<script type="application/json" data-src="ours/modelhouse20-d/focus.js"></script>
+
+
+    <link rel="stylesheet" href="ours/r230-quote/estimate.css">
+    <script type="application/json" data-src="ours/r230-quote/estimate.js"></script></template>
+<link rel="stylesheet" href="root/modelhouse-claude2/fabric.css">
+<script defer src="root/modelhouse-claude2/fabric.js"></script>
+<script defer src="root/modelhouse-claude2/walk.js"></script>
+<link rel="stylesheet" href="root/v2/r330/mh-fold.css">
+<script defer src="root/v2/r330/mh-fold.js"></script>
+<script defer src="root/v2/r330/meta.js"></script>
+<script defer src="root/v2/r330/mark.js"></script>
+<link rel="stylesheet" href="ours/claude-r1212/r1212.css">
+<script defer src="ours/claude-r1212/r1212.js"></script>
+<link rel="stylesheet" href="ours/claude-r1213/ba.css">
+<script defer src="ours/claude-r1213/ba.js"></script>
+</body>
+</html>

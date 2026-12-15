@@ -1,0 +1,64 @@
+/* © 2026 주식회사 데코인홈. 모든 권리 보유. */
+.decoin-copyright {
+  position: static;
+  clear: both;
+  display: block;
+  box-sizing: border-box;
+  inline-size: 100%;
+  margin: 0;
+  padding: 8px 12px;
+  border: 0;
+  color: #454943;
+  background: #f7f5ef;
+  font: 400 14px/1.45 system-ui, sans-serif;
+  text-align: center;
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}
+.decoin-info-button,
+.decoin-info-dialog button {
+  font: 600 1rem/1.4 system-ui, sans-serif;
+  color: #272a25;
+  background: #f7f5ef;
+  border: 1px solid #8d9085;
+  border-radius: 8px;
+  min-height: 44px;
+  padding: 8px 14px;
+}
+.decoin-info-button { display: block; margin-inline-start: auto; }
+.decoin-info-dialog {
+  box-sizing: border-box;
+  width: min(440px, 92vw);
+  padding: 20px;
+  border: 1px solid #8d9085;
+  border-radius: 12px;
+  color: #272a25;
+  background: #f7f5ef;
+  font: 1rem/1.5 system-ui, sans-serif;
+}
+.decoin-info-dialog::backdrop { background: #161915a8; }
+.decoin-info-dialog h2 { margin: 0; font-size: 1.2rem; }
+.decoin-info-dialog .decoin-copyright { text-align: start; padding: 0 0 16px; }
+.decoin-info-dialog form { margin: 0; text-align: end; }
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .decoin-copyright,
+  :root:not([data-theme="light"]) .decoin-info-button,
+  :root:not([data-theme="light"]) .decoin-info-dialog,
+  :root:not([data-theme="light"]) .decoin-info-dialog button {
+    color: #eceee6;
+    background: #242823;
+  }
+}
+:root[data-theme="dark"] .decoin-copyright,
+:root[data-theme="dark"] .decoin-info-button,
+:root[data-theme="dark"] .decoin-info-dialog,
+:root[data-theme="dark"] .decoin-info-dialog button {
+  color: #eceee6;
+  background: #242823;
+}
+
+body.app.cb > .page > .decoin-copyright {
+  color: #454943;
+  background: #f7f5ef;
+}

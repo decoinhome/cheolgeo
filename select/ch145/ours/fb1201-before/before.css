@@ -1,0 +1,12 @@
+/* fb1201 전후 비교(대표님 빈 방 사진). 비교 칸 위·아래 흐름에만 둠. 그림자 필터 없음. */
+#fb1201-pick{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:8px 0}
+#fb1201-pick[hidden]{display:none}
+#fb1201-pick .fb1201-room{display:flex;align-items:center;gap:8px;font-size:15px}
+#fb1201-room{min-height:44px;max-width:100%;padding:6px 10px;font-size:15px;border:1px solid #bbb;border-radius:8px;background:#fff;color:#222}
+.fb1201-colors{display:flex;flex-wrap:wrap;gap:6px}
+.fb1201-colors button{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 10px;border:1px solid #bbb;border-radius:8px;background:#fff;color:#222;font-size:14px}
+.fb1201-colors button[aria-pressed=true]{border-color:#222;font-weight:700;background:#f4efe3}
+.fb1201-colors i{display:inline-block;width:16px;height:16px;border-radius:50%;border:1px solid rgba(0,0,0,.25)}
+#ba.fb1201-ba .lb.mid{display:none!important}
+.fb1201-note{margin:6px 0 0;font-size:12px;line-height:1.5;color:#666}
+@media (max-width:760px){#fb1201-pick .fb1201-room{width:100%}#fb1201-room{flex:1;min-width:0}}

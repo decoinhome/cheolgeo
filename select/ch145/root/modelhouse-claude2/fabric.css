@@ -1,0 +1,67 @@
+/* 원단·색으로 시공 사례 찾기 + 걸어가며 보기 (Claude2). 모델하우스 공통 색(--ink 등)을 그대로 쓴다. 사진 위에는 아무것도 올리지 않는다. */
+.c2f, .c2d { --c2-ink: var(--ink, #221c18); --c2-ink2: var(--c2-ink2); --c2-line: var(--line, #e6d9c6); --c2-paper: var(--paper, #fbf6ee);
+  --c2-card: #fff; --c2-pri: var(--pri, #3b2f2a); --c2-pri-s: var(--pri-s, #f6ebdd); --c2-acc: #8f3f12; --c2-no: var(--no, #b42318); }
+.c2f { scroll-margin-top: 140px;
+  box-sizing: border-box; margin: 24px auto 96px; padding: 20px 16px; max-width: 1180px; color: var(--c2-ink); background: var(--c2-paper);
+  border: 1px solid var(--c2-line); border-radius: 16px; font-size: 16px; line-height: 1.55; }
+.c2f *, .c2d *, .c2d { box-sizing: border-box; }
+.c2f h2 { margin: 0 0 4px; font-size: 20px; line-height: 1.35; }
+.c2f-help, .c2f-status, .c2d-help { margin: 4px 0 12px; color: var(--c2-ink2); font-size: 15px; }
+.c2f-form { display: flex; gap: 8px; }
+.c2f-form input, .c2d input[type=search] { flex: 1 1 auto; min-width: 0; min-height: 48px; padding: 0 14px; font: inherit; font-size: 16px;
+  color: var(--c2-ink); background: var(--c2-card); border: 1.5px solid #b8a68e; border-radius: 12px; }
+.c2f-form input:focus-visible, .c2f button:focus-visible, .c2d button:focus-visible, .c2d input:focus-visible, .c2d select:focus-visible { outline: 3px solid #2457c5; outline-offset: 2px; }
+.c2f button, .c2d button, .c2d a.c2-btn, .c2d select { min-height: 44px; min-width: 44px; padding: 0 16px; font: inherit; font-size: 16px; font-weight: 600;
+  border-radius: 12px; border: 1.5px solid var(--c2-pri); background: var(--c2-card); color: var(--c2-pri); cursor: pointer; }
+.c2f button.c2-main, .c2d button.c2-main, .c2d a.c2-main { background: var(--c2-pri); color: #fff; }
+.c2f button:disabled, .c2d button:disabled { opacity: .55; cursor: default; }
+.c2f-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 4px; }
+.c2f-chips button { font-weight: 500; background: var(--c2-pri-s); border-color: #d9c4a8; color: var(--c2-ink); }
+.c2f-grid { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 700px) { .c2f-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 1100px) { .c2f-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+.c2f-card { width: 100%; height: 100%; display: flex; flex-direction: column; text-align: left; padding: 0 !important; overflow: hidden;
+  background: var(--c2-card) !important; color: var(--c2-ink) !important; border: 1px solid var(--c2-line) !important; font-weight: 400 !important; }
+.c2f-card img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; background: #eee6da; }
+.c2f-card .c2-t { display: block; padding: 8px 10px 0; font-size: 15px; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
+.c2f-card .c2-s { display: block; padding: 2px 10px 10px; font-size: 14px; color: var(--c2-ink2); overflow-wrap: anywhere; }
+.c2-badge { display: inline-block; margin: 6px 10px 0; padding: 2px 8px; border-radius: 8px; font-size: 14px; font-weight: 600; background: #fde8e6; color: #8a1c12; }
+.c2-dot { display: inline-block; width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(0,0,0,.25); vertical-align: -2px; margin-right: 6px; }
+.c2f-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.c2f-copy, .c2d-copy { margin: 14px 0 0; font-size: 14px; color: var(--c2-ink2); }
+/* 크게 보기·영상 창 */
+.c2d { width: min(980px, calc(100vw - 16px)); max-height: calc(100dvh - 16px); padding: 0; border: 0; border-radius: 16px; color: var(--c2-ink);
+  background: var(--c2-paper); box-shadow: 0 18px 60px rgba(0,0,0,.35); font-size: 16px; line-height: 1.55; }
+.c2d::backdrop { background: rgba(20,16,12,.62); }
+.c2d-in { display: flex; flex-direction: column; gap: 10px; padding: 14px; max-height: calc(100dvh - 16px); overflow: auto; }
+.c2d-in > * { flex-shrink: 0; }
+.c2d-head > div { flex: 1 1 auto; min-width: 0; }
+.c2d-head { display: flex; align-items: flex-start; gap: 10px; }
+.c2d-head h3 { flex: 1 1 auto; margin: 0; font-size: 18px; line-height: 1.4; overflow-wrap: anywhere; }
+.c2d-head p { margin: 2px 0 0; font-size: 15px; color: var(--c2-ink2); }
+.c2d-view { position: relative; background: #1d1a17; border-radius: 12px; overflow: hidden; }
+.c2d-view img, .c2d-view canvas, .c2d-view video { display: block; width: 100%; max-height: 62dvh; object-fit: contain; margin: 0 auto; }
+.c2d-nav { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
+.c2d-nav span { font-size: 15px; color: var(--c2-ink2); }
+.c2d-thumbs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
+.c2d-thumbs button { padding: 0 !important; width: 64px; height: 64px; flex: 0 0 auto; overflow: hidden; border-width: 2px !important; }
+.c2d-thumbs button[aria-current=true] { border-color: #2457c5 !important; }
+.c2d-thumbs img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.c2d-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.c2d-row label { font-size: 16px; }
+.c2d-rooms { display: grid; gap: 8px; grid-template-columns: 1fr; margin: 0; padding: 0; list-style: none; }
+@media (min-width: 760px) { .c2d-rooms { grid-template-columns: 1fr 1fr; } }
+.c2d-room { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid var(--c2-line); border-radius: 12px; background: var(--c2-card); }
+.c2d-room label { display: flex; align-items: center; gap: 8px; min-height: 44px; flex: 1 1 140px; font-weight: 600; }
+.c2d-room input[type=checkbox] { width: 24px; height: 24px; }
+.c2d-room .c2-f { flex: 1 1 100%; font-size: 15px; color: var(--c2-ink2); }
+.c2d-pick { display: grid; gap: 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); list-style: none; margin: 0; padding: 0; }
+@media (min-width: 700px) { .c2d-pick { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.c2d progress { width: 100%; height: 14px; }
+.c2d-note { font-size: 15px; color: var(--c2-ink2); margin: 0; }
+@media (prefers-color-scheme: dark) {
+  .c2f, .c2d { --c2-ink: #f3ece4; --c2-ink2: #d6cabd; --c2-line: #4a4038; --c2-paper: #1f1b18; --c2-card: #2a2521; --c2-pri: #f0d9bd; --c2-pri-s: #3a322b; }
+  .c2f button.c2-main, .c2d button.c2-main, .c2d a.c2-main { color: #1f1b18; }
+  .c2f-form input, .c2d input[type=search] { border-color: #8a7a68; }
+  .c2-badge { background: #4a1e19; color: #ffd9d3; }
+}
