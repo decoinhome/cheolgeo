@@ -71,7 +71,7 @@ button{font-family:inherit}
 .opts.lt:not(:has(.opt:nth-child(4))){grid-auto-rows:18.5vw;align-content:start}
 .opt .rk{position:absolute;left:.5vw;top:.5vw;background:var(--accent);color:#fff;font-size:.75vw;font-weight:600;padding:.2vw .6vw;border-radius:.45vw}
 .opt.none .sw{display:flex;align-items:center;justify-content:center;font-size:.9vw;font-weight:600;color:var(--sub)}
-.ltplan{display:none;margin:.2vw auto .7vw;width:62%;max-width:360px;text-align:center}.ltplan.on{display:block}.ltplan svg{width:100%;height:auto;display:block}.ltplan small{font-size:.78vw;color:var(--sub)}@media (orientation:portrait){.ltplan{width:72%}.ltplan small{font-size:11px}}
+.ltplan{display:none;margin:0 0 .5vw;align-items:center;gap:.8vw}.ltplan.on{display:flex}.ltplan svg{width:34%;max-width:200px;height:auto;display:block;flex:none}.ltplan small{font-size:.8vw;color:var(--sub);line-height:1.5;text-align:left}@media (orientation:portrait){.ltplan svg{width:40%}.ltplan small{font-size:11px}}
 .ltnote{display:none;font-size:.82vw;color:var(--sub);text-align:center;margin-top:-.4vw}.ltnote.on{display:block}
 .dn{position:absolute;left:1.4vw;top:4.6vw;z-index:22;display:none;background:rgba(255,255,255,.92);border-radius:.45vw;padding:.3vw;gap:.2vw;box-shadow:0 .3vw 1vw rgba(0,0,0,.12)}
 .dn.on{display:flex}.dn button{border:0;background:transparent;border-radius:.45vw;padding:.45vw 1vw;font-size:1vw;font-weight:600;color:var(--sub);cursor:pointer;font-family:inherit}
@@ -666,8 +666,8 @@ function ltPlanSVG(c){const G='#d6a85c',R='#8a8a8a',o=[];const dl=(x,y)=>o.push(
   K1:()=>{[78,100,122].forEach(x=>pen(x,76));[[36,40],[164,40],[36,112],[164,112]].forEach(p=>dl(...p))},
   K2:()=>{ln(100,36,100,118,R,3);[78,100,122].forEach(x=>pen(x,76));dl(100,44);dl(100,108)},
   K3:()=>{cof();[78,100,122].forEach(x=>pen(x,76))}}[c]||(()=>{}))();
- return `<svg viewBox="0 0 200 140" role="img" aria-label="천장 배치도"><rect x="10" y="18" width="180" height="112" rx="3" fill="#fff" stroke="#b9b2a8" stroke-width="2"/><rect x="60" y="14" width="80" height="6" rx="2" fill="#cfe4f2"/><line x1="14" y1="26" x2="186" y2="26" stroke="#e2d9cc" stroke-width="1.5" stroke-dasharray="4 3"/><text x="100" y="11" font-size="8" fill="#8aa6b8" text-anchor="middle">창 쪽 · 점선 커튼박스</text>${o.join('')}</svg>`}
-function ltPlan(){const el=$('ltplan');if(!el)return;const c=tab=='light'&&ltSel[room];if(!c||!LTO[c]){el.classList.remove('on');el.innerHTML='';return}el.innerHTML=ltPlanSVG(c)+'<small>위에서 본 천장 배치 · '+LTO[c].nm+'</small>';el.classList.add('on')}
+ return `<svg viewBox="0 0 200 140" role="img" aria-label="천장 배치도"><rect x="10" y="18" width="180" height="112" rx="3" fill="#fff" stroke="#b9b2a8" stroke-width="2"/><rect x="60" y="14" width="80" height="6" rx="2" fill="#cfe4f2"/><line x1="14" y1="26" x2="186" y2="26" stroke="#e2d9cc" stroke-width="1.5" stroke-dasharray="4 3"/><text x="100" y="11" font-size="9" fill="#8aa6b8" text-anchor="middle">창</text>${o.join('')}</svg>`}
+function ltPlan(){const el=$('ltplan');if(!el)return;const c=tab=='light'&&ltSel[room];if(!c||!LTO[c]){el.classList.remove('on');el.innerHTML='';return}el.innerHTML=ltPlanSVG(c)+'<small><b>위에서 본 천장 배치</b><br>'+LTO[c].nm+'<br>창 쪽이 위 · 점선은 커튼박스</small>';el.classList.add('on')}
 const TONE={D:['주광','6500K'],N:['주백','4000K'],W:['전구','3000K']};
 let ltSel={},ltTone='N',ltNight=true;
 const ltTon=rid=>{const h=(LTH[rid]||{})[ltSel[rid]]||[];return h.includes(ltTone)?ltTone:'N'};
