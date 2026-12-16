@@ -193,5 +193,5 @@ async function renderQuads(cv,src,jobs){const base=await ld(src);if(!base)return
   return true}
 function fromBack(b,w){const [x1,y1,x2,y2]=b,vx=(x1+x2)/2,vy=(y1+y2)/2;const ex=(x,y,ty)=>vx+(x-vx)*(ty-vy)/((y-vy)||1),ey=(x,y,tx)=>vy+(y-vy)*(tx-vx)/((x-vx)||1);
   return {back:b,fb:[Math.round(ex(x1,y2,1000)),Math.round(ex(x2,y2,1000))],ct:[Math.round(ey(x1,y1,0)),Math.round(ey(x2,y1,1000))],win:w||null}}
-window.ROOMVIZ={render,renderQuads,SC,LIV,avg,ld,fromBack};
+window.ROOMVIZ={render,renderQuads,SC,LIV,avg,ld,fromBack,warp,tileCanvas};
 })();
