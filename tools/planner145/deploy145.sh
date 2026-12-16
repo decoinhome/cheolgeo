@@ -46,6 +46,12 @@ sed -e "s#\.\./index\.html?c=#../v145.html?c=#g" \
     -e "s#layers/entry\.jpg#layers/entry145.jpg#g" -e "s#f.src='\.\./ch/index\.html'#f.src='../ch145/index.html'#" -e "s#+'lt/td-'#+(r.dir?'lt/td-':'lt145/td-')#g" \
     $B/tv/index.html > $S/tv/v145.html
 [ -n "$HV" ] && sed -i "s#\.\./real/f-hero-ai\.mp4#../real/f-hero-ai145.mp4#g" $S/tv/v145.html
+# 5) 12/16 캐시 방지 — 배포마다 미리보기 스크립트·스타일 주소에 ?v=브랜치커밋 (대표님 화면에 예전 파일이 남지 않게)
+V=$(git -C "$R" rev-parse --short HEAD)
+sed -i -E "s#src=\"(app145|roomviz145)\.js[^\"]*\"#src=\"\1.js?v=$V\"#g" $S/v145.html
+sed -i -E -e "s#src=\"\.\./roomviz145\.js[^\"]*\"#src=\"../roomviz145.js?v=$V\"#" -e "s#'\.\./ch145/index\.html'#'../ch145/index.html?v=$V'#" $S/tv/v145.html
+sed -i -E "s#((src|data-src|href)=\"[^\":?\#]+\.(js|css))\"#\1?v=$V\"#g" $S/ch145/index.html
+sed -i "s#DIR + 'core\.js'#DIR + 'core.js?v=$V'#" $S/ch145/ours/fb1201-before/before.js
 git add -A select/real/f-hero-ai145.mp4 2>/dev/null || true
 git add -A select/real/card-*145.jpg 2>/dev/null || true
 git add -A select/v145.html select/app145.js select/roomviz145.js select/room/seg145 select/ch145 select/tv/v145.html jungmun/v145.html select/tv/layers/blt145 select/tv/layers/basic145 select/tv/layers/bi145 select/tv/layers/lt145 select/tv/layers/entry145.jpg select/room/ai145
