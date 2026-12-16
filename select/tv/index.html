@@ -71,6 +71,8 @@ button{font-family:inherit}
 .opts.lt:not(:has(.opt:nth-child(4))){grid-auto-rows:18.5vw;align-content:start}
 .opt .rk{position:absolute;left:.5vw;top:.5vw;background:var(--accent);color:#fff;font-size:.75vw;font-weight:600;padding:.2vw .6vw;border-radius:.45vw}
 .opt.none .sw{display:flex;align-items:center;justify-content:center;font-size:.9vw;font-weight:600;color:var(--sub)}
+/* 12/16 대표님: 천장 배치도가 보이면 아래 조명 선택지가 0높이로 잘리던 것 — 선택지는 최소 2줄 높이 + 스크롤, 배치도는 작게 줄어들게, 그래도 넘치면 오른쪽 칸 전체 스크롤 */
+.panel:has(.ltplan.on) .opts.lt{min-height:max(190px,26vh);flex:1 1 auto;grid-auto-rows:minmax(86px,auto);align-content:start}.panel:has(.ltplan.on){overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}.panel:has(.ltplan.on)>.foot{position:sticky;bottom:0;z-index:31;background:var(--bg);padding:.3vw 0;box-shadow:0 -.6vw 1.2vw var(--bg)}html.easy .panel:has(.ltplan.on)>.ez{position:sticky;bottom:var(--fh,56px);z-index:31;box-shadow:0 -.8vw 1.6vw rgba(248,243,236,.95)}.panel:has(.ltplan.on) .opts.lt .opt .nm{white-space:normal;line-height:1.25;overflow:visible;text-overflow:clip}.ltplan.on svg{width:auto;max-width:min(240px,40%);max-height:min(12vh,110px)}
 .ltplan{display:none;margin:0 0 .5vw;align-items:center;gap:.8vw}.ltplan.on{display:flex}.ltplan svg{width:40%;max-width:240px;height:auto;display:block;flex:none}.ltplan small{font-size:.95vw;color:var(--sub);line-height:1.5;text-align:left}
 .ltnote{display:none;font-size:.82vw;color:var(--sub);text-align:center;margin-top:-.4vw}.ltnote.on{display:block}
 .dn{position:absolute;left:1.4vw;top:4.6vw;z-index:22;display:none;background:rgba(255,255,255,.92);border-radius:.45vw;padding:.3vw;gap:.2vw;box-shadow:0 .3vw 1vw rgba(0,0,0,.12)}
@@ -1032,5 +1034,7 @@ document.getElementById('stBack').onclick=()=>{I.classList.remove('off');const v
 })();
 
 ;(function(){$('opts').addEventListener('click',e=>{const b=e.target.closest('[data-stg]');if(!b)return;e.stopPropagation();STG[room]=b.dataset.stg;try{render()}catch(er){}},true);})();
+/* 12/16 오른쪽 칸이 길어질 때 아래 버튼 줄(새 상담·저장) 높이만큼 '다음' 상자를 띄움 */
+(function(){const f=document.querySelector('.panel>.foot');if(!f||!window.ResizeObserver)return;const set=()=>document.documentElement.style.setProperty('--fh',f.offsetHeight+'px');new ResizeObserver(set).observe(f);set();})();
 </script></body>
 </html>
