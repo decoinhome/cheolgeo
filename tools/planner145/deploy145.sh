@@ -30,6 +30,8 @@ rm -rf "${S:?}/ch145" && cp -r "$B/ch145" "$S/ch145"
 # 3-2) 12/16 방 나누기 지도(seg) — 미리보기 사진(꽃·화분·러그 없는 것)에 맞춘 것만 seg145 로
 mkdir -p $S/room/seg145 && cp $B/room/seg/*.png $S/room/seg145/
 [ -d $N/room/seg ] && cp $N/room/seg/*.png $S/room/seg145/ 2>/dev/null || true
+# 3-3) 12/16 선택 앱(제안서·견적 요청) 미리보기 사본 — select/v145.html 이 app145.js 를 씀(운영 app.js 그대로)
+cp $B/app.js $S/app145.js
 # 4) 미리보기 페이지 — 경로만 *145로
 sed -e "s#\.\./index\.html?c=#../v145.html?c=#g" \
     -e 's#src="\.\./roomviz\.js"#src="../roomviz145.js"#' \
@@ -41,7 +43,7 @@ sed -e "s#\.\./index\.html?c=#../v145.html?c=#g" \
 [ -n "$HV" ] && sed -i "s#\.\./real/f-hero-ai\.mp4#../real/f-hero-ai145.mp4#g" $S/tv/v145.html
 git add -A select/real/f-hero-ai145.mp4 2>/dev/null || true
 git add -A select/real/card-*145.jpg 2>/dev/null || true
-git add -A select/room/seg145 select/ch145 select/tv/v145.html select/tv/layers/blt145 select/tv/layers/basic145 select/tv/layers/bi145 select/tv/layers/lt145 select/tv/layers/entry145.jpg select/room/ai145
+git add -A select/app145.js select/room/seg145 select/ch145 select/tv/v145.html select/tv/layers/blt145 select/tv/layers/basic145 select/tv/layers/bi145 select/tv/layers/lt145 select/tv/layers/entry145.jpg select/room/ai145
 git commit -qm "${1:-미리보기 v145 갱신}" || true
 git push -q origin HEAD:main
 git log --oneline -1
