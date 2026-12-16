@@ -228,8 +228,9 @@ html.fb12-wz .fb12-wz-hd b{font-size:16px;font-weight:700;padding-top:6px}
 #fb12-side[data-wz="2"] #fb1208 .fb12-ty:last-child{grid-column:1 / -1}
 #fb12-side[data-wz="1"] .fb12-st-row .fb12-st{min-height:104px !important;height:auto !important}
 /* 12/11 직원 피드백: 비암막(겉지)은 닫아도 빛이 비쳐 들어오게(암막과 구분) */
-html[data-fb12-sid="nonblackout"] #cStage .simv::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:3;mix-blend-mode:screen;background:radial-gradient(ellipse 34% 30% at 50% 50%,rgba(255,250,236,.9),rgba(255,244,222,.45) 45%,rgba(255,240,214,0) 75%)}
-html[data-fb12-sid="nonblackout"] #cStage .simv{filter:saturate(.95) brightness(1.06)}
+/* 12/16 대표 피드백 20: 창 가운데 빛 번짐(열어 둬도 창틀·바깥이 하얗게 날아감) 제거 → 원단이 덮은 자리만 은은하게 비침. 열린 창 밝기는 원단과 무관 */
+.simv .s-pnl>.nbl{display:none}
+html[data-fb12-sid="nonblackout"] #cStage .simv.curtain .s-rect:not(.s-side)>.s-pnl>.nbl{display:block;position:absolute;inset:0;pointer-events:none;z-index:3;mix-blend-mode:screen;background:linear-gradient(180deg,rgba(255,248,232,.14) 0,rgba(255,247,230,.36) 30%,rgba(255,245,226,.3) 70%,rgba(255,242,220,.1) 100%)}
 
 /* ───── 12/11 대표님 "아이보리·블랙이라 AI 티" → 토탈 플래너와 같은 색(흰 바탕·짙은 회색 글자·청록 강조) ───── */
 html.fb1208 body.app{--ink:#1e2327;--ink2:#3b444b;--muted:#5f6b74;--line:#e3e8eb;--line2:#eef1f3;--bd:#d5dce0;--pri:#167a8c;--pri-d:#0f5f6d;--pri-s:#e6f2f4;--paper:#ffffff;--acc:#167a8c;--warm:#167a8c;--warm-s:#e6f2f4;background:#fff;color:#1e2327}
