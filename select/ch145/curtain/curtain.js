@@ -671,7 +671,7 @@
         var ie = cfx.querySelector('.in.' + sd); ie.style.left = (i ? inner - iw : inner) + '%'; ie.style.width = iw + '%'; ie.style.top = (zt + zh * .02) + '%'; ie.style.height = (zh * .98) + '%'; ie.style.opacity = vis;
         var oe = cfx.querySelector('.ou.' + sd); oe.style.left = (i ? outer : outer - ow) + '%'; oe.style.width = ow + '%'; oe.style.top = (zt + zh * .03) + '%'; oe.style.height = (zh * .97) + '%'; oe.style.opacity = vis;
       });
-      each(rqm.querySelectorAll(':scope > .s-pnl'), function (p) { if (!p.querySelector(':scope > .cret')) { var b = document.createElement('b'); b.className = 'cret'; p.appendChild(b); } if (!p.querySelector(':scope > .cret2')) { var b2c = document.createElement('b'); b2c.className = 'cret2'; p.appendChild(b2c); } });
+      each(rqm.querySelectorAll(':scope > .s-pnl'), function (p) { if (!p.querySelector(':scope > .cret')) { var b = document.createElement('b'); b.className = 'cret'; p.appendChild(b); } if (!p.querySelector(':scope > .cret2')) { var b2c = document.createElement('b'); b2c.className = 'cret2'; p.appendChild(b2c); } if (!p.querySelector(':scope > .nbl')) { var nb = document.createElement('b'); nb.className = 'nbl'; p.appendChild(nb); } });   /* 12/16 대표 피드백 20: 비암막 빛은 원단이 덮은 자리에만(.nbl, fb1208.css) */
     })();
     if (v._vol) { v._vol(st, ps, col, wideV); setTimeout(function () { if (v._vol && v._va) v._vol.apply(null, v._va); }, 700); }
     if (s.outer) each(v.querySelectorAll('.s-rect2 > .s-pnl'), function (p) { p.style.transform = 'scaleX(' + (S.dOuter ? (wideV ? .15 : .22) : 1) + ')';   /* 겉지 묶음이 창틀 틈까지 덮게(11/14) */ p.style.opacity = S.dOuter && !wideV ? 0 : 1; p.classList.toggle('sh', !!S.dOuter && wideV); });
