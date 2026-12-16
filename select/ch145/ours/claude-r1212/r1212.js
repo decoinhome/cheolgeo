@@ -167,7 +167,7 @@
     if (!on && h) h.parentNode.removeChild(h);
     if (!sd.dataset.r12f) { sd.dataset.r12f = '1'; sd.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('.fb12-st-row .fb12-st')) { picked = true; try { sessionStorage.setItem('r1212.room', '1'); } catch (x) {} setTimeout(firstHint, 50); } }, true); }
   }
-  function tick() { t = 0; holdColor(); dressBar(); glow(); nearBtn(); sheerFix(); texture(); firstHint(); }
+  function tick() { t = 0; document.documentElement.classList.toggle('r12-s4', step() === 4); holdColor(); dressBar(); glow(); nearBtn(); sheerFix(); texture(); firstHint(); }
   function later() { if (!t) t = setTimeout(tick, 120); }
   function boot() {
     if (!$('#cStage')) return setTimeout(boot, 300);

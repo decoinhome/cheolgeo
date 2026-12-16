@@ -39,3 +39,5 @@ html.r12-first #fb12-side[data-wz="1"] .fb12-st-row .fb12-st:not(.on){animation:
 @keyframes r12breath{0%,100%{box-shadow:0 0 0 0 rgba(22,122,140,0)}50%{box-shadow:0 0 0 3px rgba(22,122,140,.35)}}
 .r12-first-tip{margin:2px 2px 8px;font-size:13px;font-weight:600;color:#167a8c}
 @media (prefers-reduced-motion:reduce){html.r12-first #fb12-side .fb12-st{animation:none}}
+/* 12/16 대표 피드백 11: 휴대폰·태블릿에서 색 칩을 누를 때 큰 사진이 화면 밖으로 밀려 색이 안 바뀌는 것처럼 보이던 것 → 색 고르는 단계에서는 사진을 위에 붙여 둠 */
+@media (max-width:1024px){html.r12-s4 #cStage{position:sticky;top:0;z-index:40;box-shadow:0 3vw 5vw rgba(90,70,40,.22)}}
