@@ -13,9 +13,11 @@ const SC={
  'r-bed2':{back:[300,343,660,657],fb:[-5,971],ct:[10,10],win:[390,366,605,619]},
  'r-bed3':{back:[323,347,675,685],fb:[55,946],ct:[0,0],win:[381,366,619,666]},
  'r-kitA':{floor:[[100,835],[900,835],[1060,1000],[-60,1000]],walls:[[[0,0],[100,90],[100,835],[-60,1000],[0,1000]],[[900,90],[1000,0],[1000,1000],[1060,1000],[900,835]]],
-   cab:[[[119,221],[885,221],[885,447],[119,447]],[[98,615],[903,615],[903,826],[98,826]]],skip:[[[290,580],[400,580],[400,820],[290,820]]]},
+   cab:[[[119,221],[885,221],[885,447],[119,447]],[[98,615],[903,615],[903,826],[98,826]]],skip:[[[290,580],[400,580],[400,820],[290,820]]],
+   /* 12/16 대표 피드백 13: 상판 자리·손잡이 자리 (사진 room/r-kitA.jpg 기준) */top:[[[94,589],[909,589],[909,619],[94,619]]],topSkip:[[[418,587],[574,587],[574,606],[418,606]]],hd:[[143.5,634,39.1,0],[241.0,634,42.8,0],[447.0,634,42.0,0],[547.0,634,42.0,0],[652.5,634,46.6,0],[757.0,634,41.2,0],[854.5,634,40.7,0],[165.5,433,31.3,0],[252.0,433,31.0,0],[336.5,433,29.9,0],[420.0,433,30.2,0],[504.0,433,30.2,0],[587.5,433,29.9,0],[670.0,433,29.5,0],[754.5,433,31.3,0],[840.0,433,30.2,0]]},
  'r-kitB':{floor:[[240,769],[700,769],[1003,1000],[28,1000]],walls:[[[0,0],[265,281],[265,769],[240,769],[28,1000],[0,1000]]],
-   cab:[[[240,591],[698,591],[698,769],[240,769]],[[698,591],[1000,657],[1000,957],[831,938],[698,769]],[[700,291],[938,53],[1000,53],[1000,432],[750,460],[700,450]]],skip:[[[288,591],[378,591],[378,755],[288,755]]]},
+   cab:[[[240,591],[698,591],[698,769],[240,769]],[[698,591],[1000,657],[1000,957],[831,938],[698,769]],[[700,291],[938,53],[1000,53],[1000,432],[750,460],[700,450]]],skip:[[[288,591],[378,591],[378,755],[288,755]]],
+   top:[[[236,567],[699,567],[699,591],[236,591]],[[699,572],[1000,593],[1000,649],[833,660],[699,585]]],topSkip:[[[438,566],[565,566],[565,582],[438,582]]],hd:[[263.0,605,20.2,0],[404.5,605,22.3,0],[465.5,605,29.0,0],[536.0,605,30.2,0],[604.0,605,26.9,0],[664.0,605,23.5,0],[720.0,611.6,13.8,20.9],[760.6,634.1,16.2,20.9],[806.2,660.4,20.0,20.9],[725.5,446.2,13.5,-4.3],[764.1,441.8,13.5,-4.3],[802.6,437.5,13.5,-4.3],[841.1,433.1,13.5,-4.3],[879.7,428.7,13.5,-4.3],[918.2,424.3,13.5,-4.3]]},
  'r-dress':{},'r-util':{}
 };
 const LIV={'59A':'l-59A','59B':'l-59B','59C':'l-59B','72':'l-72','72B':'l-72','84A':'l-84A','84B':'l-84B','114':'l-114','161':'l-161'};
@@ -123,6 +125,13 @@ async function applyFan(x,W,Hh,opt){if(!opt.fan||!opt.fanMask)return;const [fmI,
    else if(K==='bronze'){/* 브론즈: 짙은 갈색 금속, 은은한 반사 */const q=Math.pow(s,1.2);c=mix([46,32,24],[150,116,88],q);const dy=py-cy,dx=px-cx;const band=Math.max(0,Math.cos((dy*1.6+dx*.15)*.09))**10;c=mix(c,[210,184,156],band*.3)}else if(K==='gray'){c=mix([108,106,103],[196,195,192],Math.min(1,.15+s*.9))}else if(K==='black'){c=mix([24,23,22],[96,94,91],Math.pow(s,1.6));if(s>.88)c=mix(c,[150,148,145],(s-.88)*3)}
    else{const k=Math.min(1.12,.3+l*.85);c=[t[0]*k,t[1]*k,t[2]*k]}
    for(let j=0;j<3;j++)d[i+j]=d[i+j]*(1-a)+Math.min(255,Math.max(0,c[j]))*a}x.putImageData(id,0,0)}
+/* 손잡이 사진에서 손잡이 색(흰 배경 뺀 평균) */
+function inkCol(im){const c=document.createElement('canvas');c.width=c.height=48;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,48,48);const d=x.getImageData(0,0,48,48).data;let r=0,g=0,b=0,n=0;for(let i=0;i<d.length;i+=4){const l=.3*d[i]+.59*d[i+1]+.11*d[i+2];const sat=Math.max(d[i],d[i+1],d[i+2])-Math.min(d[i],d[i+1],d[i+2]);if(l<228||sat>28){r+=d[i];g+=d[i+1];b+=d[i+2];n++}}return n>20?[r/n,g/n,b/n]:[200,200,200]}
+function drawHd(x,H,W,Hh,col,knob){const sx=W/1000,sy=Hh/1000,cs=v=>`rgb(${v.map(t=>Math.max(0,Math.min(255,t))|0)})`,hi=col.map(v=>v+(255-v)*.55),lo=col.map(v=>v*.55);
+  H.forEach(([cx,cy,len,ang])=>{x.save();x.translate(cx*sx,cy*sy);x.rotate(ang*Math.PI/180);const L=len*sx,t=Math.max(2.2,W/520);
+    if(knob){const r=Math.max(2.6,W/420);x.fillStyle='rgba(0,0,0,.22)';x.beginPath();x.arc(r*.35,r*.6,r,0,7);x.fill();const g=x.createRadialGradient(-r*.35,-r*.35,r*.1,0,0,r);g.addColorStop(0,cs(hi));g.addColorStop(1,cs(col));x.fillStyle=g;x.beginPath();x.arc(0,0,r,0,7);x.fill()}
+    else{x.fillStyle='rgba(0,0,0,.20)';x.fillRect(-L/2+t*.3,t*.7,L,t);const g=x.createLinearGradient(0,-t/2,0,t/2);g.addColorStop(0,cs(hi));g.addColorStop(.5,cs(col));g.addColorStop(1,cs(lo));x.fillStyle=g;x.fillRect(-L/2,-t/2,L,t)}
+    x.restore()})}
 async function render(cv,key,opt){NIGHT=!!(arguments[2]&&arguments[2].night)||/-n\.jpg/.test(String((arguments[2]||{}).base||''));const s0=(opt&&opt.sc)||SC[key];if(!s0)return false;const s=geom(s0);const base=await ld((opt&&opt.base)||('room/'+key+'.jpg'));if(!base)return false;
   const W=Math.min((opt&&opt.maxW)||1400,base.width),Hh=Math.round(W*base.height/base.width);cv.width=W;cv.height=Hh;const x=cv.getContext('2d',{willReadFrequently:true});x.drawImage(base,0,0,W,Hh);
   /* v145 천장 조명 예시(층): rb=빛 배율(흐리게), over=천장 부분 */
@@ -153,6 +162,10 @@ async function render(cv,key,opt){NIGHT=!!(arguments[2]&&arguments[2].night)||/-
   const pn=await ld(opt.panel);if(pn&&s.walls&&s.back){lx.clearRect(0,0,W,Hh);mx.clearRect(0,0,W,Hh);const t=tileCanvas(pn,2,3,300);const p=s.walls[0];const q=p.map(pt);warp(lx,t,[q[0],q[1],q[2],[q[0][0],q[4][1]]],10);poly(mx,p,W,Hh);mx.fillStyle='#000';mx.fill();shade(x,lx,mx,.9,W,Hh)}
   if(cb&&s.cab&&!seg){lx.clearRect(0,0,W,Hh);mx.clearRect(0,0,W,Hh);const c=avg(cb);lx.fillStyle=`rgb(${c.map(v=>v|0)})`;lx.fillRect(0,0,W,Hh);
     s.cab.forEach(p=>{poly(mx,p,W,Hh);mx.fillStyle='#000';mx.fill()});(s.skip||[]).forEach(p=>{mx.globalCompositeOperation='destination-out';poly(mx,p,W,Hh);mx.fill();mx.globalCompositeOperation='source-over'});shade(x,lx,mx,.8,W,Hh)}
+  /* 12/16 대표 피드백 13: 주방 상판(고른 상판 사진 결로) + 손잡이(고른 손잡이 색·모양) */
+  if(/kit/.test(key)&&opt&&opt.top&&s0.top){const ti=await ld(opt.top);if(ti){lx.clearRect(0,0,W,Hh);mx.clearRect(0,0,W,Hh);const tc=tileCanvas(ti,10,2,Math.round(W/10));lx.drawImage(tc,0,Math.round(Hh*.5),W,Math.round(W/5));lx.drawImage(tc,0,Math.round(Hh*.5)+Math.round(W/5),W,Math.round(W/5));
+    s0.top.forEach(p=>{poly(mx,p,W,Hh);mx.fillStyle='#000';mx.fill()});(s0.topSkip||[]).forEach(p=>{mx.globalCompositeOperation='destination-out';poly(mx,p,W,Hh);mx.fill();mx.globalCompositeOperation='source-over'});shade(x,lx,mx,.88,W,Hh)}}
+  if(/kit/.test(key)&&opt&&opt.hd&&s0.hd){let col=opt.hd.col;if(!col&&opt.hd.img){const hi=await ld(opt.hd.img);if(hi)col=inkCol(hi)}col=col||[150,150,150];drawHd(x,s0.hd,W,Hh,col,opt.hd.knob)}
   if(seg){const fillCol=async(src,id,mix)=>{const im=await ld(src);if(!im)return;lx.clearRect(0,0,W,Hh);const c=avg(im);lx.fillStyle=`rgb(${c.map(v=>v|0)})`;lx.fillRect(0,0,W,Hh);mx.fillStyle='#000';mx.fillRect(0,0,W,Hh);segMask(mx,seg,id,W,Hh,0);shade(x,lx,mx,mix,W,Hh)};
     /* v145 상하 투톤 필름: 부엌=분할4 ∩ 상부장 다각형(cab[2]) / 나머지 하부장, 붙박이=색칠 마스크(빨강 위·파랑 아래) */
     const texFill=async(src,mix,gain)=>{const im=await ld(src);if(!im)return false;lx.clearRect(0,0,W,Hh);const c=avg(im);const tc=tileCanvas(im,8,6,Math.round(W/8));lx.drawImage(tc,0,0,W,Math.round(W*6/8));lx.drawImage(tc,0,Math.round(W*6/8),W,Math.round(W*6/8));lx.save();lx.globalCompositeOperation='source-atop';lx.globalAlpha=.45;lx.fillStyle=`rgb(${c.map(v=>v|0)})`;lx.fillRect(0,0,W,Hh);lx.restore();if(gain&&gain!==1){lx.save();lx.globalCompositeOperation='source-atop';lx.fillStyle=`rgba(0,0,0,${1-gain})`;lx.fillRect(0,0,W,Hh);lx.restore()}shade(x,lx,mx,mix,W,Hh);return true};
@@ -180,5 +193,5 @@ async function renderQuads(cv,src,jobs){const base=await ld(src);if(!base)return
   return true}
 function fromBack(b,w){const [x1,y1,x2,y2]=b,vx=(x1+x2)/2,vy=(y1+y2)/2;const ex=(x,y,ty)=>vx+(x-vx)*(ty-vy)/((y-vy)||1),ey=(x,y,tx)=>vy+(y-vy)*(tx-vx)/((x-vx)||1);
   return {back:b,fb:[Math.round(ex(x1,y2,1000)),Math.round(ex(x2,y2,1000))],ct:[Math.round(ey(x1,y1,0)),Math.round(ey(x2,y1,1000))],win:w||null}}
-window.ROOMVIZ={render,renderQuads,SC,LIV,avg,ld,fromBack};
+window.ROOMVIZ={render,renderQuads,SC,LIV,avg,ld,fromBack,warp,tileCanvas};
 })();
