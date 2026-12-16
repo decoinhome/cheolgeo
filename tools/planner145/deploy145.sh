@@ -34,8 +34,11 @@ mkdir -p $S/room/seg145 && cp $B/room/seg/*.png $S/room/seg145/
 cp $B/app.js $S/app145.js
 cp $B/roomviz.js $S/roomviz145.js   # 12/16 에어컨 천장 그리기 등
 sed -i 's#src="roomviz\.js"#src="roomviz145.js"#' $S/v145.html   # 선택 앱 미리보기도 같은 합성(걸레받이 띠 수정 등)
+# 3-4) 12/16 중문 앱 미리보기 사본(문 열기·닫기: 스윙·양개) — 운영 jungmun/index.html 그대로
+cp $R/jungmun/v145.html jungmun/v145.html
 # 4) 미리보기 페이지 — 경로만 *145로
 sed -e "s#\.\./index\.html?c=#../v145.html?c=#g" \
+    -e "s#\.\./\.\./jungmun/index\.html#../../jungmun/v145.html#g" \
     -e 's#src="\.\./roomviz\.js"#src="../roomviz145.js"#' \
     -e "s#'layers/blt/'#'layers/blt145/'#g" -e 's#layers/blt/\${k}#layers/blt145/${k}#' \
     -e "s#\.\./room/ai/#../room/ai145/#g" -e "s#\.\./room/seg/#../room/seg145/#g" \
@@ -45,7 +48,7 @@ sed -e "s#\.\./index\.html?c=#../v145.html?c=#g" \
 [ -n "$HV" ] && sed -i "s#\.\./real/f-hero-ai\.mp4#../real/f-hero-ai145.mp4#g" $S/tv/v145.html
 git add -A select/real/f-hero-ai145.mp4 2>/dev/null || true
 git add -A select/real/card-*145.jpg 2>/dev/null || true
-git add -A select/v145.html select/app145.js select/roomviz145.js select/room/seg145 select/ch145 select/tv/v145.html select/tv/layers/blt145 select/tv/layers/basic145 select/tv/layers/bi145 select/tv/layers/lt145 select/tv/layers/entry145.jpg select/room/ai145
+git add -A select/v145.html select/app145.js select/roomviz145.js select/room/seg145 select/ch145 select/tv/v145.html jungmun/v145.html select/tv/layers/blt145 select/tv/layers/basic145 select/tv/layers/bi145 select/tv/layers/lt145 select/tv/layers/entry145.jpg select/room/ai145
 git commit -qm "${1:-미리보기 v145 갱신}" || true
 git push -q origin HEAD:main
 git log --oneline -1
