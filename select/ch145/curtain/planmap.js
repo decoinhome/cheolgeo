@@ -917,6 +917,19 @@ window.PLANMAP = [
     var cRow = cc.closest('.row'), mRow = ctl.querySelector('.pmmrow'), note = ctl.querySelector('.pmmnote'), bRow = ctl.querySelector('.pmx');
     [cRow, mRow, note, bRow].forEach(function (e) { if (e && e.parentNode === ctl) ctl.appendChild(e); });
   }
+  /* 12/16 대표님: 플래너에서 E-모델하우스를 열면 지금 보던 방으로 바로(같은 평형) — 부모 창이 PMGO('84A','주방·식당') 처럼 부름. 커튼 방이 아니면(주방 등) 블라인드 화면으로 */
+  window.PMGO = function (planId, rn) {
+    var pi = DEF; for (var i = 0; i < D.length; i++) if (D[i].id === planId) { pi = i; break; }
+    var t = D[pi], AL = { '작은방': ['작은방', '침실 2'], '주방·식당': ['주방·식당', '주방', '식당'] }, want = AL[rn] || [rn], rm = null;
+    for (var a = 0; a < want.length && !rm; a++) rm = t.rooms.filter(function (r) { return r.n === want[a]; })[0];
+    rm = rm || t.rooms.filter(function (r) { return r.n === '거실'; })[0]; if (!rm) return false;
+    var kind = names('curtain').indexOf(rm.go) >= 0 ? 'curtain' : (names('blind').indexOf(rm.go) >= 0 ? 'blind' : null); if (!kind) return false;
+    var v = make(kind); if (!v) return false;
+    v.cur = pi; v.pickN = rm.n; v.pickGo = rm.go; v.pending = rm.go; v.room = null;
+    var nav = document.querySelector('.bnav [data-go="' + kind + '"]') || document.querySelector('[data-go="' + kind + '"]'); if (nav) nav.click(); else go(v, rm.go, true);
+    [500, 1300].forEach(function (ms) { setTimeout(function () { var el = v.panel.querySelector('.pmsw') || v.stage; if (el) { var r = el.getBoundingClientRect(); window.scrollBy(0, r.top - 8); } }, ms); });
+    return kind + ':' + rm.go;
+  };
   function init() { addBtns(); labels(); start('curtain'); start('blind'); mirror(); motor(); order(); }
   init(); new MutationObserver(function () { addBtns(); ['curtain', 'blind'].forEach(function (k) { var v = V[k]; if (v && v.stage && !v.panel.querySelector('.pmm') && v.room) mini(v); }); }).observe(document.body, { childList: true, subtree: true });
 })();
