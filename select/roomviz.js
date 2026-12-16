@@ -81,6 +81,32 @@ function segCanvas(img,W,Hh){const c=document.createElement('canvas');c.width=W;
 function segMask(mx,seg,id,W,Hh,usePoly){const ids=[].concat(id);const M=mx.getImageData(0,0,W,Hh),d=M.data;for(let i=0;i<d.length;i+=4){const v=seg[i];const on=ids.some(k=>Math.abs(v-k*50)<25);d[i+3]=on?(usePoly?d[i+3]:255):0}mx.putImageData(M,0,0);mx.filter='blur(1.2px)';const t=document.createElement('canvas');t.width=W;t.height=Hh;t.getContext('2d').drawImage(mx.canvas,0,0);mx.clearRect(0,0,W,Hh);mx.drawImage(t,0,0);mx.filter='none'}
 /* opt: {floor:src, wall:src, cab:src, curtain:{col:[r,g,b],kind:'sheer'|'solid'|'blind'}} */
 // v141 피드백8-7: 고른 빛 색깔(색온도 K)을 방 그림 전체 빛에 반영 — 전구색은 노랗게, 주광색은 푸르게
+/* 12/16 대표님: 시스템 에어컨(천장형) 고르면 방 천장에 바로 보이게 — 방 원근(뒷벽·천장선)으로 천장 위 자리를 잡아 판넬을 그림 */
+function drawAC(x,s0,W,Hh,ac){if(!ac||!s0||!s0.back)return;const [x1,y1,x2]=s0.back,[cl,cr]=s0.ct||[0,0];
+  const dl=[-x1,cl-y1],dr=[1000-x2,cr-y1];const den=dl[0]*dr[1]-dl[1]*dr[0];if(Math.abs(den)<1e-6)return;
+  const t=((x2-x1)*dr[1]-0*dr[0])/den;const xh=x1+dl[0]*t,yh=y1+dl[1]*t;const k=yh-y1;if(k<=5)return;
+  const Wm=ac.wm||4.6,zbm=ac.zb||7.5,h=Wm/((x2-x1)/k),cx=(x1+x2)/2,Xc=(cx-xh)*h/k;
+  const XO=ac.xo||0;const P=(X,Z)=>{const z=Z/zbm;return [(xh+(k/h)*(X+Xc+XO)/z)*W/1000,(yh-k/z)*Hh/1000]};
+  const Zc=ac.z||zbm*.62,ty=ac.t,dark=!!ac.dark;
+  const poly=(pts,fill,stroke,lw)=>{x.beginPath();pts.forEach(([X,Z],i)=>{const q=P(X,Zc+Z);i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1])});x.closePath();if(fill){x.fillStyle=fill;x.fill()}if(stroke){x.strokeStyle=stroke;x.lineWidth=lw||1;x.stroke()}};
+  const rect=(a,b,c,d)=>[[a,b],[c,b],[c,d],[a,d]];
+  const ring=(r,n)=>Array.from({length:n||56},(_,i)=>{const t=i/(n||56)*Math.PI*2;return [r*Math.cos(t),r*Math.sin(t)]});
+  // 판넬 크기(m): 4Way .95, 2Way 1.1×.55, 1Way 1.0×.4, 원형 지름 .95, 덕트 그릴 1.0×.15
+  const S={'4way':[.475,.475],'2way':[.55,.28],'1way':[.5,.2],'round':[.475,.475],'duct':[.5,.075],'ceil':[.6,.3]}[ty]||[.475,.475];
+  const box=rect(-S[0],-S[1],S[0],S[1]);const bb=box.map(([X,Z])=>P(X,Zc+Z));const bx0=Math.max(0,Math.min(...bb.map(q=>q[0]))|0),by0=Math.max(0,Math.min(...bb.map(q=>q[1]))|0),bx1=Math.min(W,Math.max(...bb.map(q=>q[0]))|0),by1=Math.min(Hh,Math.max(...bb.map(q=>q[1]))|0);if(bx1-bx0<3||by1-by0<2)return;
+  // 주변 천장 밝기에 맞춤(밤이면 어둡게)
+  const pad=Math.max(6,(bx1-bx0)*.3|0);const sx=Math.max(0,bx0-pad),sy=Math.max(0,by0-pad),sw=Math.min(W,bx1+pad)-sx,sh=Math.min(Hh,by1+pad)-sy;const D=x.getImageData(sx,sy,sw,sh).data;let r=0,g=0,b=0,n=0;for(let i=0;i<D.length;i+=16){r+=D[i];g+=D[i+1];b+=D[i+2];n++}r/=n;g/=n;b/=n;const L=(.3*r+.59*g+.11*b)/255;
+  const tint=(v)=>{const m=Math.min(1.12,Math.max(.45,L*1.06+.04));return `rgb(${Math.min(255,v*m*(r/Math.max(1,(r+g+b)/3))**.35|0)},${Math.min(255,v*m*(g/Math.max(1,(r+g+b)/3))**.35|0)},${Math.min(255,v*m*(b/Math.max(1,(r+g+b)/3))**.35|0)})`};
+  const body=dark?tint(58):tint(250),edge=dark?tint(30):tint(214),vent=dark?tint(18):tint(150),grill=dark?tint(70):tint(232),gl=dark?tint(40):tint(200);
+  x.save();x.shadowColor='rgba(0,0,0,.18)';x.shadowBlur=Math.max(1,(bx1-bx0)*.03);
+  if(ty==='round'){poly(ring(S[0]),body,edge,1);x.shadowBlur=0;poly(ring(S[0]*.86),null,vent,Math.max(1,(bx1-bx0)*.018));poly(ring(S[0]*.6),grill,gl,1);for(let i=-3;i<=3;i++){const a=S[0]*.55,yy=i*a/4,ww=Math.sqrt(Math.max(0,a*a-yy*yy));poly([[-ww,yy],[ww,yy]],null,gl,.7)}}
+  else if(ty==='duct'){poly(box,body,edge,1);x.shadowBlur=0;for(let i=0;i<9;i++){const xx=-S[0]*.9+i*S[0]*1.8/8;poly([[xx,-S[1]*.6],[xx,S[1]*.6]],null,vent,1)}}
+  else{poly(box,body,edge,1);x.shadowBlur=0;const v=Math.min(S[0],S[1])*.16,m=Math.min(S[0],S[1])*.12;
+    const vs=ty==='4way'||ty==='ceil'?[[-S[0]+m,-S[1]+m,S[0]-m,-S[1]+m+v],[-S[0]+m,S[1]-m-v,S[0]-m,S[1]-m],[-S[0]+m,-S[1]+m+v*1.6,-S[0]+m+v,S[1]-m-v*1.6],[S[0]-m-v,-S[1]+m+v*1.6,S[0]-m,S[1]-m-v*1.6]]:ty==='2way'?[[-S[0]+m,-S[1]+m,S[0]-m,-S[1]+m+v],[-S[0]+m,S[1]-m-v,S[0]-m,S[1]-m]]:[[-S[0]+m,S[1]-m-v*1.3,S[0]-m,S[1]-m]];
+    vs.forEach(([a,b,c,d])=>poly(rect(a,b,c,d),vent));
+    const gi=ty==='1way'?[-S[0]+m*2,-S[1]+m,S[0]-m*2,S[1]-m-v*2]:[-S[0]+m+v*1.9,-S[1]+m+v*1.9,S[0]-m-v*1.9,S[1]-m-v*1.9];poly(rect(...gi),grill,gl,.8);
+    const nL=6;for(let i=1;i<nL;i++){const zz=gi[1]+(gi[3]-gi[1])*i/nL;poly([[gi[0],zz],[gi[2],zz]],null,gl,.6)}}
+  x.restore()}
 function applyCT(x,W,Hh,k){if(!k)return;const T=k<=3500?[[255,214,160],.5,[255,236,200],.12]:k<=5000?[[255,244,226],.4,[255,250,240],.06]:[[222,236,255],.5,[236,244,255],.1];x.save();x.globalCompositeOperation='multiply';x.globalAlpha=T[1];x.fillStyle=`rgb(${T[0]})`;x.fillRect(0,0,W,Hh);x.globalCompositeOperation='screen';x.globalAlpha=T[3];x.fillStyle=`rgb(${T[2]})`;x.fillRect(0,0,W,Hh);x.restore()}
 async function applyFan(x,W,Hh,opt){if(!opt.fan||!opt.fanMask)return;const [fmI,fbI]=await Promise.all([ld(opt.fanMask),ld(opt.fanBody)]);if(!fmI)return;let bd=null;if(fbI){const bc=document.createElement('canvas');bc.width=W;bc.height=Hh;const b=bc.getContext('2d',{willReadFrequently:true});b.filter='blur(0.6px)';b.drawImage(fbI,0,0,W,Hh);bd=b.getImageData(0,0,W,Hh).data}const KB=opt.bladeK||'';const mc=document.createElement('canvas');mc.width=W;mc.height=Hh;const m=mc.getContext('2d',{willReadFrequently:true});m.filter='blur(0.8px)';m.drawImage(fmI,0,0,W,Hh);const md=m.getImageData(0,0,W,Hh).data;const id=x.getImageData(0,0,W,Hh),d=id.data,t=opt.fan;
   /* v143 피드백: 색만 덮지 않고 원래 팬의 명암 위에 우드 결·골드 광택·블랙 무광을 입힘 */
@@ -135,10 +161,10 @@ async function render(cv,key,opt){NIGHT=!!(arguments[2]&&arguments[2].night)||/-
     else if(/kit/.test(key)&&opt.cab)await fillCol(opt.cab,4,.8);else if(fm)await fillCol(opt.film,4,.75);
     if(biM){for(const [src,A] of [[opt.bi.lo,biM.L],[opt.bi.up,biM.U]]){if(!src)continue;const M=mx.createImageData(W,Hh),md=M.data;for(let j=0;j<A.length;j++)if(A[j])md[j*4+3]=255;mx.clearRect(0,0,W,Hh);mx.putImageData(M,0,0);await texFill(src,.8)}}
     if(opt.curtain&&opt.curtain.col){lx.clearRect(0,0,W,Hh);const cc=opt.curtain.col,cm=(cc[0]+cc[1]+cc[2])/3;lx.fillStyle=`rgb(${cc.map(v=>Math.max(0,Math.min(255,cm+(v-cm)*1.9))|0)})`;lx.fillRect(0,0,W,Hh);mx.fillStyle='#000';mx.fillRect(0,0,W,Hh);segMask(mx,seg,3,W,Hh,0);shade(x,lx,mx,.8,W,Hh)}
-    await applyFan(x,W,Hh,opt);applyCT(x,W,Hh,opt.ct);return true}
+    await applyFan(x,W,Hh,opt);if(opt.ac)drawAC(x,s0,W,Hh,opt.ac);applyCT(x,W,Hh,opt.ct);return true}
   if(opt.door&&/^r-bed/.test(key)){const di=await ld(opt.door);const dc=opt.doorCol?await ld(opt.doorCol):null;if(di)doorOnLeft(x,s,W,Hh,di,dc)}
   if(opt.curtain)curtain(x,s,W,Hh,opt.curtain);
-  await applyFan(x,W,Hh,opt);applyCT(x,W,Hh,opt.ct);return true}
+  await applyFan(x,W,Hh,opt);if(opt.ac)drawAC(x,s0,W,Hh,opt.ac);applyCT(x,W,Hh,opt.ct);return true}
 // 고객 사진의 사각형(4점, 0~1000)마다 자재를 입힘: shade=사진 명암 살려 텍스처, paste=제품 사진 그대로 붙이기
 async function renderQuads(cv,src,jobs){const base=await ld(src);if(!base)return false;const W=Math.min(1400,base.width),Hh=Math.round(W*base.height/base.width);cv.width=W;cv.height=Hh;
   const x=cv.getContext('2d',{willReadFrequently:true});x.drawImage(base,0,0,W,Hh);

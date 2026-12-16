@@ -680,12 +680,14 @@ const ltName=rid=>{const o=ltSel[rid];return o?LTO[o].nm+' · '+TONE[ltTon(rid)]
 const BASIC={'r-bed1':['white','wood','gray','white-n','wood-n','gray-n'],'r-bed2':['white','wood','gray','white-n','wood-n','gray-n']};/* v145 안방·작은방 조명: 다운라이트·라인·마그네틱 (기본등 사진에서 천장만 바꾼 힉스필드 사진) */
 const A6=['white','white-n','wood','gray','wood-n','gray-n'];const BLT={'r-bed1':{BD:A6,BC:A6,BL:A6,BM:A6},'r-bed2':{BD:A6,BC:A6,BL:A6,BM:A6}};const bltOk=(k,o,v)=>((BLT[k]||{})[o]||[]).includes(v);
 function rvBase(rid,night){const k=RK[rid],o=ltSel[rid]||'';let v=rmood;if(night){const L=(window.NIGHTK||{})[k]||[];if(L.includes(rmood))v+='-n';}if(o&&bltOk(k,o,v))return 'layers/blt/'+k+'-'+o+'-'+v+'.jpg';if(o&&BLT[k]&&BLT[k][o]&&!bltOk(k,o,v)&&(BASIC[k]||[]).includes(v))return 'layers/basic/'+k+'-'+v+'.jpg';if(!o&&(BASIC[k]||[]).includes(v))return 'layers/basic/'+k+'-'+v+'.jpg';return '../room/ai/'+k+'-'+v+'.jpg'}
+function acPick(){try{const it=((JSON.parse(localStorage.getItem('dih_plan_v1'))||{}).items||{}).aircon;if(!it)return null;const t=(it.sub||'')+' '+(it.text||'');const ty=/원형/.test(t)?'round':/4\s*Way/i.test(t)?'4way':/2\s*Way/i.test(t)?'2way':/1\s*Way/i.test(t)?'1way':/덕트/.test(t)?'duct':/실링형/.test(t)?'ceil':null;if(!ty)return null;return {t:ty,dark:/블랙|black/i.test(((it.rows||[]).find(r=>/판넬|색/.test(r.l))||{}).v||'')}}catch(e){return null}}
 function rvOpt(rid,night){const k=RK[rid],L=LTO[ltSel[rid]||'']||{};const g=kk=>state[kk]?DATA[kk].items.find(i=>i.id==state[kk]):null;if(isCat(state.wall))catItem(state.wall);const Wl=g('wall'),F=g('floor'),C=g('curtain');
  const op={base:rvBase(rid,night),seg:'../room/seg/'+k+'.png',maxW:W_RV,ceil:ceilOn&&!/kit/.test(k),ceilImg:ceilOn&&ceilW?(catItem(ceilW)||{}).img:null,floor:F?F.img:null,wall:Wl?Wl.img:null,ct:night?({D:6500,N:4000,W:3000})[ltTon(rid)]:0};
  if(rid=='living'){const o=ltSel[rid]||'F1';const t=night?ltTon(rid):'day';op.over='layers/lt/'+o+'-'+t+'-c.webp';if(night)op.rb='layers/lt/'+o+'-'+t+'-rb.webp';}
  if((window.FANK||[]).includes(k)&&!/layers\/(basic|blt)/.test(op.base))op.fanEx='../room/fan/'+k+'.png';if(L.fan&&(window.FANK||[]).includes(k)){op.fan=FANC2[L.fan[0]];op.fanK=L.fan[0];op.bladeK=L.fan[1];op.fanMask='../room/fan/'+k+'.png';op.fanBody='../room/fan/'+k+'-b.png';}
  /* 12/14 대표님: 시공사례 원단을 방 사진에 덧칠하지 않음(위 띠·블라인드 오류) — 실제 원단은 E-모델하우스에서 */
  const f=fm[rid]||{};if(rid=='kitchen'&&(f.u||f.l)){op.cabU=fmImg(f.u)||null;op.cabL=fmImg(f.l)||null;if(!op.cabU)op.cabU=null;}
+ {/* 12/16 시스템 에어컨(천장형) — 고른 제품 형태로 거실·안방·작은방 천장에 */const a=acPick();if(a&&RK[rid]&&!/kit/.test(RK[rid]))op.ac=Object.assign({},a,rid=='living'?{wm:4.6,zb:7.5,z:5.5}:{wm:3.4,zb:4.4,z:3.5});}
  const sg=STG[rid];if(FMR[rid]&&FMR[rid].bi&&(f.u||f.l||tab=='film'||sg||(rid==room&&tab=='x-storage'))){op.bi={img:'layers/bi/'+k+(BIV[k]?(()=>{const v=rmood+(/-n\.jpg$/.test(op.base)?'-n':'');return '-'+(BIV[k].includes(v)?v:BIV[k].includes(rmood)?rmood:'white')})():'')+'.jpg',mask:'layers/bi/'+k+'-m.png',up:fmImg(f.u)||fmImg(sg||'YL-PS010'),lo:fmImg(f.l)||fmImg(sg||'YL-PS010')};}return op}
 let W_RV=1600;
 /* v145 필름: 주방 상부장·하부장 / 안방·작은방 붙박이장 위·아래 투톤 (343종, 영림·LX 등) */
@@ -701,7 +703,7 @@ function filmUI(){const M=FMR[room];if(!M)return '';const L=window.FILM||[];cons
 async function composeTo(c,rid,W){W_RV=W||1600;const night=!!(ltNight&&(ltSel[rid]||rid=='living'&&tab=='light'));const ok=await ROOMVIZ.render(c,RK[rid],rvOpt(rid,night));if(!ok)throw new Error('rv');return c;}
 const WARM=new Set();function warmLt(rid){}
 let ltTok=0,ltSig='';async function ltDraw(){const c=$('ltc');if(ent){ltTok++;ltSig='';c.classList.remove('on');return;}
- const sig=JSON.stringify([room,state,ltSel[room]||'',ltNight,ltTone,rmood,ceilOn,fm[room]||0,STG[room]||0,tab=='film'||tab=='x-storage']);if(sig==ltSig&&c.classList.contains('on'))return;ltSig=sig;const tok=++ltTok;const t=document.createElement('canvas');
+ const sig=JSON.stringify([acPick(),room,state,ltSel[room]||'',ltNight,ltTone,rmood,ceilOn,fm[room]||0,STG[room]||0,tab=='film'||tab=='x-storage']);if(sig==ltSig&&c.classList.contains('on'))return;ltSig=sig;const tok=++ltTok;const t=document.createElement('canvas');
  try{await composeTo(t,room,1600)}catch(e){if(tok==ltTok)c.classList.remove('on');return;}if(tok!=ltTok)return;c.width=t.width;c.height=t.height;c.getContext('2d').drawImage(t,0,0);c.classList.add('on');}
 const LTX=`<button class="xcard ltx" data-x="x-light" style="grid-column:1/-1"><b>무몰딩 · 실링팬 · 간접조명 패키지</b><span>데코브라이트 실제 제품·시공 사진으로 고르기 ▶</span></button>`;
 function ltOpts(){return LTX+ltOpts0();}
