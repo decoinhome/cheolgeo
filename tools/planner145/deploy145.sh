@@ -23,6 +23,8 @@ done
 cp $B/tv/layers/entry.jpg $S/tv/layers/entry145.jpg
 [ -f $N/tv/layers/entry.jpg ] && cp $N/tv/layers/entry.jpg $S/tv/layers/entry145.jpg
 [ -f $N/real/f-hero-ai.mp4 ] && cp $N/real/f-hero-ai.mp4 $S/real/f-hero-ai145.mp4 && HV=1
+# 3-0) 첫 화면 카드 사진(화분 지운 것) — 새 이름이라 운영과 무관
+cp $B/real/card-*145.jpg $S/real/ 2>/dev/null || true
 # 3-1) 12/15 커튼·블라인드 체험관(E-모델하우스) 미리보기 사본 — 운영 select/ch 는 그대로, 미리보기만 ch145
 rm -rf "${S:?}/ch145" && cp -r "$B/ch145" "$S/ch145"
 # 4) 미리보기 페이지 — 경로만 *145로
@@ -35,6 +37,7 @@ sed -e "s#\.\./index\.html?c=#../v145.html?c=#g" \
     $B/tv/index.html > $S/tv/v145.html
 [ -n "$HV" ] && sed -i "s#\.\./real/f-hero-ai\.mp4#../real/f-hero-ai145.mp4#g" $S/tv/v145.html
 git add -A select/real/f-hero-ai145.mp4 2>/dev/null || true
+git add -A select/real/card-*145.jpg 2>/dev/null || true
 git add -A select/ch145 select/tv/v145.html select/tv/layers/blt145 select/tv/layers/basic145 select/tv/layers/bi145 select/tv/layers/lt145 select/tv/layers/entry145.jpg select/room/ai145
 git commit -qm "${1:-미리보기 v145 갱신}" || true
 git push -q origin HEAD:main
