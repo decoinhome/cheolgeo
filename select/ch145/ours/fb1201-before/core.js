@@ -81,6 +81,7 @@
   function panel(ctx, x, y, w, h, rgb, alpha, foldPx, phase = 0) {
     if (w < 1 || h < 1) return;
     const folds = Math.max(3, Math.round(w / foldPx));
+    if (alpha >= 1) { ctx.fillStyle = rgba(rgb, 0.89, 1); ctx.fillRect(x, y, w, h); }   // 12/16 피드백 19: 1px 주름 줄 사이 틈(반쯤 덮인 픽셀)으로 창이 비치지 않게 밑판을 먼저 깜
     for (let i = 0; i < w; i += 1) {
       const s = Math.sin((i / w * folds + phase) * Math.PI * 2);
       const k = 0.84 + 0.1 * (s * 0.5 + 0.5) + (s > 0.85 ? 0.05 : 0);
@@ -114,7 +115,7 @@
       const s = tone(hex(color2 || p.color2));
       panel(ctx, x, y, w / 2, h, s, 0.6, fold * 0.8); panel(ctx, x + w / 2, y, w / 2, h, s, 0.6, fold * 0.8, 0.5);
     }
-    const side = w * (p.draw === 'double' ? 0.22 : 0.27), a = p.alpha || 0.97;
+    const side = w * (p.draw === 'double' ? 0.22 : 0.27), a = (p.alpha || 0.97) >= 0.98 ? 1 : (p.alpha || 0.97);   /* 12/16 대표 피드백 19: 암막은 원단 너머 창틀이 비치지 않게 불투명 */
     panel(ctx, x, y, side, h, rgb, a, fold * 1.25); panel(ctx, x + w - side, y, side, h, rgb, a, fold * 1.25, 0.5);
   }
 
@@ -207,19 +208,28 @@
     let amb = blurBox(lum, w, h, R);
     for (let k = 0; k < 3; k++) { const m = new Float32Array(lum.length); for (let j = 0; j < m.length; j++) m[j] = Math.min(lum[j], amb[j]); amb = blurBox(m, w, h, R); }
     const win = isBlind(p) ? room.blind : (room.curtain || room.blind);
-    const yb = (win.top + win.height) / 100 * h, vx = (win.left + win.width / 2) / 100 * w, vy = (win.top + win.height * 0.45) / 100 * h;
+    /* 12/16 대표 피드백 19: 햇빛 든 바닥은 주변(크게 흐린 값)도 같이 밝아 빛 자국이 덜 잡히던 것 — 줄마다 바닥 밝기 하위 35%를 바닥 기준으로 같이 씀 */
+    { const yS = Math.floor((win.top + win.height) / 100 * h); for (let y = yS; y < h; y++) { const row = []; for (let x = Math.max(0, Math.floor(w * (win.left - 8) / 100)); x < Math.min(w, Math.ceil(w * (win.left + win.width + 8) / 100)); x++) row.push(lum[y * w + x]); row.sort((a2, b2) => a2 - b2); const q = row[Math.floor(row.length * .1)] || 0; for (let x = 0; x < w; x++) { const j = y * w + x; if (q < amb[j]) amb[j] = q; } } }
+    const gw = room.blind || win, yb = Math.min(win.top + win.height, gw.top + gw.height) / 100 * h,   /* 12/16 피드백 19: 빛 자국은 창 유리 바로 아래부터(커튼 자리 아래끝이 아니라) */ vx = (win.left + win.width / 2) / 100 * w, vy = (win.top + win.height * 0.45) / 100 * h;
     const y0 = Math.floor(yb + h * 0.01);
     // 바닥 빛 자국(excess)과 그 자리의 투과율
     const ex = new Float32Array(w * h), tr = new Float32Array(w * h).fill(1);
     let any = false;
+    /* 12/16 대표 피드백 19: 창 바로 아래 바닥 빛 자국은 거의 창 바로 밑 — 소실점으로 모으면 가운데로 몰려 가린 칸 빛이 남던 것 → 바로 아래 칸으로 봄 */
+    const E0 = new Float32Array(w * h);
+    for (let y = y0; y < h; y++) for (let x = 0; x < w; x++) { const j = y * w + x, e = lum[j] - amb[j] - 3; if (e > 0) E0[j] = e; }
+    const src = (x, y) => { const k = (yb - vy) / Math.max(1, y - vy); return (vx + (x - vx) * Math.max(k, 0.92)) / w * 100; };
+    const blk = !isBlind(p) && (p.alpha || 0) >= 0.98;
     for (let y = y0; y < h; y++) {
-      const k = (yb - vy) / Math.max(1, y - vy);
       for (let x = 0; x < w; x++) {
-        const j = y * w + x, e = lum[j] - amb[j] - 3;
-        if (e <= 0) continue;
-        const xw = (vx + (x - vx) * k) / w * 100, t = coverage(room, p, xw);
+        const j = y * w + x, e = E0[j];
+        if (!e) continue;
+        const xw = src(x, y);
+        /* 암막: 창 유리 밖으로 잡힌 자국(벽 반사 등)은 그대로, 가린 칸에서 온 빛은 없앰. 가장자리는 부드럽게 */
+        let t = coverage(room, p, xw);
+        if (blk) { const z = curtainZone(room), sd = 0.27, gl = z.left + z.width * sd, gr = z.left + z.width * (1 - sd), m = 1.2; const u = xw < gl ? Math.max(0, Math.min(1, (xw - (gl - m)) / (2 * m))) : xw > gr ? Math.max(0, Math.min(1, ((gr + m) - xw) / (2 * m))) : 1; /* 가린 칸 = 0, 열린 가운데 = 1, 경계는 부드럽게, 커튼 밖 4%까지(비스듬히 든 빛) */ const dy = (y - yb) / h * 100, xp = x / w * 100, floor = xp >= z.left - 1.2 * dy + 1 && xp <= z.left + z.width + 1.2 * dy - 1;   /* 바닥만(벽 아래쪽 밝은 곳은 그대로) */ const inZ = xw >= z.left && xw <= z.left + z.width, ext = false; if (floor && (inZ || ext)) t = Math.max(0.0, u); else if (!floor) t = 1; }
         if (t >= 0.999) continue;
-        ex[j] = e; tr[j] = t; any = true;
+        ex[j] = blk && t < 0.5 ? e + 9 * (1 - 2 * t) : e; tr[j] = t; any = true;   /* 암막이 가린 칸 빛은 주변 바닥보다 살짝 더 어둡게(그늘) */
       }
     }
     if (!any) return;

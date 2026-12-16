@@ -732,6 +732,8 @@
   }
   function renderCurtain() {
     var t = CURTAINS[S.c], sim = SIM[t.id], colors = cColors(t), col = colors[S.cc] || colors[0];
+    /* 12/16 대표 피드백 18: 이중커튼 — 열기·반만 열기·닫기 단추와 겉지·속지 상태를 하나로 맞춤(열기=겉지·속지 열림, 반만=겉지 열림·속지 닫힘, 닫기=겉지·속지 닫힘) */
+    if (sim && sim.outer) S.cs = S.dOuter ? (S.dSheer ? 'open' : 'half') : 'close';
     var lv = t.levels ? t.levels[S.cl] : null;
     paintCurtain(cZone, t, col[1]);
     if (lv) cZone.style.setProperty('--op', lv[2]);
@@ -815,7 +817,7 @@
   })();
   $('cOps').addEventListener('click', function (e) {
     var b = e.target.closest('button[data-c]'); if (!b) return;
-    S.cs = b.dataset.c; renderCurtain(); refreshConsult();
+    S.cs = b.dataset.c; { var sm = SIM[CURTAINS[S.c].id]; if (sm && sm.outer) { S.dOuter = S.cs === 'close' ? 0 : 1; S.dSheer = S.cs === 'open' ? 1 : 0; } } renderCurtain(); refreshConsult();
   });
 
   // ───────── ② 블라인드 ─────────
