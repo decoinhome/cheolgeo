@@ -27,18 +27,21 @@ cp $B/tv/layers/entry.jpg $S/tv/layers/entry145.jpg
 cp $B/real/card-*145.jpg $S/real/ 2>/dev/null || true
 # 3-1) 12/15 커튼·블라인드 체험관(E-모델하우스) 미리보기 사본 — 운영 select/ch 는 그대로, 미리보기만 ch145
 rm -rf "${S:?}/ch145" && cp -r "$B/ch145" "$S/ch145"
+# 3-2) 12/16 방 나누기 지도(seg) — 미리보기 사진(꽃·화분·러그 없는 것)에 맞춘 것만 seg145 로
+mkdir -p $S/room/seg145 && cp $B/room/seg/*.png $S/room/seg145/
+[ -d $N/room/seg ] && cp $N/room/seg/*.png $S/room/seg145/ 2>/dev/null || true
 # 4) 미리보기 페이지 — 경로만 *145로
 sed -e "s#\.\./index\.html?c=#../v145.html?c=#g" \
     -e 's#src="\.\./roomviz\.js"#src="../roomviz145.js"#' \
     -e "s#'layers/blt/'#'layers/blt145/'#g" -e 's#layers/blt/\${k}#layers/blt145/${k}#' \
-    -e "s#\.\./room/ai/#../room/ai145/#g" \
+    -e "s#\.\./room/ai/#../room/ai145/#g" -e "s#\.\./room/seg/#../room/seg145/#g" \
     -e "s#layers/basic/#layers/basic145/#g" -e "s#layers/bi/#layers/bi145/#g" -e "s#layers/lt/#layers/lt145/#g" \
     -e "s#layers/entry\.jpg#layers/entry145.jpg#g" -e "s#f.src='\.\./ch/index\.html'#f.src='../ch145/index.html'#" -e "s#+'lt/td-'#+(r.dir?'lt/td-':'lt145/td-')#g" \
     $B/tv/index.html > $S/tv/v145.html
 [ -n "$HV" ] && sed -i "s#\.\./real/f-hero-ai\.mp4#../real/f-hero-ai145.mp4#g" $S/tv/v145.html
 git add -A select/real/f-hero-ai145.mp4 2>/dev/null || true
 git add -A select/real/card-*145.jpg 2>/dev/null || true
-git add -A select/ch145 select/tv/v145.html select/tv/layers/blt145 select/tv/layers/basic145 select/tv/layers/bi145 select/tv/layers/lt145 select/tv/layers/entry145.jpg select/room/ai145
+git add -A select/room/seg145 select/ch145 select/tv/v145.html select/tv/layers/blt145 select/tv/layers/basic145 select/tv/layers/bi145 select/tv/layers/lt145 select/tv/layers/entry145.jpg select/room/ai145
 git commit -qm "${1:-미리보기 v145 갱신}" || true
 git push -q origin HEAD:main
 git log --oneline -1
