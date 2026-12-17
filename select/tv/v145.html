@@ -535,7 +535,7 @@ html.easy #steps{display:none!important}
   <button id="ezCx">알겠어요 · 시작하기</button></div></div>
 <div class="hint" id="hint"><b>처음이세요? 오른쪽 분위기 하나를 눌러 보세요</b><span>누르는 순간 우리 집이 바뀌어요</span></div>
 </div>
-<script src="../roomviz145.js?v=e7f4ed1"></script><script src="../data/ceil.js"></script><script src="cat.js"></script><script>window.CFG_KEEP=window.CFG;</script><script src="../data/film.js"></script><script>window.FILM=(window.CFG||{}).products||[];window.CFG=window.CFG_KEEP;</script>
+<script src="../roomviz145.js?v=dd73f3a"></script><script src="../data/ceil.js"></script><script src="cat.js"></script><script>window.CFG_KEEP=window.CFG;</script><script src="../data/film.js"></script><script>window.FILM=(window.CFG||{}).products||[];window.CFG=window.CFG_KEEP;</script>
 <script>
 const DATA={
  floor:{name:'바닥',items:[
@@ -560,7 +560,7 @@ const PRESETS=[
  {nm:'차분한 회색',mood:'gray',s:{}},
  {nm:'포근한 베이지',mood:'wood',s:{}}];
 // v145: 방 사진 = 대표님 원본 렌더(room/), 자재 = 대표님 샘플(cat.js) — ROOMVIZ로 원근·명암 맞춰 입힘
-const RK={living:'l-84A',master:'r-bed1',kids:'r-bed2',kitchen:'r-kitB'};let rmood='white';
+const RK={living:'l-84A',master:'r-bed1',kids:'r-bed2',kitchen:'r-kitB'};/* 12/17 상담 버그 4: 전후 비교 '지금 우리 집'은 원래 천장(방등·불 꺼짐) 원본 room/before — room/l-84A.jpg 는 우물 간접등이 켜진 사진이라 낮 비교 때 조명 상태가 달랐음. 같은 자리·같은 화각 원본이 있는 거실만 */const B4ORIG={'l-84A':1};const b4Of=k=>B4ORIG[k]?'before/'+k:k;let rmood='white';
 (function(){const W=window.WCAT||[],F=window.FCAT||[],C=window.CCAT||[];
  const curCol=(n,t)=>/화이트|마가렛|퍼펙트|스텔라|1001|도미노|베이직 화이트/.test(n)?[244,242,236]:/아이보리|크림|홀란드|트윌|1002|듀오101/.test(n)?[236,228,212]:/HUSH|베이지|라온|끌림|브리즈/.test(n)?[224,210,190]:/그레이|1010|에스블랙|1009/.test(n)?[184,182,178]:/머쉬룸|블랙스톤/.test(n)?[188,172,154]:/001/.test(n)?[204,170,128]:/007/.test(n)?[150,112,80]:/노블/.test(n)?[222,204,176]:/우드/.test(t)?[196,160,120]:[226,216,200];
  const kindOf=t=>/블라인드|롤/.test(t)?'blind':/쉬폰|^린넨/.test(t)?'sheer':'solid';
@@ -610,9 +610,14 @@ function pkGrid(live,P){if(!P){try{P=JSON.parse(localStorage.getItem('dih_plan_v
  return ROOMS.filter(r=>r.ready).map(r=>({r,cells:C.map(k=>{
   if(k=='light'&&!LTR[r.id])return {k,s:'none',n:'조명 사진 준비 중',rim:'../room/ai145/'+RK[r.id]+'-'+rmood+'.jpg'};
   if(skip.has(r.id+':'+k))return {k,s:'skip'};
+  if(k=='floor'){const hf=pkFloor(live,P,r);if(hf)return hf;}/* 12/17 상담 버그 3(B 집 전체): 바닥은 한 방에서 고르면 집 전체 같은 바닥 */
   if(live&&r.id==room&&!ent){const lv=savedSig!=sigOf();if(k=='light'&&ltSel[r.id])return {k,s:'hand',lv,n:ltName(r.id),im:pkIm(k,ltSel[r.id],r)};if(k!='light'&&state[k])return {k,s:src[k]=='mood'?'mood':'hand',lv,n:nameOf(k,state[k]),im:pkIm(k,state[k],r)};}
   const v=TV[r.id];const n=v&&v.names&&v.names[k];if(n)return {k,s:v.src&&v.src[k]=='mood'?'mood':'hand',n,im:pkIm(k,v.ids&&v.ids[k],r)};
   const rc=pkRec(k,r);return {k,s:'todo',rn:rc&&rc.n||'',rim:rc&&rc.im||''};})}));}
+/* 12/17 상담 버그 3: 바닥 범위 = 집 전체(B). 플래너 화면은 방을 옮겨도 바닥이 그대로라(방마다 벽지만 따로) 같은 기준. 지금 고르는 중인 바닥 → 없으면 제안서에 담긴 바닥(마지막으로 저장한 것) */
+function pkFloor(live,P,r){if(live&&!ent&&state.floor)return {k:'floor',s:src.floor=='mood'?'mood':'hand',lv:savedSig!=sigOf(),n:nameOf('floor',state.floor),im:pkIm('floor',state.floor,r),all:1};
+ const it=P&&P.items&&P.items.floor;if(!it||!it.n)return null;const T=(P&&P.tvRooms)||{};const v=Object.values(T).filter(x=>x&&x.names&&x.names.floor==it.n).sort((a,b)=>(b.t||0)-(a.t||0))[0];
+ return {k:'floor',s:v&&v.src&&v.src.floor=='mood'?'mood':'hand',n:it.n,im:pkIm('floor',v&&v.ids&&v.ids.floor||it.fid,r),all:1};}
 function pkCount(G){const a={hand:0,mood:0,todo:0,skip:0,none:0};G.forEach(g=>g.cells.forEach(c=>a[c.s]++));a.all=a.hand+a.mood+a.todo+a.skip;a.got=a.hand+a.mood;return a;}
 function pkStore(P){P.tvPick={cols:pkCols().map(k=>[k,PKL[k]]),rows:pkGrid(false,P).map(({r,cells})=>({id:r.id,nm:r.nm,cells:cells.map(c=>({k:c.k,s:c.s,n:c.n||'',rn:c.rn||''}))})),t:Date.now()};}
 const pkE=x=>String(x==null?'':x).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
@@ -742,7 +747,7 @@ function openCh(){/* 12/14 대표님: E-모델하우스 원본 그대로 — 1�
  const clean=()=>{try{const d=f.contentDocument;if(!d||d.getElementById('dhPlan'))return;const s=d.createElement('style');s.id='dhPlan';s.textContent='.m20-case-strip,.cc-bar{display:none!important}';d.head.appendChild(s);}catch(e){}};
  /* 12/16 대표님: 주방에서 열면 주방(블라인드), 안방이면 안방 — 지금 방·같은 평형(34평 A)으로 바로 */
  const CHR={living:'거실',master:'안방',kids:'작은방',kitchen:'주방·식당'};const chGo=()=>{try{const w=f.contentWindow;if(w&&w.PMGO)w.PMGO('84A',CHR[room]||'거실');}catch(e){}};
- if(!f.src){f.addEventListener('load',()=>{clean();setTimeout(clean,1500);setTimeout(clean,4000);setTimeout(chGo,700)});f.src='../ch145/index.html?v=e7f4ed1';}else{clean();chGo();}}
+ if(!f.src){f.addEventListener('load',()=>{clean();setTimeout(clean,1500);setTimeout(clean,4000);setTimeout(chGo,700)});f.src='../ch145/index.html?v=dd73f3a';}else{clean();chGo();}}
 function catUI(){const sel=isCat(WCUR())?catOf(WCUR()):null;const di=sel?+WCUR().split(':')[1]:-1;const BR=[...new Set(WCAT.map(w=>w.b))];
  const list=WCAT.map((w,i)=>[w,i]).filter(([w])=>!kBr||w.b==kBr);
  return `<div class="kcat"><h4>${wTgt=='c'?'천장':'벽'} 벽지 샘플<small>${WCAT.length}종 · 누르면 ${wTgt=='c'?'천장에':'벽에'} 바로 입혀져요</small></h4>`+
@@ -754,7 +759,7 @@ const HERO=[];
 // 분위기 사진 위에 커튼만 바꾼 실제 사진 (분위기번호-커튼). 없으면 겹친 사진으로
 const COMBO=[];
 function build(){ltTok++;ltSig='';$('ltc').classList.remove('on');Object.values(imgs).forEach(im=>im.remove());Object.keys(imgs).forEach(k=>delete imgs[k]);
- const k=RK[R().id];$('base').src='../room/ai145/'+k+'-'+rmood+'.jpg';$('before').src='../room/'+k+'.jpg';$('base').alt=R().badge;$('badge').textContent=R().badge;$('title').textContent=R().title;}
+ const k=RK[R().id];$('base').src='../room/ai145/'+k+'-'+rmood+'.jpg';$('before').src='../room/'+b4Of(k)+'.jpg';$('base').alt=R().badge;$('badge').textContent=R().badge;$('title').textContent=R().title;}
 build();
 const nameOf=(k,id)=>DATA[k].items.find(i=>i.id==id).nm;
 // 17차: '라이트 그레이지' 벽일 때 기준 사진의 복숭아빛을 덜어 실제 회색 분위기로
@@ -855,18 +860,21 @@ async function doSave(){
  localStorage.setItem('di_combo',JSON.stringify({room,...state,ceil:ceilOn}));
  const rid0=room,sg0=sigOf(),ss0=sess;let img='',imgN='';try{[img,imgN]=await snapDN(room,1400,.82)}catch(e){}
  if(ss0!=sess)return;if(room!=rid0||sigOf()!=sg0){toast('담는 사이 바뀌어서 멈췄어요. 한 번 더 눌러 주세요');return;}
+ let fDiff='';
  try{const K='dih_plan_v1';const P=JSON.parse(localStorage.getItem(K)||'null')||{list:[],items:{},plan:'84A',t:Date.now()};P.items=P.items||{};P.list=P.list||[];
   dropOff(P,'TV 상담 · '+R().nm);
   ORDER.filter(k=>state[k]).forEach(k=>{const it=DATA[k].items.find(i=>i.id==state[k]);const key=PK[k];
    if(!P.list.includes(key))P.list.push(key);
    const cl=k=='wall'&&ceilOn;
    P.items[key]={k:key,n:it.nm,sub:it.ds,img:new URL(it.cat?it.img:'layers/'+(k=='floor'?'':k=='wall'?'kids/':R().dir)+'sw-'+it.id+'.jpg',location.href).href,rows:[{l:'고른 곳',v:'TV 상담 · '+R().nm}].concat(k=='wall'?[{l:'도배 범위',v:cl?'벽 + 천장':'벽만'}]:[]),text:'· '+DATA[k].name+': '+it.nm+(k=='wall'?(cl?' · 벽+천장':' · 벽만'):'')+' (TV 상담 · '+R().nm+')'};if(k=='wall')P.items[key].scope=cl?'ceil':'wall';});
+  /* 12/17 상담 버그 3(B): 바닥은 집 전체 한 가지 — 다른 방에서 다른 바닥을 골랐었으면 방금 고른 것으로 맞추고 알림 */
+  fDiff='';if(state.floor&&P.items.floor){const fn=P.items.floor.n;const D=Object.values(P.tvRooms||{}).filter(v=>v&&v.room!=room&&v.names&&v.names.floor&&v.names.floor!=fn);P.items.floor.fid=state.floor;P.items.floor.rows.push({l:'바닥 범위',v:D.length?'집 전체 · 방마다 다르게 고른 것 중 마지막('+R().nm+') 것으로 맞춤':'집 전체 같은 바닥'});if(D.length){D.forEach(v=>{v.names.floor=fn;if(v.ids)v.ids.floor=state.floor;});fDiff=fn;}}
   const names={};ORDER.filter(k=>state[k]).forEach(k=>names[k]=nameOf(k,state[k]));
   putLight(P,names);if(ltNm(rid0))names.light=ltNm(rid0);
-  P.tvRooms=P.tvRooms||{};if(fmNm(room))names.film=fmNm(room);P.tvRooms[room]={room,nm:R().nm,img,imgN,b4:new URL('../room/'+RK[R().id]+'.jpg',location.href).href,title:titleOf(),sub:subOf(),names,ids:pkIds(room),src:pkSrc(room),t:Date.now()};P.tvLast=room;pkStore(P);
+  P.tvRooms=P.tvRooms||{};if(fmNm(room))names.film=fmNm(room);P.tvRooms[room]={room,nm:R().nm,img,imgN,b4:new URL('../room/'+b4Of(RK[R().id])+'.jpg',location.href).href,title:titleOf(),sub:subOf(),names,ids:pkIds(room),src:pkSrc(room),night:!!(ltNight&&imgN),t:Date.now()};P.tvLast=room;/* 12/17 상담 버그 5: 저장할 때 보던 낮/밤 */pkStore(P);
   const put=()=>localStorage.setItem(K,JSON.stringify(P));
   try{put()}catch(e0){Object.values(P.tvRooms).forEach(v=>{if(v)v.imgN=''});try{put()}catch(e){Object.keys(P.tvRooms).filter(r=>r!=room).forEach(r=>P.tvRooms[r].img='');try{put()}catch(e2){P.tvRooms[room].img='';put();}}}}catch(e){}
- saved.add(room);savedSig=sigOf();render();const pt=matchMedia('(orientation:portrait)').matches;toast(pt?'제안서에 담았어요\n아래 제안서 보기를 눌러 보세요':'제안서에 담았어요 · 오른쪽 아래 제안서 보기를 눌러 보세요',4200);[$('save'),pt?null:document.querySelector('#steps [data-st="3"]')].forEach(n3=>{if(n3){n3.classList.add('nxt');setTimeout(()=>n3.classList.remove('nxt'),4200);}});}
+ saved.add(room);savedSig=sigOf();render();const pt=matchMedia('(orientation:portrait)').matches;if(fDiff)toast('바닥은 집 전체 같은 바닥으로 해요 · 마지막에 고른 '+fDiff+'(으)로 맞췄어요',5200);else toast(pt?'제안서에 담았어요\n아래 제안서 보기를 눌러 보세요':'제안서에 담았어요 · 오른쪽 아래 제안서 보기를 눌러 보세요',4200);[$('save'),pt?null:document.querySelector('#steps [data-st="3"]')].forEach(n3=>{if(n3){n3.classList.add('nxt');setTimeout(()=>n3.classList.remove('nxt'),4200);}});}
 // 첫 화면 안내: 아무것도 안 골랐을 때 분위기 버튼이 은은하게 빛나고 말풍선 (10초 또는 첫 터치까지)
 let gT;function guide(on){const h=$('hint'),pr=$('presets');clearTimeout(gT);if(!on||ORDER.some(k=>state[k])||document.querySelector('.app.idle,.app.st')){h.classList.remove('on');pr.classList.remove('guide');return;}
  const cu=tab=='curtain'&&!!$('opts');h.innerHTML=cu?'<b>처음이세요? 오른쪽 커튼 하나를 눌러 보세요</b><span>창가 커튼이 바로 바뀌어요</span>':'<b>처음이세요? 오른쪽 분위기 하나를 눌러 보세요</b><span>누르는 순간 우리 집이 바뀌어요</span>';if(!cu)pr.classList.add('guide');const r=(cu?$('opts'):pr).getBoundingClientRect();h.style.left='0px';h.style.top='0px';const hr=h.getBoundingClientRect();h.style.left=(r.left-hr.width-r.width*.08)+'px';h.style.top=(r.top+r.height*.04)+'px';h.classList.add('on');gT=setTimeout(()=>guide(false),10000);}
@@ -950,13 +958,17 @@ $('enter').onclick=()=>go('living',50,74);
 // 현관 화면에서 오른쪽 분위기·자재를 누르면 거실로 들어가며 바로 입혀짐
 document.addEventListener('click',e=>{if(!ent||moving)return;if(e.target.closest('.xcard'))return;const tb=e.target.closest('.tab');if(tb&&XR[tb.dataset.k]=='entry')return;if(e.target.closest('.presets,.opts,.tabs,#save,#cmp')){ent=false;render();}},true);
 addEventListener('resize',()=>tourUI());matchMedia('(orientation:portrait)').addEventListener('change',()=>{try{pkUI()}catch(e){}});$('base').addEventListener('load',()=>tourUI());$('entImg').addEventListener('load',()=>tourUI());
-function keepTV(){try{sessionStorage.setItem('di_tv_keep',JSON.stringify({want:[...want],mood,room,state,ceilOn,ltSel,ltTone,ltNight,basePre,saved:[...saved],savedSig,src}))}catch(e){}}
-(()=>{let k=null;try{k=JSON.parse(sessionStorage.getItem('di_tv_keep')||'null');sessionStorage.removeItem('di_tv_keep');}catch(e){}
+function keepTV(){try{sessionStorage.setItem('di_tv_keep',JSON.stringify({want:[...want],mood,room,tab,state,ceilOn,ltSel,ltTone,ltNight,basePre,saved:[...saved],savedSig,src,t:Date.now()}))}catch(e){}}
+(()=>{let k=null;try{k=JSON.parse(sessionStorage.getItem('di_tv_keep')||'null');if(k&&k.t&&Date.now()-k.t>20*60*1000){sessionStorage.removeItem('di_tv_keep');k=null;}}catch(e){}/* 12/17 상담 버그 6: 읽고 지우지 않음 → 뒤로 온 뒤 새로고침해도 같은 화면. 20분 지난 것·새 상담(resetConsult)은 지움 */
  if(!k){try{const P=JSON.parse(localStorage.getItem('dih_plan_v1')||'null');let C=null;try{C=JSON.parse(localStorage.getItem('dih_consult')||'null')}catch(e){}const ts=(P&&P.tvRooms?Object.values(P.tvRooms).map(v=>v.t||0):[]).concat(P?[P.ts||0,P.t||0]:[],C?[C.t||0]:[]).filter(Boolean);if(ts.length&&Date.now()-Math.max(...ts)>20*60*1000)['dih_plan_v1','deco_ceil','di_combo','dih_consult'].forEach(x=>localStorage.removeItem(x));
   /* 28차: 다시 열어도 저장한 조합을 오른쪽 고르기·사진에 그대로 (표와 같게) */else if(P&&P.tvRooms){const T=P.tvRooms;const v=T[room]||T[P.tvLast];if(v&&v.ids){ORDER.forEach(o=>{if(v.ids[o])state[o]=v.ids[o]});Object.assign(src,v.src||{});}Object.keys(T).forEach(r=>{const x=T[r];if(x&&x.ids&&x.ids.light)ltSel[r]=x.ids.light;if(x)saved.add(r)});savedSig=sigOf();}}catch(e){}return;}
  if(!ROOMS.find(r=>r.id==k.room&&r.ready))return;
  ORDER.forEach(o=>state[o]=k.state[o]||null);ceilOn=!!k.ceilOn;ltSel=k.ltSel||{};ltTone=k.ltTone||'N';ltNight=k.ltNight!==false;basePre=k.basePre;want=new Set((k.want||[]).filter(okK));mood=k.mood||'';restored=true;Object.assign(src,k.src||{});if(want.size)ORDER.filter(k=>!want.has(k)).forEach(o=>state[o]=null);(k.saved||[]).forEach(r=>saved.add(r));savedSig=k.savedSig||'';ent=false;
+ if(k.tab)tab=k.tab;
  if(k.room!=room){room=k.room;build();}})();
+/* 12/17 상담 버그 6: 제안서로 가거나 새로고침할 때 지금 화면(방·탭·고른 것·낮/밤)을 남기고, 브라우저가 페이지를 그대로 되살린 경우(bfcache)에도 대기 화면 없이 이어서 */
+addEventListener('pagehide',()=>{const I=$('intro');if(want.size&&!$('app').classList.contains('st')&&!$('app').classList.contains('idle')&&(!I||I.classList.contains('off')))keepTV();});
+addEventListener('pageshow',e=>{if(!e.persisted||!want.size)return;const I=$('intro');if(I)I.classList.add('off');if($('app').classList.contains('idle'))idleOff();else render();poke();});
 
 // v143 시작 화면
 let stSel=new Set();
