@@ -24,6 +24,7 @@
 - 힉스필드는 무제한(현재 Seedream 4.5만 됨), 크레딧 사용 금지
 
 ## 작업 중
+- B2(상담 버그 6건 스레드): 상담 데이터 초기화 resetConsult·제안서 숫자 통일 (tv/index.html '새 상담 시작'·'우리 집 꾸미기 시작'·첫 화면, app.js 제안서 개수 표기) — 작은 커밋, 다른 부분 안 건드림
 - B: 대표 피드백 21~30 (app.js 창호 프레임 색·카톡 버튼, roomviz.js 에어컨·밤 톤, tv/index.html, window/m145, room/seg, jungmun/v145.html 중문, 욕실 미리보기)
 
 ## 요청
