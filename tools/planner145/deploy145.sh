@@ -36,6 +36,7 @@ cp $B/roomviz.js $S/roomviz145.js   # 12/16 에어컨 천장 그리기 등
 mkdir -p $S/window/m145 && cp $B/window/m145/*.png $S/window/m145/   # 12/17 창호 사진 창틀 영역(프레임 색 입히기)
 cp $B/doorview.js $S/doorview145.js   # 12/17 방문 손잡이 합성(운영 doorview.js 그대로)
 sed -i 's#src="doorview\.js"#src="doorview145.js"#' $S/v145.html
+mkdir -p $S/bath145 && cp $B/bath145/*.jpg $S/bath145/   # 28 욕실 스타일 사진 화질 개선본
 mkdir -p $S/door/h145 $S/door/p145 && cp $B/door/h145/* $S/door/h145/ && cp $B/door/p145/* $S/door/p145/   # 손잡이 사진(배경 지움)·손잡이 지운 문 사진
 sed -i 's#src="roomviz\.js"#src="roomviz145.js"#' $S/v145.html   # 선택 앱 미리보기도 같은 합성(걸레받이 띠 수정 등)
 # 3-4) 12/16 중문 앱 미리보기 사본(문 열기·닫기: 스윙·양개) — 운영 jungmun/index.html 그대로
@@ -58,7 +59,7 @@ sed -i -E "s#((src|data-src|href)=\"[^\":?\#]+\.(js|css))\"#\1?v=$V\"#g" $S/ch14
 sed -i "s#DIR + 'core\.js'#DIR + 'core.js?v=$V'#" $S/ch145/ours/fb1201-before/before.js
 git add -A select/real/f-hero-ai145.mp4 2>/dev/null || true
 git add -A select/real/card-*145.jpg 2>/dev/null || true
-git add -A select/v145.html select/app145.js select/roomviz145.js select/room/seg145 select/ch145 select/tv/v145.html jungmun/v145.html select/tv/layers/blt145 select/tv/layers/basic145 select/tv/layers/bi145 select/tv/layers/lt145 select/tv/layers/entry145.jpg select/room/ai145 select/window/m145 select/doorview145.js select/door/h145 select/door/p145
+git add -A select/v145.html select/app145.js select/roomviz145.js select/room/seg145 select/ch145 select/tv/v145.html jungmun/v145.html select/tv/layers/blt145 select/tv/layers/basic145 select/tv/layers/bi145 select/tv/layers/lt145 select/tv/layers/entry145.jpg select/room/ai145 select/window/m145 select/doorview145.js select/door/h145 select/door/p145 select/bath145
 git commit -qm "${1:-미리보기 v145 갱신}" || true
 git push -q origin HEAD:main
 git log --oneline -1

@@ -362,7 +362,7 @@ function items(g,p){if(!p)return[];const sel=p.g&&p.g[g.k];if(sel===null||sel===
   if(g.k==='fab'&&C&&C.roomRank){const R=rrOf();const ids=R?R.list.filter(e=>e[0]===p.id).map(e=>e[2]):[];if(ids.length>1)L=[...ids.map(i=>L.find(x=>x.id===i)).filter(Boolean),...L.filter(x=>!ids.includes(x.id))]}return L}
 
 function boot(key){
-  const s=document.createElement('script');s.src=`data/${key}.js?v=${Date.now()}`;s.onload=()=>{C=window.CFG;start()};s.onerror=()=>{toast('자료를 불러오지 못했어요');hub()};document.body.appendChild(s);
+  const s=document.createElement('script');s.src=`data/${key}.js?v=${Date.now()}`;s.onload=()=>{C=window.CFG;/* 28: 욕실 스타일 사진은 화질 개선본(bath145, 2배·압축 잡티 제거)으로 */if(C&&C.key==='bath')(C.products||[]).forEach(p=>{if(/^bath\/[^/]+\.jpg$/.test(p.img||''))p.img='bath145/'+p.img.slice(5)});start()};s.onerror=()=>{toast('자료를 불러오지 못했어요');hub()};document.body.appendChild(s);
 }
 function knownPy(){try{const v=localStorage.getItem('dih_py');if(v)return v}catch(e){}const P=PLAN.get();const pl=P&&P.plan&&(window.PLANS||[]).find(x=>x.id===P.plan);if(pl)return pl.ex>=110?'40':pl.ex>=80?'30':'20';return null}
 function start(){{const uq=new URLSearchParams(location.search).get('q');if(uq&&!S.q0){S.q0=1;S.q=uq;S.show=30}}document.body.classList.toggle('fit',!!C.contain);if(!S.py){const k=knownPy();if(k){S.py=k;S.pyKnown=1}}
