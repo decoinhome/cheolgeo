@@ -800,7 +800,12 @@ $('opts').onclick=e=>{if(tab=='wall'&&wTgt=='c'){const cb=e.target.closest('[dat
 $('tone').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;ltTone=b.dataset.t;ltNight=true;render();};
 $('dn').onclick=e=>{const b=e.target.closest('button');if(!b)return;ltNight=b.dataset.n=='1';render();};
 let rsArm=0,sess=0;$('reset').onclick=()=>{if(svBusy||wsBusy){toast('제안서에 담는 중이에요. 잠깐만요');return;}if(Date.now()-rsArm>3000){rsArm=Date.now();toast('한 번 더 누르면 처음부터 시작해요 (고른 것·제안서 모두 지워요)',3000);return;}rsArm=0;sess++;toast('처음부터 다시 시작해요');
- try{['dih_plan_v1','deco_ceil','di_combo','dih_consult','dih_tv_skip'].forEach(k=>localStorage.removeItem(k));skip.clear();Object.keys(src).forEach(k=>delete src[k]);pkFold=false;sessionStorage.removeItem('di_tv_keep');}catch(e){}ORDER.forEach(k=>state[k]=null);ceilOn=false;WRM={};ltSel={};ltTone='N';ltNight=true;tab='floor';cmp=false;basePre=null;saved.clear();savedSig='';ent=false;want.clear();mood='';openStart();};
+ resetConsult();openStart();};
+/* 12/17 상담 데이터(손님별)만 지우기 — 기기 설정(dhEasy·dih_simple·기능 켜기/끄기·dhCoach 등)은 그대로. 시작 버튼을 눌렀을 때만 부름(페이지 열 때 자동으로 안 지움) */
+const CONSULT_LS=['dih_plan_v1','dih_consult','di_combo','deco_ceil','dih_tv_skip','dih_big','dih_py','dih_deco_v1','dih_deco_apt','fb1208.fabric','fb1208.rooms','fb1208.bsheer','mh35.type','mh35.room','dih-curtain-picks','decoin:modelhouse:choices:v1'],CONSULT_SS=['di_tv_keep','dih_ret','r1212.room','dih_air_cache'];
+function resetConsult(){try{Object.keys(localStorage).filter(k=>CONSULT_LS.includes(k)||/^dih_(staffnote_|pick|sel)/.test(k)).forEach(k=>localStorage.removeItem(k));CONSULT_SS.forEach(k=>sessionStorage.removeItem(k));}catch(e){}
+ try{const f=$('chf');if(f&&f.src)f.contentWindow.location.reload();}catch(e){}/* 열려 있던 커튼 체험관이 예전 손님 원단을 다시 저장하지 않게 새로 읽음 */
+ skip.clear();Object.keys(src).forEach(k=>delete src[k]);pkFold=false;ORDER.forEach(k=>state[k]=null);ceilOn=false;WRM={};ltSel={};ltTone='N';ltNight=true;tab='floor';cmp=false;basePre=null;saved.clear();savedSig='';ent=false;want.clear();mood='';recPick=false;restored=false;}
 
 // 끌어서 둘러보기: 지금 사진을 조금 크게 띄워 좌우로 끌면 시선이 움직이고, 가만두면 천천히 좌우로 둘러봐요
 var lookOn=false;let lx=0,ly=0,lkDrag=null,lkMoved=false,lkLast=0,lkRaf=0,lkT0=0;const LXM=15;let LYM=5;
@@ -986,7 +991,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 /* 15차: 커튼 크게 보기 ↔ 방 전체 보기 */
 $('czB').onclick=e=>{e.stopPropagation();czOff=!czOff;render();toast(czOff?'방 전체로 봐요':'창 쪽으로 다가가 커튼을 크게 봐요',1800);};
 </script>
-<script>/* v145 첫 화면 */(()=>{const I=document.getElementById('intro');if(!I)return;if(/[?&](skip|embed)=/.test(location.search))I.classList.add('off');
+<script>/* v145 첫 화면 */(()=>{const I=document.getElementById('intro');if(!I)return;if(/[?&](skip|embed)=/.test(location.search)||restored)I.classList.add('off');/* 12/17 제안서에서 뒤로 오면(같은 상담 이어서) 첫 화면 건너뜀 → 시작 버튼으로 지워지지 않게 */
 /* 전·후 각도가 같고 마감까지 끝난 현장만 (감계·사파·석전·혁신·정촌·김해주촌·대상공원은 정리 덜 된 사진이라 뺌, 12/14) */const BA=[['daesin','부산 대신'],['unicity','창원 유니시티'],['jinhae','진해 바다마을'],['sacheon-mm','사천'],['metro-l','마산 메트로 거실'],['sahwa-t','창원 사화 타워'],['sahwa-l','창원 사화'],['jucheon-p','김해 주촌 더프리미어'],['sacheon-e','사천 e편한세상'],['metro-k','마산 메트로 주방']];let bi=0;
 const box=document.getElementById('baBox'),A=document.getElementById('baA'),B=document.getElementById('baB'),ch=document.getElementById('baCh');
 const show=i=>{bi=i;A.src='../real/ba-'+BA[i][0]+'-a.jpg';B.src='../real/ba-'+BA[i][0]+'-b.jpg';ch.querySelectorAll('button').forEach((b,j)=>b.classList.toggle('on',j===i));box.style.setProperty('--x','50%')};
@@ -994,7 +999,7 @@ ch.innerHTML=BA.map((b,i)=>`<button type="button">${b[1]}</button>`).join('');ch
 let dr=false;const mv=e=>{const r=box.getBoundingClientRect();const x=Math.max(0,Math.min(1,((e.touches?e.touches[0].clientX:e.clientX)-r.left)/r.width));box.style.setProperty('--x',(x*100).toFixed(1)+'%')};
 box.addEventListener('pointerdown',e=>{dr=true;box.setPointerCapture(e.pointerId);mv(e)});box.addEventListener('pointermove',e=>{if(dr)mv(e)});box.addEventListener('pointerup',()=>dr=false);
 let t=0,stop=false;const nav=(d,e)=>{e.stopPropagation();stop=true;show((bi+d+BA.length)%BA.length)};['baP','baN'].forEach((id,n)=>{const b=document.getElementById(id);b.addEventListener('pointerdown',e=>e.stopPropagation());b.onclick=e=>nav(n?1:-1,e)});const auto=()=>{if(I.classList.contains('off')||stop)return;if(!dr){t+=.02;box.style.setProperty('--x',(50+38*Math.sin(t)).toFixed(1)+'%')}requestAnimationFrame(auto)};let idle=setTimeout(function a(){auto()},2500);box.addEventListener('pointerdown',()=>{stop=true;clearTimeout(idle)},{once:true});
-document.getElementById('stBack').onclick=()=>{I.classList.remove('off');const v=I.querySelector('video');try{v.play()}catch(e){}};document.getElementById('inGo').onclick=()=>{I.classList.add('off');const v=I.querySelector('video');try{v.pause()}catch(e){}};})()
+document.getElementById('stBack').onclick=()=>{I.classList.remove('off');const v=I.querySelector('video');try{v.play()}catch(e){}};document.getElementById('inGo').onclick=()=>{resetConsult();openStart();I.classList.add('off');const v=I.querySelector('video');try{v.pause()}catch(e){}};})()
 /* 12/15 쉬운 모드: 다음 ▶ = 다음 고를 것 → 다 고르면 다음 방 → 마지막엔 제안서 */
 ;(function(){
  const KEY='dhEasy';let on=true;try{on=localStorage.getItem(KEY)!=='0'}catch(e){}
