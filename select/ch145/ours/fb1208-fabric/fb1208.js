@@ -163,8 +163,32 @@
     nx.onclick = function () { save(); var t = rs[ix >= 0 && ix < rs.length - 1 ? ix + 1 : 0]; if (t) t.click(); };
     var fin = el('button', 'fb12-st-fin', '최종 보기 (' + done + '개 방)'); fin.type = 'button'; fin.disabled = !done;
     fin.onclick = startTour;
-    act.appendChild(nx); act.appendChild(fin); w.appendChild(act);
+    /* v145 12/17 대표님: '저장하기'가 안 보이고 다음 방 흐름이 어렵다 → 기존 버튼은 그대로 두고, 맨 위에 큰 '저장하기', 다음 방 버튼은 저장도 같이 한다고 적음, 플래너 안에서 열렸으면 '저장하고 플래너로' */
+    var hasNext = ix >= 0 && ix < rs.length - 1, sv = el('button', 'fb12-st-save' + (rooms[rkey(cur)] ? ' ok' : ''), rooms[rkey(cur)] ? '✓ ' + cur + ' 저장됨 · ' + label(rooms[rkey(cur)]) : '✓ ' + (cur || '이 방') + ' 커튼 저장하기'); sv.type = 'button';
+    sv.onclick = function () { save(); planPut(); note((cur || '이 방') + ' 커튼을 저장했어요' + (hasNext ? ' · 다음 방도 골라 보세요' : '')); };
+    nx.textContent = hasNext ? '저장하고 다음 방: ' + rs[ix + 1].textContent.trim() + ' ▶' : '저장하고 처음 방으로 ▶';
+    nx.onclick = function () { save(); planPut(); var t = rs[hasNext ? ix + 1 : 0]; if (t) { var tn = t.textContent.trim(); note((cur || '이 방') + ' 저장 → ' + tn + ' 고르기'); t.click(); if (api.wz && api.wz.step()) setTimeout(function () { api.wz.go(rooms[rkey(tn)] ? 5 : 2); }, 400); } };
+    w.appendChild(sv); act.appendChild(nx); w.appendChild(act);
+    if (window !== window.top) { var bk = el('button', 'fb12-st-back', '✓ 저장하고 플래너로 돌아가기'); bk.type = 'button';
+      bk.onclick = function () { save(); planPut(); try { parent.postMessage({ dih: 'chSaved' }, '*'); } catch (e) {} }; act.appendChild(bk); }
+    act.appendChild(fin);
   }
+  /* 고른 커튼을 플래너 제안서(dih_plan_v1)의 '커튼·블라인드'로 담기 — 방마다 한 줄 */
+  function planPut() {
+    try {
+      var pk = planKey(), L = roomBtns().map(function (b) { return b.textContent.trim(); }).filter(function (r) { return rooms[pk + '|' + r]; });
+      if (!L.length) return;
+      var P = JSON.parse(localStorage.getItem('dih_plan_v1') || 'null') || { list: [], items: {}, plan: '84A', t: Date.now() };
+      P.items = P.items || {}; P.list = P.list || []; if (P.list.indexOf('curtain') < 0) P.list.push('curtain');
+      var f = rooms[pk + '|' + L[0]];
+      P.items.curtain = { k: 'curtain', n: L.length === 1 ? label(f) : L.length + '개 방 커튼·블라인드', sub: L.map(function (r) { return r; }).join(' · '), img: P.items.curtain && P.items.curtain.img || '',
+        rows: [{ l: '고른 곳', v: '커튼·블라인드 체험관' }].concat(L.map(function (r) { return { l: r, v: label(rooms[pk + '|' + r]) }; })),
+        text: L.map(function (r) { return '· 커튼·블라인드(' + r + '): ' + label(rooms[pk + '|' + r]); }).join('\n'), ts: Date.now() };
+      P.ts = Date.now(); localStorage.setItem('dih_plan_v1', JSON.stringify(P));
+    } catch (e) {}
+  }
+  api.planPut = function () { save(); planPut(); };
+  function note(t) { var n = $('#fb12-note'); if (!n) { n = el('div', 'fb12-note'); n.id = 'fb12-note'; document.body.appendChild(n); } n.textContent = t; n.classList.add('on'); clearTimeout(note.t); note.t = setTimeout(function () { n.classList.remove('on'); }, 2600); }
   function startTour() {
     save();
     var list = roomBtns().map(function (b) { return b.textContent.trim(); }).filter(function (r) { return rooms[rkey(r)]; });
