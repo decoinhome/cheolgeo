@@ -535,7 +535,7 @@ html.easy #steps{display:none!important}
   <button id="ezCx">알겠어요 · 시작하기</button></div></div>
 <div class="hint" id="hint"><b>처음이세요? 오른쪽 분위기 하나를 눌러 보세요</b><span>누르는 순간 우리 집이 바뀌어요</span></div>
 </div>
-<script src="../roomviz145.js?v=99621ea"></script><script src="../data/ceil.js"></script><script src="cat.js"></script><script>window.CFG_KEEP=window.CFG;</script><script src="../data/film.js"></script><script>window.FILM=(window.CFG||{}).products||[];window.CFG=window.CFG_KEEP;</script>
+<script src="../roomviz145.js?v=5d44319"></script><script src="../data/ceil.js"></script><script src="cat.js"></script><script>window.CFG_KEEP=window.CFG;</script><script src="../data/film.js"></script><script>window.FILM=(window.CFG||{}).products||[];window.CFG=window.CFG_KEEP;</script>
 <script>
 const DATA={
  floor:{name:'바닥',items:[
@@ -689,7 +689,9 @@ function rvOpt(rid,night){const k=RK[rid],L=LTO[ltSel[rid]||'']||{};const g=kk=>
  if((window.FANK||[]).includes(k)&&!/layers\/(basic|blt)/.test(op.base))op.fanEx='../room/fan/'+k+'.png';if(L.fan&&(window.FANK||[]).includes(k)){op.fan=FANC2[L.fan[0]];op.fanK=L.fan[0];op.bladeK=L.fan[1];op.fanMask='../room/fan/'+k+'.png';op.fanBody='../room/fan/'+k+'-b.png';}
  /* 12/14 대표님: 시공사례 원단을 방 사진에 덧칠하지 않음(위 띠·블라인드 오류) — 실제 원단은 E-모델하우스에서 */
  const f=fm[rid]||{};if(rid=='kitchen'&&(f.u||f.l)){op.cabU=fmImg(f.u)||null;op.cabL=fmImg(f.l)||null;if(!op.cabU)op.cabU=null;}
- {/* 12/16 시스템 에어컨(천장형) — 고른 제품 형태로 거실·안방·작은방 천장에 */const a=acPick();if(a&&RK[rid]&&!/kit/.test(RK[rid]))op.ac=Object.assign({},a,rid=='living'?{wm:4.6,zb:7.5,z:5.5}:{wm:3.4,zb:4.4,z:3.5});}
+ {/* 12/16 시스템 에어컨(천장형) — 고른 제품 형태로 거실·안방·작은방 천장에 */const a=acPick();if(a&&RK[rid]&&!/kit/.test(RK[rid])){/* 12/17 피드백 26: 실제 시공 위치 기준 — 거실: 4Way·원형은 우물 한가운데(실링팬이 있으면 팬을 피해 창쪽 평천장), 1Way·2Way·덕트·실링형은 우물 끝선과 커튼박스 사이 평천장에 창과 나란히. 방: 천장등과 커튼박스 사이 */
+  const sq=['4way','round'].includes(a.t),fan=!!(op.fan||/\/C1-/.test(op.over||'')),uw=/\/C[124]-/.test(op.over||'');
+  op.ac=Object.assign({},a,rid=='living'?{wm:4.6,zb:7.5,z:(sq&&!fan)?(uw?4.2:4.4):6.5}:{wm:3.4,zb:4.4,z:rid=='kids'?(sq?3.58:3.62):(sq?4.06:3.97)})}}
  const sg=STG[rid];if(FMR[rid]&&FMR[rid].bi&&(f.u||f.l||tab=='film'||sg||(rid==room&&tab=='x-storage'))){op.bi={img:'layers/bi145/'+k+(BIV[k]?(()=>{const v=rmood+(/-n\.jpg$/.test(op.base)?'-n':'');return '-'+(BIV[k].includes(v)?v:BIV[k].includes(rmood)?rmood:'white')})():'')+'.jpg',mask:'layers/bi145/'+k+'-m.png',up:fmImg(f.u)||fmImg(sg||'YL-PS010'),lo:fmImg(f.l)||fmImg(sg||'YL-PS010')};}return op}
 let W_RV=1600;
 /* v145 필름: 주방 상부장·하부장 / 안방·작은방 붙박이장 위·아래 투톤 (343종, 영림·LX 등) */
@@ -740,7 +742,7 @@ function openCh(){/* 12/14 대표님: E-모델하우스 원본 그대로 — 1�
  const clean=()=>{try{const d=f.contentDocument;if(!d||d.getElementById('dhPlan'))return;const s=d.createElement('style');s.id='dhPlan';s.textContent='.m20-case-strip,.cc-bar{display:none!important}';d.head.appendChild(s);}catch(e){}};
  /* 12/16 대표님: 주방에서 열면 주방(블라인드), 안방이면 안방 — 지금 방·같은 평형(34평 A)으로 바로 */
  const CHR={living:'거실',master:'안방',kids:'작은방',kitchen:'주방·식당'};const chGo=()=>{try{const w=f.contentWindow;if(w&&w.PMGO)w.PMGO('84A',CHR[room]||'거실');}catch(e){}};
- if(!f.src){f.addEventListener('load',()=>{clean();setTimeout(clean,1500);setTimeout(clean,4000);setTimeout(chGo,700)});f.src='../ch145/index.html?v=99621ea';}else{clean();chGo();}}
+ if(!f.src){f.addEventListener('load',()=>{clean();setTimeout(clean,1500);setTimeout(clean,4000);setTimeout(chGo,700)});f.src='../ch145/index.html?v=5d44319';}else{clean();chGo();}}
 function catUI(){const sel=isCat(WCUR())?catOf(WCUR()):null;const di=sel?+WCUR().split(':')[1]:-1;const BR=[...new Set(WCAT.map(w=>w.b))];
  const list=WCAT.map((w,i)=>[w,i]).filter(([w])=>!kBr||w.b==kBr);
  return `<div class="kcat"><h4>${wTgt=='c'?'천장':'벽'} 벽지 샘플<small>${WCAT.length}종 · 누르면 ${wTgt=='c'?'천장에':'벽에'} 바로 입혀져요</small></h4>`+
