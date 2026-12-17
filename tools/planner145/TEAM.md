@@ -51,3 +51,4 @@
 - 12/16 B: 대표 피드백 20 — 비암막 겉지 창 가운데 빛 번짐(fb1208.css simv::after) 제거, 원단 덮은 자리만 은은히(.nbl, curtain.js). 12·13·14 재확인, 주방 꽃가지 자리 잎·열매만 되살림(roomviz restoreFg 'k')·34A 우드 식기세척기 판 도어 색(app noSkip). deploy145.sh 에 ?v=커밋 캐시 방지
 - 12/16 B: 배포 40da2a9, 296b08d (main 에 *145 미리보기만). 로컬 배포 사본으로 1차·새로고침 2차 확인, github.io 미조회
 - 12/17 B: 거실 우물천장 창가 쪽 — 우물 3종(C1·C2·C4) × 낮·주광·주백·전구 천장 사진(nfout/tv/layers/lt/*-c.webp)에서 창가 쪽 두꺼운 단·가로 띠 제거, 안쪽 단차·간접조명 둥근 모서리로 이음, 커튼박스 앞 평천장 구간(tools/planner145/cove_fix.py). 배포 fd34511, github.io 미조회
+- 12/17 B2: 상담 버그 1 — 새 상담 시 이전 손님 상담 데이터만 지움(tv resetConsult·app resetConsultData, 기기 설정 dhEasy 등 유지), 제안서에서 뒤로 오면 첫 화면 건너뜀. 배포 12acc9c(main 에 *145 미리보기만), 로컬 확인, github.io 미조회
