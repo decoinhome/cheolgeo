@@ -535,7 +535,7 @@ html.easy #steps{display:none!important}
   <button id="ezCx">알겠어요 · 시작하기</button></div></div>
 <div class="hint" id="hint"><b>처음이세요? 오른쪽 분위기 하나를 눌러 보세요</b><span>누르는 순간 우리 집이 바뀌어요</span></div>
 </div>
-<script src="../roomviz145.js?v=5d44319"></script><script src="../data/ceil.js"></script><script src="cat.js"></script><script>window.CFG_KEEP=window.CFG;</script><script src="../data/film.js"></script><script>window.FILM=(window.CFG||{}).products||[];window.CFG=window.CFG_KEEP;</script>
+<script src="../roomviz145.js?v=e7f4ed1"></script><script src="../data/ceil.js"></script><script src="cat.js"></script><script>window.CFG_KEEP=window.CFG;</script><script src="../data/film.js"></script><script>window.FILM=(window.CFG||{}).products||[];window.CFG=window.CFG_KEEP;</script>
 <script>
 const DATA={
  floor:{name:'바닥',items:[
@@ -742,7 +742,7 @@ function openCh(){/* 12/14 대표님: E-모델하우스 원본 그대로 — 1�
  const clean=()=>{try{const d=f.contentDocument;if(!d||d.getElementById('dhPlan'))return;const s=d.createElement('style');s.id='dhPlan';s.textContent='.m20-case-strip,.cc-bar{display:none!important}';d.head.appendChild(s);}catch(e){}};
  /* 12/16 대표님: 주방에서 열면 주방(블라인드), 안방이면 안방 — 지금 방·같은 평형(34평 A)으로 바로 */
  const CHR={living:'거실',master:'안방',kids:'작은방',kitchen:'주방·식당'};const chGo=()=>{try{const w=f.contentWindow;if(w&&w.PMGO)w.PMGO('84A',CHR[room]||'거실');}catch(e){}};
- if(!f.src){f.addEventListener('load',()=>{clean();setTimeout(clean,1500);setTimeout(clean,4000);setTimeout(chGo,700)});f.src='../ch145/index.html?v=5d44319';}else{clean();chGo();}}
+ if(!f.src){f.addEventListener('load',()=>{clean();setTimeout(clean,1500);setTimeout(clean,4000);setTimeout(chGo,700)});f.src='../ch145/index.html?v=e7f4ed1';}else{clean();chGo();}}
 function catUI(){const sel=isCat(WCUR())?catOf(WCUR()):null;const di=sel?+WCUR().split(':')[1]:-1;const BR=[...new Set(WCAT.map(w=>w.b))];
  const list=WCAT.map((w,i)=>[w,i]).filter(([w])=>!kBr||w.b==kBr);
  return `<div class="kcat"><h4>${wTgt=='c'?'천장':'벽'} 벽지 샘플<small>${WCAT.length}종 · 누르면 ${wTgt=='c'?'천장에':'벽에'} 바로 입혀져요</small></h4>`+
@@ -797,7 +797,10 @@ let swRAF,swT,swEnd;function sweep(dl){if(cmp)return;const b=$('before'),ln=$('s
 $('scope').onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.s;if(v=='x'){ceilW=null;ceilOn=false;wTgt='w';render();toast('천장은 원래 그대로예요');return}wTgt=v;render();if(v=='c')toast('천장에 입힐 벽지를 골라 주세요');}
 const toOpts=()=>{if(!matchMedia('(orientation:portrait)').matches||document.querySelector('.app.st'))return;const o=$('opts'),st=$('stage');if(!o||!st)return;const y=o.getBoundingClientRect().top+scrollY-st.getBoundingClientRect().height-12;if(Math.abs(y-scrollY)>20)scrollTo({top:Math.max(0,y),behavior:'smooth'});};
 $('tabs').onclick=e=>{const b=e.target.closest('.tab');if(b){tab=b.dataset.k;render();if(tab=='curtain'){openCh();return}if(XK[tab]&&!(tab=='x-storage'&&FMR[room]&&FMR[room].bi)){xOpen(tab);return}if(tab=='light')warmLt(room);xRoom(tab);setTimeout(toOpts,60);}};
-$('chx').onclick=()=>{$('chov').classList.remove('on');};
+/* 12/17 대표님: 체험관에서 고른 커튼이 플래너에 안 담김 → 닫을 때·'저장하고 플래너로' 누를 때 방마다 고른 커튼을 제안서 '커튼·블라인드'로 담고 알려 줌 */
+function chDone(){let n=0;try{const w=$('chf').contentWindow;if(w&&w.FB1208&&w.FB1208.planPut)w.FB1208.planPut();const it=((JSON.parse(localStorage.getItem('dih_plan_v1'))||{}).items||{}).curtain;if(it&&(it.rows||[]).some(r=>r.l=='고른 곳'&&/체험관/.test(r.v)))n=it.rows.length-1}catch(e){}
+ $('chov').classList.remove('on');try{render()}catch(e){}toast(n?`커튼·블라인드 ${n}개 방을 제안서에 담았어요`:'고른 커튼이 없어요 — 체험관에서 방마다 골라 주세요',3200)}
+$('chx').onclick=chDone;addEventListener('message',e=>{const f=$('chf');if(f&&e.source===f.contentWindow&&e.data&&e.data.dih==='chSaved')chDone()});
 $('opts').onclick=e=>{if(tab=='wall'&&wTgt=='c'){const cb=e.target.closest('[data-id]');if(cb&&/^k:/.test(cb.dataset.id)){ceilW=ceilW==cb.dataset.id?null:cb.dataset.id;ceilOn=!!ceilW;if(ceilW)catItem(ceilW);render();return}}const fp=e.target.closest('[data-fp]');if(fp){fPart=fp.dataset.fp;render();return;}const ftg=e.target.closest('[data-ft]');if(ftg){fTg=ftg.dataset.ft;render();return;}const fb=e.target.closest('[data-fm]');if(fb){const f=fm[room]=fm[room]||{},id=fb.dataset.fm;if(fPart=='a'||(FMR[room]||{}).one){const same=f.u==id&&f.l==id;f.u=f.l=same?null:id;}else f[fPart]=f[fPart]==id?null:id;render();return;}const kb=e.target.closest('[data-kb]');if(kb){kBr=kb.dataset.kb;render();return;}const ch=e.target.closest('[data-ch]');if(ch){openCh();return;}const kf=e.target.closest('[data-kf]');if(kf){if(tab=='floor')fBr=kf.dataset.kf;else cTy=kf.dataset.kf;render();return;}const b=e.target.closest('button.opt');if(!b)return;if(tab=='light'){const o=b.dataset.lt||null;ltSel[room]=o;if(o){pkUnskip(room,'light');ltNight=true;toast('밤에 불 켠 모습이에요 · 왼쪽 위 ☀ 낮');}render();return;}state[tab]=state[tab]==b.dataset.id?null:b.dataset.id;src[tab]='hand';if(state[tab])pkUnskip(room,tab);render();};
 $('tone').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;ltTone=b.dataset.t;ltNight=true;render();};
 $('dn').onclick=e=>{const b=e.target.closest('button');if(!b)return;ltNight=b.dataset.n=='1';render();};
