@@ -24,7 +24,7 @@ cp $B/tv/layers/entry.jpg $S/tv/layers/entry145.jpg
 [ -f $N/tv/layers/entry.jpg ] && cp $N/tv/layers/entry.jpg $S/tv/layers/entry145.jpg
 [ -f $N/real/f-hero-ai.mp4 ] && cp $N/real/f-hero-ai.mp4 $S/real/f-hero-ai145.mp4 && HV=1
 # 3-0) 첫 화면 카드 사진(화분 지운 것) — 새 이름이라 운영과 무관
-cp $B/real/card-*145.jpg $S/real/ 2>/dev/null || true
+cp $B/real/card-*145.jpg $B/real/mood-*145.jpg $S/real/ 2>/dev/null || true
 # 3-1) 12/15 커튼·블라인드 체험관(E-모델하우스) 미리보기 사본 — 운영 select/ch 는 그대로, 미리보기만 ch145
 rm -rf "${S:?}/ch145" && cp -r "$B/ch145" "$S/ch145"
 # 3-2) 12/16 방 나누기 지도(seg) — 미리보기 사진(꽃·화분·러그 없는 것)에 맞춘 것만 seg145 로
@@ -58,7 +58,7 @@ sed -i -E -e "s#src=\"\.\./roomviz145\.js[^\"]*\"#src=\"../roomviz145.js?v=$V\"#
 sed -i -E "s#((src|data-src|href)=\"[^\":?\#]+\.(js|css))\"#\1?v=$V\"#g" $S/ch145/index.html
 sed -i "s#DIR + 'core\.js'#DIR + 'core.js?v=$V'#" $S/ch145/ours/fb1201-before/before.js
 git add -A select/real/f-hero-ai145.mp4 2>/dev/null || true
-git add -A select/real/card-*145.jpg 2>/dev/null || true
+git add -A select/real/card-*145.jpg select/real/mood-*145.jpg 2>/dev/null || true
 git add -A select/v145.html select/app145.js select/roomviz145.js select/room/seg145 select/ch145 select/tv/v145.html jungmun/v145.html select/tv/layers/blt145 select/tv/layers/basic145 select/tv/layers/bi145 select/tv/layers/lt145 select/tv/layers/entry145.jpg select/room/ai145 select/window/m145 select/doorview145.js select/door/h145 select/door/p145 select/bath145
 git commit -qm "${1:-미리보기 v145 갱신}" || true
 git push -q origin HEAD:main
