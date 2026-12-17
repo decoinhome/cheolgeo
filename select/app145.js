@@ -4,8 +4,13 @@ const $=id=>document.getElementById(id);
 const fmt=n=>(+n).toLocaleString('ko-KR');
 const IS_MOB=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
 function goSMS(t){window.__lastSms=t;const mob=IS_MOB;if(!mob){try{navigator.clipboard.writeText(t)}catch(e){}toast('요청 내용을 복사했어요 — 열리는 카카오톡 1:1 채팅에 붙여넣기만 해 주세요');openKakao();return}const ios=/iPhone|iPad|iPod/i.test(navigator.userAgent);location.href=`sms:${PHONE}${ios?'&':'?'}body=${encodeURIComponent(t)}`}
-const PHONE='01095822143',KAKAO='https://qr.kakao.com/talk/_aykN_NMcUx10JWBM3V1O8VlkbY-';
+const PHONE='01095822143',KAKAO='https://pf.kakao.com/_HJYxkb/chat';
+/* 12/17 대표님 주신 공식 카카오톡 채널 '데코인홈'(pf.kakao.com/_HJYxkb) 1:1 채팅. 두 버튼(보내기·쇼룸 방문)과 카톡 상담 링크가 모두 이 채팅으로 열림 */
 /* KAKAO = 데코인홈 카카오톡 1:1 채팅(대표님 확인 2026-12-11: 채널 대신 1:1 채팅으로 연결) */
+/* 12/17 대표 피드백 30: 두 버튼 모두 '내용 복사 → 데코인홈 카카오톡 1:1 채팅 열기'(휴대폰 공유창·문자 대신). 복사가 막힌 브라우저는 숨은 입력칸으로 한 번 더 */
+function copyTxt(t){window.__lastKk=t;const old=()=>{try{const a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.cssText='position:fixed;left:-9999px;top:0;opacity:0';document.body.appendChild(a);a.select();a.setSelectionRange(0,t.length);const ok=document.execCommand('copy');a.remove();return ok}catch(e){return false}};
+ try{if(navigator.clipboard&&window.isSecureContext)return navigator.clipboard.writeText(t).then(()=>true,()=>old())}catch(e){}return Promise.resolve(old())}
+function kakaoWith(t,msg){let w=null;try{w=window.open(KAKAO,'_blank')}catch(e){}copyTxt(t).then(c=>toast(c?msg:'채팅이 열려요 — 복사가 막혀 있어 내용을 직접 적어 주세요'));if(w)return;if(IS_MOB){setTimeout(()=>{location.href=KAKAO},350);return}openKakao()}
 function openKakao(){let w=null;try{w=window.open(KAKAO,'_blank')}catch(e){}if(w)return;if(IS_MOB){location.href=KAKAO;return}let b=document.getElementById('kkBar');if(!b){b=document.createElement('div');b.id='kkBar';b.style.cssText='position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:9999;background:#fff8d6;border:2px solid #f2d14b;border-radius:16px;padding:14px 18px;box-shadow:0 6px 24px rgba(0,0,0,.12);display:flex;gap:12px;align-items:center;font-size:17px;color:#333;max-width:92vw';document.body.appendChild(b)}b.innerHTML='<span>새 창이 막혔어요</span><a href="'+KAKAO+'" target="_blank" rel="noopener" style="background:#fee500;color:#191919;font-weight:700;border-radius:12px;padding:14px 20px;min-height:52px;display:inline-flex;align-items:center;text-decoration:none">카카오톡 1:1 채팅 열기</a><button type="button" aria-label="닫기" style="min-width:52px;min-height:52px;border:0;background:#f1f1f1;border-radius:12px;font-size:20px">✕</button>';b.querySelector('a').onclick=()=>b.remove();b.querySelector('button').onclick=()=>b.remove()}
 const PY=[['20','20평대 이하'],['30','30평대'],['40','40평대 이상'],['x','잘 모름']];
 let C=null;const S={step:0,b:'전체',t:'전체',p:null,pick:{},home:{},py:null,show:30,q:'',photo:null};
@@ -21,17 +26,8 @@ function bindSend(getText,fname){
   $('bCopy').onclick=()=>{const s=getText();navigator.clipboard.writeText(s).then(()=>toast('복사했습니다'),()=>prompt('아래 글을 복사하세요',s))};
   $('bSave').onclick=()=>{toast('이미지 만드는 중…');make().then(cv=>{dl(cv);toast('저장했습니다')}).catch(()=>toast('저장 실패 — 화면을 캡처해 주세요'))};
   $('bSms').onclick=e=>{e.preventDefault();const t0=getText();goSMS(t0+(window.__shLink&&!t0.includes(window.__shLink)?'\n\n▶ 제가 고른 제안서: '+window.__shLink:''))};
-  let prepared=null,ready=null;const btn=$('bKakao'),label=btn.textContent;
-  const prep=()=>{prepared=null;const imgs=[...$('board').querySelectorAll('img')];ready=Promise.all(imgs.map(i=>i.complete?1:new Promise(r=>{i.onload=i.onerror=r})))
-    .then(make).then(cv=>new Promise(r=>cv.toBlob(b=>r({cv,file:new File([b],fname,{type:'image/png'})}),'image/png'))).then(x=>{prepared=x;btn.textContent=label;return x});ready.catch(()=>{})};
-  const fallback=cv=>{if(cv)dl(cv);toast(cv?'사진 저장·내용 복사 완료 — 카톡 1:1 채팅에서 사진 첨부 + 붙여넣기 해 주세요':'내용을 복사했어요 — 열리는 카카오톡 1:1 채팅 창에 붙여넣기만 해 주세요');openKakao()};
-  setTimeout(prep,500);try{new MutationObserver(()=>{prepared=null;ready=null}).observe($('board'),{childList:true,subtree:true})}catch(e){}
-  btn.onclick=()=>{const t0=getText();const txt=t0+(window.__shLink&&!t0.includes(window.__shLink)?'\n\n▶ 제가 고른 제안서: '+window.__shLink:'');try{navigator.clipboard.writeText(txt).catch(()=>{})}catch(e){}
-    if(!prepared){if(IS_MOB&&navigator.share){navigator.share({title:'데코인홈 제안서',text:txt}).then(()=>toast('보냈어요')).catch(e=>{if(!e||e.name!=='AbortError')fallback(null)});return}fallback(null);return}
-    if(!prepared){toast('사진 준비 중이에요… 잠시 후 한 번 더 눌러 주세요');btn.textContent='사진 준비 중…';if(!ready)prep();ready.then(()=>{btn.textContent='준비 완료 — 눌러서 카카오톡 보내기'}).catch(()=>{btn.textContent=label;fallback(null)});return}
-    const f=prepared.file;
-    if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],text:txt,title:'데코인홈 선택'}).then(()=>toast('보냈어요')).catch(e=>{if(e&&e.name==='AbortError')return;fallback(prepared.cv)})}
-    else fallback(prepared.cv)};
+  const btn=$('bKakao');
+  btn.onclick=()=>{const t0=getText();const txt=t0+(window.__shLink&&!t0.includes(window.__shLink)?'\n\n▶ 제가 고른 제안서: '+window.__shLink:'');kakaoWith(txt,'고른 자재·상담 내용을 복사했어요 — 열린 데코인홈 1:1 채팅에 붙여넣고 보내 주세요')};
 }
 const GAL=[['elec/u1.jpg','거실 간접조명·실링팬'],['elec/u3.jpg','우물천장 간접조명'],['elec/u2.jpg','거실 조명 시공'],['curtain/main.jpg','거실 쉬폰 커튼'],['curtain/double.jpg','겉커튼 + 속커튼'],['curtain/combi.jpg','콤비 블라인드']];
 const FLOW=[['상담','지금 이 제안서로 원하는 것을 정리해요'],['쇼룸 샘플 확인','가까운 쇼룸에서 색·재질을 실물로 봐요'],['실측','현장을 재서 정확한 사이즈를 확인해요'],['최종 견적','실측 사이즈로 금액을 확정해 안내해요'],['시공','일정에 맞춰 공사를 진행해요'],['사후 관리','블라인드는 시공 후 5년 무상 A/S를 보장해요']];
@@ -218,7 +214,7 @@ function renderCart(){
     <div class="rq-q">가까운 쇼룸</div><div class="rq-o" data-bk="shop">${SHOPS.map(s=>`<button type="button" data-v="${s}">${s}</button>`).join('')}</div><div class="bk-map">${SHOPS.map(s=>`<a href="https://map.naver.com/p/search/${encodeURIComponent('데코인홈 '+s.replace(' 직영점','').replace('본점',''))}" target="_blank" rel="noopener">${s} 지도 보기</a>`).join('')}</div>
     <div class="rq-q">희망 요일</div><div class="rq-o" data-bk="day">${['평일','토요일','일요일','상담 후 정할게요'].map(s=>`<button type="button" data-v="${s}">${s}</button>`).join('')}</div>
     <div class="rq-q">희망 시간대</div><div class="rq-o" data-bk="time">${['오전','오후','저녁'].map(s=>`<button type="button" data-v="${s}">${s}</button>`).join('')}</div>
-    <button type="button" class="btn p" id="bkGo" style="width:100%;height:52px;margin-top:12px">쇼룸 방문 문자로 요청하기</button></div>
+    <button type="button" class="btn p" id="bkGo" style="width:100%;height:52px;margin-top:12px">카카오톡으로 쇼룸 방문 요청하기</button></div>
    <div class="lk-sec why" data-html2canvas-ignore><div class="lk-h">왜 데코인홈인가요</div><ul><li><b>2019년부터 13,000건</b><span>커튼·블라인드 누적 시공으로 쌓은 현장 경험</span></li><li><b>쇼룸 4곳</b><span>창원본점·진주·부산·양산 직영점에서 실물 샘플로 확인</span></li><li><b>사이즈 기반 견적 (특허 제10-2940347호)</b><span>상담 때 대략 사이즈로 추산하고, 실측 사이즈로 최종 확정해요</span></li><li><b>블라인드 무상 A/S 5년</b><span>블라인드 시공 후 보장</span></li></ul><p class="hint" style="margin-top:8px">주식회사 데코인홈 · 대표 박정언 · 창원본점 경남 창원시 성산구 상남로 264</p></div>
    <div class="lk-sec" data-html2canvas-ignore><div class="lk-h">비슷한 집 시공 사례</div>${(()=>{const C=(window.CASES||[]).concat(GAL);const py=plan?+(plan.g.match(/\d+/)||[0])[0]:0;const S=(window.CASES_TOP||[]).concat(C.slice().sort((x,y)=>{const a=+(x[1].match(/(\d+)평/)||[0,99])[1],b=+(y[1].match(/(\d+)평/)||[0,99])[1];return Math.abs(a-py)-Math.abs(b-py)}));const f=g=>`<figure><img loading="lazy" src="${g[0]}" alt="${g[1]}"><figcaption>${g[1]}</figcaption></figure>`;return `<div class="gal">${S.slice(0,9).map(f).join('')}</div><details class="galmore"><summary>시공 사례 ${S.length-9}장 더 보기</summary><div class="gal">${S.slice(9).map(f).join('')}</div></details>`})()}<p class="hint">데코인홈 실제 시공 사례예요. ${plan?plan.g+(/[A-Z]$/.test(plan.g)?'와':'과')+' 비슷한 평형부터 보여드려요.':''}</p></div>
    <div class="lk-sec" data-html2canvas-ignore><div class="lk-h">진행 순서</div><ol class="flow">${FLOW.map(([t,s],i)=>`<li><b>${i+1}</b><div><strong>${t}</strong><span>${s}</span></div></li>`).join('')}</ol></div>
@@ -258,7 +254,7 @@ function renderCart(){
      const ios=/iPhone|iPad|iPod/i.test(navigator.userAgent);goSMS(t);$('rq').hidden=true;$('rqDone').hidden=false;$('rqDone').scrollIntoView({block:'center'})};
    $('rqBack').onclick=()=>{$('rq').hidden=false;$('rqDone').hidden=true}}
   {const bk={};w.querySelectorAll('[data-bk]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.onclick=()=>{bk[g.dataset.bk]=b.dataset.v;g.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))}));
-   $('bkGo').onclick=()=>{if(!bk.shop){toast('쇼룸을 골라 주세요');return}const t=`[데코인홈 쇼룸 방문 요청]\n· 쇼룸: ${bk.shop}\n· 희망: ${bk.day||'-'} ${bk.time||''}\n· 평면: ${plan?plan.g:'미선택'}\n· 고른 공사: ${L.map(k=>PLAN.NAMES[k]).join(', ')}\n· 예산대: ${(PLAN.get()||{}).bud||'-'}\n\n샘플을 보고 싶어요. 방문 가능한 시간 알려 주세요.`+(window.__shLink?`\n\n▶ 제가 고른 제안서: ${window.__shLink}`:'');const ios=/iPhone|iPad|iPod/i.test(navigator.userAgent);goSMS(t)}}
+   $('bkGo').onclick=()=>{if(!bk.shop){toast('쇼룸을 골라 주세요');return}const t=`[데코인홈 쇼룸 방문 요청]\n· 지점: ${bk.shop}\n· 희망 요일: ${bk.day||'상담 후 정할게요'}\n· 희망 시간대: ${bk.time||'상담 후 정할게요'}\n· 평면: ${plan?plan.g:'미선택'}\n· 고른 공사: ${L.map(k=>PLAN.NAMES[k]).join(', ')}\n· 예산대: ${(PLAN.get()||{}).bud||'-'}\n\n샘플을 보고 싶어요. 방문 가능한 시간 알려 주세요.`+(window.__shLink?`\n\n▶ 제가 고른 제안서: ${window.__shLink}`:'');kakaoWith(t,'방문 요청 내용을 복사했어요 — 열린 데코인홈 1:1 채팅에 붙여넣고 보내 주세요')}}
   $('bFam').onclick=async()=>{try{const u=await shareURL(PLAN.get());const msg='우리 집 인테리어 이렇게 골라 봤어. 같이 보고 의견 줘!';if(navigator.share){try{await navigator.share({title:'우리 집 제안서',text:msg,url:u});return}catch(e){if(e.name==='AbortError')return}}await navigator.clipboard.writeText(msg+'\n'+u);toast('링크를 복사했어요. 가족 카톡방에 붙여넣기 하세요')}catch(e){toast('링크를 만들지 못했어요')}};
   if(STAFF){const key='dih_staffnote_'+(P.t||0);let st={};try{st=JSON.parse(localStorage.getItem(key)||'{}')}catch(e){}const save=()=>{try{localStorage.setItem(key,JSON.stringify(st))}catch(e){}};
     w.querySelectorAll('[data-sc]').forEach(c=>{c.checked=!!st[c.dataset.sc];c.onchange=()=>{st[c.dataset.sc]=c.checked;save();$('scN').textContent=`${Object.values(st).filter(v=>v===true).length}/${SC.length}`}});$('scN').textContent=`${Object.values(st).filter(v=>v===true).length}/${SC.length}`;
@@ -268,7 +264,7 @@ function renderCart(){
   $('ctaRq').onclick=()=>{($('rq').hidden?$('rqDone'):$('rq')).scrollIntoView({behavior:'smooth',block:'start'})};$('ctaBk').onclick=()=>w.querySelector('.bk').scrollIntoView({behavior:'smooth',block:'start'});document.body.classList.add('has-cta');
   w.querySelectorAll('[data-remood]').forEach(b=>b.onclick=async()=>{if(b.dataset.remood===P.pkg.mood)return;const ov=document.createElement('div');ov.className='pk-load';ov.innerHTML='<i></i><b>분위기 바꾸는 중</b><span id="pkStep"></span>';document.body.appendChild(ov);try{const cb=k=>{const e=$('pkStep');if(e)e.textContent=(PLAN.NAMES[k]||k)+' 고르는 중…'};await (P.scope&&PKG.applyScope?PKG.applyScope(P.scope,P.lv,P.plan,b.dataset.remood,cb):P.tier?PKG.applyTier(P.tier,P.plan,b.dataset.remood,k=>{$('pkStep').textContent=(PLAN.NAMES[k]||k)+' 고르는 중…'}):PKG.apply(P.pkg.set,b.dataset.remood,P.plan,k=>{$('pkStep').textContent=(PLAN.NAMES[k]||k)+' 고르는 중…'}));location.reload()}catch(e){console.warn(e);ov.remove();toast('바꾸지 못했어요')}});
   $('bLink').onclick=async()=>{try{const u=await shareURL(PLAN.get());if(navigator.share){try{await navigator.share({title:'데코인홈 우리 집 룩',text:'제가 고른 인테리어 선택이에요',url:u});return}catch(e){if(e.name==='AbortError')return}}await navigator.clipboard.writeText(u);toast('링크를 복사했어요. 카톡에 붙여넣기 하세요')}catch(e){toast('링크를 만들지 못했어요')}};
-  $('cartReset').onclick=()=>{if(confirm('저장한 선택을 모두 지울까요?')){PLAN.clear();try{['deco_ceil','di_combo'].forEach(k=>localStorage.removeItem(k))}catch(e){}location.href='./'}};
+  $('cartReset').onclick=()=>{if(confirm('저장한 선택을 모두 지울까요?')){PLAN.clear();resetConsultData();location.href='./'}};
 }
 /* ---------- 대보기 ---------- */
 const TR={r:{x:.1,y:.1,w:.8,h:.7}};
@@ -648,7 +644,27 @@ function doneEdit2(i,p){const pn=$('pn'+i);if(!pn||!C)return;const G=C.groups.fi
  pn.querySelectorAll('.b-ed').forEach(e=>e.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();e.click()}});
  if(C.key==='window'){const bm=pn.querySelector('.b-main');if(!bm)return;bm.classList.add('win');const c=pickOf(C.groups.find(g=>g.k==='c')||{}),gl=pickOf(C.groups.find(g=>g.k==='g')||{}),sc=pickOf(C.groups.find(g=>g.k==='s')||{});
   const tag=[c&&('프레임 '+c.n),gl&&gl.n,sc&&sc.n].filter(Boolean).join(' · ');
-  bm.insertAdjacentHTML('afterbegin',`<div class="wpv"><canvas id="wpvC" width="360" height="270"></canvas><span>${tag?'고른 '+tag:'프레임·유리 미리보기'}</span></div>`);winPv($('wpvC'),c,gl,sc)}}
+  bm.insertAdjacentHTML('afterbegin',`<div class="wpv"><canvas id="wpvC" width="360" height="270"></canvas><span>${tag?'고른 '+tag:'프레임·유리 미리보기'}</span></div>`);winPv($('wpvC'),c,gl,sc);winTintAll()}}
+/* 12/17 대표 피드백 27: 고른 프레임 색을 제품 사진 속 창틀에 바로 입힘(영림 16개 제품 사진마다 창틀 영역 지도 window/m145/제품.png). 확인 화면 큰 사진·위 '내가 고른 것' 사진 모두, 바꾸기 창에서 바꿔도 즉시 반영 */
+const WTM=new Set(['Y-발코니맥스','Y-발코니베이직','Y-일반창','Y-발코니해안창','Y-해안창','Y-입면분할창','Y-학교창','Y-프로젝트창','Y-시스템TTPS창','Y-시스템터닝도어패널도어','Y-시스템프로젝트케이스먼트창','Y-알루미늄시스템TT창','Y-알루미늄시스템도어','Y-리프트앤슬라이드창','Y-알루미늄외부열림창','Y-알루미늄프로젝트창']);
+const WTC={},WTI={};
+function wtImg(u){return WTI[u]||(WTI[u]=new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u}))}
+function winTint(p,c){if(!p||!c||!WTM.has(p.id)||!(c.only||[p.id]).includes(p.id))return Promise.resolve(null);const key=p.id+'|'+c.id;if(WTC[key])return WTC[key];
+ return WTC[key]=Promise.all([wtImg(p.img),wtImg('window/m145/'+p.id+'.png'),wtImg(c.img)]).then(([ph,mk,sw])=>{const W=ph.naturalWidth,H=ph.naturalHeight;
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');x.drawImage(ph,0,0);const P=x.getImageData(0,0,W,H),d=P.data;
+  const mc=document.createElement('canvas');mc.width=W;mc.height=H;const mx=mc.getContext('2d');mx.drawImage(mk,0,0,W,H);const M=mx.getImageData(0,0,W,H).data;
+  const sc=document.createElement('canvas');sc.width=60;sc.height=60;const sx=sc.getContext('2d');const sw0=sw.naturalWidth,sh0=sw.naturalHeight;sx.drawImage(sw,sw0*.2,sh0*.2,sw0*.6,sh0*.6,0,0,60,60);const T=sx.getImageData(0,0,60,60).data;
+  let mr=0,mg=0,mb=0;for(let i=0;i<T.length;i+=4){mr+=T[i];mg+=T[i+1];mb+=T[i+2]}const n=T.length/4;mr/=n;mg/=n;mb/=n;
+  const k=/우드/.test(c.cat||'')?1:/스톤|발렌/.test(c.cat||'')?.45:.12;
+  const Y=[];for(let i=0;i<d.length;i+=4)if(M[i]>128)Y.push(d[i]*.299+d[i+1]*.587+d[i+2]*.114);Y.sort((a,b)=>a-b);const ref=Y.length?Y[Math.floor(Y.length*.6)]:200;
+  for(let y=0,i=0;y<H;y++)for(let xx=0;xx<W;xx++,i+=4){const a=M[i]/255;if(a<.02)continue;const L=d[i]*.299+d[i+1]*.587+d[i+2]*.114;let s=1+(L/ref-1)*.65;s=s<.45?.45:s>1.4?1.4:s;const hi=s>1?(s-1)*40:0;const t=((y%60)*60+(xx%60))*4;
+   const r=(mr+(T[t]-mr)*k)*s+hi,g=(mg+(T[t+1]-mg)*k)*s+hi,b=(mb+(T[t+2]-mb)*k)*s+hi;d[i]=d[i]*(1-a)+r*a;d[i+1]=d[i+1]*(1-a)+g*a;d[i+2]=d[i+2]*(1-a)+b*a}
+  x.putImageData(P,0,0);return cv.toDataURL('image/jpeg',.9)}).catch(()=>null)}
+function winTintAll(){if(!C||C.key!=='window'||!S.p)return;const p=S.p,c=pickOf(C.groups.find(g=>g.k==='c')||{});const want=p.id+'|'+(c?c.id:'');
+ const ims=[...document.querySelectorAll('img')].filter(im=>im.dataset.wsrc===p.img||im.getAttribute('src')===p.img);
+ ims.forEach(im=>{if(!im.dataset.wsrc)im.dataset.wsrc=p.img;im.dataset.want=want});
+ if(!c){ims.forEach(im=>{if(im.getAttribute('src')!==p.img)im.src=p.img});return}
+ winTint(p,c).then(u=>{ims.forEach(im=>{if(im.dataset.want!==want)return;im.src=u||p.img;im.dataset.wc=c.id})})}
 function winPv(cv,c,gl,sc){if(!cv)return;const x=cv.getContext('2d'),W=cv.width,H=cv.height;
  const sky=x.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#cfe0ee');sky.addColorStop(.62,'#eef3f6');sky.addColorStop(.63,'#b9c4c9');sky.addColorStop(1,'#d9dfe1');
  const GT={HG0:['rgba(255,255,255,0)',0],HG1:['rgba(170,205,190,.16)',1],HG4:['rgba(150,180,200,.22)',1],HG6:['rgba(130,160,185,.30)',1]}[gl&&gl.id]||['rgba(255,255,255,0)',0];
@@ -664,7 +680,7 @@ function winPv(cv,c,gl,sc){if(!cv)return;const x=cv.getContext('2d'),W=cv.width,
    if(k===1){x.fillStyle='rgba(0,0,0,.28)';x.fillRect(px+5,py+ph/2-14,4,28)}
    if(k===0&&sc){x.save();x.globalAlpha=.22;x.strokeStyle='#2c3133';x.lineWidth=.6;for(let s=gx;s<gx+gw;s+=3){x.beginPath();x.moveTo(s+.5,gy);x.lineTo(s+.5,gy+gh);x.stroke()}for(let s=gy;s<gy+gh;s+=3){x.beginPath();x.moveTo(gx,s+.5);x.lineTo(gx+gw,s+.5);x.stroke()}x.restore()}});
   x.strokeStyle='rgba(0,0,0,.22)';x.lineWidth=1.5;x.strokeRect(fx+.5,fy+.5,fw-1,fh-1)};
- draw(null);if(c&&c.img){const im=new Image();im.onload=()=>{try{const t=document.createElement('canvas');t.width=t.height=120;t.getContext('2d').drawImage(im,15,15,im.width-30,im.height-30,0,0,120,120);draw(x.createPattern(t,'repeat'))}catch(e){}};im.src=c.img}}
+ draw(null);if(c&&c.img){const im=new Image();im.onload=()=>{try{const t=document.createElement('canvas');t.width=t.height=120;const tx=t.getContext('2d');tx.drawImage(im,im.width*.2,im.height*.2,im.width*.6,im.height*.6,0,0,120,120);if(!/우드|스톤|발렌/.test(c.cat||'')){const d=tx.getImageData(0,0,120,120).data;let r=0,g=0,b=0;for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2]}const n=d.length/4;tx.fillStyle=`rgb(${r/n|0},${g/n|0},${b/n|0})`;tx.fillRect(0,0,120,120)}draw(x.createPattern(t,'repeat'))}catch(e){}};im.src=c.img}}
 function upd(){const st=STEPS(),last=st.length-1;
   document.querySelectorAll('#steps button[data-s]').forEach((b,i)=>{b.classList.toggle('on',i===S.step);const k=st[i];const done=k==='home'?!!(S.py||W()||Object.values(S.home).some(Boolean)):k==='prod'?!!S.p:k.startsWith('g:')?!!S.pick[k.slice(2)]:false;b.classList.toggle('done',i!==S.step&&done);b.classList.toggle('na',naStep(k))});
   const parts=[S.p&&S.p.n,...C.groups.map(pickOf).filter(Boolean).map(x=>x.n)].filter(Boolean);
@@ -672,6 +688,7 @@ function upd(){const st=STEPS(),last=st.length-1;
   $('prev').style.display=S.step?'':'none';$('topBack').hidden=!S.step;
   {const pn=S.step===last?$('planNext'):null;if($('first'))$('first').hidden=!(S.step===last&&pn);$('next').textContent=S.step===last?(pn?(/더 고르기/.test(pn.textContent)?'저장하고 더 고르기 ›':'저장하고 다음 ›'):'처음으로'):S.step===0&&!homeTxt()&&!W()?'건너뛰기':'다음';}
   $('next').disabled=S.step===1&&!S.p;
+  if(C&&C.key==='window')winTintAll();
 }
 const naStep=k=>!!(S.p&&k&&k.startsWith('g:')&&!items(C.groups.find(g=>'g:'+g.k===k),S.p).length);
 
@@ -940,7 +957,7 @@ const draw=async v=>{const box=document.getElementById('msr');if(!box)return;con
 let tm;document.addEventListener('input',e=>{if(e.target.id!=='msq')return;clearTimeout(tm);const v=e.target.value;tm=setTimeout(()=>draw(v),250)});
 document.addEventListener('focusin',e=>{if(e.target.id==='msq')load()});})();
 
-document.addEventListener('click',e=>{if(e.target.id!=='progX')return;if(!confirm('지금까지 고른 내용을 지우고 처음부터 시작할까요?'))return;try{Object.keys(localStorage).filter(k=>/^dih_(plan|pick|sel)/.test(k)||k==='dih_plan_v1').forEach(k=>localStorage.removeItem(k));['deco_ceil','di_combo'].forEach(k=>localStorage.removeItem(k))}catch(_){}location.href=location.pathname});
+document.addEventListener('click',e=>{if(e.target.id!=='progX')return;if(!confirm('지금까지 고른 내용을 지우고 처음부터 시작할까요?'))return;PLAN.clear();resetConsultData();location.href=location.pathname});
 /* 가로 넘김 줄: 스크롤바 숨기고 좌우 화살표 */
 (()=>{const add=r=>{if(r.dataset.sx)return;r.dataset.sx=1;const w=document.createElement('div');w.className='sx-w';r.parentNode.insertBefore(w,r);w.append(r);const L=document.createElement('button'),R=document.createElement('button');L.type=R.type='button';L.className='sx-b l';R.className='sx-b r';L.textContent='‹';R.textContent='›';L.setAttribute('aria-label','이전');R.setAttribute('aria-label','다음');w.append(L,R);
  const up=()=>{L.hidden=r.scrollLeft<8;R.hidden=r.scrollLeft+r.clientWidth>=r.scrollWidth-8};L.onclick=()=>r.scrollBy({left:-r.clientWidth*.8,behavior:'smooth'});R.onclick=()=>r.scrollBy({left:r.clientWidth*.8,behavior:'smooth'});r.addEventListener('scroll',up,{passive:true});setTimeout(up,300)};
@@ -957,3 +974,6 @@ setTimeout(()=>{try{const R=window.REALPHOTO||[],seen={};R.forEach(x=>{seen[x.t]
 (()=>{const up=im=>{if(im.dataset.hq)return;const s=im.getAttribute('src')||'';if(!/-t\.jpg$/.test(s))return;const need=im.offsetWidth*(devicePixelRatio||1);if(!need||!im.naturalWidth||need<=im.naturalWidth*1.05)return;im.dataset.hq=1;const hi=s.replace(/-t\.jpg$/,'.jpg'),t=new Image();t.onload=()=>{if(t.naturalWidth>im.naturalWidth)im.src=hi};t.src=hi};
  const scan=()=>document.querySelectorAll('img[src$="-t.jpg"]').forEach(im=>{if(im.complete)up(im);else im.addEventListener('load',()=>up(im),{once:true})});
  let q=0;new MutationObserver(()=>{if(q)return;q=1;setTimeout(()=>{q=0;scan()},300)}).observe(document.documentElement,{childList:true,subtree:true});addEventListener('resize',()=>{document.querySelectorAll('img[data-hq]').forEach(i=>delete i.dataset.hq);scan()});setTimeout(scan,800)})();
+
+/* 12/17 상담 데이터(손님별)만 지우기 — TV 플래너 resetConsult 와 같은 목록. 기기 설정(dhEasy·dih_simple·기능 켜기/끄기 등)은 그대로 */
+function resetConsultData(){try{const L=['dih_plan_v1','dih_consult','di_combo','deco_ceil','dih_tv_skip','dih_big','dih_py','dih_deco_v1','dih_deco_apt','fb1208.fabric','fb1208.rooms','fb1208.bsheer','mh35.type','mh35.room','dih-curtain-picks','decoin:modelhouse:choices:v1'];Object.keys(localStorage).filter(k=>L.includes(k)||/^dih_(staffnote_|pick|sel)/.test(k)).forEach(k=>localStorage.removeItem(k));['di_tv_keep','dih_ret','r1212.room','dih_air_cache'].forEach(k=>sessionStorage.removeItem(k))}catch(e){}}
