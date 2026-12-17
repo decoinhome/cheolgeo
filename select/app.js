@@ -648,7 +648,27 @@ function doneEdit2(i,p){const pn=$('pn'+i);if(!pn||!C)return;const G=C.groups.fi
  pn.querySelectorAll('.b-ed').forEach(e=>e.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();e.click()}});
  if(C.key==='window'){const bm=pn.querySelector('.b-main');if(!bm)return;bm.classList.add('win');const c=pickOf(C.groups.find(g=>g.k==='c')||{}),gl=pickOf(C.groups.find(g=>g.k==='g')||{}),sc=pickOf(C.groups.find(g=>g.k==='s')||{});
   const tag=[c&&('프레임 '+c.n),gl&&gl.n,sc&&sc.n].filter(Boolean).join(' · ');
-  bm.insertAdjacentHTML('afterbegin',`<div class="wpv"><canvas id="wpvC" width="360" height="270"></canvas><span>${tag?'고른 '+tag:'프레임·유리 미리보기'}</span></div>`);winPv($('wpvC'),c,gl,sc)}}
+  bm.insertAdjacentHTML('afterbegin',`<div class="wpv"><canvas id="wpvC" width="360" height="270"></canvas><span>${tag?'고른 '+tag:'프레임·유리 미리보기'}</span></div>`);winPv($('wpvC'),c,gl,sc);winTintAll()}}
+/* 12/17 대표 피드백 27: 고른 프레임 색을 제품 사진 속 창틀에 바로 입힘(영림 16개 제품 사진마다 창틀 영역 지도 window/m145/제품.png). 확인 화면 큰 사진·위 '내가 고른 것' 사진 모두, 바꾸기 창에서 바꿔도 즉시 반영 */
+const WTM=new Set(['Y-발코니맥스','Y-발코니베이직','Y-일반창','Y-발코니해안창','Y-해안창','Y-입면분할창','Y-학교창','Y-프로젝트창','Y-시스템TTPS창','Y-시스템터닝도어패널도어','Y-시스템프로젝트케이스먼트창','Y-알루미늄시스템TT창','Y-알루미늄시스템도어','Y-리프트앤슬라이드창','Y-알루미늄외부열림창','Y-알루미늄프로젝트창']);
+const WTC={},WTI={};
+function wtImg(u){return WTI[u]||(WTI[u]=new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u}))}
+function winTint(p,c){if(!p||!c||!WTM.has(p.id)||!(c.only||[p.id]).includes(p.id))return Promise.resolve(null);const key=p.id+'|'+c.id;if(WTC[key])return WTC[key];
+ return WTC[key]=Promise.all([wtImg(p.img),wtImg('window/m145/'+p.id+'.png'),wtImg(c.img)]).then(([ph,mk,sw])=>{const W=ph.naturalWidth,H=ph.naturalHeight;
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');x.drawImage(ph,0,0);const P=x.getImageData(0,0,W,H),d=P.data;
+  const mc=document.createElement('canvas');mc.width=W;mc.height=H;const mx=mc.getContext('2d');mx.drawImage(mk,0,0,W,H);const M=mx.getImageData(0,0,W,H).data;
+  const sc=document.createElement('canvas');sc.width=60;sc.height=60;const sx=sc.getContext('2d');const sw0=sw.naturalWidth,sh0=sw.naturalHeight;sx.drawImage(sw,sw0*.2,sh0*.2,sw0*.6,sh0*.6,0,0,60,60);const T=sx.getImageData(0,0,60,60).data;
+  let mr=0,mg=0,mb=0;for(let i=0;i<T.length;i+=4){mr+=T[i];mg+=T[i+1];mb+=T[i+2]}const n=T.length/4;mr/=n;mg/=n;mb/=n;
+  const k=/우드/.test(c.cat||'')?1:/스톤|발렌/.test(c.cat||'')?.45:.12;
+  const Y=[];for(let i=0;i<d.length;i+=4)if(M[i]>128)Y.push(d[i]*.299+d[i+1]*.587+d[i+2]*.114);Y.sort((a,b)=>a-b);const ref=Y.length?Y[Math.floor(Y.length*.6)]:200;
+  for(let y=0,i=0;y<H;y++)for(let xx=0;xx<W;xx++,i+=4){const a=M[i]/255;if(a<.02)continue;const L=d[i]*.299+d[i+1]*.587+d[i+2]*.114;let s=1+(L/ref-1)*.65;s=s<.45?.45:s>1.4?1.4:s;const hi=s>1?(s-1)*40:0;const t=((y%60)*60+(xx%60))*4;
+   const r=(mr+(T[t]-mr)*k)*s+hi,g=(mg+(T[t+1]-mg)*k)*s+hi,b=(mb+(T[t+2]-mb)*k)*s+hi;d[i]=d[i]*(1-a)+r*a;d[i+1]=d[i+1]*(1-a)+g*a;d[i+2]=d[i+2]*(1-a)+b*a}
+  x.putImageData(P,0,0);return cv.toDataURL('image/jpeg',.9)}).catch(()=>null)}
+function winTintAll(){if(!C||C.key!=='window'||!S.p)return;const p=S.p,c=pickOf(C.groups.find(g=>g.k==='c')||{});const want=p.id+'|'+(c?c.id:'');
+ const ims=[...document.querySelectorAll('img')].filter(im=>im.dataset.wsrc===p.img||im.getAttribute('src')===p.img);
+ ims.forEach(im=>{if(!im.dataset.wsrc)im.dataset.wsrc=p.img;im.dataset.want=want});
+ if(!c){ims.forEach(im=>{if(im.getAttribute('src')!==p.img)im.src=p.img});return}
+ winTint(p,c).then(u=>{ims.forEach(im=>{if(im.dataset.want!==want)return;im.src=u||p.img;im.dataset.wc=c.id})})}
 function winPv(cv,c,gl,sc){if(!cv)return;const x=cv.getContext('2d'),W=cv.width,H=cv.height;
  const sky=x.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#cfe0ee');sky.addColorStop(.62,'#eef3f6');sky.addColorStop(.63,'#b9c4c9');sky.addColorStop(1,'#d9dfe1');
  const GT={HG0:['rgba(255,255,255,0)',0],HG1:['rgba(170,205,190,.16)',1],HG4:['rgba(150,180,200,.22)',1],HG6:['rgba(130,160,185,.30)',1]}[gl&&gl.id]||['rgba(255,255,255,0)',0];
@@ -664,7 +684,7 @@ function winPv(cv,c,gl,sc){if(!cv)return;const x=cv.getContext('2d'),W=cv.width,
    if(k===1){x.fillStyle='rgba(0,0,0,.28)';x.fillRect(px+5,py+ph/2-14,4,28)}
    if(k===0&&sc){x.save();x.globalAlpha=.22;x.strokeStyle='#2c3133';x.lineWidth=.6;for(let s=gx;s<gx+gw;s+=3){x.beginPath();x.moveTo(s+.5,gy);x.lineTo(s+.5,gy+gh);x.stroke()}for(let s=gy;s<gy+gh;s+=3){x.beginPath();x.moveTo(gx,s+.5);x.lineTo(gx+gw,s+.5);x.stroke()}x.restore()}});
   x.strokeStyle='rgba(0,0,0,.22)';x.lineWidth=1.5;x.strokeRect(fx+.5,fy+.5,fw-1,fh-1)};
- draw(null);if(c&&c.img){const im=new Image();im.onload=()=>{try{const t=document.createElement('canvas');t.width=t.height=120;t.getContext('2d').drawImage(im,15,15,im.width-30,im.height-30,0,0,120,120);draw(x.createPattern(t,'repeat'))}catch(e){}};im.src=c.img}}
+ draw(null);if(c&&c.img){const im=new Image();im.onload=()=>{try{const t=document.createElement('canvas');t.width=t.height=120;const tx=t.getContext('2d');tx.drawImage(im,im.width*.2,im.height*.2,im.width*.6,im.height*.6,0,0,120,120);if(!/우드|스톤|발렌/.test(c.cat||'')){const d=tx.getImageData(0,0,120,120).data;let r=0,g=0,b=0;for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2]}const n=d.length/4;tx.fillStyle=`rgb(${r/n|0},${g/n|0},${b/n|0})`;tx.fillRect(0,0,120,120)}draw(x.createPattern(t,'repeat'))}catch(e){}};im.src=c.img}}
 function upd(){const st=STEPS(),last=st.length-1;
   document.querySelectorAll('#steps button[data-s]').forEach((b,i)=>{b.classList.toggle('on',i===S.step);const k=st[i];const done=k==='home'?!!(S.py||W()||Object.values(S.home).some(Boolean)):k==='prod'?!!S.p:k.startsWith('g:')?!!S.pick[k.slice(2)]:false;b.classList.toggle('done',i!==S.step&&done);b.classList.toggle('na',naStep(k))});
   const parts=[S.p&&S.p.n,...C.groups.map(pickOf).filter(Boolean).map(x=>x.n)].filter(Boolean);
@@ -672,6 +692,7 @@ function upd(){const st=STEPS(),last=st.length-1;
   $('prev').style.display=S.step?'':'none';$('topBack').hidden=!S.step;
   {const pn=S.step===last?$('planNext'):null;if($('first'))$('first').hidden=!(S.step===last&&pn);$('next').textContent=S.step===last?(pn?(/더 고르기/.test(pn.textContent)?'저장하고 더 고르기 ›':'저장하고 다음 ›'):'처음으로'):S.step===0&&!homeTxt()&&!W()?'건너뛰기':'다음';}
   $('next').disabled=S.step===1&&!S.p;
+  if(C&&C.key==='window')winTintAll();
 }
 const naStep=k=>!!(S.p&&k&&k.startsWith('g:')&&!items(C.groups.find(g=>'g:'+g.k===k),S.p).length);
 

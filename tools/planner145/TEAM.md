@@ -24,6 +24,7 @@
 - 힉스필드는 무제한(현재 Seedream 4.5만 됨), 크레딧 사용 금지
 
 ## 작업 중
+- B: 대표 피드백 21~30 (app.js 창호 프레임 색·카톡 버튼, roomviz.js 에어컨·밤 톤, tv/index.html, window/m145, room/seg, jungmun/v145.html 중문, 욕실 미리보기)
 
 ## 요청
 
