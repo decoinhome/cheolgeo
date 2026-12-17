@@ -4,8 +4,8 @@ const $=id=>document.getElementById(id);
 const fmt=n=>(+n).toLocaleString('ko-KR');
 const IS_MOB=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
 function goSMS(t){window.__lastSms=t;const mob=IS_MOB;if(!mob){try{navigator.clipboard.writeText(t)}catch(e){}toast('요청 내용을 복사했어요 — 열리는 카카오톡 1:1 채팅에 붙여넣기만 해 주세요');openKakao();return}const ios=/iPhone|iPad|iPod/i.test(navigator.userAgent);location.href=`sms:${PHONE}${ios?'&':'?'}body=${encodeURIComponent(t)}`}
-const PHONE='01095822143',KAKAO='https://qr.kakao.com/talk/_aykN_NMcUx10JWBM3V1O8VlkbY-';
-/* 12/17: 공식 카카오톡 채널 1:1 채팅 주소(https://pf.kakao.com/_XXXX/chat)를 받으면 위 KAKAO 한 줄만 바꾸면 두 버튼(보내기·쇼룸 방문)과 카톡 상담 링크가 모두 그 채팅으로 열림 */
+const PHONE='01095822143',KAKAO='https://pf.kakao.com/_HJYxkb/chat';
+/* 12/17 대표님 주신 공식 카카오톡 채널 '데코인홈'(pf.kakao.com/_HJYxkb) 1:1 채팅. 두 버튼(보내기·쇼룸 방문)과 카톡 상담 링크가 모두 이 채팅으로 열림 */
 /* KAKAO = 데코인홈 카카오톡 1:1 채팅(대표님 확인 2026-12-11: 채널 대신 1:1 채팅으로 연결) */
 /* 12/17 대표 피드백 30: 두 버튼 모두 '내용 복사 → 데코인홈 카카오톡 1:1 채팅 열기'(휴대폰 공유창·문자 대신). 복사가 막힌 브라우저는 숨은 입력칸으로 한 번 더 */
 function copyTxt(t){window.__lastKk=t;const old=()=>{try{const a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.cssText='position:fixed;left:-9999px;top:0;opacity:0';document.body.appendChild(a);a.select();a.setSelectionRange(0,t.length);const ok=document.execCommand('copy');a.remove();return ok}catch(e){return false}};
