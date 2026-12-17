@@ -560,7 +560,7 @@ const PRESETS=[
  {nm:'차분한 회색',mood:'gray',s:{}},
  {nm:'포근한 베이지',mood:'wood',s:{}}];
 // v145: 방 사진 = 대표님 원본 렌더(room/), 자재 = 대표님 샘플(cat.js) — ROOMVIZ로 원근·명암 맞춰 입힘
-const RK={living:'l-84A',master:'r-bed1',kids:'r-bed2',kitchen:'r-kitB'};let rmood='white';
+const RK={living:'l-84A',master:'r-bed1',kids:'r-bed2',kitchen:'r-kitB'};/* 12/17 상담 버그 4: 전후 비교 '지금 우리 집'은 원래 천장(방등·불 꺼짐) 원본 room/before — room/l-84A.jpg 는 우물 간접등이 켜진 사진이라 낮 비교 때 조명 상태가 달랐음. 같은 자리·같은 화각 원본이 있는 거실만 */const B4ORIG={'l-84A':1};const b4Of=k=>B4ORIG[k]?'before/'+k:k;let rmood='white';
 (function(){const W=window.WCAT||[],F=window.FCAT||[],C=window.CCAT||[];
  const curCol=(n,t)=>/화이트|마가렛|퍼펙트|스텔라|1001|도미노|베이직 화이트/.test(n)?[244,242,236]:/아이보리|크림|홀란드|트윌|1002|듀오101/.test(n)?[236,228,212]:/HUSH|베이지|라온|끌림|브리즈/.test(n)?[224,210,190]:/그레이|1010|에스블랙|1009/.test(n)?[184,182,178]:/머쉬룸|블랙스톤/.test(n)?[188,172,154]:/001/.test(n)?[204,170,128]:/007/.test(n)?[150,112,80]:/노블/.test(n)?[222,204,176]:/우드/.test(t)?[196,160,120]:[226,216,200];
  const kindOf=t=>/블라인드|롤/.test(t)?'blind':/쉬폰|^린넨/.test(t)?'sheer':'solid';
@@ -759,7 +759,7 @@ const HERO=[];
 // 분위기 사진 위에 커튼만 바꾼 실제 사진 (분위기번호-커튼). 없으면 겹친 사진으로
 const COMBO=[];
 function build(){ltTok++;ltSig='';$('ltc').classList.remove('on');Object.values(imgs).forEach(im=>im.remove());Object.keys(imgs).forEach(k=>delete imgs[k]);
- const k=RK[R().id];$('base').src='../room/ai/'+k+'-'+rmood+'.jpg';$('before').src='../room/'+k+'.jpg';$('base').alt=R().badge;$('badge').textContent=R().badge;$('title').textContent=R().title;}
+ const k=RK[R().id];$('base').src='../room/ai/'+k+'-'+rmood+'.jpg';$('before').src='../room/'+b4Of(k)+'.jpg';$('base').alt=R().badge;$('badge').textContent=R().badge;$('title').textContent=R().title;}
 build();
 const nameOf=(k,id)=>DATA[k].items.find(i=>i.id==id).nm;
 // 17차: '라이트 그레이지' 벽일 때 기준 사진의 복숭아빛을 덜어 실제 회색 분위기로
@@ -871,7 +871,7 @@ async function doSave(){
   fDiff='';if(state.floor&&P.items.floor){const fn=P.items.floor.n;const D=Object.values(P.tvRooms||{}).filter(v=>v&&v.room!=room&&v.names&&v.names.floor&&v.names.floor!=fn);P.items.floor.fid=state.floor;P.items.floor.rows.push({l:'바닥 범위',v:D.length?'집 전체 · 방마다 다르게 고른 것 중 마지막('+R().nm+') 것으로 맞춤':'집 전체 같은 바닥'});if(D.length){D.forEach(v=>{v.names.floor=fn;if(v.ids)v.ids.floor=state.floor;});fDiff=fn;}}
   const names={};ORDER.filter(k=>state[k]).forEach(k=>names[k]=nameOf(k,state[k]));
   putLight(P,names);if(ltNm(rid0))names.light=ltNm(rid0);
-  P.tvRooms=P.tvRooms||{};if(fmNm(room))names.film=fmNm(room);P.tvRooms[room]={room,nm:R().nm,img,imgN,b4:new URL('../room/'+RK[R().id]+'.jpg',location.href).href,title:titleOf(),sub:subOf(),names,ids:pkIds(room),src:pkSrc(room),t:Date.now()};P.tvLast=room;pkStore(P);
+  P.tvRooms=P.tvRooms||{};if(fmNm(room))names.film=fmNm(room);P.tvRooms[room]={room,nm:R().nm,img,imgN,b4:new URL('../room/'+b4Of(RK[R().id])+'.jpg',location.href).href,title:titleOf(),sub:subOf(),names,ids:pkIds(room),src:pkSrc(room),t:Date.now()};P.tvLast=room;pkStore(P);
   const put=()=>localStorage.setItem(K,JSON.stringify(P));
   try{put()}catch(e0){Object.values(P.tvRooms).forEach(v=>{if(v)v.imgN=''});try{put()}catch(e){Object.keys(P.tvRooms).filter(r=>r!=room).forEach(r=>P.tvRooms[r].img='');try{put()}catch(e2){P.tvRooms[room].img='';put();}}}}catch(e){}
  saved.add(room);savedSig=sigOf();render();const pt=matchMedia('(orientation:portrait)').matches;if(fDiff)toast('바닥은 집 전체 같은 바닥으로 해요 · 마지막에 고른 '+fDiff+'(으)로 맞췄어요',5200);else toast(pt?'제안서에 담았어요\n아래 제안서 보기를 눌러 보세요':'제안서에 담았어요 · 오른쪽 아래 제안서 보기를 눌러 보세요',4200);[$('save'),pt?null:document.querySelector('#steps [data-st="3"]')].forEach(n3=>{if(n3){n3.classList.add('nxt');setTimeout(()=>n3.classList.remove('nxt'),4200);}});}
