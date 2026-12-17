@@ -958,13 +958,17 @@ $('enter').onclick=()=>go('living',50,74);
 // 현관 화면에서 오른쪽 분위기·자재를 누르면 거실로 들어가며 바로 입혀짐
 document.addEventListener('click',e=>{if(!ent||moving)return;if(e.target.closest('.xcard'))return;const tb=e.target.closest('.tab');if(tb&&XR[tb.dataset.k]=='entry')return;if(e.target.closest('.presets,.opts,.tabs,#save,#cmp')){ent=false;render();}},true);
 addEventListener('resize',()=>tourUI());matchMedia('(orientation:portrait)').addEventListener('change',()=>{try{pkUI()}catch(e){}});$('base').addEventListener('load',()=>tourUI());$('entImg').addEventListener('load',()=>tourUI());
-function keepTV(){try{sessionStorage.setItem('di_tv_keep',JSON.stringify({want:[...want],mood,room,state,ceilOn,ltSel,ltTone,ltNight,basePre,saved:[...saved],savedSig,src}))}catch(e){}}
-(()=>{let k=null;try{k=JSON.parse(sessionStorage.getItem('di_tv_keep')||'null');sessionStorage.removeItem('di_tv_keep');}catch(e){}
+function keepTV(){try{sessionStorage.setItem('di_tv_keep',JSON.stringify({want:[...want],mood,room,tab,state,ceilOn,ltSel,ltTone,ltNight,basePre,saved:[...saved],savedSig,src,t:Date.now()}))}catch(e){}}
+(()=>{let k=null;try{k=JSON.parse(sessionStorage.getItem('di_tv_keep')||'null');if(k&&k.t&&Date.now()-k.t>20*60*1000){sessionStorage.removeItem('di_tv_keep');k=null;}}catch(e){}/* 12/17 상담 버그 6: 읽고 지우지 않음 → 뒤로 온 뒤 새로고침해도 같은 화면. 20분 지난 것·새 상담(resetConsult)은 지움 */
  if(!k){try{const P=JSON.parse(localStorage.getItem('dih_plan_v1')||'null');let C=null;try{C=JSON.parse(localStorage.getItem('dih_consult')||'null')}catch(e){}const ts=(P&&P.tvRooms?Object.values(P.tvRooms).map(v=>v.t||0):[]).concat(P?[P.ts||0,P.t||0]:[],C?[C.t||0]:[]).filter(Boolean);if(ts.length&&Date.now()-Math.max(...ts)>20*60*1000)['dih_plan_v1','deco_ceil','di_combo','dih_consult'].forEach(x=>localStorage.removeItem(x));
   /* 28차: 다시 열어도 저장한 조합을 오른쪽 고르기·사진에 그대로 (표와 같게) */else if(P&&P.tvRooms){const T=P.tvRooms;const v=T[room]||T[P.tvLast];if(v&&v.ids){ORDER.forEach(o=>{if(v.ids[o])state[o]=v.ids[o]});Object.assign(src,v.src||{});}Object.keys(T).forEach(r=>{const x=T[r];if(x&&x.ids&&x.ids.light)ltSel[r]=x.ids.light;if(x)saved.add(r)});savedSig=sigOf();}}catch(e){}return;}
  if(!ROOMS.find(r=>r.id==k.room&&r.ready))return;
  ORDER.forEach(o=>state[o]=k.state[o]||null);ceilOn=!!k.ceilOn;ltSel=k.ltSel||{};ltTone=k.ltTone||'N';ltNight=k.ltNight!==false;basePre=k.basePre;want=new Set((k.want||[]).filter(okK));mood=k.mood||'';restored=true;Object.assign(src,k.src||{});if(want.size)ORDER.filter(k=>!want.has(k)).forEach(o=>state[o]=null);(k.saved||[]).forEach(r=>saved.add(r));savedSig=k.savedSig||'';ent=false;
+ if(k.tab)tab=k.tab;
  if(k.room!=room){room=k.room;build();}})();
+/* 12/17 상담 버그 6: 제안서로 가거나 새로고침할 때 지금 화면(방·탭·고른 것·낮/밤)을 남기고, 브라우저가 페이지를 그대로 되살린 경우(bfcache)에도 대기 화면 없이 이어서 */
+addEventListener('pagehide',()=>{const I=$('intro');if(want.size&&!$('app').classList.contains('st')&&!$('app').classList.contains('idle')&&(!I||I.classList.contains('off')))keepTV();});
+addEventListener('pageshow',e=>{if(!e.persisted||!want.size)return;const I=$('intro');if(I)I.classList.add('off');if($('app').classList.contains('idle'))idleOff();else render();poke();});
 
 // v143 시작 화면
 let stSel=new Set();
