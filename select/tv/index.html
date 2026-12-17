@@ -689,7 +689,9 @@ function rvOpt(rid,night){const k=RK[rid],L=LTO[ltSel[rid]||'']||{};const g=kk=>
  if((window.FANK||[]).includes(k)&&!/layers\/(basic|blt)/.test(op.base))op.fanEx='../room/fan/'+k+'.png';if(L.fan&&(window.FANK||[]).includes(k)){op.fan=FANC2[L.fan[0]];op.fanK=L.fan[0];op.bladeK=L.fan[1];op.fanMask='../room/fan/'+k+'.png';op.fanBody='../room/fan/'+k+'-b.png';}
  /* 12/14 대표님: 시공사례 원단을 방 사진에 덧칠하지 않음(위 띠·블라인드 오류) — 실제 원단은 E-모델하우스에서 */
  const f=fm[rid]||{};if(rid=='kitchen'&&(f.u||f.l)){op.cabU=fmImg(f.u)||null;op.cabL=fmImg(f.l)||null;if(!op.cabU)op.cabU=null;}
- {/* 12/16 시스템 에어컨(천장형) — 고른 제품 형태로 거실·안방·작은방 천장에 */const a=acPick();if(a&&RK[rid]&&!/kit/.test(RK[rid]))op.ac=Object.assign({},a,rid=='living'?{wm:4.6,zb:7.5,z:5.5}:{wm:3.4,zb:4.4,z:3.5});}
+ {/* 12/16 시스템 에어컨(천장형) — 고른 제품 형태로 거실·안방·작은방 천장에 */const a=acPick();if(a&&RK[rid]&&!/kit/.test(RK[rid])){/* 12/17 피드백 26: 실제 시공 위치 기준 — 거실: 4Way·원형은 우물 한가운데(실링팬이 있으면 팬을 피해 창쪽 평천장), 1Way·2Way·덕트·실링형은 우물 끝선과 커튼박스 사이 평천장에 창과 나란히. 방: 천장등과 커튼박스 사이 */
+  const sq=['4way','round'].includes(a.t),fan=!!(op.fan||/\/C1-/.test(op.over||'')),uw=/\/C[124]-/.test(op.over||'');
+  op.ac=Object.assign({},a,rid=='living'?{wm:4.6,zb:7.5,z:(sq&&!fan)?(uw?4.2:4.4):6.5}:{wm:3.4,zb:4.4,z:rid=='kids'?(sq?3.58:3.62):(sq?4.06:3.97)})}}
  const sg=STG[rid];if(FMR[rid]&&FMR[rid].bi&&(f.u||f.l||tab=='film'||sg||(rid==room&&tab=='x-storage'))){op.bi={img:'layers/bi/'+k+(BIV[k]?(()=>{const v=rmood+(/-n\.jpg$/.test(op.base)?'-n':'');return '-'+(BIV[k].includes(v)?v:BIV[k].includes(rmood)?rmood:'white')})():'')+'.jpg',mask:'layers/bi/'+k+'-m.png',up:fmImg(f.u)||fmImg(sg||'YL-PS010'),lo:fmImg(f.l)||fmImg(sg||'YL-PS010')};}return op}
 let W_RV=1600;
 /* v145 필름: 주방 상부장·하부장 / 안방·작은방 붙박이장 위·아래 투톤 (343종, 영림·LX 등) */
