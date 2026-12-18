@@ -904,8 +904,9 @@ let svBusy=false;const busy=b=>$('app').classList.toggle('busy',b);$('save').onc
 async function doSave(){
  if(savedSig&&sigOf()==savedSig){try{const P1=JSON.parse(localStorage.getItem('dih_plan_v1')||'null');if(P1&&P1.tvRooms){pkStore(P1);localStorage.setItem('dih_plan_v1',JSON.stringify(P1))}}catch(e){}keepTV();location.href='../?c=cart';return;}
  if(!ORDER.some(k=>state[k])&&!ltSel[room]){let P0=null;try{P0=JSON.parse(localStorage.getItem('dih_plan_v1')||'null')}catch(e){}
-  if(P0&&P0.tvRooms&&pkCount(pkGrid(false,P0)).got>0){try{pkStore(P0);localStorage.setItem('dih_plan_v1',JSON.stringify(P0))}catch(e){}keepTV();location.href='../?c=cart';return;}
-  toast('바닥·벽지·커튼·조명 중 하나를 먼저 골라 주세요');return;}
+  /* 12/18 대표: 한 가지만(아트월 등 인테리어 더 고치기) 골라도 바로 제안서 — 바닥·벽지·커튼·조명을 고르라고 하지 않음 */const anyX=P0&&Object.keys(P0.items||{}).some(k=>!(P0.skip||[]).includes(k));
+  if(P0&&(anyX||P0.tvRooms&&pkCount(pkGrid(false,P0)).got>0)){try{pkStore(P0);localStorage.setItem('dih_plan_v1',JSON.stringify(P0))}catch(e){}keepTV();location.href='../?c=cart';return;}
+  toast('아직 고른 것이 없어요 · 마음에 드는 것 하나만 골라도 돼요');return;}
  localStorage.setItem('di_combo',JSON.stringify({room,...state,ceil:ceilOn}));
  const rid0=room,sg0=sigOf(),ss0=sess;let img='',imgN='';try{[img,imgN]=await snapDN(room,1400,.82)}catch(e){}
  if(ss0!=sess)return;if(room!=rid0||sigOf()!=sg0){toast('담는 사이 바뀌어서 멈췄어요. 한 번 더 눌러 주세요');return;}
@@ -1078,15 +1079,16 @@ document.getElementById('stBack').onclick=()=>{I.classList.remove('off');const v
  /* 12/18 셀프점검 1·2: 고른 게 있고 아직 안 담았으면 담기(같은 조합이면 다시 안 담음) */
  const saveRoom=async()=>{if(svBusy||wsBusy||moving)return false;if(!ORDER.some(k=>state[k])&&!ltSel[room])return true;if(savedSig&&sigOf()==savedSig)return true;svBusy=true;busy(true);try{await doSave();}finally{svBusy=false;busy(false);}return !!(savedSig&&sigOf()==savedSig);};
  let ezPend=null;/* 16: 방 넘기는 동안은 넘어갈 방 이름만 */
- const upd=()=>{if(!on)return;if(ezPend){$('ezN').textContent=rNm(ezPend);return;}const TK=tabKeysE(),i=Math.max(0,TK.indexOf(tab)),r=curR(),ri=RO.indexOf(r);
+ /* 12/18 대표: 아트월처럼 '인테리어 더 고치기'만 골랐으면 방을 돌지 않고 바로 제안서 */const xOnly=()=>want.size>0&&[...want].every(k=>XK[k]);
+ const upd=()=>{if(!on)return;if(ezPend){$('ezN').textContent=rNm(ezPend);return;}const TK=tabKeysE(),i=Math.max(0,TK.indexOf(tab)),r=curR(),ri=xOnly()?RO.length-1:RO.indexOf(r);
   $('ezN').textContent=rNm(r)+' · '+(i+1)+' / '+TK.length+' '+nmOf(TK[i]);
   const last=i>=TK.length-1;$('ezX').textContent=last?(ri<0||ri>=RO.length-1?'제안서 보기 ▶':rNm(RO[ri+1])+'으로 ▶'):'다음 ▶';
-  $('ezP').style.visibility=(i==0&&ri<=0)?'hidden':'visible';};
+  $('ezP').style.visibility=(i==0&&(xOnly()||ri<=0))?'hidden':'visible';};
  const clickTab=k=>{const b=document.querySelector('#tabs .tab[data-k="'+k+'"]');if(b)b.click();};
- $('ezX').onclick=async()=>{const TK=tabKeysE(),r=curR(),ri=RO.indexOf(r);let i=TK.indexOf(tab);
+ $('ezX').onclick=async()=>{const TK=tabKeysE(),r=curR(),ri=xOnly()?RO.length-1:RO.indexOf(r);let i=TK.indexOf(tab);
   if(i<0){const A=tabKeys(),nx=A.slice(A.indexOf(tab)+1).find(k=>TK.includes(k));if(nx){clickTab(nx);setTimeout(upd,300);return;}i=TK.length-1;}
   if(i<TK.length-1){clickTab(TK[i+1]);}
-  else if(ri>=0&&ri<RO.length-1||r=='entry'){if(r!='entry'&&!(await saveRoom()))return;const nx=r=='entry'?'living':RO[ri+1];ezPend=nx;go(nx);upd();/* 16: 넘긴 방 이름 바로 */setTimeout(()=>{const T=tabKeysE();clickTab(T[0]);ezPend=null;upd();},900);}
+  else if(ri>=0&&ri<RO.length-1||r=='entry'&&!xOnly()){if(r!='entry'&&!(await saveRoom()))return;const nx=r=='entry'?'living':RO[ri+1];ezPend=nx;go(nx);upd();/* 16: 넘긴 방 이름 바로 */setTimeout(()=>{const T=tabKeysE();clickTab(T[0]);ezPend=null;upd();},900);}
   else{if(await saveRoom()){if(savedSig&&sigOf()==savedSig){await doSave();}else{const s=document.querySelector('#steps [data-st="3"]');if(s)s.click();}}}
   setTimeout(upd,300);};
  $('ezP').onclick=()=>{const TK=tabKeysE(),i=TK.indexOf(tab),r=curR(),ri=RO.indexOf(r);
