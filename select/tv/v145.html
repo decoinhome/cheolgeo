@@ -547,7 +547,7 @@ html.easy #steps{display:none!important}
   <button id="ezCx">알겠어요 · 시작하기</button></div></div>
 <div class="hint" id="hint"><b>처음이세요? 오른쪽 분위기 하나를 눌러 보세요</b><span>누르는 순간 우리 집이 바뀌어요</span></div>
 </div>
-<script src="../roomviz145.js?v=59195a2"></script><script src="../data/ceil.js"></script><script src="cat.js"></script><script>window.CFG_KEEP=window.CFG;</script><script src="../data/film.js"></script><script>window.FILM=(window.CFG||{}).products||[];window.CFG=window.CFG_KEEP;</script>
+<script src="../roomviz145.js?v=43324ae"></script><script src="../data/ceil.js"></script><script src="cat.js"></script><script>window.CFG_KEEP=window.CFG;</script><script src="../data/film.js"></script><script>window.FILM=(window.CFG||{}).products||[];window.CFG=window.CFG_KEEP;</script>
 <script>
 const DATA={
  floor:{name:'바닥',items:[
@@ -778,7 +778,7 @@ function openCh(){/* 12/14 대표님: E-모델하우스 원본 그대로 — 1�
  const clean=()=>{try{const d=f.contentDocument;if(!d||d.getElementById('dhPlan'))return;const s=d.createElement('style');s.id='dhPlan';s.textContent='.m20-case-strip,.cc-bar{display:none!important}';d.head.appendChild(s);}catch(e){}};
  /* 12/16 대표님: 주방에서 열면 주방(블라인드), 안방이면 안방 — 지금 방·같은 평형(34평 A)으로 바로 */
  const CHR={living:'거실',master:'안방',kids:'작은방',kitchen:'주방·식당'};const chGo=()=>{try{const w=f.contentWindow;if(w&&w.PMGO)w.PMGO('84A',CHR[room]||'거실');}catch(e){}};
- if(!f.src){f.addEventListener('load',()=>{clean();setTimeout(clean,1500);setTimeout(clean,4000);setTimeout(chGo,700)});f.src='../ch145/index.html?v=59195a2';}else{clean();chGo();}}
+ if(!f.src){f.addEventListener('load',()=>{clean();setTimeout(clean,1500);setTimeout(clean,4000);setTimeout(chGo,700)});f.src='../ch145/index.html?v=43324ae';}else{clean();chGo();}}
 function catUI(){const sel=isCat(WCUR())?catOf(WCUR()):null;const di=sel?+WCUR().split(':')[1]:-1;const BR=[...new Set(WCAT.map(w=>w.b))];
  const list=WCAT.map((w,i)=>[w,i]).filter(([w])=>!kBr||w.b==kBr);
  return `<div class="kcat"><h4>${wTgt=='c'?'천장':'벽'} 벽지 샘플<small>${WCAT.length}종 · 누르면 ${wTgt=='c'?'천장에만':/kit/.test(RK[room])?'벽에':'벽과 천장에 함께'} 바로 입혀져요</small></h4>`+
@@ -1092,7 +1092,7 @@ function chOn(){return tab=='curtain'&&!ent&&!!CHN[room];}
 function chW(){const f=$('chs');try{const w=f&&f.contentWindow;return w&&w.PMGO&&w.document.getElementById('cStage')?w:null}catch(e){return null}}
 function chD(){const w=chW();return w?w.document:null}
 function chEnsure(){const f=$('chs');if(f.getAttribute('src'))return;f.addEventListener('load',()=>{chReady=false;chRoom=null;$('chIn').classList.remove('ok');let n=0;const wait=()=>{const w=chW();if(w&&w.FB1208&&w.FB1208.data){chInject();chReady=true;w.FB1208.hf().then(h=>{chHf=h||{};render()});render();}else if(++n<60)setTimeout(wait,250);};wait();});
-f.src='../ch145/index.html?v=59195a2';
+f.src='../ch145/index.html?v=43324ae';
 }
 function chInject(){const d=chD();if(!d||d.getElementById('dhTv'))return;const s=d.createElement('style');s.id='dhTv';s.textContent='html,body{overflow:hidden!important;background:#eee6da!important}body *{visibility:hidden!important}.dhfit,.dhfit *{visibility:visible!important}.dhfit{position:fixed!important;left:50%!important;top:50%!important;margin:0!important;border-radius:0!important;box-shadow:none!important;z-index:2147483000!important}.dhfit button,.dhfit .widebtn,.dhfit .r13-babtn,.dhfit .r12-nearbtn,.dhfit .zv-open,.dhfit .realtag,.dhfit .tag,.dhfit .fb12-ex,.dhfit .fb12-tour,.dhfit .note{display:none!important}';d.head.appendChild(s);}
 function chBlind(d){const pb=d.getElementById('p-blind');return !!(pb&&pb.offsetWidth);}
@@ -1105,19 +1105,19 @@ function chGo(){const w=chW();if(!w)return;chRoom=room;$('chIn').classList.remov
 const chClick=el=>{if(el){el.click();return true}return false};
 function chKindBtn(d,k){return [...d.querySelectorAll('button[data-k="'+k+'"]')].find(b=>b.offsetParent)||d.querySelector('button[data-k="'+k+'"]');}
 function chRead(){const d=chD();if(!d)return null;const b=chBlind(d),w=d.defaultView,F=w.FB1208;const on=sel=>{const x=d.querySelector(sel+' .on');return x?[...x.parentNode.children].indexOf(x):-1};const cv=[...d.querySelectorAll((b?'#bOps':'#cOps')+' .covebtn')].find(x=>x)||null;
- return {k:b?'blind':'curtain',t:on(b?'#bTypes':'#cTypes'),f:!b&&F&&F.sel?F.sel.name:'',fb:b?on('#bFabs'):-1,c:b?on('#bColors'):-1,op:(d.querySelector((b?'#bOps [data-b].on':'#cOps [data-c].on'))||{dataset:{}}).dataset[b?'b':'c']||'',sl:b?(((d.getElementById('bLight')||{}).textContent||'').trim()):'',cove:cv?cv.classList.contains('on'):false};}
-function chCove(d,want){/* 간접조명: 체험관 버튼은 색온도 3단 순환이라 켜짐/꺼짐만 맞춤 */const cv=d.querySelector((chBlind(d)?'#bOps':'#cOps')+' .covebtn');if(!cv)return;for(let i=0;i<4&&cv.classList.contains('on')!=want;i++)cv.click();}
+ return {k:b?'blind':'curtain',t:on(b?'#bTypes':'#cTypes'),f:!b&&F&&F.sel?F.sel.name:'',fb:b?on('#bFabs'):-1,c:b?on('#bColors'):-1,op:(d.querySelector((b?'#bOps [data-b].on':'#cOps [data-c].on'))||{dataset:{}}).dataset[b?'b':'c']||'',sl:b?(((d.getElementById('bLight')||{}).textContent||'').trim()):'',cove:cv&&cv.classList.contains('on')?((cv.querySelector('small')||{}).textContent||'').trim():''};}
+function chCove(d,want){/* 간접조명: 체험관 버튼과 같이 꺼짐→전구색 3000K→주백색 4000K→주광색 6500K 순환, 고른 빛 색까지 맞춤 */if(want===true)want='전구색 3000K';if(!want)want='';const cv=d.querySelector((chBlind(d)?'#bOps':'#cOps')+' .covebtn');if(!cv)return;const cur=()=>cv.classList.contains('on')?((cv.querySelector('small')||{}).textContent||'').trim():'';for(let i=0;i<5&&cur()!=want;i++)cv.click();}
 function chApply(r){const d=chD();if(!d||!r)return;if(chBlind(d)!=(r.k=='blind'))chClick(chKindBtn(d,r.k));setTimeout(()=>{const P=r.k=='blind'?'#b':'#c';const nth=(sel,i)=>{const x=d.querySelector(sel);if(x&&i>=0&&x.children[i]&&!x.children[i].classList.contains('on'))x.children[i].click();};nth(P+'Types',r.t);
  setTimeout(()=>{if(r.k=='blind'){nth('#bFabs',r.fb);nth('#bColors',r.c);}else if(r.f){const F=d.defaultView.FB1208,it=F&&F.data&&F.data.items.find(x=>x.n==r.f);if(it&&(!F.sel||F.sel.name!=r.f))F.pick(it);}
   if(r.op){const o=d.querySelector(r.k=='blind'?'#bOps [data-b="'+r.op+'"]':'#cOps [data-c="'+r.op+'"]');if(o&&!o.classList.contains('on'))o.click();}
-  const now=chRead();if(now){if(now.cove!=r.cove)chCove(d,!!r.cove);if(r.k=='blind'&&r.sl&&now.sl!=r.sl){const l=d.querySelector('#bOps [data-b="light"]');if(l)l.click();}}},250);},250);}
+  const now=chRead();if(now){if(now.cove!=(r.cove===true?'전구색 3000K':r.cove||''))chCove(d,r.cove);if(r.k=='blind'&&r.sl&&now.sl!=r.sl){const l=d.querySelector('#bOps [data-b="light"]');if(l)l.click();}}},250);},250);}
 const OPL={open:'커튼 열기',half:'반만 열기',close:'커튼 닫기',up:'블라인드 올리기',mid:'반만 올리기',down:'블라인드 내리기'};
 function curUI(){const d=chD();if(!chReady||!d)return '<div class="kcat chp"><h4>커튼·블라인드<small>불러오는 중…</small></h4></div>';const w=d.defaultView,F=w.FB1208,b=chBlind(d),R0=chRead()||{},E=x=>String(x).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
  const chips=(sel,attr)=>[...d.querySelectorAll(sel+' > button')].map((x,i)=>`<button class="${x.classList.contains('on')?'on':''}" ${attr}="${i}">${E(x.textContent.trim())}</button>`).join('');
  let h=`<div class="kcat chp"><h4>커튼·블라인드<small>${CHN[room]} 창 · 누르면 사진에 바로 입혀져요</small></h4><div class="kbr"><button class="${b?'':'on'}" data-chk="curtain">커튼</button><button class="${b?'on':''}" data-chk="blind">블라인드</button></div>`;
  const ops=b?['up','mid','down'].map(k=>[`data-chb="${k}"`,OPL[k],R0.op==k]):['open','half','close'].map(k=>[`data-chc="${k}"`,OPL[k],R0.op==k]);
  if(b)ops.push(['data-chl="1"',/닫/.test(R0.sl)?'날개 닫힘':'날개 열림',/들임|열/.test(R0.sl)]);
- if(d.querySelector((b?'#bOps':'#cOps')+' .covebtn'))ops.push(['data-chv="1"','간접조명 '+(R0.cove?'켜짐':'꺼짐'),R0.cove]);
+ if(d.querySelector((b?'#bOps':'#cOps')+' .covebtn'))ops.push(['data-chv="1"','간접조명 '+(R0.cove?(R0.cove===true?'켜짐':R0.cove):'꺼짐'),!!R0.cove]);
  h+=`<div class="chops">${ops.map(([a,t,o])=>`<button class="${o?'on':''}" ${a}>${t}</button>`).join('')}</div>`;
  if(!b){h+=`<h5>종류</h5><div class="kbr">${chips('#cTypes','data-cht')}</div>`;const s=F.sid(),L=F.pool(s);const hf=chHf||{};
   h+=`<h5>원단 ${L.length}가지</h5><div class="kgrid">${L.map((it,i)=>`<button class="opt ${F.sel&&F.sel.name==it.n?'on':''}" data-chf="${i}"><i class="ksw" style="background-image:url('${hf[it.n]?F.BASE+'hf/col/'+hf[it.n]+'.webp':chSw(it.h)}')"></i><b class="kn">${E(it.n)}</b></button>`).join('')}</div>`;}
@@ -1134,7 +1134,7 @@ $('opts').addEventListener('click',e=>{const t=e.target.closest('[data-chk],[dat
  if(ds.chc)return chClick(d.querySelector('#cOps [data-c="'+ds.chc+'"]')),chAfter(false);
  if(ds.chb)return chClick(d.querySelector('#bOps [data-b="'+ds.chb+'"]')),chAfter(false);
  if(ds.chl)return chClick(d.querySelector('#bOps [data-b="light"]')),chAfter(false);
- if(ds.chv){const r=chRead();chCove(d,!(r&&r.cove));return chAfter(false);}
+ if(ds.chv)return chClick(d.querySelector((chBlind(d)?'#bOps':'#cOps')+' .covebtn')),chAfter(false);
  if(ds.cht)return chClick(d.querySelectorAll('#cTypes > button')[ds.cht]),chAfter(false);
  if(ds.cbt)return chClick(d.querySelectorAll('#bTypes > button')[ds.cbt]),chAfter(false);
  if(ds.cbf)return chClick(d.querySelectorAll('#bFabs > button')[ds.cbf]),chAfter(false);
