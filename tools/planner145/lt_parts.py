@@ -54,6 +54,29 @@ def tint(P, X, B, box, keep=False, tone=(1, 1, 1)):  # 39: 실링팬 둘레 천�
     if keep: w = np.clip((lum(X) - 215) / 25, 0, 1)[..., None]; Q[..., :3] = Q[..., :3] * (1 - w) + X[..., :3] * np.float32(tone) * w
     return Q
 SOF = [(.26, .355, .74, .415)]  # 40: 창가 커튼박스 앞 천장 단 — 사진마다 그림자가 달라 조명 층에 딸려 오면 벽지가 안 입혀짐
+def rail_ext(P, Y=380):  # 12/18 대표: 마그네틱 레일이 창가 천장 중간에서 끊김 → 레일 끝 앞 32px 토막(조명 머리 없는 곳)을 같은 선 위로 이어 붙여 천장 끝(커튼박스 앞 단, y≈383)까지 연장. 소실점 쪽으로 갈수록 폭을 줄임
+    H, W = P.shape[:2]; Q = P.copy(); yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    A, Lm = P[..., 3], lum(P); ys, xs = np.where((A > 150) & (Lm < 120)); LN = []
+    for k in (xs < W / 2, xs >= W / 2):
+        vx, vy, x0, y0 = cv2.fitLine(np.stack([xs[k], ys[k]], 1).astype(np.float32), cv2.DIST_HUBER, 0, .01, .01).ravel()
+        d = np.array([vx, vy]) * (1 if vy > 0 else -1); p = np.array([x0, y0]) - d * 400; LN.append((p, d, xs[k], ys[k]))
+    (p1, d1, *_), (p2, d2, *_) = LN; tt = np.linalg.solve(np.stack([d1, -d2], 1), p2 - p1); V = p1 + tt[0] * d1
+    for p, d, lx, ly in LN:
+        n = np.array([-d[1], d[0]]); t = np.linalg.norm(V - p); st = (Y - p[1]) / d[1]
+        sd = (lx - p[0]) * d[0] + (ly - p[1]) * d[1]; e = int(np.percentile(sd, 99.5))
+        if st <= e + 4: continue
+        S = (xx - p[0]) * d[0] + (yy - p[1]) * d[1]; O = (xx - p[0]) * n[0] + (yy - p[1]) * n[1]
+        # 레일 단면(선에 수직인 한 줄)을 레일 끝 앞 140px 에서 중앙값으로 뽑음 → 조명 머리·빛 조각은 빠지고 레일 선만 남음
+        sv = np.arange(e - 150, e - 10, dtype=np.float32); ov = np.arange(-8, 9, dtype=np.float32)
+        mx = p[0] + sv[None, :] * d[0] + ov[:, None] * n[0]; my = p[1] + sv[None, :] * d[1] + ov[:, None] * n[1]
+        prof = np.median(cv2.remap(P, mx.astype(np.float32), my.astype(np.float32), cv2.INTER_LINEAR), axis=1)  # (17, 4)
+        m = (S > e - 2) & (S <= st) & (np.abs(O) < 9); k = (t - S) / (t - (e - 80)); oi = np.clip(O / k + 8, 0, 16)
+        i0 = np.floor(oi).astype(int); i1 = np.minimum(i0 + 1, 16); f = (oi - i0)[..., None]
+        smp = prof[i0] * (1 - f) + prof[i1] * f; s0 = e - 80
+        a = smp[..., 3] * np.clip((st - S) / 2, 0, 1) * m
+        Q[..., :3] = np.where((a > Q[..., 3])[..., None], smp[..., :3], Q[..., :3]); Q[..., 3] = np.maximum(Q[..., 3], a)
+        print('  rail', t, 'end', e, (p + d * e).round(), '->', round(st), (p + d * st).round(), 'src', s0, int((a > 0).sum()))
+    return Q
 def fit(P, c, h):  # 42: 가장 큰 덩어리(방등)를 높이 h, 가운데 c 로 옮김 — 우물 턱을 넘지 않게
     a = (P[..., 3] > 128).astype(np.uint8); n, lab, st, _ = cv2.connectedComponentsWithStats(a, 8)
     i = 1 + int(np.argmax(st[1:, 4])); x, y, w, hh = st[i, :4]; H, W = a.shape
@@ -72,6 +95,29 @@ m0 = (dd > 8).astype(np.uint8); m0 = m0 * (1 - cv2.dilate(cv2.morphologyEx(m0, c
 mm = cv2.morphologyEx(m0, cv2.MORPH_CLOSE, np.ones((15, 15), np.uint8))
 ff = mm.copy(); cv2.floodFill(ff, np.zeros((Hh + 2, Ww + 2), np.uint8), (0, 0), 1); mm = mm | (1 - ff)
 mm = cv2.morphologyEx(mm, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)); n, lab, st, _ = cv2.connectedComponentsWithStats(mm, 8)
+# 12/18 대표 세 번째 지적(실링팬 깨져 보임): AI 조명 사진(C1) 팬은 날개가 흐리고 그림자·뭉개짐이 섞여 있음 → 원래 앱 거실 사진(room/l-84A.jpg, 같은 화각·같은 자리)의
+# 또렷한 실링팬을 원래 앱 팬 자리 표시(room/fan/l-84A.png·-b.png)로 시작해 GrabCut 으로 날개 윤곽대로 떼어 모든 톤·평천장/우물에 씀(감지기는 그대로 C1)
+_X = np.asarray(Image.open(R + '/select/room/l-84A.jpg').convert('RGB').resize((Ww, Hh), Image.LANCZOS))
+_m = np.asarray(Image.open(R + '/select/room/fan/l-84A.png').resize((Ww, Hh), Image.BILINEAR)) > 100
+_m = (_m | (np.asarray(Image.open(R + '/select/room/fan/l-84A-b.png').resize((Ww, Hh), Image.BILINEAR)) > 100)).astype(np.uint8)
+_b = (np.asarray(Image.open(R + '/select/room/fan/l-84A-b.png').resize((Ww, Hh), Image.BILINEAR)) > 100).astype(np.uint8)
+_g = np.full(_m.shape, cv2.GC_BGD, np.uint8); _g[cv2.dilate(_m, np.ones((25, 25), np.uint8)) > 0] = cv2.GC_PR_BGD; _g[_m > 0] = cv2.GC_PR_FGD; _g[cv2.erode(_m, np.ones((7, 7), np.uint8)) > 0] = cv2.GC_FGD
+cv2.setRNGSeed(1); cv2.grabCut(np.ascontiguousarray(_X[..., ::-1]), _g, None, np.zeros((1, 65)), np.zeros((1, 65)), 8, cv2.GC_INIT_WITH_MASK)
+_gc = cv2.dilate(((_g == cv2.GC_FGD) | (_g == cv2.GC_PR_FGD)).astype(np.uint8), np.ones((3, 3), np.uint8))
+# 날개는 흰색(R≈B), 천장·그림자는 따뜻한 색(R-B 13~22) → 색으로 날개만, 몸통은 원래 몸통 표시 안의 베이지
+_wb = cv2.GaussianBlur(_X[..., 0].astype(np.float32) - _X[..., 2], (0, 0), .8); _reg = cv2.dilate(_m, np.ones((21, 21), np.uint8))
+_neu = cv2.morphologyEx(((_wb < 6.5) & (_reg > 0)).astype(np.uint8), cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8))
+_hub = ((cv2.dilate(_b, np.ones((7, 7), np.uint8)) > 0) & (_wb > 28)).astype(np.uint8)
+_k = (_neu | _hub) & _gc; _k = cv2.morphologyEx(_k, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8)); _k = cv2.morphologyEx(_k, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+_ff = _k.copy(); cv2.floodFill(_ff, np.zeros((Hh + 2, Ww + 2), np.uint8), (0, 0), 1); _k = _k | (1 - _ff)
+_n, _lab, _st, _ = cv2.connectedComponentsWithStats(_k, 8); _kk = np.zeros_like(_k)
+for i in range(1, _n):
+    if _st[i, 4] > 200: _kk[_lab == i] = 1
+_k = cv2.morphologyEx(_kk, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (13, 13)))  # 날개 윤곽의 잔 홈(사진 잡티)을 메움 · 테두리는 매끈하게(사진 잡티로 울퉁불퉁한 윤곽을 둥글게)
+FANX = np.dstack([_X.astype(np.float32), np.full((Hh, Ww), 255, np.float32)]); FANA = cv2.GaussianBlur((cv2.GaussianBlur(_k.astype(np.float32), (0, 0), 3.2) > .5).astype(np.float32), (0, 0), .8) * 255
+FANEDGE = np.clip(FANA / 255 - cv2.erode(FANA / 255, np.ones((3, 3), np.uint8)), 0, 1)
+FANRING = (cv2.dilate(_k, np.ones((31, 31), np.uint8)) - cv2.dilate(_k, np.ones((11, 11), np.uint8))) > 0
+FANBG = inpaint(FANX, cv2.dilate(_k, np.ones((9, 9), np.uint8)))
 FKN = np.zeros_like(mm)
 for i in range(1, n):
     if st[i, 4] > 400 and st[i, 0] + st[i, 2] < .62 * Ww: FKN[lab == i] = 1  # 오른쪽 끝 우물 모서리 조각은 뺌
@@ -97,8 +143,8 @@ for t in ['day', 'N', 'D', 'W']:
         RAIL = cv2.dilate(((MG0[0][..., 3] > 60) | (MGc0[0][..., 3] > 60)).astype(np.uint8), np.ones((45, 45), np.uint8)).astype(np.float32)
         RAIL = cv2.GaussianBlur(RAIL, (0, 0), 6)
     SB = (0, 0, 1, .6)
-    save(tint(MG0[0], MG0[1], flat, SB, keep=True, tone=TONE[t]), f'P-MG-{t}-c')
-    save(tint(MGc0[0], MGc0[1], cove, SB, keep=True, tone=TONE[t]), f'P-MGc-{t}-c')
+    save(rail_ext(tint(MG0[0], MG0[1], flat, SB, keep=True, tone=TONE[t])), f'P-MG-{t}-c')
+    save(rail_ext(tint(MGc0[0], MGc0[1], cove, SB, keep=True, tone=TONE[t])), f'P-MGc-{t}-c')
     for nm, X, B, c in (('WDm', f4, flat, SOF), ('WDcm', c4, cove, None)):
         Pw = part(X, B, ALL, th=14, grow=7, feather=3, raw=True, cut=c); Pw[..., 3] *= (1 - RAIL); save(Pw, f'P-{nm}-{t}-c')
     if F['F3'] is not None: save(part(F['F3'], flat, ALL, th=22, grow=13, feather=5, raw=True), f'P-LN-{t}-c')
@@ -110,9 +156,11 @@ for t in ['day', 'N', 'D', 'W']:
     for nm, B in (('FN', flat), ('FNc', cove)):
         r = (cv2.GaussianBlur(B[..., :3], (0, 0), 20) + 1) / (cv2.GaussianBlur(Xin[..., :3], (0, 0), 20) + 1)
         Q = c1.copy(); Q[..., :3] = c1[..., :3] * np.clip(r, .4, 1.6); Q[..., 3] = np.minimum(c1[..., 3], a0) * np.clip((np.abs(Q[..., :3] - B[..., :3]).max(-1) - 4) / 10, 0, 1)
-        if nm == 'FNc':  # 12/18 대표: 우물 간접조명 빛줄과 앞 날개가 겹쳐 보임 → 팬(감지기는 그대로)만 위로 올려 빛줄과 띄움
-            cut = int(.265 * Hh); fan = Q.copy(); fan[:cut, :, 3] = 0; Q[cut:, :, 3] = 0
+        cut = int(.265 * Hh); Q[cut:, :, 3] = 0  # 감지기만 C1 에서, 팬은 원래 사진 팬
+        bm, xm = B[..., :3][FANRING].mean(0), FANBG[..., :3][FANRING].mean(0); gn = (bm / lum(bm)) * (lum(bm) / lum(xm)) * (.95 if t == 'day' else .92)  # 밝기는 둘레 천장 비율, 빛 색은 그 자리 천장 색(흰 날개가 푸르게 뜨지 않게)  # 팬 자체 색·명암은 그대로, 둘레 천장 밝기·빛 색만 한 번에 맞춤
+        fan = FANX.copy(); fan[..., :3] = FANX[..., :3] * gn * (1 - .16 * FANEDGE)[..., None]; fan[..., 3] = FANA; fan[:cut, :, 3] = 0  # 날개 테두리를 살짝 어둡게(흰 천장에 묻히지 않게, 원래 사진의 회색 테두리처럼)
+        if nm == 'FNc':  # 12/18 대표: 우물 간접조명 빛줄과 앞 날개가 겹쳐 보임 → 팬만 위로 올려 빛줄과 띄움
             fan = cv2.warpAffine(fan, np.float32([[1, 0, 0], [0, 1, -FUP * Hh]]), (Ww, Hh), flags=cv2.INTER_LINEAR, borderValue=0)
-            Q[..., :3] = np.where(fan[..., 3:] > 0, fan[..., :3], Q[..., :3]); Q[..., 3] = np.maximum(Q[..., 3], fan[..., 3])
+        Q[..., :3] = np.where(fan[..., 3:] > 0, fan[..., :3], Q[..., :3]); Q[..., 3] = np.maximum(Q[..., 3], fan[..., 3])
         save(Q, f'P-{nm}-{t}-c')
     print(t, 'ok')
