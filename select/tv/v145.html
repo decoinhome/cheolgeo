@@ -537,7 +537,7 @@ html.easy #steps{display:none!important}
   <button id="ezCx">알겠어요 · 시작하기</button></div></div>
 <div class="hint" id="hint"><b>처음이세요? 오른쪽 분위기 하나를 눌러 보세요</b><span>누르는 순간 우리 집이 바뀌어요</span></div>
 </div>
-<script src="../roomviz145.js?v=d8f430e"></script><script src="../data/ceil.js"></script><script src="cat.js"></script><script>window.CFG_KEEP=window.CFG;</script><script src="../data/film.js"></script><script>window.FILM=(window.CFG||{}).products||[];window.CFG=window.CFG_KEEP;</script>
+<script src="../roomviz145.js?v=38a7f5d"></script><script src="../data/ceil.js"></script><script src="cat.js"></script><script>window.CFG_KEEP=window.CFG;</script><script src="../data/film.js"></script><script>window.FILM=(window.CFG||{}).products||[];window.CFG=window.CFG_KEEP;</script>
 <script>
 const DATA={
  floor:{name:'바닥',items:[
@@ -702,7 +702,7 @@ function rvOpt(rid,night){const k=RK[rid],L=LTO[ltSel[rid]||'']||{};const g=kk=>
   if(ex)op.over='layers/lt145/'+ex+'-'+t+'-c.webp';else{op.overP=['layers/lt145/P-'+(cv?'cove':'flat')+'-'+t+'-c.webp'].concat(P.filter(x=>x!='CV').map(x=>'layers/lt145/P-'+({FN:'FN',F1:'SQ',F2:cv?'MGc':'MG',F3:'LN',F4:cv?'WDc':'WD'})[x]+'-'+t+'-c.webp'));rk=cv?(P.includes('F2')?'C2':P.includes('F4')?'C4':P.includes('FN')?'C1':'C4'):['F3','F1','F2','F4'].find(x=>P.includes(x))||'F1'}
   if(night)op.rb='layers/lt145/'+rk+'-'+t+'-rb.webp';if(op.ceil){const cv2=ex?/^C/.test(ex):cv;op.ceilKeepB='layers/lt145/P-'+(cv2?'cove':'flat')+'-'+t+'-c.webp';op.ceilKeepP=(P.length?P:['F1']).filter(x=>x!='CV').map(x=>'layers/lt145/P-'+({FN:'FN',F1:'SQ',F2:cv2?'MGc':'MG',F3:'LN',F4:cv2?'WDc':'WD'})[x]+'-'+t+'-c.webp')}}
  else if(ltLight(rid)&&ltFanP(rid)&&/layers\/blt/.test(op.base))op.fanPaste={src:'../room/ai145/'+k+'-'+rmood+(/-n\.jpg$/.test(op.base)?'-n':'')+'.jpg',mask:'../room/fan/'+k+'.png'};
- if((window.FANK||[]).includes(k)&&!/layers\/(basic|blt)/.test(op.base))op.fanEx='../room/fan/'+k+'.png';if(L.fan&&(window.FANK||[]).includes(k)){op.fan=FANC2[L.fan[0]];op.fanK=L.fan[0];op.bladeK=L.fan[1];op.fanMask='../room/fan/'+k+'.png';op.fanBody='../room/fan/'+k+'-b.png';}
+ if((window.FANK||[]).includes(k)&&!/layers\/(basic|blt)/.test(op.base)&&rid!='living')op.fanEx='../room/fan/'+k+'.png';/* 34: 거실은 천장 층이 원래 실링팬을 덮으므로 빼지 않음(흰 자국 방지) */if(L.fan&&(window.FANK||[]).includes(k)){op.fan=FANC2[L.fan[0]];op.fanK=L.fan[0];op.bladeK=L.fan[1];op.fanMask='../room/fan/'+k+'.png';op.fanBody='../room/fan/'+k+'-b.png';}
  /* 12/14 대표님: 시공사례 원단을 방 사진에 덧칠하지 않음(위 띠·블라인드 오류) — 실제 원단은 E-모델하우스에서 */
  const f=fm[rid]||{};if(rid=='kitchen'&&(f.u||f.l)){op.cabU=fmImg(f.u)||null;op.cabL=fmImg(f.l)||null;if(!op.cabU)op.cabU=null;}
  {/* 12/16 시스템 에어컨(천장형) — 고른 제품 형태로 거실·안방·작은방 천장에 */const a=acPick();if(a&&RK[rid]&&!/kit/.test(RK[rid])){/* 12/17 피드백 26: 실제 시공 위치 기준 — 거실: 4Way·원형은 우물 한가운데(실링팬이 있으면 팬을 피해 창쪽 평천장), 1Way·2Way·덕트·실링형은 우물 끝선과 커튼박스 사이 평천장에 창과 나란히. 방: 천장등과 커튼박스 사이 */
@@ -761,7 +761,7 @@ function openCh(){/* 12/14 대표님: E-모델하우스 원본 그대로 — 1�
  const clean=()=>{try{const d=f.contentDocument;if(!d||d.getElementById('dhPlan'))return;const s=d.createElement('style');s.id='dhPlan';s.textContent='.m20-case-strip,.cc-bar{display:none!important}';d.head.appendChild(s);}catch(e){}};
  /* 12/16 대표님: 주방에서 열면 주방(블라인드), 안방이면 안방 — 지금 방·같은 평형(34평 A)으로 바로 */
  const CHR={living:'거실',master:'안방',kids:'작은방',kitchen:'주방·식당'};const chGo=()=>{try{const w=f.contentWindow;if(w&&w.PMGO)w.PMGO('84A',CHR[room]||'거실');}catch(e){}};
- if(!f.src){f.addEventListener('load',()=>{clean();setTimeout(clean,1500);setTimeout(clean,4000);setTimeout(chGo,700)});f.src='../ch145/index.html?v=d8f430e';}else{clean();chGo();}}
+ if(!f.src){f.addEventListener('load',()=>{clean();setTimeout(clean,1500);setTimeout(clean,4000);setTimeout(chGo,700)});f.src='../ch145/index.html?v=38a7f5d';}else{clean();chGo();}}
 function catUI(){const sel=isCat(WCUR())?catOf(WCUR()):null;const di=sel?+WCUR().split(':')[1]:-1;const BR=[...new Set(WCAT.map(w=>w.b))];
  const list=WCAT.map((w,i)=>[w,i]).filter(([w])=>!kBr||w.b==kBr);
  return `<div class="kcat"><h4>${wTgt=='c'?'천장':'벽'} 벽지 샘플<small>${WCAT.length}종 · 누르면 ${wTgt=='c'?'천장에만':/kit/.test(RK[room])?'벽에':'벽과 천장에 함께'} 바로 입혀져요</small></h4>`+
