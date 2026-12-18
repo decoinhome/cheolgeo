@@ -66,7 +66,7 @@ CEN = [(.28, 0, .72, .5)]; SIDES = [(0, 0, .3, .6), (.7, 0, 1, .6)]; ALL = [(0, 
 os.makedirs(OUT, exist_ok=True)
 # 실링팬 모양(판)은 주백(N) 사진에서 한 번만 뜸 — 다른 톤 사진은 우물빛에 생긴 팬 그림자·네모 덩어리가 같이 잡혀 날개가 겹쳐 보였음(4톤 사진의 팬 자리·모양은 같음)
 _c1, _c4 = load('C1', 'N'), load('C4', 'N'); _cv = inpaint(_c4, (spots(_c4) * (1 - boxm(_c4.shape[:2], [(.25, .05, .75, .5)]))).astype(np.uint8))
-BXF = (.36, .2235, .64, .375); Hh, Ww = _c1.shape[:2]; Xm = match(_c1, _cv)
+FUP = .026; BXF = (.36, .2235, .64, .375); Hh, Ww = _c1.shape[:2]; Xm = match(_c1, _cv)
 dd = np.abs((lum(Xm) - cv2.GaussianBlur(lum(Xm), (0, 0), 6)) - (lum(_cv) - cv2.GaussianBlur(lum(_cv), (0, 0), 6))) * boxm((Hh, Ww), [BXF])
 m0 = (dd > 8).astype(np.uint8); m0 = m0 * (1 - cv2.dilate(cv2.morphologyEx(m0, cv2.MORPH_OPEN, np.ones((1, 101), np.uint8)), np.ones((9, 5), np.uint8)))  # 우물 턱 빛줄(긴 가로줄)은 빼고
 mm = cv2.morphologyEx(m0, cv2.MORPH_CLOSE, np.ones((15, 15), np.uint8))
@@ -110,5 +110,9 @@ for t in ['day', 'N', 'D', 'W']:
     for nm, B in (('FN', flat), ('FNc', cove)):
         r = (cv2.GaussianBlur(B[..., :3], (0, 0), 20) + 1) / (cv2.GaussianBlur(Xin[..., :3], (0, 0), 20) + 1)
         Q = c1.copy(); Q[..., :3] = c1[..., :3] * np.clip(r, .4, 1.6); Q[..., 3] = np.minimum(c1[..., 3], a0) * np.clip((np.abs(Q[..., :3] - B[..., :3]).max(-1) - 4) / 10, 0, 1)
+        if nm == 'FNc':  # 12/18 대표: 우물 간접조명 빛줄과 앞 날개가 겹쳐 보임 → 팬(감지기는 그대로)만 위로 올려 빛줄과 띄움
+            cut = int(.265 * Hh); fan = Q.copy(); fan[:cut, :, 3] = 0; Q[cut:, :, 3] = 0
+            fan = cv2.warpAffine(fan, np.float32([[1, 0, 0], [0, 1, -FUP * Hh]]), (Ww, Hh), flags=cv2.INTER_LINEAR, borderValue=0)
+            Q[..., :3] = np.where(fan[..., 3:] > 0, fan[..., :3], Q[..., :3]); Q[..., 3] = np.maximum(Q[..., 3], fan[..., 3])
         save(Q, f'P-{nm}-{t}-c')
     print(t, 'ok')
