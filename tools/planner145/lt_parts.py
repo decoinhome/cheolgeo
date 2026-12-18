@@ -64,6 +64,17 @@ def fit(P, c, h):  # 42: 가장 큰 덩어리(방등)를 높이 h, 가운데 c �
     return cv2.warpAffine(Q, M, (W, H), flags=cv2.INTER_LINEAR, borderValue=0)
 CEN = [(.28, 0, .72, .5)]; SIDES = [(0, 0, .3, .6), (.7, 0, 1, .6)]; ALL = [(0, 0, 1, 1)]
 os.makedirs(OUT, exist_ok=True)
+# 실링팬 모양(판)은 주백(N) 사진에서 한 번만 뜸 — 다른 톤 사진은 우물빛에 생긴 팬 그림자·네모 덩어리가 같이 잡혀 날개가 겹쳐 보였음(4톤 사진의 팬 자리·모양은 같음)
+_c1, _c4 = load('C1', 'N'), load('C4', 'N'); _cv = inpaint(_c4, (spots(_c4) * (1 - boxm(_c4.shape[:2], [(.25, .05, .75, .5)]))).astype(np.uint8))
+BXF = (.36, .2235, .64, .375); Hh, Ww = _c1.shape[:2]; Xm = match(_c1, _cv)
+dd = np.abs((lum(Xm) - cv2.GaussianBlur(lum(Xm), (0, 0), 6)) - (lum(_cv) - cv2.GaussianBlur(lum(_cv), (0, 0), 6))) * boxm((Hh, Ww), [BXF])
+m0 = (dd > 8).astype(np.uint8); m0 = m0 * (1 - cv2.dilate(cv2.morphologyEx(m0, cv2.MORPH_OPEN, np.ones((1, 101), np.uint8)), np.ones((9, 5), np.uint8)))  # 우물 턱 빛줄(긴 가로줄)은 빼고
+mm = cv2.morphologyEx(m0, cv2.MORPH_CLOSE, np.ones((15, 15), np.uint8))
+ff = mm.copy(); cv2.floodFill(ff, np.zeros((Hh + 2, Ww + 2), np.uint8), (0, 0), 1); mm = mm | (1 - ff)
+mm = cv2.morphologyEx(mm, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)); n, lab, st, _ = cv2.connectedComponentsWithStats(mm, 8)
+FKN = np.zeros_like(mm)
+for i in range(1, n):
+    if st[i, 4] > 400 and st[i, 0] + st[i, 2] < .62 * Ww: FKN[lab == i] = 1  # 오른쪽 끝 우물 모서리 조각은 뺌
 for t in ['day', 'N', 'D', 'W']:
     F = {o: load(o, t) for o in ['F1', 'F2', 'F3', 'F4']}; C = {o: load(o, t) for o in ['C1', 'C2', 'C4']}
     f4, c4 = F['F4'], C['C4']
@@ -91,5 +102,13 @@ for t in ['day', 'N', 'D', 'W']:
     for nm, X, B, c in (('WDm', f4, flat, SOF), ('WDcm', c4, cove, None)):
         Pw = part(X, B, ALL, th=14, grow=7, feather=3, raw=True, cut=c); Pw[..., 3] *= (1 - RAIL); save(Pw, f'P-{nm}-{t}-c')
     if F['F3'] is not None: save(part(F['F3'], flat, ALL, th=22, grow=13, feather=5, raw=True), f'P-LN-{t}-c')
-    if C['C1'] is not None: BX = (.40, .2235, .60, .345); save(tint(part(C['C1'], cove, [BX], th=12, grow=3, feather=1.5, hp=True, raw=True), C['C1'], flat, BX), f'P-FN-{t}-c')  # 39: 위 우물 테두리 줄(평천장에 붙이면 잔상)은 빼고 날개 끝·몸통 아래까지
+    # 실링팬(12/18 대표 재지적: 날개가 잘려 보임) — 윤곽(hp)만 따면 흐린 날개 속이 비어 잘려 보였음 → 낮 사진 팬을 통째(구멍 메움)로 떼어 모든 톤·평천장/우물에 씀, 둘레 천장색은 자리별로 맞추고 살짝 선명하게
+    # 실링팬(12/18 대표 재지적: 날개가 잘려 보임) — 원인: 자르는 상자 아래끝(.345)이 앞쪽 날개 끝(.36)보다 위였고, 윤곽(hp)만 따서 날개 속이 비었음
+    # → 톤별 원래 사진(우물+실링팬, 4톤 모두 같은 자리·같은 모양) 팬을 상자 넓혀 통째(구멍 메움)로 떼고, 둘레 천장색은 자리별로 맞춤
+    c1 = C['C1']; Hh, Ww = c1.shape[:2]; fk = FKN
+    a0 = cv2.GaussianBlur(fk.astype(np.float32), (0, 0), 1.2) * 255; Xin = inpaint(c1, cv2.dilate(fk, np.ones((15, 15), np.uint8)))
+    for nm, B in (('FN', flat), ('FNc', cove)):
+        r = (cv2.GaussianBlur(B[..., :3], (0, 0), 20) + 1) / (cv2.GaussianBlur(Xin[..., :3], (0, 0), 20) + 1)
+        Q = c1.copy(); Q[..., :3] = c1[..., :3] * np.clip(r, .4, 1.6); Q[..., 3] = np.minimum(c1[..., 3], a0) * np.clip((np.abs(Q[..., :3] - B[..., :3]).max(-1) - 4) / 10, 0, 1)
+        save(Q, f'P-{nm}-{t}-c')
     print(t, 'ok')
