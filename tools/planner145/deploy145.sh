@@ -43,6 +43,7 @@ sed -i 's#src="roomviz\.js"#src="roomviz145.js"#' $S/v145.html   # 선택 앱 �
 cp $R/jungmun/v145.html jungmun/v145.html
 # 4) 미리보기 페이지 — 경로만 *145로
 sed -e "s#\.\./index\.html?c=#../v145.html?c=#g" \
+    -e "s#'\.\./?c=#'../v145.html?c=#g" \
     -e "s#\.\./\.\./jungmun/index\.html#../../jungmun/v145.html#g" \
     -e 's#src="\.\./roomviz\.js"#src="../roomviz145.js"#' \
     -e "s#'layers/blt/'#'layers/blt145/'#g" -e 's#layers/blt/\${k}#layers/blt145/${k}#' \
