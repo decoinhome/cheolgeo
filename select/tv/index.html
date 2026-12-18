@@ -1105,19 +1105,19 @@ function chGo(){const w=chW();if(!w)return;chRoom=room;$('chIn').classList.remov
 const chClick=el=>{if(el){el.click();return true}return false};
 function chKindBtn(d,k){return [...d.querySelectorAll('button[data-k="'+k+'"]')].find(b=>b.offsetParent)||d.querySelector('button[data-k="'+k+'"]');}
 function chRead(){const d=chD();if(!d)return null;const b=chBlind(d),w=d.defaultView,F=w.FB1208;const on=sel=>{const x=d.querySelector(sel+' .on');return x?[...x.parentNode.children].indexOf(x):-1};const cv=[...d.querySelectorAll((b?'#bOps':'#cOps')+' .covebtn')].find(x=>x)||null;
- return {k:b?'blind':'curtain',t:on(b?'#bTypes':'#cTypes'),f:!b&&F&&F.sel?F.sel.name:'',fb:b?on('#bFabs'):-1,c:b?on('#bColors'):-1,op:(d.querySelector((b?'#bOps [data-b].on':'#cOps [data-c].on'))||{dataset:{}}).dataset[b?'b':'c']||'',sl:b?(((d.getElementById('bLight')||{}).textContent||'').trim()):'',cove:cv?cv.classList.contains('on'):false};}
-function chCove(d,want){/* 간접조명: 체험관 버튼은 색온도 3단 순환이라 켜짐/꺼짐만 맞춤 */const cv=d.querySelector((chBlind(d)?'#bOps':'#cOps')+' .covebtn');if(!cv)return;for(let i=0;i<4&&cv.classList.contains('on')!=want;i++)cv.click();}
+ return {k:b?'blind':'curtain',t:on(b?'#bTypes':'#cTypes'),f:!b&&F&&F.sel?F.sel.name:'',fb:b?on('#bFabs'):-1,c:b?on('#bColors'):-1,op:(d.querySelector((b?'#bOps [data-b].on':'#cOps [data-c].on'))||{dataset:{}}).dataset[b?'b':'c']||'',sl:b?(((d.getElementById('bLight')||{}).textContent||'').trim()):'',cove:cv&&cv.classList.contains('on')?((cv.querySelector('small')||{}).textContent||'').trim():''};}
+function chCove(d,want){/* 간접조명: 체험관 버튼과 같이 꺼짐→전구색 3000K→주백색 4000K→주광색 6500K 순환, 고른 빛 색까지 맞춤 */if(want===true)want='전구색 3000K';if(!want)want='';const cv=d.querySelector((chBlind(d)?'#bOps':'#cOps')+' .covebtn');if(!cv)return;const cur=()=>cv.classList.contains('on')?((cv.querySelector('small')||{}).textContent||'').trim():'';for(let i=0;i<5&&cur()!=want;i++)cv.click();}
 function chApply(r){const d=chD();if(!d||!r)return;if(chBlind(d)!=(r.k=='blind'))chClick(chKindBtn(d,r.k));setTimeout(()=>{const P=r.k=='blind'?'#b':'#c';const nth=(sel,i)=>{const x=d.querySelector(sel);if(x&&i>=0&&x.children[i]&&!x.children[i].classList.contains('on'))x.children[i].click();};nth(P+'Types',r.t);
  setTimeout(()=>{if(r.k=='blind'){nth('#bFabs',r.fb);nth('#bColors',r.c);}else if(r.f){const F=d.defaultView.FB1208,it=F&&F.data&&F.data.items.find(x=>x.n==r.f);if(it&&(!F.sel||F.sel.name!=r.f))F.pick(it);}
   if(r.op){const o=d.querySelector(r.k=='blind'?'#bOps [data-b="'+r.op+'"]':'#cOps [data-c="'+r.op+'"]');if(o&&!o.classList.contains('on'))o.click();}
-  const now=chRead();if(now){if(now.cove!=r.cove)chCove(d,!!r.cove);if(r.k=='blind'&&r.sl&&now.sl!=r.sl){const l=d.querySelector('#bOps [data-b="light"]');if(l)l.click();}}},250);},250);}
+  const now=chRead();if(now){if(now.cove!=(r.cove===true?'전구색 3000K':r.cove||''))chCove(d,r.cove);if(r.k=='blind'&&r.sl&&now.sl!=r.sl){const l=d.querySelector('#bOps [data-b="light"]');if(l)l.click();}}},250);},250);}
 const OPL={open:'커튼 열기',half:'반만 열기',close:'커튼 닫기',up:'블라인드 올리기',mid:'반만 올리기',down:'블라인드 내리기'};
 function curUI(){const d=chD();if(!chReady||!d)return '<div class="kcat chp"><h4>커튼·블라인드<small>불러오는 중…</small></h4></div>';const w=d.defaultView,F=w.FB1208,b=chBlind(d),R0=chRead()||{},E=x=>String(x).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
  const chips=(sel,attr)=>[...d.querySelectorAll(sel+' > button')].map((x,i)=>`<button class="${x.classList.contains('on')?'on':''}" ${attr}="${i}">${E(x.textContent.trim())}</button>`).join('');
  let h=`<div class="kcat chp"><h4>커튼·블라인드<small>${CHN[room]} 창 · 누르면 사진에 바로 입혀져요</small></h4><div class="kbr"><button class="${b?'':'on'}" data-chk="curtain">커튼</button><button class="${b?'on':''}" data-chk="blind">블라인드</button></div>`;
  const ops=b?['up','mid','down'].map(k=>[`data-chb="${k}"`,OPL[k],R0.op==k]):['open','half','close'].map(k=>[`data-chc="${k}"`,OPL[k],R0.op==k]);
  if(b)ops.push(['data-chl="1"',/닫/.test(R0.sl)?'날개 닫힘':'날개 열림',/들임|열/.test(R0.sl)]);
- if(d.querySelector((b?'#bOps':'#cOps')+' .covebtn'))ops.push(['data-chv="1"','간접조명 '+(R0.cove?'켜짐':'꺼짐'),R0.cove]);
+ if(d.querySelector((b?'#bOps':'#cOps')+' .covebtn'))ops.push(['data-chv="1"','간접조명 '+(R0.cove?(R0.cove===true?'켜짐':R0.cove):'꺼짐'),!!R0.cove]);
  h+=`<div class="chops">${ops.map(([a,t,o])=>`<button class="${o?'on':''}" ${a}>${t}</button>`).join('')}</div>`;
  if(!b){h+=`<h5>종류</h5><div class="kbr">${chips('#cTypes','data-cht')}</div>`;const s=F.sid(),L=F.pool(s);const hf=chHf||{};
   h+=`<h5>원단 ${L.length}가지</h5><div class="kgrid">${L.map((it,i)=>`<button class="opt ${F.sel&&F.sel.name==it.n?'on':''}" data-chf="${i}"><i class="ksw" style="background-image:url('${hf[it.n]?F.BASE+'hf/col/'+hf[it.n]+'.webp':chSw(it.h)}')"></i><b class="kn">${E(it.n)}</b></button>`).join('')}</div>`;}
@@ -1134,7 +1134,7 @@ $('opts').addEventListener('click',e=>{const t=e.target.closest('[data-chk],[dat
  if(ds.chc)return chClick(d.querySelector('#cOps [data-c="'+ds.chc+'"]')),chAfter(false);
  if(ds.chb)return chClick(d.querySelector('#bOps [data-b="'+ds.chb+'"]')),chAfter(false);
  if(ds.chl)return chClick(d.querySelector('#bOps [data-b="light"]')),chAfter(false);
- if(ds.chv){const r=chRead();chCove(d,!(r&&r.cove));return chAfter(false);}
+ if(ds.chv)return chClick(d.querySelector((chBlind(d)?'#bOps':'#cOps')+' .covebtn')),chAfter(false);
  if(ds.cht)return chClick(d.querySelectorAll('#cTypes > button')[ds.cht]),chAfter(false);
  if(ds.cbt)return chClick(d.querySelectorAll('#bTypes > button')[ds.cbt]),chAfter(false);
  if(ds.cbf)return chClick(d.querySelectorAll('#bFabs > button')[ds.cbf]),chAfter(false);
