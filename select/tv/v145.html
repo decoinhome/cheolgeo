@@ -547,7 +547,7 @@ html.easy #steps{display:none!important}
   <button id="ezCx">알겠어요 · 시작하기</button></div></div>
 <div class="hint" id="hint"><b>처음이세요? 오른쪽 분위기 하나를 눌러 보세요</b><span>누르는 순간 우리 집이 바뀌어요</span></div>
 </div>
-<script src="../roomviz145.js?v=57d65e2"></script><script src="../data/ceil.js"></script><script src="cat.js"></script><script>window.CFG_KEEP=window.CFG;</script><script src="../data/film.js"></script><script>window.FILM=(window.CFG||{}).products||[];window.CFG=window.CFG_KEEP;</script>
+<script src="../roomviz145.js?v=8255f57"></script><script src="../data/ceil.js"></script><script src="cat.js"></script><script>window.CFG_KEEP=window.CFG;</script><script src="../data/film.js"></script><script>window.FILM=(window.CFG||{}).products||[];window.CFG=window.CFG_KEEP;</script>
 <script>
 const DATA={
  floor:{name:'바닥',items:[
@@ -778,7 +778,7 @@ function openCh(){/* 12/14 대표님: E-모델하우스 원본 그대로 — 1�
  const clean=()=>{try{const d=f.contentDocument;if(!d||d.getElementById('dhPlan'))return;const s=d.createElement('style');s.id='dhPlan';s.textContent='.m20-case-strip,.cc-bar{display:none!important}';d.head.appendChild(s);}catch(e){}};
  /* 12/16 대표님: 주방에서 열면 주방(블라인드), 안방이면 안방 — 지금 방·같은 평형(34평 A)으로 바로 */
  const CHR={living:'거실',master:'안방',kids:'작은방',kitchen:'주방·식당'};const chGo=()=>{try{const w=f.contentWindow;if(w&&w.PMGO)w.PMGO('84A',CHR[room]||'거실');}catch(e){}};
- if(!f.src){f.addEventListener('load',()=>{clean();setTimeout(clean,1500);setTimeout(clean,4000);setTimeout(chGo,700)});f.src='../ch145/index.html?v=57d65e2';}else{clean();chGo();}}
+ if(!f.src){f.addEventListener('load',()=>{clean();setTimeout(clean,1500);setTimeout(clean,4000);setTimeout(chGo,700)});f.src='../ch145/index.html?v=8255f57';}else{clean();chGo();}}
 function catUI(){const sel=isCat(WCUR())?catOf(WCUR()):null;const di=sel?+WCUR().split(':')[1]:-1;const BR=[...new Set(WCAT.map(w=>w.b))];
  const list=WCAT.map((w,i)=>[w,i]).filter(([w])=>!kBr||w.b==kBr);
  return `<div class="kcat"><h4>${wTgt=='c'?'천장':'벽'} 벽지 샘플<small>${WCAT.length}종 · 누르면 ${wTgt=='c'?'천장에만':/kit/.test(RK[room])?'벽에':'벽과 천장에 함께'} 바로 입혀져요</small></h4>`+
@@ -1092,7 +1092,7 @@ function chOn(){return tab=='curtain'&&!ent&&!!CHN[room];}
 function chW(){const f=$('chs');try{const w=f&&f.contentWindow;return w&&w.PMGO&&w.document.getElementById('cStage')?w:null}catch(e){return null}}
 function chD(){const w=chW();return w?w.document:null}
 function chEnsure(){const f=$('chs');if(f.getAttribute('src'))return;f.addEventListener('load',()=>{chReady=false;chRoom=null;$('chIn').classList.remove('ok');let n=0;const wait=()=>{const w=chW();if(w&&w.FB1208&&w.FB1208.data){chInject();chReady=true;w.FB1208.hf().then(h=>{chHf=h||{};render()});render();}else if(++n<60)setTimeout(wait,250);};wait();});
-f.src='../ch145/index.html?v=57d65e2';
+f.src='../ch145/index.html?v=8255f57';
 }
 function chInject(){const d=chD();if(!d||d.getElementById('dhTv'))return;const s=d.createElement('style');s.id='dhTv';s.textContent='html,body{overflow:hidden!important;background:#eee6da!important}body *{visibility:hidden!important}.dhfit,.dhfit *{visibility:visible!important}.dhfit{position:fixed!important;left:50%!important;top:50%!important;margin:0!important;border-radius:0!important;box-shadow:none!important;z-index:2147483000!important}.dhfit button,.dhfit .widebtn,.dhfit .r13-babtn,.dhfit .r12-nearbtn,.dhfit .zv-open,.dhfit .realtag,.dhfit .tag,.dhfit .fb12-ex,.dhfit .fb12-tour,.dhfit .note{display:none!important}';d.head.appendChild(s);}
 function chBlind(d){const pb=d.getElementById('p-blind');return !!(pb&&!pb.hidden);}
