@@ -46,11 +46,12 @@ def part(X, B, boxes, th=26, grow=5, feather=2.5, raw=False, hp=False, cut=None,
     m = cv2.dilate(m, np.ones((grow, grow), np.uint8)).astype(np.float32)
     m = cv2.GaussianBlur(m, (0, 0), feather) * 255
     out = (X0 if raw else X).copy(); out[..., 3] = np.minimum(X[..., 3], m); return out
-def tint(P, X, B, box, keep=False):  # 39: 실링팬 둘레 천장색을 붙일 바탕 색에 맞춤(주광색에서 푸른 테두리 없앰)
+TONE = {'day': (1, 1, 1), 'N': (1, .95, .87), 'W': (1, .85, .66), 'D': (.93, .97, 1)}  # 1묶음 3: 빛나는 면도 고른 빛 색(주백·전구·주광)으로
+def tint(P, X, B, box, keep=False, tone=(1, 1, 1)):  # 39: 실링팬 둘레 천장색을 붙일 바탕 색에 맞춤(주광색에서 푸른 테두리 없앰)
     H, W = X.shape[:2]; x0, y0, x1, y1 = box; sl = (slice(int(y0*H), int(y1*H)), slice(int(x0*W), int(x1*W)))
     m = (P[..., 3][sl] < 20) & (X[..., 3][sl] > 200)
     r = (B[..., :3][sl][m].mean(0) + 1) / (X[..., :3][sl][m].mean(0) + 1); Q = P.copy(); Q[..., :3] = X[..., :3] * r
-    if keep: w = np.clip((lum(X) - 215) / 25, 0, 1)[..., None]; Q[..., :3] = Q[..., :3] * (1 - w) + X[..., :3] * w
+    if keep: w = np.clip((lum(X) - 215) / 25, 0, 1)[..., None]; Q[..., :3] = Q[..., :3] * (1 - w) + X[..., :3] * np.float32(tone) * w
     return Q
 SOF = [(.26, .355, .74, .415)]  # 40: 창가 커튼박스 앞 천장 단 — 사진마다 그림자가 달라 조명 층에 딸려 오면 벽지가 안 입혀짐
 def fit(P, c, h):  # 42: 가장 큰 덩어리(방등)를 높이 h, 가운데 c 로 옮김 — 우물 턱을 넘지 않게
@@ -75,10 +76,20 @@ for t in ['day', 'N', 'D', 'W']:
         # 42: 톤마다 AI 사진 속 방등 크기·빛 번짐이 달라(전구색은 넓적, 주광색은 구름 테두리) 또렷한 낮 사진 방등 하나를 모든 톤에 씀 — 둘레 천장색만 톤 바탕에 맞추고 빛나는 면은 그대로
         if t == 'day': SQ0 = (part(F['F1'], flat, CEN, th=30, grow=9, raw=True, cut=SOF), F['F1'])
         sq, X1 = SQ0
-        save(tint(sq, X1, flat, CEN[0], keep=True), f'P-SQ-{t}-c')
-        save(fit(tint(sq, X1, cove, CEN[0], keep=True), (.503, .295), .102), f'P-SQc-{t}-c')  # 42: 우물 안에 들어가게 줄이고 가운데로
-    if F['F2'] is not None: save(part(F['F2'], flat, SIDES, th=10, grow=5, hp=True, hk=5), f'P-MG-{t}-c')  # 39: 밤 빛 번짐(흰 얼룩) 대신 레일·등기구 윤곽만
-    if C['C2'] is not None: save(part(C['C2'], cove, SIDES, th=10, grow=5, hp=True, hk=5, cut=[(.25, .18, .75, .42)]), f'P-MGc-{t}-c')
+        save(tint(sq, X1, flat, CEN[0], keep=True, tone=TONE[t]), f'P-SQ-{t}-c')
+        save(fit(tint(sq, X1, cove, CEN[0], keep=True, tone=TONE[t]), (.503, .295), .102), f'P-SQc-{t}-c')  # 42: 우물 안에 들어가게 줄이고 가운데로
+    # 1묶음 5: 톤마다 AI 사진의 레일 위치·헤드 개수가 달라 → 낮 사진 레일(헤드 4개)을 모든 톤에 쓰고 둘레색·빛 색만 맞춤 (39: hp 로 레일·등기구 윤곽만, 밤 흰 얼룩 없음)
+    if t == 'day':
+        MG0 = (part(F['F2'], flat, SIDES, th=10, grow=5, hp=True, hk=5), F['F2'])
+        MGc0 = (part(C['C2'], cove, SIDES, th=10, grow=5, hp=True, hk=5, cut=[(.25, .18, .75, .42)]), C['C2'])
+        # 1묶음 4: 레일 자리와 겹치는 벽 따라 다운은 뺌(실제로 레일 밑엔 다운라이트를 안 둠)
+        RAIL = cv2.dilate(((MG0[0][..., 3] > 60) | (MGc0[0][..., 3] > 60)).astype(np.uint8), np.ones((45, 45), np.uint8)).astype(np.float32)
+        RAIL = cv2.GaussianBlur(RAIL, (0, 0), 6)
+    SB = (0, 0, 1, .6)
+    save(tint(MG0[0], MG0[1], flat, SB, keep=True, tone=TONE[t]), f'P-MG-{t}-c')
+    save(tint(MGc0[0], MGc0[1], cove, SB, keep=True, tone=TONE[t]), f'P-MGc-{t}-c')
+    for nm, X, B, c in (('WDm', f4, flat, SOF), ('WDcm', c4, cove, None)):
+        Pw = part(X, B, ALL, th=14, grow=7, feather=3, raw=True, cut=c); Pw[..., 3] *= (1 - RAIL); save(Pw, f'P-{nm}-{t}-c')
     if F['F3'] is not None: save(part(F['F3'], flat, ALL, th=22, grow=13, feather=5, raw=True), f'P-LN-{t}-c')
     if C['C1'] is not None: BX = (.40, .2235, .60, .345); save(tint(part(C['C1'], cove, [BX], th=12, grow=3, feather=1.5, hp=True, raw=True), C['C1'], flat, BX), f'P-FN-{t}-c')  # 39: 위 우물 테두리 줄(평천장에 붙이면 잔상)은 빼고 날개 끝·몸통 아래까지
     print(t, 'ok')
