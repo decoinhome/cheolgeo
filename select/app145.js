@@ -1054,3 +1054,6 @@ function tvNight(v){return !!(v&&v.night&&v.imgN)}
 /* 12/17 상담 버그 3(A 방별, 대표 선택 12/18): TV 에서 고른 바닥은 고른 방에만 — 마감재 목록 위치를 '거실 · 바닥'처럼, 방마다 다른 바닥은 방별 줄로 나눔(정리표·아직 안 고른 곳과 같은 tvRooms 데이터) */
 function flSplit(P,it){const T=P&&P.tvRooms?Object.values(P.tvRooms).filter(v=>v&&v.names&&v.names.floor).sort((a,b)=>(a.t||0)-(b.t||0)):[];if(!T.length)return null;const G={};T.forEach(v=>{(G[v.names.floor]=G[v.names.floor]||[]).push(v.nm)});const mine=G[it.n]||[];
  return {pos:(mine.length?mine.join('·'):T.map(v=>v.nm).join('·'))+' · 바닥',rows:Object.keys(G).filter(n=>n!==it.n).map(n=>({l:G[n].join('·')+' 바닥',v:n}))}}
+
+/* 12/18 셀프점검 15: 넓은 화면(TV) 제안서 — '우리 집 사진에 입혀 보기' 방 사진 비율 유지(가로로 길게 잘리지 않게), 마감재·정리표 글씨 키움. 휴대폰은 그대로 */
+(function(){if(document.getElementById('tvLkCss'))return;const st=document.createElement('style');st.id='tvLkCss';st.textContent='@media (min-width:1200px){.lk-scene img{height:auto;aspect-ratio:16/10;max-height:72vh}}@media (min-width:1500px){.lk-sum{font-size:17px}.lk-sum td.d span{font-size:15px}.msheet .ms-t{font-size:17px}.msheet .ms-c,.msheet .ms-k{font-size:17px}}';document.head.appendChild(st);})();
