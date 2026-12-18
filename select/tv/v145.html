@@ -409,7 +409,8 @@ body.looking #hint{display:none}.stage.look.drag .toast{opacity:0!important}.sta
 /* 12/18 7번: 커튼·블라인드 탭 — 체험관 사진을 큰 사진 자리에, 오른쪽 패널에서 바로 고르기 */
 #chIn{position:absolute;inset:0;z-index:19;display:none;background:#eee6da}#chIn iframe{width:100%;height:100%;border:0;display:block}
 #chIn .chld{position:absolute;inset:0;display:grid;place-items:center;color:#8a7a64;font-size:1.2vw;pointer-events:none}#chIn.ok .chld{display:none}
-.stage.chon #chIn{display:block}.stage.chon .dn,.stage.chon .ltai,.stage.chon #czB,.stage.chon .hots,.stage.chon .mmap{display:none!important}
+.stage.chon #chIn{display:block}.stage.chon .dn,.stage.chon .ltai,.stage.chon #czB,.stage.chon .mmap{display:none!important}
+/* 27(12/18 대표 선택): 방 이동 버튼은 커튼 탭에서도 다른 단계와 같은 자리에 */.stage.chon:not(.cmp) .hots{opacity:1!important;scale:1!important}
 .chp .kbr{margin-bottom:.5vw}.chp h5{margin:1vw 0 .5vw;font-size:1vw;color:#6f6253;font-weight:700}
 .chops{display:grid;grid-template-columns:1fr 1fr;gap:.6vw;margin:.4vw 0 .6vw}.chops button{border:1px solid #dccbb2;background:#fff;border-radius:999px;padding:.85vw .6vw;font-size:1.05vw;font-weight:700;color:#4a3b2c;cursor:pointer}
 .chops button.on{background:var(--accent);border-color:var(--accent);color:#fff}
@@ -481,6 +482,13 @@ html.easy #steps{display:none!important}
 @media (orientation:portrait){.stgH{font-size:inherit}}
 
 /* 33 천장·조명 복수 선택: 안내 줄, 고른 카드 체크 */
+/* 12/18 17건 3묶음 — 19: 화면 높이가 낮아도 제목·다시 고르기·전문가 모드가 방 탭에 눌려 사라지지 않게 */
+.panel>.brand,.panel>.rooms{flex-shrink:0}
+/* 20: 단어 중간에서 줄바꿈 안 되게(너무 긴 단어만 넘칠 때 끊음) */
+.panel,.toast,.hint{word-break:keep-all;overflow-wrap:break-word}
+/* 22: 커튼 원단 이름 두 줄 넘으면 … 로, 고른 카드는 이름 전체 */
+.chp .kgrid .kn{display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;height:auto;max-height:none;padding-bottom:0;margin-bottom:.35vw;min-height:0}
+.chp .kgrid .opt.on .kn{display:block!important;-webkit-line-clamp:unset}
 </style>
 </head>
 <body>
@@ -547,7 +555,7 @@ html.easy #steps{display:none!important}
   <button id="ezCx">알겠어요 · 시작하기</button></div></div>
 <div class="hint" id="hint"><b>처음이세요? 오른쪽 분위기 하나를 눌러 보세요</b><span>누르는 순간 우리 집이 바뀌어요</span></div>
 </div>
-<script src="../roomviz145.js?v=8255f57"></script><script src="../data/ceil.js"></script><script src="cat.js"></script><script>window.CFG_KEEP=window.CFG;</script><script src="../data/film.js"></script><script>window.FILM=(window.CFG||{}).products||[];window.CFG=window.CFG_KEEP;</script>
+<script src="../roomviz145.js?v=93c769d"></script><script src="../data/ceil.js"></script><script src="cat.js"></script><script>window.CFG_KEEP=window.CFG;</script><script src="../data/film.js"></script><script>window.FILM=(window.CFG||{}).products||[];window.CFG=window.CFG_KEEP;</script>
 <script>
 const DATA={
  floor:{name:'바닥',items:[
@@ -615,7 +623,7 @@ function chPre(){if(isCh(state.curtain))chItem(state.curtain);}
 let restored=false;const tabKeys=()=>{const b=want.size?[...want]:[...ORDER,'light'];return FMR[room]&&!b.includes('film')&&!want.size?b.concat('film'):b};
 const stage=$('stage');const state={floor:null,wall:null,curtain:null};let tab='floor',cmp=false,pos=50,czOff=false;
 // ── v144 '내가 고른 것' 띠: 처음 고른 공사 × 방을 칸으로, 다섯 표시(직접·분위기·아직·안 함·없음). 원래 화면은 그대로, 위에 얹기만. 가격 없음.
-const src={};let pkFold=false,pkOpen=false,pkRm='';const skip=new Set((()=>{try{return JSON.parse(localStorage.getItem('dih_tv_skip')||'[]')}catch(e){return[]}})());
+const src={};let pkFold=true/* 25: 처음엔 접힌 한 줄 */,pkOpen=false,pkRm='';const skip=new Set((()=>{try{return JSON.parse(localStorage.getItem('dih_tv_skip')||'[]')}catch(e){return[]}})());
 const PKL={floor:'바닥',wall:'벽지(도배)',curtain:'커튼·블라인드',light:'천장·조명'};const PKS={hand:'✓ 직접',mood:'◐ 분위기',todo:'아직',skip:'안 함',none:'없음'};
 const pkCols=()=>tabKeys().filter(k=>k=='light'||ORDER.includes(k));
 function pkIm(k,id,r){if(isCat(id))return catItem(id).img;if(k=='curtain'&&isCh(id))return chItem(id).img;if(id&&k!='light'){const it=(DATA[k]||{items:[]}).items.find(i=>i.id==id);if(it&&it.img)return it.img;}if(k=='light'&&id)return r.id=='living'?ltTh(id):'../room/ai145/'+RK[r.id]+'-'+rmood+'.jpg';return !id?'':k=='light'?'layers/'+r.dir+(r.dir?'lt/td-':'lt145/td-')+id+'.jpg':k=='floor'?'layers/sw-'+id+'.jpg':'layers/kids/sw-'+id+'.jpg';}
@@ -641,7 +649,7 @@ function pkUI(){const el=$('pk'),T=$('pkT');if(!el)return;const C=pkCols();if(!C
  const G=pkGrid(true),A=pkCount(G),pt=matchMedia('(orientation:portrait)').matches,me=G.find(g=>g.r.id==room&&!ent);const dirty=me&&savedSig!=sigOf()&&(ORDER.some(k=>state[k])||ltSel[room]);
  const done=A.todo==0;const head=done?`<b>내가 고른 것</b><em class="ok">✓ 빠진 곳 없어요</em>`:`<b>내가 고른 것</b><small>${pt&&me?(M=>`${R().nm} ${M.got}/${M.all-M.skip}곳 · 집 전체 <em>아직 ${A.todo}</em>`)(pkCount([me])):`${me&&!pt?(M=>R().nm+' '+M.got+'/'+(M.all-M.skip)+'곳 · 집 전체 ')(pkCount([me])):ent?'집 전체 · ':''}${me&&!pt?'':'고른 '}${A.got}/${A.all-A.skip}곳 · <em>아직 ${A.todo}</em>`}${A.skip?` · 안 함 ${A.skip}`:''}</small>`;
  const go=done?`<button type="button" class="pkgo on" data-pg="cart">제안서 보기 →</button>`:`<button type="button" class="pkgo" data-pg="open">${pt?'펼치기 ▲':'집 전체 표<br>펼치기 ▲'}</button>`;
- if(pkFold&&!pt){el.className='pk on fold';el.innerHTML=`<button type="button" class="pkf" data-pg="unfold">내가 고른 것 · ${done?'✓ 빠진 곳 없어요':'아직 '+A.todo} ▴</button>`;}
+ if(pkFold&&!pt){el.className='pk on fold';el.innerHTML=`<button type="button" class="pkf" data-pg="unfold">내가 고른 것 · 고른 곳 ${A.got} · ${done?'✓ 빠진 곳 없어요':'아직 '+A.todo} ▴</button>`;}
  else{el.className='pk on'+(pt?' ph':'');el.innerHTML=`<div class="pkh">${head}${dirty?`<span class="pkd">저장 전 · 이 조합 저장을 눌러야 담겨요</span>`:''}</div>${!pt&&me?`<div class="pkr">${me.cells.map(c=>pkCell(c,room,0)).join('')}</div>`:!pt?'<div class="pkr"><span class="pkn">방을 고르면 그 방에서 고른 것이 여기 보여요</span></div>':''}${go}${pt?'':'<button type="button" class="pkx" data-pg="fold">접기 ▾</button>'}`;}
  T.className='pkT'+(pkOpen?' on':'')+(pt?' ph':'');if(!pkOpen)return;
  const foot=`<div class="pkTf"><span><small class="pksc">${C.map(k=>PKL[k]).join(', ')} 기준</small> 고른 <b>${A.got}/${A.all-A.skip}곳</b>${A.hand&&A.mood?` (직접 ${A.hand} · 분위기 ${A.mood})`:''} · <em>아직 ${A.todo}</em>${A.skip?` · 안 함 ${A.skip}`:''}</span>${A.todo?`<button type="button" class="pkn1" data-pg="next">안 고른 곳 이어서 ▶ (${A.todo}곳)</button>`:''}<button type="button" class="pkgo on" data-pg="cart">제안서 보기 →</button></div>`;
@@ -778,7 +786,7 @@ function openCh(){/* 12/14 대표님: E-모델하우스 원본 그대로 — 1�
  const clean=()=>{try{const d=f.contentDocument;if(!d||d.getElementById('dhPlan'))return;const s=d.createElement('style');s.id='dhPlan';s.textContent='.m20-case-strip,.cc-bar{display:none!important}';d.head.appendChild(s);}catch(e){}};
  /* 12/16 대표님: 주방에서 열면 주방(블라인드), 안방이면 안방 — 지금 방·같은 평형(34평 A)으로 바로 */
  const CHR={living:'거실',master:'안방',kids:'작은방',kitchen:'주방·식당'};const chGo=()=>{try{const w=f.contentWindow;if(w&&w.PMGO)w.PMGO('84A',CHR[room]||'거실');}catch(e){}};
- if(!f.src){f.addEventListener('load',()=>{clean();setTimeout(clean,1500);setTimeout(clean,4000);setTimeout(chGo,700)});f.src='../ch145/index.html?v=8255f57';}else{clean();chGo();}}
+ if(!f.src){f.addEventListener('load',()=>{clean();setTimeout(clean,1500);setTimeout(clean,4000);setTimeout(chGo,700)});f.src='../ch145/index.html?v=93c769d';}else{clean();chGo();}}
 function catUI(){const sel=isCat(WCUR())?catOf(WCUR()):null;const di=sel?+WCUR().split(':')[1]:-1;const BR=[...new Set(WCAT.map(w=>w.b))];
  const list=WCAT.map((w,i)=>[w,i]).filter(([w])=>!kBr||w.b==kBr);
  return `<div class="kcat"><h4>${wTgt=='c'?'천장':'벽'} 벽지 샘플<small>${WCAT.length}종 · 누르면 ${wTgt=='c'?'천장에만':/kit/.test(RK[room])?'벽에':'벽과 천장에 함께'} 바로 입혀져요</small></h4>`+
@@ -795,7 +803,7 @@ build();
 const nameOf=(k,id)=>(k=='curtain'&&isCh(id)?chItem(id):DATA[k].items.find(i=>i.id==id)).nm;
 // 17차: '라이트 그레이지' 벽일 때 기준 사진의 복숭아빛을 덜어 실제 회색 분위기로
 const baseF=()=>'';
-function render(){chPre();setTimeout(()=>window.chTick&&chTick(),0);ensureCat();$('base').style.filter=baseF();
+function render(){chPre();/* 24: 단계(탭) 바꾸면 목록 맨 위로 */if(render.t!==tab){const was=render.t;render.t=tab;if(was!==undefined)requestAnimationFrame(()=>{$('opts').scrollTop=0;const pn=document.querySelector('.panel');if(pn)pn.scrollTop=0;});}setTimeout(()=>window.chTick&&chTick(),0);ensureCat();$('base').style.filter=baseF();
  $('rooms').innerHTML=`<button class="room ${ent?'on':''}" data-r="entry">현관</button>`+ROOMS.map(r=>`<button class="room ${r.id==room&&!ent?'on':''} ${r.ready?'':'soon'}" data-r="${r.id}">${r.nm}${r.ready?'':'<small>준비 중</small>'}${saved.has(r.id)?'<small class="ok">담김</small>':''}</button>`).join('')+'<button class="room wh" data-w="1">집 전체</button>';
  const WK=ORDER.filter(k=>!want.size||want.has(k));const exact=PRESETS.findIndex(p=>WK.every(k=>(p.s[k]||null)==state[k]));
  const chg=basePre!=null&&exact<0?WK.filter(k=>(PRESETS[basePre].s[k]||null)!=state[k]):[];const chgTxt=chg.length&&(chg.length<WK.length||chg.length==1)?(chg.length==1?'바꾼 것 · '+(state[chg[0]]?nameOf(chg[0],state[chg[0]]):DATA[chg[0]].name+' 없음'):chg.map(k=>DATA[k].name).join('·')+' 바꿨어요'):'';
@@ -838,7 +846,7 @@ function chDone(){let n=0;try{const w=$('chf').contentWindow;if(w&&w.FB1208&&w.F
  $('chov').classList.remove('on');try{render()}catch(e){}toast(n?`커튼·블라인드 ${n}개 방을 제안서에 담았어요`:'고른 커튼이 없어요 — 체험관에서 방마다 골라 주세요',3200)}
 $('chx').onclick=chDone;addEventListener('message',e=>{const f=$('chf');if(f&&e.source===f.contentWindow&&e.data&&e.data.dih==='chSaved')chDone()});
 $('opts').onclick=e=>{if(tab=='wall'&&wTgt=='c'){const cb=e.target.closest('[data-id]');if(cb&&/^k:/.test(cb.dataset.id)){ceilW=ceilW==cb.dataset.id?null:cb.dataset.id;ceilOn=!!ceilW;if(ceilW)catItem(ceilW);render();return}}const fp=e.target.closest('[data-fp]');if(fp){fPart=fp.dataset.fp;render();return;}const ftg=e.target.closest('[data-ft]');if(ftg){fTg=ftg.dataset.ft;render();return;}const fb=e.target.closest('[data-fm]');if(fb){const f=fm[room]=fm[room]||{},id=fb.dataset.fm;if(fPart=='a'||(FMR[room]||{}).one){const same=f.u==id&&f.l==id;f.u=f.l=same?null:id;}else f[fPart]=f[fPart]==id?null:id;render();return;}const kb=e.target.closest('[data-kb]');if(kb){kBr=kb.dataset.kb;render();return;}const kf=e.target.closest('[data-kf]');if(kf){if(tab=='floor')fBr=kf.dataset.kf;else cTy=kf.dataset.kf;render();return;}const b=e.target.closest('button.opt');if(!b)return;if(tab=='light'){const o=b.dataset.lt||null,was=o&&ltHas(room,o),msg=ltToggle(room,o);if(ltSel[room]){pkUnskip(room,'light');/* 14: 고른 낮/밤 그대로 */}toast(msg||(o?(was?LTO[o].nm+' 뺐어요':LTO[o].nm+' 넣었어요')+(ltSel[room]?' · 지금: '+LTO[ltSel[room]].nm:' · 원래 천장'):'기본등으로 돌렸어요'));render();return;}state[tab]=state[tab]==b.dataset.id?null:b.dataset.id;src[tab]='hand';/* 34(12/18) 벽지 한 번 누르면 벽+천장 함께(천장만 따로·천장 원래대로는 위 버튼으로) */if(tab=='wall'&&wTgt=='w'&&!/kit/.test(RK[room])){ceilW=null;ceilOn=!!state.wall;}if(state[tab])pkUnskip(room,tab);render();};
-$('tone').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;ltTone=b.dataset.t;ltNight=true;render();};
+$('tone').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;ltTone=b.dataset.t;/* 대표 12/18: 빛 색 눌러도 낮/밤 그대로 */render();};
 $('dn').onclick=e=>{const b=e.target.closest('button');if(!b)return;ltNight=b.dataset.n=='1';render();};
 let rsArm=0,sess=0;$('reset').onclick=()=>{if(svBusy||wsBusy){toast('제안서에 담는 중이에요. 잠깐만요');return;}if(Date.now()-rsArm>3000){rsArm=Date.now();toast('한 번 더 누르면 처음부터 시작해요 (고른 것·제안서 모두 지워요)',3000);return;}rsArm=0;sess++;toast('처음부터 다시 시작해요');
  resetConsult();openStart();};
@@ -846,7 +854,7 @@ let rsArm=0,sess=0;$('reset').onclick=()=>{if(svBusy||wsBusy){toast('제안서�
 const CONSULT_LS=['dih_plan_v1','dih_consult','di_combo','deco_ceil','dih_tv_skip','dih_big','dih_py','dih_deco_v1','dih_deco_apt','fb1208.fabric','fb1208.rooms','fb1208.bsheer','mh35.type','mh35.room','dih-curtain-picks','decoin:modelhouse:choices:v1'],CONSULT_SS=['di_tv_keep','dih_ret','r1212.room','dih_air_cache'];
 function resetConsult(){try{Object.keys(localStorage).filter(k=>CONSULT_LS.includes(k)||/^dih_(staffnote_|pick|sel)/.test(k)).forEach(k=>localStorage.removeItem(k));CONSULT_SS.forEach(k=>sessionStorage.removeItem(k));}catch(e){}
  try{const f=$('chf');if(f&&f.src)f.contentWindow.location.reload();}catch(e){}/* 열려 있던 커튼 체험관이 예전 손님 원단을 다시 저장하지 않게 새로 읽음 */
- skip.clear();Object.keys(src).forEach(k=>delete src[k]);pkFold=false;ORDER.forEach(k=>state[k]=null);ceilOn=false;WRM={};ltSel={};ltTone='N';ltNight=true;tab='floor';cmp=false;basePre=null;saved.clear();savedSig='';ent=false;want.clear();mood='';recPick=false;restored=false;CRM={};CRS={};chRoom=null;try{const f=$('chs');if(f&&f.src)f.contentWindow.location.reload();}catch(e){}}
+ skip.clear();Object.keys(src).forEach(k=>delete src[k]);pkFold=true;ORDER.forEach(k=>state[k]=null);ceilOn=false;WRM={};ltSel={};ltTone='N';ltNight=true;tab='floor';cmp=false;basePre=null;saved.clear();savedSig='';ent=false;want.clear();mood='';recPick=false;restored=false;CRM={};CRS={};chRoom=null;try{const f=$('chs');if(f&&f.src)f.contentWindow.location.reload();}catch(e){}}
 
 // 끌어서 둘러보기: 지금 사진을 조금 크게 띄워 좌우로 끌면 시선이 움직이고, 가만두면 천천히 좌우로 둘러봐요
 var lookOn=false;let lx=0,ly=0,lkDrag=null,lkMoved=false,lkLast=0,lkRaf=0,lkT0=0;const LXM=15;let LYM=5;
@@ -1092,7 +1100,7 @@ function chOn(){return tab=='curtain'&&!ent&&!!CHN[room];}
 function chW(){const f=$('chs');try{const w=f&&f.contentWindow;return w&&w.PMGO&&w.document.getElementById('cStage')?w:null}catch(e){return null}}
 function chD(){const w=chW();return w?w.document:null}
 function chEnsure(){const f=$('chs');if(f.getAttribute('src'))return;f.addEventListener('load',()=>{chReady=false;chRoom=null;$('chIn').classList.remove('ok');let n=0;const wait=()=>{const w=chW();if(w&&w.FB1208&&w.FB1208.data){chInject();chReady=true;w.FB1208.hf().then(h=>{chHf=h||{};render()});render();}else if(++n<60)setTimeout(wait,250);};wait();});
-f.src='../ch145/index.html?v=8255f57';
+f.src='../ch145/index.html?v=93c769d';
 }
 function chInject(){const d=chD();if(!d||d.getElementById('dhTv'))return;const s=d.createElement('style');s.id='dhTv';s.textContent='html,body{overflow:hidden!important;background:#eee6da!important}body *{visibility:hidden!important}.dhfit,.dhfit *{visibility:visible!important}.dhfit{position:fixed!important;left:50%!important;top:50%!important;margin:0!important;border-radius:0!important;box-shadow:none!important;z-index:2147483000!important}.dhfit button,.dhfit .widebtn,.dhfit .r13-babtn,.dhfit .r12-nearbtn,.dhfit .zv-open,.dhfit .realtag,.dhfit .tag,.dhfit .fb12-ex,.dhfit .fb12-tour,.dhfit .note{display:none!important}';d.head.appendChild(s);}
 function chBlind(d){const pb=d.getElementById('p-blind');return !!(pb&&!pb.hidden);}
