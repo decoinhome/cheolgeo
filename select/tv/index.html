@@ -491,7 +491,7 @@ html.easy #steps{display:none!important}
   <div class="st-hd"><button type="button" class="st-back" id="stBack">← 처음 화면</button><small>DECO IN HOME · INTERIOR PLANNER</small><h2>무엇을 바꾸고 싶으세요?</h2><button type="button" class="ezGo" id="ezGo">처음이면 이것만 누르세요 · <b>바로 시작 ▶</b></button><p>고객님이 말씀하신 순서대로 눌러 주세요. 그 순서대로 우리 집에 입혀 봐요.</p></div>
   <div class="st-q"><em>1</em>우리 집에 바로 입혀 보기</div>
   <div class="st-grid" id="stGrid"></div>
-  <div class="st-q"><em>2</em>인테리어 더 고치기 <span>선택 · 실제 제품 사진으로 골라요</span></div>
+  <div class="st-q"><em>2</em>인테리어 더 고치기 <span>여기서 하나만 골라도 돼요 · 실제 제품 사진으로 골라요</span></div>
   <div class="st-x" id="stX"></div>
   <div class="st-mrow"><div class="st-q"><em>3</em>원하는 분위기 하나 <span>선택</span></div>
   <div class="st-mood" id="stMood"></div></div>
@@ -1013,12 +1013,12 @@ function stUI(){const ord=[...stSel];const no=k=>ord.indexOf(k)+1;
  $('stGrid').innerHTML=ST_ORDER.map(k=>{const v=KN[k];return `<button class="st-t ${stSel.has(k)?'on':''}" data-k="${k}" aria-pressed="${stSel.has(k)}"><img src="${v[2]}" alt=""><i>${no(k)||''}</i><b>${v[0]}</b><span>${v[1]}</span></button>`}).join('');
  $('stX').innerHTML=Object.entries(XK).filter(([k])=>k!='x-light').map(([k,v])=>`<button class="st-t sm ${stSel.has(k)?'on':''}" data-k="${k}" aria-pressed="${stSel.has(k)}"><img src="${v[2]}" alt=""><i>${no(k)||''}</i><b>${v[0]}</b></button>`).join('');
  $('stMood').innerHTML=MOOD.map(m=>`<button class="${mood==m[0]?'on':''}" aria-pressed="${mood==m[0]}" data-m="${m[0]}">${m[3]?`<img src="${m[3]}" alt="" loading="lazy" onerror="this.outerHTML='<i class=mq></i>'">`:'<i class="mq">?</i>'}<span>${m[1]}</span></button>`).join('');
- const n=stSel.size;$('stGo').disabled=!n;$('stGo').textContent=n?'우리 집에 입혀 보기 ▶':'①에서 하나 고르면 시작돼요';$('stGo').dataset.sum=n?ord.map(k=>okK(k)[0]).join(' → '):'';}
+ const n=stSel.size;$('stGo').disabled=!n;/* 37(12/18) ②(화장실 등)만 골라도 시작 — 첫 공사가 방 사진이 없는 제품 고르기면 그 화면으로 바로 */const f0=ord[0],xOnly=n&&XK[f0]&&!XR[f0];$('stGo').textContent=n?(xOnly?XK[f0][0]+(n>1?'부터':'')+' 바로 고르기 ▶':'우리 집에 입혀 보기 ▶'):'①이나 ②에서 하나만 골라도 시작돼요';$('stGo').dataset.sum=n?ord.map(k=>okK(k)[0]).join(' → '):'';}
 function openStart(){stSel=new Set(want);cmp=false;wholeClose();guide(false);$('app').classList.add('st');stUI();render();scrollTo(0,0);}
 let recPick=false;function saveConsult(){try{localStorage.setItem('dih_consult',JSON.stringify({codes:[...want].map(k=>(KC[k]||(XK[k]&&XK[k][1]))).concat(mood?[mood]:[]).concat(recPick?['want.recommend']:[]),order:[...want],t:Date.now()}))}catch(e){}}
 function closeStart(tour){$('app').classList.remove('st');document.body.classList.add('wow');clearTimeout(window.wowT);window.wowT=setTimeout(()=>document.body.classList.remove('wow'),2600);want=new Set(stSel.size?stSel:ST_ORDER);saveConsult();ORDER.filter(k=>!tabKeys().includes(k)).forEach(k=>state[k]=null);const TK=tabKeys();tab=TK[0];ent=!!tour;if(!tour&&room!='living'){room='living';build();}
  const m=MOOD.find(x=>x[0]==mood);if(m&&m[2]>=0)applyPre(m[2],500);
- render();if(tab=='light')warmLt(room);if(!tour&&XK[tab])setTimeout(()=>xRoom(tab),300);if(!tour&&!XK[tab]){setTimeout(()=>guide(ORDER.some(k=>TK.includes(k))&&!(m&&m[2]>=0)),500);toast(TK.length==1?okK(TK[0])[0]+'부터 골라 봐요':TK.map(k=>okK(k)[0]).join(' → ')+' 차례로 골라 봐요',2600);setTimeout(toOpts,1600);}scrollTo(0,0);}
+ render();if(tab=='light')warmLt(room);if(!tour&&XK[tab]&&!XR[tab]){const k0=tab;setTimeout(()=>xOpen(k0),350);}else if(!tour&&XK[tab])setTimeout(()=>xRoom(tab),300);if(!tour&&!XK[tab]){setTimeout(()=>guide(ORDER.some(k=>TK.includes(k))&&!(m&&m[2]>=0)),500);toast(TK.length==1?okK(TK[0])[0]+'부터 골라 봐요':TK.map(k=>okK(k)[0]).join(' → ')+' 차례로 골라 봐요',2600);setTimeout(toOpts,1600);}scrollTo(0,0);}
 $('start').addEventListener('click',e=>{const t=e.target.closest('.st-t');if(t){const k=t.dataset.k;stSel.has(k)?stSel.delete(k):stSel.add(k);stUI();return;}const m=e.target.closest('[data-m]');if(m){mood=mood==m.dataset.m?'':m.dataset.m;stUI();}});
 $('stRec').onclick=()=>{recPick=true;stSel=new Set(ST_ORDER);if(!mood)mood='mood.white';stUI();closeStart(false);};
 document.querySelector('.st-alt').onclick=e=>{const b=e.target.closest('[data-a]');if(b)$(b.dataset.a).click();};$('stGo').onclick=()=>{recPick=false;closeStart(false);};$('stTour').onclick=()=>{recPick=false;if(!stSel.size)stSel=new Set(ST_ORDER);closeStart(true);};
