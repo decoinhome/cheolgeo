@@ -433,6 +433,7 @@ body.looking #hint{display:none}.stage.look.drag .toast{opacity:0!important}.sta
 .ba-box .ba-a{clip-path:inset(0 0 0 var(--x,50%))}
 .ba-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:3.2vw;height:3.2vw;border:0;border-radius:50%;background:rgba(255,255,255,.9);color:#8a6a3e;font-size:2vw;line-height:1;box-shadow:0 .3vw 1vw rgba(0,0,0,.18);cursor:pointer}.ba-nav.p{left:1vw}.ba-nav.n{right:1vw}
 .st-back{position:absolute;top:1.2vw;right:1.6vw;border:1px solid #d9c9b4;background:#fff;color:#6b5a48;border-radius:2vw;padding:.5vw 1.2vw;font-size:.95vw;cursor:pointer;z-index:2}
+/* 12/18 대표: 처음 화면 아래 '다시 고르기' — 확인 창에서 네를 눌러야 지금까지 고른 것 지우고 이 화면 유지 */.st-redo{top:4.2vw}.rdo{position:fixed;inset:0;z-index:60;background:rgba(40,30,20,.45);display:flex;align-items:center;justify-content:center}.rdo[hidden]{display:none}.rdo-b{background:#fff;border-radius:1.2vw;padding:2.2vw 2.6vw;text-align:center;box-shadow:0 1vw 3vw rgba(0,0,0,.25);min-width:28vw}.rdo-b b{font-size:1.7vw;color:#3a3128}.rdo-b p{font-size:1.15vw;color:#6b5a48;margin:.8vw 0 1.6vw}.rdo-k{display:flex;gap:1vw;justify-content:center}.rdo-k button{font-size:1.15vw;padding:.8vw 1.8vw;border-radius:2vw;border:1px solid #d9c9b4;background:#fff;color:#6b5a48;cursor:pointer;font-weight:600}.rdo-k #rdoY{background:#a8732f;border-color:#a8732f;color:#fff}@media (orientation:portrait){.st-redo{top:12vw}.rdo-b{border-radius:3vw;padding:6vw;min-width:80vw}.rdo-b b{font-size:4.6vw}.rdo-b p{font-size:3.6vw;margin:2vw 0 4vw}.rdo-k button{font-size:3.6vw;padding:2.4vw 4.4vw;border-radius:6vw}}
 @media (orientation:portrait){.ba-nav{width:8vw;height:8vw;font-size:5vw}.st-back{font-size:3vw;padding:1.5vw 3vw;top:3vw;right:3vw}}
 .ba-box .ba-ln{position:absolute;top:0;bottom:0;left:var(--x,50%);width:.25vw;margin-left:-.125vw;background:#fff;box-shadow:0 0 1vw rgba(0,0,0,.25)}
 .ba-box .ba-ln i{position:absolute;top:50%;left:50%;width:3vw;height:3vw;margin:-1.5vw;border-radius:50%;background:#fff;box-shadow:0 .3vw 1vw rgba(0,0,0,.2);display:grid;place-items:center;font-style:normal;color:#b8894d;font-weight:800;font-size:1.1vw}
@@ -505,7 +506,7 @@ html.easy .brand .pcO{display:none}.brand .ezM{white-space:nowrap;flex-shrink:0}
 <div id="intro"><div class="in-hero"><video src="../real/f-hero-ai145.mp4" autoplay muted loop playsinline preload="auto" poster="../room/ai145/l-84A-white.jpg"></video><div class="in-tx"><small>DECO IN HOME · INTERIOR PLANNER</small><h1>우리 집,<br>이렇게 바뀝니다</h1><p>커튼·블라인드, 천장·조명, 도배, 바닥, 필름까지<br>고르는 대로 우리 집에 바로 입혀 보세요.</p><button type="button" class="in-go" id="inGo">우리 집 꾸미기 시작</button><span class="in-tel">상담 문의 010-9582-2143</span></div></div>
 <div class="in-ba"><h3>실제 현장 시공 전·후<small>가운데를 밀어 보세요</small></h3><div class="ba-box" id="baBox"><img class="ba-b" id="baB" alt="시공 전"><img class="ba-a" id="baA" alt="시공 후"><span class="ba-tag l">시공 전</span><span class="ba-tag r">시공 후</span><div class="ba-ln"><i>◀▶</i></div><button type="button" class="ba-nav p" id="baP" aria-label="이전 현장">‹</button><button type="button" class="ba-nav n" id="baN" aria-label="다음 현장">›</button></div><div class="ba-ch" id="baCh"></div></div></div>
 <div class="start" id="start"><div class="st-in">
-  <div class="st-hd"><button type="button" class="st-back" id="stBack">← 처음 화면</button><small>DECO IN HOME · INTERIOR PLANNER</small><h2>무엇을 바꾸고 싶으세요?</h2><button type="button" class="ezGo" id="ezGo">처음이면 이것만 누르세요 · <b>바로 시작 ▶</b></button><p>고객님이 말씀하신 순서대로 눌러 주세요. 그 순서대로 우리 집에 입혀 봐요.</p></div>
+  <div class="st-hd"><button type="button" class="st-back" id="stBack">← 처음 화면</button><button type="button" class="st-back st-redo" id="stRedo">↺ 다시 고르기</button><div class="rdo" id="rdo" hidden><div class="rdo-b"><b>처음부터 다시 고를까요?</b><p>지금까지 고른 것이 모두 지워져요.</p><div class="rdo-k"><button type="button" id="rdoN">아니요</button><button type="button" id="rdoY">네, 다시 고를게요</button></div></div></div><small>DECO IN HOME · INTERIOR PLANNER</small><h2>무엇을 바꾸고 싶으세요?</h2><button type="button" class="ezGo" id="ezGo">처음이면 이것만 누르세요 · <b>바로 시작 ▶</b></button><p>고객님이 말씀하신 순서대로 눌러 주세요. 그 순서대로 우리 집에 입혀 봐요.</p></div>
   <div class="st-q"><em>1</em>우리 집에 바로 입혀 보기</div>
   <div class="st-grid" id="stGrid"></div>
   <div class="st-q"><em>2</em>인테리어 더 고치기 <span>여기서 하나만 골라도 돼요 · 실제 제품 사진으로 골라요</span></div>
@@ -564,7 +565,7 @@ html.easy .brand .pcO{display:none}.brand .ezM{white-space:nowrap;flex-shrink:0}
   <button id="ezCx">알겠어요 · 시작하기</button></div></div>
 <div class="hint" id="hint"><b>처음이세요? 오른쪽 분위기 하나를 눌러 보세요</b><span>누르는 순간 우리 집이 바뀌어요</span></div>
 </div>
-<script src="../roomviz145.js?v=ca7e3cf"></script><script src="../data/ceil.js"></script><script src="cat.js"></script><script>window.CFG_KEEP=window.CFG;</script><script src="../data/film.js"></script><script>window.FILM=(window.CFG||{}).products||[];window.CFG=window.CFG_KEEP;</script>
+<script src="../roomviz145.js?v=a76f4a0"></script><script src="../data/ceil.js"></script><script src="cat.js"></script><script>window.CFG_KEEP=window.CFG;</script><script src="../data/film.js"></script><script>window.FILM=(window.CFG||{}).products||[];window.CFG=window.CFG_KEEP;</script>
 <script>
 const DATA={
  floor:{name:'바닥',items:[
@@ -795,7 +796,7 @@ function openCh(){/* 12/14 대표님: E-모델하우스 원본 그대로 — 1�
  const clean=()=>{try{const d=f.contentDocument;if(!d||d.getElementById('dhPlan'))return;const s=d.createElement('style');s.id='dhPlan';s.textContent='.m20-case-strip,.cc-bar{display:none!important}';d.head.appendChild(s);}catch(e){}};
  /* 12/16 대표님: 주방에서 열면 주방(블라인드), 안방이면 안방 — 지금 방·같은 평형(34평 A)으로 바로 */
  const CHR={living:'거실',master:'안방',kids:'작은방',kitchen:'주방·식당'};const chGo=()=>{try{const w=f.contentWindow;if(w&&w.PMGO)w.PMGO('84A',CHR[room]||'거실');}catch(e){}};
- if(!f.src){f.addEventListener('load',()=>{clean();setTimeout(clean,1500);setTimeout(clean,4000);setTimeout(chGo,700)});f.src='../ch145/index.html?v=ca7e3cf';}else{clean();chGo();}}
+ if(!f.src){f.addEventListener('load',()=>{clean();setTimeout(clean,1500);setTimeout(clean,4000);setTimeout(chGo,700)});f.src='../ch145/index.html?v=a76f4a0';}else{clean();chGo();}}
 function catUI(){const sel=isCat(WCUR())?catOf(WCUR()):null;const di=sel?+WCUR().split(':')[1]:-1;const BR=[...new Set(WCAT.map(w=>w.b))];
  const list=WCAT.map((w,i)=>[w,i]).filter(([w])=>!kBr||w.b==kBr);
  return `<div class="kcat"><h4>${wTgt=='c'?'천장':'벽'} 벽지 샘플<small>${WCAT.length}종 · 누르면 ${wTgt=='c'?'천장에만':/kit/.test(RK[room])?'벽에':'벽과 천장에 함께'} 바로 입혀져요</small></h4>`+
@@ -1063,7 +1064,7 @@ ch.innerHTML=BA.map((b,i)=>`<button type="button">${b[1]}</button>`).join('');ch
 let dr=false;const mv=e=>{const r=box.getBoundingClientRect();const x=Math.max(0,Math.min(1,((e.touches?e.touches[0].clientX:e.clientX)-r.left)/r.width));box.style.setProperty('--x',(x*100).toFixed(1)+'%')};
 box.addEventListener('pointerdown',e=>{dr=true;box.setPointerCapture(e.pointerId);mv(e)});box.addEventListener('pointermove',e=>{if(dr)mv(e)});box.addEventListener('pointerup',()=>dr=false);
 let t=0,stop=false;const nav=(d,e)=>{e.stopPropagation();stop=true;show((bi+d+BA.length)%BA.length)};['baP','baN'].forEach((id,n)=>{const b=document.getElementById(id);b.addEventListener('pointerdown',e=>e.stopPropagation());b.onclick=e=>nav(n?1:-1,e)});const auto=()=>{if(I.classList.contains('off')||stop)return;if(!dr){t+=.02;box.style.setProperty('--x',(50+38*Math.sin(t)).toFixed(1)+'%')}requestAnimationFrame(auto)};let idle=setTimeout(function a(){auto()},2500);box.addEventListener('pointerdown',()=>{stop=true;clearTimeout(idle)},{once:true});
-document.getElementById('stBack').onclick=()=>{I.classList.remove('off');const v=I.querySelector('video');try{v.play()}catch(e){}};document.getElementById('inGo').onclick=()=>{resetConsult();openStart();I.classList.add('off');const v=I.querySelector('video');try{v.pause()}catch(e){}};})()
+(()=>{const R=document.getElementById('rdo');document.getElementById('stRedo').onclick=()=>{R.hidden=false;};document.getElementById('rdoN').onclick=()=>{R.hidden=true;};R.onclick=e=>{if(e.target===R)R.hidden=true;};document.getElementById('rdoY').onclick=()=>{R.hidden=true;resetConsult();openStart();};})();document.getElementById('stBack').onclick=()=>{I.classList.remove('off');const v=I.querySelector('video');try{v.play()}catch(e){}};document.getElementById('inGo').onclick=()=>{resetConsult();openStart();I.classList.add('off');const v=I.querySelector('video');try{v.pause()}catch(e){}};})()
 /* 12/15 쉬운 모드: 다음 ▶ = 다음 고를 것 → 다 고르면 다음 방 → 마지막엔 제안서 */
 ;(function(){
  const KEY='dhEasy';let on=true;try{on=localStorage.getItem(KEY)!=='0'}catch(e){}
@@ -1118,7 +1119,7 @@ function chOn(){return tab=='curtain'&&!ent&&!!CHN[room];}
 function chW(){const f=$('chs');try{const w=f&&f.contentWindow;return w&&w.PMGO&&w.document.getElementById('cStage')?w:null}catch(e){return null}}
 function chD(){const w=chW();return w?w.document:null}
 function chEnsure(){const f=$('chs');if(f.getAttribute('src'))return;f.addEventListener('load',()=>{chReady=false;chRoom=null;$('chIn').classList.remove('ok');let n=0;const wait=()=>{const w=chW();if(w&&w.FB1208&&w.FB1208.data){chInject();chReady=true;w.FB1208.hf().then(h=>{chHf=h||{};render()});render();}else if(++n<60)setTimeout(wait,250);};wait();});
-f.src='../ch145/index.html?v=ca7e3cf';
+f.src='../ch145/index.html?v=a76f4a0';
 }
 function chInject(){const d=chD();if(!d||d.getElementById('dhTv'))return;const s=d.createElement('style');s.id='dhTv';s.textContent='html,body{overflow:hidden!important;background:#eee6da!important}body *{visibility:hidden!important}.dhfit,.dhfit *{visibility:visible!important}.dhfit{position:fixed!important;left:50%!important;top:50%!important;margin:0!important;border-radius:0!important;box-shadow:none!important;z-index:2147483000!important}.dhfit button,.dhfit .widebtn,.dhfit .r13-babtn,.dhfit .r12-nearbtn,.dhfit .zv-open,.dhfit .realtag,.dhfit .tag,.dhfit .fb12-ex,.dhfit .fb12-tour,.dhfit .note{display:none!important}';d.head.appendChild(s);}
 function chBlind(d){const pb=d.getElementById('p-blind');return !!(pb&&!pb.hidden);}
