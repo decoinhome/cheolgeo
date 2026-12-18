@@ -684,5 +684,8 @@
     document.addEventListener('change', function (e) { if (e.target && e.target.closest && e.target.closest('#p-curtain .pmm')) { lastRoom = ''; setTimeout(onRoom, 400); } }, true);
     setTimeout(onRoom, 800);
   }
+  // 12/18 v145 플래너 커튼 탭(대표님 7번): 플래너 오른쪽 패널이 이 원단 목록·고르기를 그대로 씀(새 데이터 없음)
+  api.TYPES = TYPES; api.sid = sid; api.pool = pool; api.hf = loadHf; api.BASE = BASE; api.save = save;
+  api.pick = function (it) { choose(it); save(); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
