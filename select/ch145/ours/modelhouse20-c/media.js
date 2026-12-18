@@ -42,7 +42,9 @@
     image.removeAttribute('srcset');
     // Use the same URL as the server-rendered first photo.
     // 12/11 직원 피드백 '사진이 흐림': 큰 화면(PC·고해상 폰)은 처음부터 중간/원본 크기
-    image.src = (innerWidth * (devicePixelRatio || 1)) > 900 ? choices[choices.length > 2 ? 1 : choices.length - 1] : choices[0];
+    // 1묶음 8(12/18): 상담 TV 화면(사진 폭 1180px 넘게)에서는 중간 크기(1178px)를 늘려 보여 흐렸음 → 그때는 원본(1280px)
+    const need = innerWidth * (devicePixelRatio || 1);
+    image.src = need > 1180 ? choices[choices.length - 1] : need > 900 ? choices[choices.length > 2 ? 1 : choices.length - 1] : choices[0];
     if (!watched.has(image)) {
       watched.add(image);
       image.addEventListener('error', () => {
