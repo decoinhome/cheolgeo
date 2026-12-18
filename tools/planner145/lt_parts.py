@@ -30,19 +30,37 @@ def amb(X):  # 주변 밝기(조명 기구는 지운 큰 흐름)
     return cv2.resize(cv2.GaussianBlur(sm, (0, 0), 4), (W, H), interpolation=cv2.INTER_CUBIC)
 def match(X, B):  # X 의 주변 밝기를 바탕 B 에 맞춤 → 부분만 붙여도 얼룩이 안 생김
     r = np.clip((amb(B) + 1) / (amb(X) + 1), .5, 2); out = X.copy(); out[..., :3] = X[..., :3] * r; return out
-def part(X, B, boxes, th=26, grow=5, feather=2.5, raw=False, hp=False, cut=None):
+def part(X, B, boxes, th=26, grow=5, feather=2.5, raw=False, hp=False, cut=None, noline=False, hk=15):
     X0 = X; X = match(X, B)
     if hp:  # 실링팬: 바탕 밝기와 상관없이 날개·몸통 윤곽만
         hx = lum(X) - cv2.GaussianBlur(lum(X), (0, 0), 6); hb = lum(B) - cv2.GaussianBlur(lum(B), (0, 0), 6); d = np.abs(hx - hb)
     else: d = np.abs(X[..., :3] - B[..., :3]).max(-1)
     d = d * (X[..., 3] > 8) * boxm(X.shape[:2], boxes)
     if cut: d = d * (1 - boxm(X.shape[:2], cut))
-    if hp: d = cv2.morphologyEx(((d > th)*255).astype(np.uint8), cv2.MORPH_CLOSE, np.ones((15, 15), np.uint8)).astype(np.float32)
+    if hp: d = cv2.morphologyEx(((d > th)*255).astype(np.uint8), cv2.MORPH_CLOSE, np.ones((hk, hk), np.uint8)).astype(np.float32)
     m = (d > th).astype(np.uint8)
     m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((2, 2), np.uint8))
+    if noline:  # 39: 우물 테두리 같은 긴 가로줄은 빼고(평천장에 붙이면 줄 잔상) 기구만
+        ln = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((1, max(9, X.shape[1]//25)), np.uint8))
+        m = m * (1 - cv2.dilate(ln, np.ones((7, 3), np.uint8)))
     m = cv2.dilate(m, np.ones((grow, grow), np.uint8)).astype(np.float32)
     m = cv2.GaussianBlur(m, (0, 0), feather) * 255
     out = (X0 if raw else X).copy(); out[..., 3] = np.minimum(X[..., 3], m); return out
+def tint(P, X, B, box, keep=False):  # 39: 실링팬 둘레 천장색을 붙일 바탕 색에 맞춤(주광색에서 푸른 테두리 없앰)
+    H, W = X.shape[:2]; x0, y0, x1, y1 = box; sl = (slice(int(y0*H), int(y1*H)), slice(int(x0*W), int(x1*W)))
+    m = (P[..., 3][sl] < 20) & (X[..., 3][sl] > 200)
+    r = (B[..., :3][sl][m].mean(0) + 1) / (X[..., :3][sl][m].mean(0) + 1); Q = P.copy(); Q[..., :3] = X[..., :3] * r
+    if keep: w = np.clip((lum(X) - 215) / 25, 0, 1)[..., None]; Q[..., :3] = Q[..., :3] * (1 - w) + X[..., :3] * w
+    return Q
+SOF = [(.26, .355, .74, .415)]  # 40: 창가 커튼박스 앞 천장 단 — 사진마다 그림자가 달라 조명 층에 딸려 오면 벽지가 안 입혀짐
+def fit(P, c, h):  # 42: 가장 큰 덩어리(방등)를 높이 h, 가운데 c 로 옮김 — 우물 턱을 넘지 않게
+    a = (P[..., 3] > 128).astype(np.uint8); n, lab, st, _ = cv2.connectedComponentsWithStats(a, 8)
+    i = 1 + int(np.argmax(st[1:, 4])); x, y, w, hh = st[i, :4]; H, W = a.shape
+    keep = cv2.dilate((lab == i).astype(np.uint8), np.ones((25, 25), np.uint8)).astype(np.float32)
+    Q = P.copy(); Q[..., 3] *= keep
+    k = h * H / hh; cx, cy = x + w / 2, y + hh / 2
+    M = np.float32([[k, 0, c[0]*W - k*cx], [0, k, c[1]*H - k*cy]])
+    return cv2.warpAffine(Q, M, (W, H), flags=cv2.INTER_LINEAR, borderValue=0)
 CEN = [(.28, 0, .72, .5)]; SIDES = [(0, 0, .3, .6), (.7, 0, 1, .6)]; ALL = [(0, 0, 1, 1)]
 os.makedirs(OUT, exist_ok=True)
 for t in ['day', 'N', 'D', 'W']:
@@ -51,11 +69,16 @@ for t in ['day', 'N', 'D', 'W']:
     flat = inpaint(f4, spots(f4) * (boxm(f4.shape[:2], ALL) > 0).astype(np.uint8))
     cove = inpaint(c4, (spots(c4) * (1 - boxm(c4.shape[:2], [(.25, .05, .75, .5)]))).astype(np.uint8))
     save(flat, f'P-flat-{t}-c'); save(cove, f'P-cove-{t}-c')
-    save(part(f4, flat, ALL, th=14, grow=7, feather=3, raw=True), f'P-WD-{t}-c')
+    save(part(f4, flat, ALL, th=14, grow=7, feather=3, raw=True, cut=SOF), f'P-WD-{t}-c')
     save(part(c4, cove, ALL, th=14, grow=7, feather=3, raw=True), f'P-WDc-{t}-c')
-    if F['F1'] is not None: save(part(F['F1'], flat, CEN, th=30, grow=9, raw=True), f'P-SQ-{t}-c')
-    if F['F2'] is not None: save(part(F['F2'], flat, SIDES), f'P-MG-{t}-c')
-    if C['C2'] is not None: save(part(C['C2'], cove, SIDES, cut=[(.25, .18, .75, .42)]), f'P-MGc-{t}-c')
+    if F['F1'] is not None:
+        # 42: 톤마다 AI 사진 속 방등 크기·빛 번짐이 달라(전구색은 넓적, 주광색은 구름 테두리) 또렷한 낮 사진 방등 하나를 모든 톤에 씀 — 둘레 천장색만 톤 바탕에 맞추고 빛나는 면은 그대로
+        if t == 'day': SQ0 = (part(F['F1'], flat, CEN, th=30, grow=9, raw=True, cut=SOF), F['F1'])
+        sq, X1 = SQ0
+        save(tint(sq, X1, flat, CEN[0], keep=True), f'P-SQ-{t}-c')
+        save(fit(tint(sq, X1, cove, CEN[0], keep=True), (.503, .295), .102), f'P-SQc-{t}-c')  # 42: 우물 안에 들어가게 줄이고 가운데로
+    if F['F2'] is not None: save(part(F['F2'], flat, SIDES, th=10, grow=5, hp=True, hk=5), f'P-MG-{t}-c')  # 39: 밤 빛 번짐(흰 얼룩) 대신 레일·등기구 윤곽만
+    if C['C2'] is not None: save(part(C['C2'], cove, SIDES, th=10, grow=5, hp=True, hk=5, cut=[(.25, .18, .75, .42)]), f'P-MGc-{t}-c')
     if F['F3'] is not None: save(part(F['F3'], flat, ALL, th=22, grow=13, feather=5, raw=True), f'P-LN-{t}-c')
-    if C['C1'] is not None: save(part(C['C1'], cove, [(.40, .215, .60, .33)], th=9, grow=7, hp=True), f'P-FN-{t}-c')
+    if C['C1'] is not None: BX = (.40, .2235, .60, .345); save(tint(part(C['C1'], cove, [BX], th=12, grow=3, feather=1.5, hp=True, raw=True), C['C1'], flat, BX), f'P-FN-{t}-c')  # 39: 위 우물 테두리 줄(평천장에 붙이면 잔상)은 빼고 날개 끝·몸통 아래까지
     print(t, 'ok')
