@@ -264,6 +264,7 @@ body{font-weight:500;letter-spacing:-.01em}
 .tab:only-child{display:flex;align-items:center;gap:1vw;padding:.9vw 1.4vw;text-align:left}.tab:only-child u{display:inline-flex;align-items:center;justify-content:center;width:1.8vw;height:1.8vw;border-radius:50%;background:var(--accent);color:#fff;letter-spacing:0;font-size:.9vw}.tab:only-child small{display:inline;margin:0 0 0 auto;font-size:.95vw;color:var(--accent)}
 .opts.xo{display:flex;flex-direction:column}.opts.xo .xcard{display:flex;flex-direction:column;height:100%;min-height:0}.opts.xo .xcard img{flex:1;min-height:0;aspect-ratio:auto}
 /* 12/19 현관 안내 문구가 카드 높이에 눌려 둘째 줄이 잘리던 것 — 안내 칸은 줄어들지 않게 */.opts.xo .opt.soon{flex-shrink:0}
+/* 12/19 점검 7: 현관 중문·필름 카드 사진이 얇은 띠로 눌리던 것 — 사진 높이 최소 보장, 칸 높이 제한 풀기 */@media (orientation:landscape){.opts.xo{max-height:none}.opts.xo .xcard{flex-shrink:0;height:auto}.opts.xo .xcard img{flex:none;height:3.4vw;min-height:44px}}
 .xcard{display:block;width:100%;border:.15vw solid var(--line);background:#fff;border-radius:.6vw;overflow:hidden;cursor:pointer;padding:0;text-align:left;font-family:inherit}
 .xcard img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block}.xcard b{display:block;font-family:var(--serif);font-size:1.5vw;font-weight:600;padding:1vw 1.2vw .2vw}.xcard span{display:block;font-size:1vw;color:var(--accent);padding:0 1.2vw 1.2vw;font-weight:600}
 body>.toast{position:fixed;z-index:90;bottom:6vw;top:auto}.xov{position:fixed;inset:0;z-index:70;background:#fffdf9;display:none;flex-direction:column}.app.xon .xov{display:flex}
