@@ -72,7 +72,7 @@ button{font-family:inherit}
 .opt .rk{position:absolute;left:.5vw;top:.5vw;background:var(--accent);color:#fff;font-size:.75vw;font-weight:600;padding:.2vw .6vw;border-radius:.45vw}
 .opt.none .sw{display:flex;align-items:center;justify-content:center;font-size:.9vw;font-weight:600;color:var(--sub)}
 /* 12/16 대표님: 천장 배치도가 보이면 아래 조명 선택지가 0높이로 잘리던 것 — 선택지는 최소 2줄 높이 + 스크롤, 배치도는 작게 줄어들게, 그래도 넘치면 오른쪽 칸 전체 스크롤 */
-.panel:has(.ltplan.on) .opts.lt{min-height:max(190px,26vh);flex:1 1 auto;grid-auto-rows:minmax(86px,auto);align-content:start}.panel:has(.ltplan.on){overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}.panel:has(.ltplan.on)>.foot{position:sticky;bottom:0;z-index:31;background:var(--bg);padding:.3vw 0;box-shadow:0 -.6vw 1.2vw var(--bg)}html.easy .panel:has(.ltplan.on)>.ez{position:sticky;bottom:var(--fh,56px);z-index:31;box-shadow:0 -.8vw 1.6vw rgba(248,243,236,.95)}.panel:has(.ltplan.on) .opts.lt .opt .nm{white-space:normal;line-height:1.25;overflow:visible;text-overflow:clip}.ltplan.on svg{width:auto;max-width:min(240px,40%);max-height:min(12vh,110px)}/* 12/16 대표 피드백 16: 벽지·바닥 샘플(카탈로그) 칸이 낮아 제목만 보이던 것 → 샘플 칸 최소 높이 확보(2~3줄), 칸 안에서 끝까지 스크롤, 오른쪽 칸 전체도 스크롤·아래 버튼 고정 */.kgrid .opt::before{content:none!important;display:none!important}/* 12/16 대표 피드백 12 다시: 천장·조명 카드 목록이 아래 '마음에 드는 것을 누르고 → 다음'·버튼(고정) 밑에 깔려 가리던 것 → 조명 탭은 오른쪽 칸을 고정 높이로 두고 카드 목록만 칸 안에서 끝까지 스크롤, 안내·버튼은 목록 아래 제자리(겹치지 않음), 위쪽 머리말은 작게 */@media (orientation:landscape){.panel.ltp{overflow:hidden!important}.panel.ltp>.foot,html.easy .panel.ltp>.ez{position:static!important;box-shadow:none!important;bottom:auto!important}.panel.ltp .opts.lt{flex:1 1 0!important;min-height:0!important;grid-auto-rows:minmax(max(96px,7.6vw),auto)!important;align-content:start!important;overflow-y:auto!important;overscroll-behavior:contain;scrollbar-width:thin;scroll-padding-bottom:1vw;padding-bottom:.6vw}.panel.ltp .ez .ezT{display:none}.panel.ltp>.lbl{display:none}.panel.ltp .tabs .tab{padding-top:.35vw;padding-bottom:.35vw;min-height:0}.panel.ltp .tabs .tab small,.panel.ltp .tabs .tab u{display:none}.panel.ltp .brand{min-height:0}.panel.ltp .brand .ezM{writing-mode:horizontal-tb;height:auto;min-height:0;padding:.3vw .6vw;white-space:nowrap;width:auto;flex:0 0 auto}.panel.ltp .brand small,.panel.ltp .brand .pcO{display:none}.panel.ltp .ltplan.on svg{max-height:min(9vh,90px)}.panel.ltp .ltplan{margin:0}.panel.ltp>.tel{display:none}.panel.ltp .ez{padding:.5vw .8vw;margin:.2vw 0}}@media (orientation:landscape){.panel.kat{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}.panel.kat .opts.kat{min-height:max(300px,min(46vh,440px));flex:1 1 0;overflow-y:auto;overscroll-behavior:contain}.panel.kat>.foot{position:sticky;bottom:0;z-index:31;background:var(--bg);padding:.3vw 0;box-shadow:0 -.6vw 1.2vw var(--bg)}html.easy .panel.kat>.ez{position:sticky;bottom:var(--fh,56px);z-index:31;box-shadow:0 -.8vw 1.6vw rgba(248,243,236,.95)}}@media (orientation:landscape) and (max-height:860px){.panel.kat .ez .ezT{display:none}.panel.kat>.tel{display:none}.panel.kat .ez{padding:.5vw .8vw;margin:.3vw 0}.panel.kat>.lbl{display:none}.panel.kat .tabs .tab{padding-top:.35vw;padding-bottom:.35vw;min-height:0}.panel.kat .tabs .tab small,.panel.kat .tabs .tab u{display:none}.panel.kat .brand{min-height:0}.panel.kat .brand .ezM{writing-mode:horizontal-tb;height:auto;min-height:0;padding:.3vw .6vw}.panel.kat .brand small{display:none}.panel.kat .opts.kat .kbr{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}.panel.kat .opts.kat .kbr button{flex:0 0 auto}.panel.kat .kgrid .ksw{aspect-ratio:4/3}.panel.kat .brand .ezM{white-space:nowrap;width:auto;flex:0 0 auto}.panel.kat .brand .pcO{display:none}}
+.panel:has(.ltplan.on) .opts.lt{min-height:max(190px,26vh);flex:1 1 auto;grid-auto-rows:minmax(86px,auto);align-content:start}.panel:has(.ltplan.on){overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}.panel:has(.ltplan.on)>.foot{position:sticky;bottom:0;z-index:31;background:var(--bg);padding:.3vw 0;box-shadow:0 -.6vw 1.2vw var(--bg)}html.easy .panel:has(.ltplan.on)>.ez{position:sticky;bottom:var(--fh,56px);z-index:31;box-shadow:0 -.8vw 1.6vw rgba(248,243,236,.95)}.panel:has(.ltplan.on) .opts.lt .opt .nm{white-space:normal;line-height:1.25;overflow:visible;text-overflow:clip}.ltplan.on svg{width:auto;max-width:min(240px,40%);max-height:min(12vh,110px)}/* 12/16 대표 피드백 16: 벽지·바닥 샘플(카탈로그) 칸이 낮아 제목만 보이던 것 → 샘플 칸 최소 높이 확보(2~3줄), 칸 안에서 끝까지 스크롤, 오른쪽 칸 전체도 스크롤·아래 버튼 고정 */.kgrid .opt::before{content:none!important;display:none!important}/* 12/16 대표 피드백 12 다시: 천장·조명 카드 목록이 아래 '마음에 드는 것을 누르고 → 다음'·버튼(고정) 밑에 깔려 가리던 것 → 조명 탭은 오른쪽 칸을 고정 높이로 두고 카드 목록만 칸 안에서 끝까지 스크롤, 안내·버튼은 목록 아래 제자리(겹치지 않음), 위쪽 머리말은 작게 */@media (orientation:landscape){.panel.ltp{overflow:hidden!important}.panel.ltp>.foot,html.easy .panel.ltp>.ez{position:static!important;box-shadow:none!important;bottom:auto!important}.panel.ltp .opts.lt{flex:1 1 0!important;min-height:0!important;grid-auto-rows:minmax(max(96px,7.6vw),auto)!important;align-content:start!important;overflow-y:auto!important;overscroll-behavior:contain;scrollbar-width:thin;scroll-padding-bottom:1vw;padding-bottom:.6vw}.panel.ltp .ez .ezT{display:none}.panel.ltp>.lbl{display:none}.panel.ltp .tabs .tab{padding-top:.35vw;padding-bottom:.35vw;min-height:0}.panel.ltp .tabs .tab small,.panel.ltp .tabs .tab u{display:none}.panel.ltp .brand{min-height:0}.panel.ltp .brand .ezM{writing-mode:horizontal-tb;height:auto;min-height:0;padding:.3vw .6vw;white-space:nowrap;width:auto;flex:0 0 auto}.panel.ltp .brand small,.panel.ltp .brand .pcO{display:none}.panel.ltp .ltplan.on svg{max-height:min(9vh,90px)}.panel.ltp .ltplan{margin:0}.panel.ltp>.tel{display:none}.panel.ltp .ez{padding:.5vw .8vw;margin:.2vw 0}}@media (orientation:landscape){.panel.kat{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}.panel.kat .opts.kat{min-height:max(300px,min(46vh,440px));flex:1 1 0;overflow-y:auto;overscroll-behavior:contain}.panel.kat>.foot{position:sticky;bottom:0;z-index:31;background:var(--bg);padding:.3vw 0;box-shadow:0 -.6vw 1.2vw var(--bg)}html.easy .panel.kat>.ez{position:sticky;bottom:var(--fh,56px);z-index:31;box-shadow:0 -.8vw 1.6vw rgba(248,243,236,.95)}}/* 12/19 점검 6: 1920(16:9)도 1366과 같게 — 단계 칸 작게, 벽지·바닥 샘플이 보이게 */@media (orientation:landscape) and (max-height:860px),(orientation:landscape) and (min-aspect-ratio:16/10){.panel.kat .ez .ezT{display:none}.panel.kat>.tel{display:none}.panel.kat .ez{padding:.5vw .8vw;margin:.3vw 0}.panel.kat>.lbl{display:none}.panel.kat .tabs .tab{padding-top:.35vw;padding-bottom:.35vw;min-height:0}.panel.kat .tabs .tab small,.panel.kat .tabs .tab u{display:none}.panel.kat .brand{min-height:0}.panel.kat .brand .ezM{writing-mode:horizontal-tb;height:auto;min-height:0;padding:.3vw .6vw}.panel.kat .brand small{display:none}.panel.kat .opts.kat .kbr{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}.panel.kat .opts.kat .kbr button{flex:0 0 auto}.panel.kat .kgrid .ksw{aspect-ratio:4/3}.panel.kat .brand .ezM{white-space:nowrap;width:auto;flex:0 0 auto}.panel.kat .brand .pcO{display:none}}
 .ltplan{display:none;margin:0 0 .5vw;align-items:center;gap:.8vw}.ltplan.on{display:flex}.ltplan svg{width:40%;max-width:240px;height:auto;display:block;flex:none}.ltplan small{font-size:.95vw;color:var(--sub);line-height:1.5;text-align:left}
 .ltnote{display:none;font-size:.82vw;color:var(--sub);text-align:center;margin-top:-.4vw}.ltnote.on{display:block}
 .dn{position:absolute;left:1.4vw;top:4.6vw;z-index:22;display:none;background:rgba(255,255,255,.92);border-radius:.45vw;padding:.3vw;gap:.2vw;box-shadow:0 .3vw 1vw rgba(0,0,0,.12)}
@@ -264,6 +264,7 @@ body{font-weight:500;letter-spacing:-.01em}
 .tab:only-child{display:flex;align-items:center;gap:1vw;padding:.9vw 1.4vw;text-align:left}.tab:only-child u{display:inline-flex;align-items:center;justify-content:center;width:1.8vw;height:1.8vw;border-radius:50%;background:var(--accent);color:#fff;letter-spacing:0;font-size:.9vw}.tab:only-child small{display:inline;margin:0 0 0 auto;font-size:.95vw;color:var(--accent)}
 .opts.xo{display:flex;flex-direction:column}.opts.xo .xcard{display:flex;flex-direction:column;height:100%;min-height:0}.opts.xo .xcard img{flex:1;min-height:0;aspect-ratio:auto}
 /* 12/19 현관 안내 문구가 카드 높이에 눌려 둘째 줄이 잘리던 것 — 안내 칸은 줄어들지 않게 */.opts.xo .opt.soon{flex-shrink:0}
+/* 12/19 점검 7: 현관 중문·필름 카드 사진이 얇은 띠로 눌리던 것 — 사진 높이 최소 보장, 칸 높이 제한 풀기 */@media (orientation:landscape){.opts.xo{max-height:none}.opts.xo .xcard{flex-shrink:0;height:auto}.opts.xo .xcard img{flex:none;height:3.4vw;min-height:44px}}
 .xcard{display:block;width:100%;border:.15vw solid var(--line);background:#fff;border-radius:.6vw;overflow:hidden;cursor:pointer;padding:0;text-align:left;font-family:inherit}
 .xcard img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block}.xcard b{display:block;font-family:var(--serif);font-size:1.5vw;font-weight:600;padding:1vw 1.2vw .2vw}.xcard span{display:block;font-size:1vw;color:var(--accent);padding:0 1.2vw 1.2vw;font-weight:600}
 body>.toast{position:fixed;z-index:90;bottom:6vw;top:auto}.xov{position:fixed;inset:0;z-index:70;background:#fffdf9;display:none;flex-direction:column}.app.xon .xov{display:flex}
@@ -287,6 +288,7 @@ body>.toast{position:fixed;z-index:90;bottom:6vw;top:auto}.xov{position:fixed;in
 @media (orientation:portrait){.st-go{row-gap:2vw;column-gap:1.6vw}#stRec{font-size:3.6vw;padding:3.2vw 3.4vw;min-height:11vw}#stTour{font-size:3.6vw;padding:3.2vw 2vw;min-height:11vw}#stGo{font-size:5vw;padding:3.4vw 0}#stGo[data-sum]:not([data-sum=""])::before{font-size:3.2vw;margin-bottom:.8vw}.st-mrow{gap:2.4vw}}
 @media (min-width:900px) and (min-aspect-ratio:3/2){.st-in{padding-top:1.8vw;gap:1vw}.st-t img{aspect-ratio:2.6/1}.st-t.sm img{aspect-ratio:2.5/1}.st-go{padding-top:.8vw}.st-hd h2{font-size:3vw}.st-hd p{margin-top:.2vw}
  /* 12/18 셀프점검 4: ② 셋째 줄 이름이 아래 띠에 가리지 않게 */.st-in{gap:.6vw}.st-t.sm img{aspect-ratio:3/1}}
+@media (min-width:900px) and (min-aspect-ratio:16/10){/* 12/19 점검 4: TV(16:9)에서 ③ 분위기 줄까지 한 화면에, 하나 고르면 커지는 아래 버튼이 셋째 줄 이름을 가리지 않게 — 사진 높이만 줄임 */.st-t img{aspect-ratio:4.4/1}.st-t.sm img{aspect-ratio:5.2/1}#start .st-mood img{width:3.8vw;aspect-ratio:3/2}#start .st-mood button:has(img){padding-top:.35vw;padding-bottom:.35vw}html #start .st-hd h2{font-size:2.6vw!important}}
 
 /* v144 고급 톤: 알약 모양 대신 부드러운 모서리, 굵기 600으로 통일 */
 .hot b{letter-spacing:-.01em;border:1px solid rgba(160,120,70,.22);backdrop-filter:blur(6px)}
@@ -410,7 +412,7 @@ body.looking #hint{display:none}.stage.look.drag .toast{opacity:0!important}.sta
 #intro{position:fixed;inset:0;z-index:80;display:grid;grid-template-columns:1.62fr 1fr;gap:1.4vw;padding:1.6vw;background:linear-gradient(180deg,#fffdf9,#f6efe4)}
 #intro.off{display:none}
 /* 12/18 7번: 커튼·블라인드 탭 — 체험관 사진을 큰 사진 자리에, 오른쪽 패널에서 바로 고르기 */
-#chIn{position:absolute;inset:0;z-index:19;display:none;background:#eee6da}#chIn iframe{width:100%;height:100%;border:0;display:block}
+#chIn{position:absolute;inset:0;z-index:19;display:none;background:#eee6da}#chIn iframe{width:100%;height:100%;border:0;display:block}#chIn iframe{filter:brightness(1.13) contrast(1.03) saturate(.95)}/* 12/19 점검 12: 커튼 탭 사진만 회색빛·어둡던 것 → 다른 탭처럼 밝게(사진 칸만) */
 #chIn .chld{position:absolute;inset:0;display:grid;place-items:center;color:#8a7a64;font-size:1.2vw;pointer-events:none}#chIn.ok .chld{display:none}
 .stage.chon #chIn{display:block}.stage.chon .dn,.stage.chon .ltai,.stage.chon #czB,.stage.chon .mmap{display:none!important}
 /* 27(12/18 대표 선택): 방 이동 버튼은 커튼 탭에서도 다른 단계와 같은 자리에 */.stage.chon:not(.cmp) .hots{opacity:1!important;scale:1!important}
@@ -469,6 +471,7 @@ html.easy #look,html.easy #full,html.easy #all,html.easy #czB,html.easy .tools #
 
 /* 12/15 초보용: 시작 화면 큰 단추 + 처음 한 번 쓰는 법 3가지 */
 .ezGo{display:none}html.easy .ezGo{display:inline-block;margin:.8vw 0 .2vw;border:0;border-radius:3vw;padding:1vw 2.4vw;background:#a8742f;color:#fff;font:inherit;font-size:1.25vw;cursor:pointer;box-shadow:0 .5vw 1.5vw rgba(168,116,47,.3)}
+.ezC i{font-style:normal}.ezC .ezP{display:none}@media (orientation:portrait){.ezC .ezL{display:none}.ezC .ezP{display:inline}}/* 12/19 점검 3: 휴대폰(세로)은 위·아래 배치 */
 .ezC{display:none;position:fixed;inset:0;z-index:90;background:rgba(60,45,25,.45);align-items:center;justify-content:center}.ezC.on{display:flex}
 .ezCb{background:#fffaf2;border-radius:1.6vw;padding:2.2vw 2.6vw;max-width:46vw;box-shadow:0 2vw 5vw rgba(0,0,0,.2)}
 .ezCb h3{margin:0 0 1.2vw;font-size:1.8vw;color:#4a3519;text-align:center}
@@ -506,7 +509,7 @@ html.easy .brand .pcO{display:none}.brand .ezM{white-space:nowrap;flex-shrink:0}
 .kcol button.opt{box-shadow:0 0 0 2px #b9a284,0 .2vw .5vw rgba(90,60,30,.15)}.kcol button.opt.on{box-shadow:none}
 .ezM{font-size:max(13px,.75vw)}.xcard.ltx span{font-size:max(13px,.78vw)}.hot b{font-size:max(13px,.85vw)!important}
 </style>
-<link rel="stylesheet" href="m145.css?v=604a81b">
+<link rel="stylesheet" href="m145.css?v=d5b6d34">
 </head>
 <body>
 <div class="app" id="app">
@@ -549,7 +552,7 @@ html.easy .brand .pcO{display:none}.brand .ezM{white-space:nowrap;flex-shrink:0}
     <div class="tools"><button id="all">집 전체 보기</button><button id="czB">방 전체 보기</button><button id="look">끌어서 둘러보기</button><button id="cmp">전후 비교</button><button id="full">전체 화면</button></div>
   </div>
   <div class="panel">
-    <div class="brand"><h1 id="title">나만의 거실 만들기</h1><span class="stM" id="stM" aria-live="polite"></span><button class="chg" id="chg"><span class="pcO">고칠 곳 </span>다시 고르기</button><button class="ezM" id="ezM">전문가 모드</button><small>DECO IN HOME</small></div>
+    <div class="brand"><h1 id="title">거실 만들기</h1><span class="stM" id="stM" aria-live="polite"></span><button class="chg" id="chg"><span class="pcO">고칠 곳 </span>다시 고르기</button><button class="ezM" id="ezM">전문가 모드</button><small>DECO IN HOME</small></div>
     <div class="rooms" id="rooms"></div>
     <div class="lbl pl">분위기 한 번에 고르기</div>
     <div class="presets" id="presets"></div>
@@ -566,13 +569,13 @@ html.easy .brand .pcO{display:none}.brand .ezM{white-space:nowrap;flex-shrink:0}
   </div>
   <div class="chov" id="chov"><button class="chx" id="chx">✕ 플래너로 돌아가기</button><iframe id="chf" title="커튼·블라인드 체험관"></iframe></div>
   <div class="ezC" id="ezC" role="dialog" aria-label="쓰는 법"><div class="ezCb"><h3>쓰는 법은 딱 3가지예요</h3>
-  <ol><li><b>1</b><span>오른쪽에서 마음에 드는 걸 <em>누르면</em><br>왼쪽 우리 집 사진이 바로 바뀌어요</span></li>
-  <li><b>2</b><span>오른쪽 아래 <em>다음 ▶</em> 을 누르면<br>다음 고를 것으로 넘어가요</span></li>
+  <ol><li><b>1</b><span><i class="ezL">오른쪽</i><i class="ezP">아래</i>에서 마음에 드는 걸 <em>누르면</em><br><i class="ezL">왼쪽</i><i class="ezP">위</i> 우리 집 사진이 바로 바뀌어요</span></li>
+  <li><b>2</b><span><i class="ezL">오른쪽 아래</i><i class="ezP">맨 아래</i> <em>다음 ▶</em> 을 누르면<br>다음 고를 것으로 넘어가요</span></li>
   <li><b>3</b><span>다 고르면 <em>제안서</em>가 자동으로 나와요</span></li></ol>
   <button id="ezCx">알겠어요 · 시작하기</button></div></div>
 <div class="hint" id="hint"><b>처음이세요? 오른쪽 분위기 하나를 눌러 보세요</b><span>누르는 순간 우리 집이 바뀌어요</span></div>
 </div>
-<script src="../roomviz145.js?v=604a81b"></script><script src="../data/ceil.js"></script><script src="cat.js"></script><script>window.CFG_KEEP=window.CFG;</script><script src="../data/film.js"></script><script>window.FILM=(window.CFG||{}).products||[];window.CFG=window.CFG_KEEP;</script>
+<script src="../roomviz145.js?v=d5b6d34"></script><script src="../data/ceil.js"></script><script src="cat.js"></script><script>window.CFG_KEEP=window.CFG;</script><script src="../data/film.js"></script><script>window.FILM=(window.CFG||{}).products||[];window.CFG=window.CFG_KEEP;</script>
 <script>
 const DATA={
  floor:{name:'바닥',items:[
@@ -613,10 +616,10 @@ const ORDER=['floor','wall','curtain'];
 // 공간: 사진이 준비되면 ready:1 로 바꾸고 layers/<공간>/ 에 넣기
 // dir: layers/ 아래 폴더('' = 거실), has: 사진이 준비된 자재(없으면 '사진 준비 중')
 const ROOMS=[
- {id:'living',nm:'거실',ready:1,dir:'',badge:'34평 A형 · 거실',title:'나만의 거실 만들기',has:['f1','f2','f3','f4','w1','w2','w3','w4','c1','c2','c3','c4']},
- {id:'master',nm:'안방',ready:1,dir:'master/',badge:'34평 A형 · 안방',title:'나만의 안방 만들기',orig:['f2','w2','c2'],has:['f1','f2','f3','f4','w1','w2','w3','w4','c1','c2','c3','c4']},
- {id:'kitchen',nm:'주방',ready:1,dir:'kitchen/',badge:'34평 A형 · 주방',title:'나만의 주방 만들기',orig:['f2','w2','c2'],has:['f1','f2','f3','f4','w1','w2','w3','w4','c1','c2','c3','c4']},
- {id:'kids',nm:'작은방',ready:1,dir:'kids/',badge:'34평 A형 · 작은방',title:'나만의 작은방 만들기',orig:['f2','w2','c2'],has:['f1','f2','f3','f4','w1','w2','w3','w4','c1','c2','c3','c4']}];
+ {id:'living',nm:'거실',ready:1,dir:'',badge:'34평 A형 · 거실',title:'거실 만들기',has:['f1','f2','f3','f4','w1','w2','w3','w4','c1','c2','c3','c4']},
+ {id:'master',nm:'안방',ready:1,dir:'master/',badge:'34평 A형 · 안방',title:'안방 만들기',orig:['f2','w2','c2'],has:['f1','f2','f3','f4','w1','w2','w3','w4','c1','c2','c3','c4']},
+ {id:'kitchen',nm:'주방',ready:1,dir:'kitchen/',badge:'34평 A형 · 주방',title:'주방 만들기',orig:['f2','w2','c2'],has:['f1','f2','f3','f4','w1','w2','w3','w4','c1','c2','c3','c4']},
+ {id:'kids',nm:'작은방',ready:1,dir:'kids/',badge:'34평 A형 · 작은방',title:'작은방 만들기',orig:['f2','w2','c2'],has:['f1','f2','f3','f4','w1','w2','w3','w4','c1','c2','c3','c4']}];
 let room='living';const R=()=>ROOMS.find(r=>r.id==room);
 const isSoon=it=>!it.cat&&(it.soon||!R().has.includes(it.id));
 const isOrig=it=>!it.cat&&it.orig||(R().orig||[]).includes(it.id); // 원래 사진 그대로인 자재(층 없음)
@@ -782,7 +785,7 @@ function ltOpts0(){const L=LTR[room];if(!L)return `<div class="opt soon" style="
 // v145 대표님 벽지 샘플(원래 플래너 data/wall.js 105종·334색) — 누르면 방 벽에 바로 입힘
 const isCat=id=>typeof id=='string'&&id.startsWith('k:');const CK={};let kBr='',kTok=0;
 const catOf=id=>{const [,d,c]=id.split(':');const W=WCAT[+d];return {W,C:W.c[+c]}};
-function catItem(id){let it=DATA.wall.items.find(i=>i.id==id);if(!it){const {W,C}=catOf(id);it={id,nm:W.b+' '+C[0],ds:W.t+' · 대표님 샘플',cat:1,img:'../'+C[1],hex:C[2]};DATA.wall.items.push(it);}return it}
+function catItem(id){let it=DATA.wall.items.find(i=>i.id==id);if(!it){const {W,C}=catOf(id);it={id,nm:W.b+' '+C[0],ds:W.t,cat:1,img:'../'+C[1],hex:C[2]};DATA.wall.items.push(it);}return it}
 async function tintFam(d,fam,id){const key=d+fam+'|'+id;if(CK[key])return CK[key];const it=catItem(id);
  const [L,M,T]=await Promise.all([ldCO(d+fam+'1.webp'),ldCO(d+fam+'m.png'),ldCO(it.img).catch(()=>null)]);const W=L.naturalWidth,H=L.naturalHeight;
  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(L,0,0);const D=x.getImageData(0,0,W,H),d0=D.data;
@@ -797,7 +800,7 @@ function catLayer(key,fam,id,z){if(imgs[key])return;const d='layers/'+R().dir;co
 function ensureCat(){if(isCat(state.wall))catItem(state.wall);}
 let fBr='',cTy='';
 function gridUI(title,sub,chips,cur,list){return `<div class="kcat"><h4>${title}<small>${sub}</small></h4><div class="kbr">${chips.map(([v,n])=>`<button class="${cur==v?'on':''}" data-kf="${v}">${n}</button>`).join('')}</div><div class="kgrid">${list.map(it=>`<button class="opt ${state[tab]==it.id?'on':''}" data-id="${it.id}"><i class="ksw" style="background-image:url('${it.img}')"></i><b class="kn">${it.nm}</b></button>`).join('')}</div></div>`}
-function floorUI(){const L=DATA.floor.items;const B=[...new Set(L.map(i=>i.br))];return gridUI('대표님 바닥 샘플',L.length+'종 · 누르면 바로 깔려요',[['','전체']].concat(B.map(b=>[b,b])),fBr,L.filter(i=>!fBr||i.br==fBr));}
+function floorUI(){const L=DATA.floor.items;const B=[...new Set(L.map(i=>i.br))];return gridUI('바닥 샘플',L.length+'종 · 누르면 바로 깔려요',[['','전체']].concat(B.map(b=>[b,b])),fBr,L.filter(i=>!fBr||i.br==fBr));}
 /* 12/18 대표님: 상담 화면에서 E-모델하우스로 넘어가는 배너·버튼·연결 없앰 — 커튼·블라인드는 탭 안에서 바로(curUI 는 아래 7번 스크립트) */
 // v145 사내 통합프로그램 커튼·블라인드 체험관(운영 v41.5 복사본) — 열기·반만·닫기, 블라인드 올리기·내리기·채광
 function openCh(){/* 12/14 대표님: E-모델하우스 원본 그대로 — 1단계(평면도·평수·방)부터, 시공 사례 목록(샘플)은 숨김 */
@@ -805,7 +808,7 @@ function openCh(){/* 12/14 대표님: E-모델하우스 원본 그대로 — 1�
  const clean=()=>{try{const d=f.contentDocument;if(!d||d.getElementById('dhPlan'))return;const s=d.createElement('style');s.id='dhPlan';s.textContent='.m20-case-strip,.cc-bar{display:none!important}';d.head.appendChild(s);}catch(e){}};
  /* 12/16 대표님: 주방에서 열면 주방(블라인드), 안방이면 안방 — 지금 방·같은 평형(34평 A)으로 바로 */
  const CHR={living:'거실',master:'안방',kids:'작은방',kitchen:'주방·식당'};const chGo=()=>{try{const w=f.contentWindow;if(w&&w.PMGO)w.PMGO('84A',CHR[room]||'거실');}catch(e){}};
- if(!f.src){f.addEventListener('load',()=>{clean();setTimeout(clean,1500);setTimeout(clean,4000);setTimeout(chGo,700)});f.src='../ch145/index.html?v=604a81b';}else{clean();chGo();}}
+ if(!f.src){f.addEventListener('load',()=>{clean();setTimeout(clean,1500);setTimeout(clean,4000);setTimeout(chGo,700)});f.src='../ch145/index.html?v=d5b6d34';}else{clean();chGo();}}
 function catUI(){const sel=isCat(WCUR())?catOf(WCUR()):null;const di=sel?+WCUR().split(':')[1]:-1;const BR=[...new Set(WCAT.map(w=>w.b))];
  const list=WCAT.map((w,i)=>[w,i]).filter(([w])=>!kBr||w.b==kBr);
  return `<div class="kcat"><h4>${wTgt=='c'?'천장':'벽'} 벽지 샘플<small>${WCAT.length}종 · 누르면 ${wTgt=='c'?'천장에만':wTgt=='o'?'벽에만':/kit/.test(RK[room])?'벽에':'벽과 천장에 함께'} 바로 입혀져요</small></h4>`+
@@ -835,7 +838,7 @@ function render(){chPre();/* 24: 단계(탭) 바꾸면 목록 맨 위로 */if(re
  const heroId=hOK&&HERO.includes(exact)?'hero-'+exact:hOv?'hero-'+hOv:'';
  
  Object.keys(imgs).forEach(id=>imgs[id].classList.toggle('on',ORDER.some(k=>state[k]==id)||id==mixId||id==ceilId||id==heroId));
- $('scope').classList.toggle('on',tab=='wall'&&!/kit/.test(RK[room]));$('scope').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.s==wTgt));const lk=LTH[room]&&ltSel[room]?LTH[room][ltSel[room]]:null;$('tone').classList.toggle('on',tab=='light'&&!!lk);$('tone').querySelectorAll('button').forEach(b=>{const ok=lk&&lk.includes(b.dataset.t);b.disabled=!ok;b.style.opacity=ok?'':'.35';b.classList.toggle('on',(ltNight||room!='living')&&ltTon(room)==b.dataset.t)});$('ltnote').classList.toggle('on',tab=='light'&&!!ltSel[room]&&!!LTO[ltSel[room]].deep);ltPlan();$('dn').classList.toggle('on',!!lk);$('dn').querySelectorAll('button').forEach(b=>b.classList.toggle('on',(b.dataset.n=='1')==ltNight));$('ltai').classList.toggle('on',!!lk);{/* 41: 지금 고른 곳 표시(옛 표시 코드가 덮어써서 아무것도 안 켜졌음) */const sv=wTgt=='c'?'c':ceilOn?'w':(state.wall||wTgt=='o')?'o':'w';/* 12/19 벽만 따로 */$('scope').querySelectorAll('button').forEach(b=>{b.classList.toggle('on',b.dataset.s==sv);b.setAttribute('aria-pressed',b.dataset.s==sv)})}
+ $('scope').classList.toggle('on',tab=='wall'&&!/kit/.test(RK[room]));$('scope').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.s==wTgt));const lk=LTH[room]&&ltSel[room]?LTH[room][ltSel[room]]:null;$('tone').classList.toggle('on',tab=='light'&&!!lk);$('tone').querySelectorAll('button').forEach(b=>{const ok=lk&&lk.includes(b.dataset.t);b.disabled=!ok;b.style.opacity=ok?'':'.35';b.classList.toggle('on',(ltNight||room!='living')&&ltTon(room)==b.dataset.t)});$('ltnote').classList.toggle('on',tab=='light'&&!!ltSel[room]&&!!LTO[ltSel[room]].deep);ltPlan();$('dn').classList.toggle('on',!!lk);$('dn').querySelectorAll('button').forEach(b=>b.classList.toggle('on',(b.dataset.n=='1')==ltNight));$('ltai').classList.toggle('on',!!lk);{/* 41: 지금 고른 곳 표시(옛 표시 코드가 덮어써서 아무것도 안 켜졌음) */const sv=wTgt=='c'?'c':ceilOn?'w':wTgt=='o'?'o':'w';/* 12/19 점검 2: 추천 벽지만 들어간 상태는 '벽·천장 함께'(누르면 함께 입혀지니까) *//* 12/19 벽만 따로 */$('scope').querySelectorAll('button').forEach(b=>{b.classList.toggle('on',b.dataset.s==sv);b.setAttribute('aria-pressed',b.dataset.s==sv)})}
  $('pick').innerHTML=cmp?'':ORDER.filter(k=>state[k]).map(k=>`<span><b>${DATA[k].name}</b>${nameOf(k,state[k])}${k=='wall'&&ceilOn?' · 천장 '+(ceilW?nameOf('wall',ceilW):'같게'):''}</span>`).join('')+(fmNm(room)?`<span><b>필름</b>${fmNm(room)}</span>`:'')+(ltSel[room]?`<span><b>조명</b>${ltName(room)}</span>`:'');ltDraw();
  stage.classList.toggle('cmp',cmp);{const ct=tab=='curtain'&&!!DATA.curtain;stage.classList.toggle('czt',ct);stage.classList.toggle('cz',ct&&!czOff);$('czB').innerHTML=`<span class="${czOff?'':'on'}">커튼 크게</span><span class="${czOff?'on':''}">방 전체</span>`;$('czB').setAttribute('aria-label',czOff?'지금 방 전체 · 누르면 커튼 크게':'지금 커튼 크게 · 누르면 방 전체');{const cn=$('czn');const cid=state.curtain;cn.innerHTML=ct&&cid?`<b>고른 커튼·블라인드</b>${nameOf('curtain',cid)}`:'';cn.classList.toggle('on',ct&&!!cid&&!cmp);}}$('cmp').classList.toggle('on',cmp);$('cmp').textContent=cmp?'비교 끝내기':'전후 비교';
  // 저장한 그대로면 '제안서 보기' 유지, 하나라도 바꾸면 다시 '이 조합 저장'
@@ -1095,7 +1098,7 @@ let t=0,stop=false;const nav=(d,e)=>{e.stopPropagation();stop=true;show((bi+d+BA
  let ezPend=null;/* 16: 방 넘기는 동안은 넘어갈 방 이름만 */
  /* 12/18 대표: 아트월처럼 '인테리어 더 고치기'만 골랐으면 방을 돌지 않고 바로 제안서 */const xOnly=()=>want.size>0&&[...want].every(k=>XK[k]);
  const upd=()=>{if(!on)return;if(ezPend){$('ezN').textContent=rNm(ezPend);return;}const TK=tabKeysE(),i=Math.max(0,TK.indexOf(tab)),r=curR(),ri=xOnly()?RO.length-1:RO.indexOf(r);
-  $('ezN').textContent=rNm(r)+' · '+(i+1)+' / '+TK.length+' ';{const sp=document.createElement('span');sp.style.whiteSpace='nowrap';sp.textContent=nmOf(TK[i]);$('ezN').appendChild(sp);}/* 2차 4-2: 단계 이름은 한 덩어리로(커튼·/블라인드 끊김 방지) */
+  if(r=='entry'&&!TK.some(k=>XR[k]=='entry')){/* 12/19 점검 15: 현관엔 커튼·조명·바닥이 없어 '1/3 커튼·블라인드'로 세지 않음 — 현관 항목 이름만 */$('ezN').textContent=rNm(r)+' · ';const sp=document.createElement('span');sp.style.whiteSpace='nowrap';sp.textContent='중문·필름';$('ezN').appendChild(sp);}else{$('ezN').textContent=rNm(r)+' · '+(i+1)+' / '+TK.length+' ';{const sp=document.createElement('span');sp.style.whiteSpace='nowrap';sp.textContent=nmOf(TK[i]);$('ezN').appendChild(sp);}/* 2차 4-2: 단계 이름은 한 덩어리로(커튼·/블라인드 끊김 방지) */}
   const last=i>=TK.length-1;$('ezX').textContent=last?(ri<0||ri>=RO.length-1?'제안서 보기 ▶':rNm(RO[ri+1])+'으로 ▶'):'다음 ▶';
   $('ezP').style.visibility=(i==0&&(xOnly()||ri<=0))?'hidden':'visible';};
  const clickTab=k=>{const b=document.querySelector('#tabs .tab[data-k="'+k+'"]');if(b)b.click();};
@@ -1117,7 +1120,7 @@ let t=0,stop=false;const nav=(d,e)=>{e.stopPropagation();stop=true;show((bi+d+BA
  const g=$('ezGo');if(g)g.onclick=()=>{const r=$('stRec');if(r)r.click();};
  let shown=false;try{shown=sessionStorage.getItem('dhCoach')==='1'}catch(e){}
  const tick=()=>{if(shown||!easy())return;const st=$('start'),it=$('intro');const vis=e=>e&&!e.classList.contains('off')&&getComputedStyle(e).display!='none';
-  if(!vis(st)&&!vis(it)){shown=true;try{sessionStorage.setItem('dhCoach','1')}catch(e){}setTimeout(()=>$('ezC').classList.add('on'),700);}};
+  if(!vis(st)&&!vis(it)&&!$('app').classList.contains('xon')/* 12/19 점검 3: 제품 고르기 창(화장실·필름 등)에서는 안 띄우고 방 화면으로 오면 */){shown=true;try{sessionStorage.setItem('dhCoach','1')}catch(e){}setTimeout(()=>{if($('app').classList.contains('xon')){shown=false;try{sessionStorage.removeItem('dhCoach')}catch(e){}return;}$('ezC').classList.add('on')},700);}};
  setInterval(tick,800);
  $('ezCx').onclick=()=>{$('ezC').classList.remove('on');const x=$('ezX');if(x){x.classList.remove('pulse');void x.offsetWidth;x.classList.add('pulse');}};
  $('ezC').addEventListener('click',e=>{if(e.target.id=='ezC')$('ezCx').click();});
@@ -1132,7 +1135,7 @@ function chOn(){return tab=='curtain'&&!ent&&!!CHN[room];}
 function chW(){const f=$('chs');try{const w=f&&f.contentWindow;return w&&w.PMGO&&w.document.getElementById('cStage')?w:null}catch(e){return null}}
 function chD(){const w=chW();return w?w.document:null}
 function chEnsure(){const f=$('chs');if(f.getAttribute('src'))return;f.addEventListener('load',()=>{chReady=false;chRoom=null;$('chIn').classList.remove('ok');let n=0;const wait=()=>{const w=chW();if(w&&w.FB1208&&w.FB1208.data){chInject();chReady=true;w.FB1208.hf().then(h=>{chHf=h||{};render()});render();}else if(++n<60)setTimeout(wait,250);};wait();});
-f.src='../ch145/index.html?v=604a81b';
+f.src='../ch145/index.html?v=d5b6d34';
 }
 function chInject(){const d=chD();if(!d||d.getElementById('dhTv'))return;const s=d.createElement('style');s.id='dhTv';s.textContent='html,body{overflow:hidden!important;background:#eee6da!important}body *{visibility:hidden!important}.dhfit,.dhfit *{visibility:visible!important}.dhfit{position:fixed!important;left:50%!important;top:50%!important;margin:0!important;border-radius:0!important;box-shadow:none!important;z-index:2147483000!important}.dhfit button,.dhfit .widebtn,.dhfit .r13-babtn,.dhfit .r12-nearbtn,.dhfit .zv-open,.dhfit .realtag,.dhfit .tag,.dhfit .fb12-ex,.dhfit .fb12-tour,.dhfit .note{display:none!important}';d.head.appendChild(s);}
 function chBlind(d){const pb=d.getElementById('p-blind');return !!(pb&&!pb.hidden);}
