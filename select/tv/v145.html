@@ -571,7 +571,7 @@ html.easy .brand .pcO{display:none}.brand .ezM{white-space:nowrap;flex-shrink:0}
   <button id="ezCx">알겠어요 · 시작하기</button></div></div>
 <div class="hint" id="hint"><b>처음이세요? 오른쪽 분위기 하나를 눌러 보세요</b><span>누르는 순간 우리 집이 바뀌어요</span></div>
 </div>
-<script src="../roomviz145.js?v=a1e5fa5"></script><script src="../data/ceil.js"></script><script src="cat.js"></script><script>window.CFG_KEEP=window.CFG;</script><script src="../data/film.js"></script><script>window.FILM=(window.CFG||{}).products||[];window.CFG=window.CFG_KEEP;</script>
+<script src="../roomviz145.js?v=f8b55c3"></script><script src="../data/ceil.js"></script><script src="cat.js"></script><script>window.CFG_KEEP=window.CFG;</script><script src="../data/film.js"></script><script>window.FILM=(window.CFG||{}).products||[];window.CFG=window.CFG_KEEP;</script>
 <script>
 const DATA={
  floor:{name:'바닥',items:[
@@ -804,7 +804,7 @@ function openCh(){/* 12/14 대표님: E-모델하우스 원본 그대로 — 1�
  const clean=()=>{try{const d=f.contentDocument;if(!d||d.getElementById('dhPlan'))return;const s=d.createElement('style');s.id='dhPlan';s.textContent='.m20-case-strip,.cc-bar{display:none!important}';d.head.appendChild(s);}catch(e){}};
  /* 12/16 대표님: 주방에서 열면 주방(블라인드), 안방이면 안방 — 지금 방·같은 평형(34평 A)으로 바로 */
  const CHR={living:'거실',master:'안방',kids:'작은방',kitchen:'주방·식당'};const chGo=()=>{try{const w=f.contentWindow;if(w&&w.PMGO)w.PMGO('84A',CHR[room]||'거실');}catch(e){}};
- if(!f.src){f.addEventListener('load',()=>{clean();setTimeout(clean,1500);setTimeout(clean,4000);setTimeout(chGo,700)});f.src='../ch145/index.html?v=a1e5fa5';}else{clean();chGo();}}
+ if(!f.src){f.addEventListener('load',()=>{clean();setTimeout(clean,1500);setTimeout(clean,4000);setTimeout(chGo,700)});f.src='../ch145/index.html?v=f8b55c3';}else{clean();chGo();}}
 function catUI(){const sel=isCat(WCUR())?catOf(WCUR()):null;const di=sel?+WCUR().split(':')[1]:-1;const BR=[...new Set(WCAT.map(w=>w.b))];
  const list=WCAT.map((w,i)=>[w,i]).filter(([w])=>!kBr||w.b==kBr);
  return `<div class="kcat"><h4>${wTgt=='c'?'천장':'벽'} 벽지 샘플<small>${WCAT.length}종 · 누르면 ${wTgt=='c'?'천장에만':wTgt=='o'?'벽에만':/kit/.test(RK[room])?'벽에':'벽과 천장에 함께'} 바로 입혀져요</small></h4>`+
@@ -1131,7 +1131,7 @@ function chOn(){return tab=='curtain'&&!ent&&!!CHN[room];}
 function chW(){const f=$('chs');try{const w=f&&f.contentWindow;return w&&w.PMGO&&w.document.getElementById('cStage')?w:null}catch(e){return null}}
 function chD(){const w=chW();return w?w.document:null}
 function chEnsure(){const f=$('chs');if(f.getAttribute('src'))return;f.addEventListener('load',()=>{chReady=false;chRoom=null;$('chIn').classList.remove('ok');let n=0;const wait=()=>{const w=chW();if(w&&w.FB1208&&w.FB1208.data){chInject();chReady=true;w.FB1208.hf().then(h=>{chHf=h||{};render()});render();}else if(++n<60)setTimeout(wait,250);};wait();});
-f.src='../ch145/index.html?v=a1e5fa5';
+f.src='../ch145/index.html?v=f8b55c3';
 }
 function chInject(){const d=chD();if(!d||d.getElementById('dhTv'))return;const s=d.createElement('style');s.id='dhTv';s.textContent='html,body{overflow:hidden!important;background:#eee6da!important}body *{visibility:hidden!important}.dhfit,.dhfit *{visibility:visible!important}.dhfit{position:fixed!important;left:50%!important;top:50%!important;margin:0!important;border-radius:0!important;box-shadow:none!important;z-index:2147483000!important}.dhfit button,.dhfit .widebtn,.dhfit .r13-babtn,.dhfit .r12-nearbtn,.dhfit .zv-open,.dhfit .realtag,.dhfit .tag,.dhfit .fb12-ex,.dhfit .fb12-tour,.dhfit .note{display:none!important}';d.head.appendChild(s);}
 function chBlind(d){const pb=d.getElementById('p-blind');return !!(pb&&!pb.hidden);}
@@ -1141,7 +1141,7 @@ function chFit(){const d=chD();if(!d)return;const w=d.defaultView,b=chBlind(d),o
  const W=w.innerWidth,H=w.innerHeight,k=Math.max(W/on.dataset.dw,H/on.dataset.dh);/* 사진 왼쪽 아래 DECO IN HOME 글자가 잘리지 않게 왼쪽 끝에 맞춤 */const X=Math.max(0,(on.dataset.dw*k-W)/2);/* 2차 1-4: 아래쪽이 잘려 글자가 반쯤 보이던 것 → 사진 아래 2%까지는 보이게 필요한 만큼만 위로 */const SH=on.dataset.dh*k,Y=Math.min(Math.max(0,(SH-H)/2),Math.max(0,.99*SH-(SH+H)/2));on.style.setProperty('transform','translate(calc(-50% + '+X+'px),calc(-50% - '+Y+'px)) scale('+k+')','important');$('chIn').classList.add('ok');}
 function chTick(){const on=chOn();$('stage').classList.toggle('chon',on);if(!on)return;chEnsure();if(chReady&&chRoom!==room){chGo();}else if(chReady){chFit();chCoveSync();chCeil();}}
 /* 16: 간접조명 하나로 — 켜짐/꺼짐은 방마다 하나(커튼·블라인드 같이), 빛 색은 천장 탭 빛 색(ltTone)과 같은 값 */const CVK={W:'전구색 3000K',N:'주백색 4000K',D:'주광색 6500K'};
-/* 2차 1-1·2-3: 거실 커튼 탭 사진 천장 = 천장 탭에서 고른 천장(낮 모습)을 그대로 덮음, 간접조명 켜짐/꺼짐 = 천장 탭 우물천장(간접등)과 같은 값 */const chCvOn=()=>room=='living'?ltParts(ltSel[room]).includes('CV'):!!(CRM[room]&&CRM[room].cove);
+/* 2차 1-1·2-3: 거실 커튼 탭 사진 천장 = 천장 탭에서 고른 천장(낮 모습)을 그대로 덮음, 간접조명 켜짐/꺼짐 = 천장 탭 우물천장(간접등)과 같은 값 */const chCvOn=()=>!!(CRM[room]&&CRM[room].cove);/* 12/19 대표: 거실도 커튼박스 간접조명만 켜고 끔 — 천장 탭 우물천장과 묶지 않음(끄기·켜기에 천장 모양이 바뀌던 것) */
 const CHC={};let chCeilTok=0;async function chCeil(){const d=chD();if(!d)return;const st=d.querySelector('.dhfit'),sv=st&&st.querySelector('.simv');d.querySelectorAll('.dhCeil').forEach(x=>{if(room!='living'||!sv||!sv.contains(x))x.remove()});if(room!='living'||!sv)return;
  const sig=JSON.stringify([ltSel.living||'',state.wall||'',ceilOn,ceilW||'',rmood]);const cur=sv.querySelector('.dhCeil');if(cur&&cur.dataset.sig==sig)return;const tok=++chCeilTok;let url=CHC[sig];
  if(!url){try{const keep=W_RV;W_RV=1600;const op=rvOpt('living',false);W_RV=keep;await ltPrep(op);const t=document.createElement('canvas');if(!await ROOMVIZ.render(t,RK.living,op))return;const mk=await ldI('layers/lt145/P-cove-day-c.webp');if(!mk)return;const c=document.createElement('canvas');c.width=1178;c.height=785;const x=c.getContext('2d');/* 체험관 거실 사진(1178×785)과 플래너 사진은 같은 구도 — 크기만 맞춤 */x.setTransform(.7321,0,0,.7321,2.64,1.94);x.drawImage(mk,0,0,1600,1064);x.globalCompositeOperation='source-in';x.drawImage(t,0,0);url=CHC[sig]=c.toDataURL('image/png');}catch(e){return}}
@@ -1163,7 +1163,7 @@ function curUI(){const d=chD();if(!chReady||!d)return '<div class="kcat chp"><h4
  let h=`<div class="kcat chp"><h4>커튼·블라인드<small>${CHN[room]} 창 · 누르면 사진에 바로 입혀져요</small></h4><div class="kbr"><button class="${b?'':'on'}" data-chk="curtain">커튼</button><button class="${b?'on':''}" data-chk="blind">블라인드</button></div>`;
  const ops=b?['up','mid','down'].map(k=>[`data-chb="${k}"`,OPL[k],R0.op==k]):['open','half','close'].map(k=>[`data-chc="${k}"`,OPL[k],R0.op==k]);
  if(b)ops.push(['data-chl="1"',/닫/.test(R0.sl)?'날개 닫힘':'날개 열림',/들임|열/.test(R0.sl)]);
- if(d.querySelector((b?'#bOps':'#cOps')+' .covebtn'))ops.push(['data-chv="1"',room=='living'?'간접조명 '+(chCvOn()?CVK[ltTone]:'꺼짐'):'간접조명 '+(R0.cove?(R0.cove===true?'켜짐':R0.cove):'꺼짐'),room=='living'?chCvOn():!!R0.cove]);
+ if(d.querySelector((b?'#bOps':'#cOps')+' .covebtn'))ops.push(['data-chv="1"','간접조명 '+(R0.cove?(R0.cove===true?'켜짐':R0.cove):'꺼짐'),!!R0.cove]);
  h+=`<div class="chops">${ops.map(([a,t,o])=>`<button class="${o?'on':''}" ${a}>${t}</button>`).join('')}</div>`;
  if(!b){h+=`<h5>종류</h5><div class="kbr">${chips('#cTypes','data-cht')}</div>`;const s=F.sid(),L=F.pool(s);const hf=chHf||{};
   h+=`<h5>원단 ${L.length}가지</h5><div class="kgrid">${L.map((it,i)=>`<button class="opt ${F.sel&&F.sel.name==it.n?'on':''}" data-chf="${i}"><i class="ksw" style="background-image:url('${hf[it.n]?F.BASE+'hf/col/'+hf[it.n]+'.webp':chSw(it.h)}')"></i><b class="kn">${E(it.n)}</b></button>`).join('')}</div>`;}
@@ -1180,8 +1180,7 @@ $('opts').addEventListener('click',e=>{const t=e.target.closest('[data-chk],[dat
  if(ds.chc)return chClick(d.querySelector('#cOps [data-c="'+ds.chc+'"]')),chAfter(false);
  if(ds.chb)return chClick(d.querySelector('#bOps [data-b="'+ds.chb+'"]')),chAfter(false);
  if(ds.chl)return chClick(d.querySelector('#bOps [data-b="light"]')),chAfter(false);
- if(ds.chv&&room=='living'){/* 2차 1-1: 거실은 천장 탭 우물천장(간접등)과 같은 값을 켜고 끔 */ltToggle(room,'CV');if(ltSel[room])pkUnskip(room,'light');const on=chCvOn();if(CRM[room])CRM[room].cove=on?CVK[ltTone]:'';chCove(d,on?CVK[ltTone]:'');toast(on?'우물천장 간접조명 켰어요 · 천장·조명에도 같이 담겨요':'간접조명 껐어요 · 천장·조명에서도 빠져요');return chAfter(false);}
- if(ds.chv){if(!(chRead()||{}).cove)chCove(d,CVK[ltTone]);else chClick(d.querySelector((chBlind(d)?'#bOps':'#cOps')+' .covebtn'));const cv=(chRead()||{}).cove;const tk=Object.keys(CVK).find(k=>CVK[k]==cv);if(tk)ltTone=tk;return chAfter(false);}
+ if(ds.chv){/* 12/19 대표: 누를 때마다 꺼짐→전구색→주백색→주광색→꺼짐(3가지 색 모두). 꺼짐에서는 전구색으로 맞춰 켬(방 옮긴 뒤 체험관 버튼 표시와 속 값이 어긋나도 전구색부터) */if(!(chRead()||{}).cove)chCove(d,CVK.W);else chClick(d.querySelector((chBlind(d)?'#bOps':'#cOps')+' .covebtn'));const cv=(chRead()||{}).cove;const tk=Object.keys(CVK).find(k=>CVK[k]==cv);if(tk)ltTone=tk;return chAfter(false);}
  if(ds.cht)return chClick(d.querySelectorAll('#cTypes > button')[ds.cht]),chAfter(false);
  if(ds.cbt)return chClick(d.querySelectorAll('#bTypes > button')[ds.cbt]),chAfter(false);
  if(ds.cbf)return chClick(d.querySelectorAll('#bFabs > button')[ds.cbf]),chAfter(false);
