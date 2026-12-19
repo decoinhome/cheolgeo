@@ -1,5 +1,7 @@
 /* 사진에 입혀보기 — 빈 집 사진(데코인홈 제공)에 고른 바닥·벽지·커튼·주방색을 원근 맞춰 입힘 */
 (function(){
+// 12/19 A08(대표): 벽지 무늬 크기 기준값 — 벽 높이(cm)와 벽지 샘플 사진 한 장이 실제로 덮는 크기(cm)
+const WALL_H_CM=230,WALL_SWATCH_CM=20;
 // 좌표: 사진 가로·세로를 0~1000으로 본 값
 const SC={
  'l-59A':{back:[331,400,656,657],fb:[28,973],ct:[150,150],win:[385,422,610,642]},
@@ -168,8 +170,8 @@ async function render(cv,key,opt){NIGHT=!!(arguments[2]&&arguments[2].night)||/-
     shade(x,lx,mx,.9,W,Hh)}
   if(wl&&s.walls){lx.clearRect(0,0,W,Hh);mx.clearRect(0,0,W,Hh);
     /* 1묶음 7(12/18): 벽마다 3×3 장만 펴서 무늬가 너무 컸음 → 벽 높이(약 2.3m)에 무늬 5단(한 장 약 46cm), 가로는 벽 길이만큼(뒷벽 폭·옆벽 원근 비율로 어림) 반복, 원근 매핑은 그대로 */
-    const TM=5,AR=W/Hh,bk=s.back||[0,0,1000,1000],wb=Math.max(.8,((bk[2]-bk[0])*AR)/Math.max(1,bk[3]-bk[1])),TC={};const tOf=n=>TC[n]||(TC[n]=tileCanvas(wl,n,TM,160));
-    const nOf=(q,back)=>{if(back)return Math.max(3,Math.round(TM*wb));const hl=Math.abs(q[3][1]-q[0][1]),hr=Math.abs(q[2][1]-q[1][1]);const r=Math.max(hl,hr)/Math.max(1,Math.min(hl,hr));return Math.max(3,Math.min(16,Math.round(TM*Math.min(3,Math.max(.8,(r-1)*.5*wb)))))};
+    /* 12/19 A08(대표): 벽지 샘플 사진은 실제 벽지를 가까이 찍은 것(한 장 약 WALL_SWATCH_CM) → 벽 높이 WALL_H_CM 에 그만큼 반복. 무늬 크기는 이 두 값만 바꾸면 됨(전: 5단 고정 = 한 장 약 46cm) */const TM=Math.max(1,Math.round(WALL_H_CM/WALL_SWATCH_CM)),TPX=Math.round(800/TM),AR=W/Hh,bk=s.back||[0,0,1000,1000],wb=Math.max(.8,((bk[2]-bk[0])*AR)/Math.max(1,bk[3]-bk[1])),TC={};const tOf=n=>TC[n]||(TC[n]=tileCanvas(wl,n,TM,TPX));
+    const nOf=(q,back)=>{if(back)return Math.max(3,Math.round(TM*wb));const hl=Math.abs(q[3][1]-q[0][1]),hr=Math.abs(q[2][1]-q[1][1]);const r=Math.max(hl,hr)/Math.max(1,Math.min(hl,hr));return Math.max(3,Math.min(Math.round(16*TM/5),Math.round(TM*Math.min(3,Math.max(.8,(r-1)*.5*wb)))))};
     /* 12/17 대표 피드백 24: 벽 다각형이 실제 천장선보다 조금 아래서 끝나 원래 벽색이 띠로 남던 것 — 분할맵이 있으면 다각형을 살짝 넓히고 실제 경계는 분할맵으로 자름 */const grow=p0=>{if(!seg)return p0;const cx=p0.reduce((a,v)=>a+v[0],0)/p0.length,cy=p0.reduce((a,v)=>a+v[1],0)/p0.length;return p0.map(v=>[cx+(v[0]-cx)*1.07,cy+(v[1]-cy)*1.07])};
     s.walls.forEach(p1=>{const p=grow(p1);const q=p.map(pt);const qq=q.length===4?q:[q[0],q[1],q[2],q[q.length-1]];if(q.length===5){const [a,b,c,d,e]=q;const q4=p1===s.walls[0]?[a,b,c,[a[0],e[1]]]:[a,b,[b[0],c[1]],e];warp(lx,tOf(nOf(q4)),q4,10)}else warp(lx,tOf(nOf(qq,p1===s.backQ||s.walls.length>2&&p1===s.walls[2])),qq,10);poly(mx,p,W,Hh);mx.fillStyle='#000';mx.fill()});
     if(s.win){mx.globalCompositeOperation='destination-out';const [a,b,c,d]=s.win;poly(mx,[[a-6,b-6],[c+6,b-6],[c+6,d+6],[a-6,d+6]],W,Hh);mx.fill();mx.globalCompositeOperation='source-over'}
