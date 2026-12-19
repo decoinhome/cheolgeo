@@ -461,7 +461,8 @@ function frameMat(x){const k=T.col.k||S.c||'black',c=((T.col.f||'').match(/\d+/g
 /* 두께 있는 프레임 막대들: 1차 바탕색(+그림자) → 2차 단면 음영 */
 function bars(x,L,M,sh){if(!L.length)return;x.save();x.lineCap='square';x.lineJoin='miter';
   if(sh){x.shadowColor='rgba(70,50,30,.3)'}
-  L.forEach(([a,b,w])=>{if(sh){x.shadowBlur=w*1.5;x.shadowOffsetX=w*.3;x.shadowOffsetY=w*.5}x.lineWidth=w;x.strokeStyle=M.pat||M.base;x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.stroke()});
+  /* 12/19 문 열고 닫기 끊김: 우드 무늬에 그림자를 같이 그리면 장면마다 아주 느림(1초 5장) → 그림자는 같은 모양 단색으로, 무늬는 그 위에 그림자 없이(보이는 모습 같음) */
+  L.forEach(([a,b,w])=>{if(sh){x.shadowBlur=w*1.5;x.shadowOffsetX=w*.3;x.shadowOffsetY=w*.5}x.lineWidth=w;x.strokeStyle=M.base;x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.stroke();if(M.pat){if(sh){x.shadowColor='rgba(0,0,0,0)';x.shadowBlur=0;x.shadowOffsetX=x.shadowOffsetY=0}x.strokeStyle=M.pat;x.stroke();if(sh)x.shadowColor='rgba(70,50,30,.3)'}});
   x.shadowColor='rgba(0,0,0,0)';x.shadowBlur=0;x.shadowOffsetX=x.shadowOffsetY=0;
   L.forEach(([a,b,w])=>{const dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1;let nx=-dy/l,ny=dx/l;if(nx+ny>0){nx=-nx;ny=-ny}
     const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,g=x.createLinearGradient(mx+nx*w/2,my+ny*w/2,mx-nx*w/2,my-ny*w/2);SHADE[M.t].forEach(([o,c])=>g.addColorStop(o,c));
