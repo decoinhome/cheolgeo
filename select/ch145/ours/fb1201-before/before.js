@@ -17,7 +17,7 @@
     ['living-40', '거실 40평'], ['living-48', '거실 48평'], ['master', '안방'], ['small', '작은방'], ['entry', '입구방'], ['dress', '드레스룸'], ['kitchen-a', '부엌 A'], ['kitchen-b', '부엌 B'], ['laundry', '세탁실']];
   let core = window.FB1201Core || null, coreP = null;
   const getCore = () => core ? Promise.resolve(core) : (coreP = coreP || new Promise((ok, no) => {
-    const s = document.createElement('script'); s.src = DIR + 'core.js?v=e61666a'; s.async = true;
+    const s = document.createElement('script'); s.src = DIR + 'core.js?v=65a5364'; s.async = true;
     s.onload = () => (core = window.FB1201Core) ? ok(core) : no(new Error('core')); s.onerror = () => { coreP = null; no(new Error('core')); };
     document.head.append(s);
   }));
