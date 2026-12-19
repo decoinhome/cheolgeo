@@ -102,7 +102,7 @@
     if (focus !== undefined) el.children[focus]?.focus({ preventScroll: true });
     el.onclick = function (e) { var b = e.target.closest('button'); if (!b) return; fn(+b.dataset.i); };
   }
-  function mark(el, attr, val) { each(el.querySelectorAll('button'), function (b) { b.classList.toggle('on', b.dataset[attr] === val); }); }
+  function mark(el, attr, val) { each(el.querySelectorAll('button'), function (b) { if (b.classList.contains('covebtn')) return; /* 12/19 B16: 간접조명 버튼은 열기·닫기와 따로(닫기 눌러도 켜짐 유지) */ b.classList.toggle('on', b.dataset[attr] === val); }); }
 
   // 배경 사진 (등록한 사진이 없으면 기존 시공 사진 사용)
   function setBg(img, stage, conf) {
