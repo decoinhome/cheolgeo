@@ -1,0 +1,21 @@
+/* 12/18 휴대폰 미리보기(tv/m145.html) 전용 — tv/v145.html 위에 얹는 세로 화면 보정. TV(v145)에는 안 들어감 */
+@media (orientation:portrait){
+/* 오른쪽 칸은 휴대폰에서 3.3배 키워(zoom) 보여서, 휴대폰용으로 크게 잡아 둔 커튼 버튼·제목이 3배 더 커지던 것 → 같은 크기로 */
+.chops button{font-size:1.15vw!important;padding:.8vw .3vw!important;border-radius:999px!important}
+.chops{gap:.6vw!important;margin:.4vw 0 .6vw!important}
+.chp h5{font-size:1.2vw!important}
+#chIn .chld{font-size:1.1vw!important}
+/* 커튼 사진 위 '커튼·블라인드 고르는 사진이에요'가 '34평 A형 · 거실' 표시와 겹치던 것 → 그 아래로 */
+#chIn.ok::after{top:11vw!important;left:3vw!important;font-size:3vw!important;padding:1vw 2.2vw!important;border-radius:1.4vw!important}
+/* 제목 줄 '하나씩 바꾸기·다시 고르기·전문가' 단추가 화면 오른쪽 밖으로 나가던 것 → 다음 줄로 */
+.brand{flex-wrap:wrap!important;row-gap:.4vw}
+.brand h1{flex:1 1 100%}
+.brand .ezM{font-size:1.1vw!important;padding:.35vw .9vw!important;border-radius:2vw!important;margin-left:0!important}
+/* 1·2·3·4 단계 칸 이름이 잘리던 것 → 두 줄까지 보이게 */
+.tabs .tab{white-space:normal!important;word-break:keep-all;height:auto!important;min-height:0!important;line-height:1.2;overflow:visible!important}
+.tabs{align-items:stretch}
+}
+@media (orientation:portrait){
+/* 천장·조명 탭 '데코브라이트 실제 제품·시공 사진으로 고르기' 안내 글자가 화면 절반을 차지하던 것 → 카드 크기로 */
+.xcard.ltx span{font-size:.95vw!important}
+}
