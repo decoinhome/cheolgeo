@@ -147,7 +147,14 @@ for t in ['day', 'N', 'D', 'W']:
     save(rail_ext(tint(MGc0[0], MGc0[1], cove, SB, keep=True, tone=TONE[t])), f'P-MGc-{t}-c')
     for nm, X, B, c in (('WDm', f4, flat, SOF), ('WDcm', c4, cove, None)):
         Pw = part(X, B, ALL, th=14, grow=7, feather=3, raw=True, cut=c); Pw[..., 3] *= (1 - RAIL); save(Pw, f'P-{nm}-{t}-c')
-    if F['F3'] is not None: save(part(F['F3'], flat, ALL, th=22, grow=13, feather=5, raw=True), f'P-LN-{t}-c')
+    # 12/19 대표: 라인 사각 주광↔주백 바꾸면 라인 위치까지 바뀜(주백 AI 사진만 라인이 안쪽 네모) → 주백은 주광 사진 라인(벽 따라, 낮·주광과 같은 자리)을 쓰고 빛 색만 주백으로
+    if F['F3'] is not None and t != 'N': save(part(F['F3'], flat, ALL, th=22, grow=13, feather=5, raw=True), f'P-LN-{t}-c')
+    if t == 'N': FLN = flat
+    if t == 'D':
+        ln = part(F['F3'], flat, ALL, th=22, grow=13, feather=5, raw=True)
+        r = np.clip((cv2.GaussianBlur(FLN[..., :3], (0, 0), 20) + 1) / (cv2.GaussianBlur(flat[..., :3], (0, 0), 20) + 1), .5, 2)  # 둘레 천장 밝기·색은 주백 바탕에 맞춤
+        wv = np.clip((lum(ln) - 200) / 40, 0, 1)[..., None]; tn = np.float32(TONE['N']) / np.float32(TONE['D'])                # 빛나는 줄은 주백 빛 색
+        q = ln.copy(); q[..., :3] = ln[..., :3] * r * (1 - wv) + ln[..., :3] * tn * wv; save(q, 'P-LN-N-c')
     # 실링팬(12/18 대표 재지적: 날개가 잘려 보임) — 윤곽(hp)만 따면 흐린 날개 속이 비어 잘려 보였음 → 낮 사진 팬을 통째(구멍 메움)로 떼어 모든 톤·평천장/우물에 씀, 둘레 천장색은 자리별로 맞추고 살짝 선명하게
     # 실링팬(12/18 대표 재지적: 날개가 잘려 보임) — 원인: 자르는 상자 아래끝(.345)이 앞쪽 날개 끝(.36)보다 위였고, 윤곽(hp)만 따서 날개 속이 비었음
     # → 톤별 원래 사진(우물+실링팬, 4톤 모두 같은 자리·같은 모양) 팬을 상자 넓혀 통째(구멍 메움)로 떼고, 둘레 천장색은 자리별로 맞춤
