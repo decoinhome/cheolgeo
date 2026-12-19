@@ -58,12 +58,16 @@ sed -i -E "s#src=\"(app145|roomviz145|doorview145)\.js[^\"]*\"#src=\"\1.js?v=$V\
 sed -i -E -e "s#src=\"\.\./roomviz145\.js[^\"]*\"#src=\"../roomviz145.js?v=$V\"#" -e "s#'\.\./ch145/index\.html'#'../ch145/index.html?v=$V'#" $S/tv/v145.html
 sed -i -E "s#((src|data-src|href)=\"[^\":?\#]+\.(js|css))\"#\1?v=$V\"#g" $S/ch145/index.html
 sed -i "s#DIR + 'core\.js'#DIR + 'core.js?v=$V'#" $S/ch145/ours/fb1201-before/before.js
+# 7) 12/19 2차 5-2(대표 "적용해"): 미리보기 제안서·에어컨 고르기의 청록색을 상담 화면 금색으로 — 운영 app.css 는 그대로, 미리보기 app145.css·app145.js 만
+CL='s/([^-a-z])color:#167a8c/\1color:#9a7038/g;s/#167a8c/#b8894d/g;s/#1b7a86/#9a7038/g;s/#1d8a93/#b8894d/g;s/#1d6f77/#9a7038/g;s/#[cC][fF][eE]1[eE]5/#e8d9c4/g;s/rgba\(22,122,140/rgba(184,137,77/g;s/rgba\(29,138,147/rgba(184,137,77/g'
+sed -E "$CL" $B/app.css > $S/app145.css
+sed -i -E "$CL" $S/app145.js
 # 6) 12/18 휴대폰 미리보기 tv/m145.html — tv/v145.html 그대로에 휴대폰(세로 화면)용 스타일 m145.css 만 얹은 사본. TV 화면(v145)은 그대로
 cp $B/tv/m145.css $S/tv/m145.css
 sed "s#</head>#<link rel=\"stylesheet\" href=\"m145.css?v=$V\">\n</head>#" $S/tv/v145.html > $S/tv/m145.html
 git add -A select/real/f-hero-ai145.mp4 2>/dev/null || true
 git add -A select/real/card-*145.jpg select/real/mood-*145.jpg 2>/dev/null || true
-git add -A select/v145.html select/app145.js select/roomviz145.js select/room/seg145 select/ch145 select/tv/v145.html select/tv/m145.html select/tv/m145.css jungmun/v145.html select/tv/layers/blt145 select/tv/layers/basic145 select/tv/layers/bi145 select/tv/layers/lt145 select/tv/layers/entry145.jpg select/room/ai145 select/window/m145 select/doorview145.js select/door/h145 select/door/p145 select/bath145
+git add -A select/v145.html select/app145.css select/app145.js select/roomviz145.js select/room/seg145 select/ch145 select/tv/v145.html select/tv/m145.html select/tv/m145.css jungmun/v145.html select/tv/layers/blt145 select/tv/layers/basic145 select/tv/layers/bi145 select/tv/layers/lt145 select/tv/layers/entry145.jpg select/room/ai145 select/window/m145 select/doorview145.js select/door/h145 select/door/p145 select/bath145
 git commit -qm "${1:-미리보기 v145 갱신}" || true
 git push -q origin HEAD:main
 git log --oneline -1
