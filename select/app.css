@@ -707,3 +707,5 @@ html.embed .top,html.embed #planTop,html.embed #gback,html.embed #bizF,html.embe
 @media (max-width:600px){.lk-hero .lk-tt{bottom:12px}.lk-hero .lk-tt h2{font-size:20px}.lk-hero .lk-tt p{display:none}.lk-hero .lk-sl .l,.lk-hero .lk-sl .r{display:none}}
 /* 12/19 점검 10: TV·PC 넓은 화면에서 '실측 견적용 자재 정리표'의 실측 메모 칸이 오른쪽에서 잘리던 것 → 넓은 화면에선 제안서 폭을 넓힘 */
 @media screen and (min-width:1100px){#cart.wrap{max-width:min(1300px,94vw)}#cart .ms-mm{white-space:normal}}
+/* 12/19 점검 11: TV(1366)에서 제품 고르기 창(방문·필름·창호·에어컨·화장실·중문)이 가운데 좁게 3칸이던 것 → 넓게 5칸(1400px 이상은 원래 큰 화면 규칙) */
+@media screen and (min-width:1100px) and (max-width:1399px){#panes.wrap{max-width:min(1240px,94vw)}#panes .grid{grid-template-columns:repeat(5,1fr)}#panes.wrap~.bar .bar-in,.bar .bar-in{max-width:min(1240px,94vw)}}
