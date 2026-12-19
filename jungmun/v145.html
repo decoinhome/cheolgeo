@@ -518,7 +518,7 @@ function passLabel(x,cv,R,Ri,n,pw,op,sw,fw){let gap;if(sw){const c=Math.cos(op*M
 function drawTry(){const cv=$('cv'),im=T.img;if(!im||!S.p)return;
   const maxW=1200,sc=Math.min(1,maxW/im.width),cw=Math.floor(im.width*sc),ch=Math.floor(im.height*sc);/* 12/19 문 열고 닫기 부드럽게: 크기가 같으면 캔버스를 새로 만들지 않고, 줄인 사진은 한 번만 만들어 매 장면 그대로 씀 */
   if(cv.width!==cw||cv.height!==ch){cv.width=cw;cv.height=ch}
-  let x=cv.getContext('2d');const x0=x;x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';x.setLineDash([]);x.shadowColor='rgba(0,0,0,0)';x.shadowBlur=0;
+  let x=cv.getContext('2d');const x0=x;x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';x.setLineDash([]);x.shadowColor='rgba(0,0,0,0)';x.shadowBlur=0;x.clearRect(0,0,cw,ch);
   if(!(T._si===im&&T._sc&&T._sc.width===cw&&T._sc.height===ch)){const c=document.createElement('canvas');c.width=cw;c.height=ch;c.getContext('2d').drawImage(im,0,0,cw,ch);T._si=im;T._sc=c}x.drawImage(T._sc,0,0);
   const R={x:T.r.x*cv.width,y:T.r.y*cv.height,w:T.r.w*cv.width,h:T.r.h*cv.height};
   const p=S.p,L=(p.s==='corner'||S.shape==='corner'),n=L?1:panels(p),fw=Math.max(3,R.w*.018),arch=/아치/.test(p.n);
