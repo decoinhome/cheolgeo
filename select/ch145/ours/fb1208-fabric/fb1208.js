@@ -66,8 +66,32 @@
         if (!s.t) { setp(v, '--tint', 'transparent'); setp(v, '--tinta', '0'); setp(v, '--tb', '1'); return; }   // 바이어스 속지 = 원단은 사진 속 그대로
         setp(v, '--tint', s.t); setp(v, '--tinta', '1'); setp(v, '--tb', String(s.tb)); setp(v, '--sat', '1');
       });
+      $$('#cStage .simv.curtain').forEach(fold);   // 12/19 A05 색 원단 주름
       caption();
     } finally { busy = false; }
+  }
+  // 12/19 A05(대표): 색 원단은 색 층(곱하기)이 주름 명암을 눌러 평평한 색판처럼 보임 → 같은 원단 주름 그림을 흑백·대비 키워 곱하기로 한 겹 더(색은 그대로, 주름만 살림). 흰 원단(색 없음)은 없음
+  function fold(v) {
+    $$('.s-pnl', v).forEach(function (pn) {
+      var f = pn.querySelector(':scope > .fb12-fold'), on = v.classList.contains('fb12-tint') && getComputedStyle(pn).getPropertyValue('--tinta').trim() === '1';
+      var ms = on ? (pn.style.backgroundImage || '').match(/url\([^)]*\)/g) : null;
+      if (!ms) { if (f) pn.removeChild(f); return; }
+      if (!f) { f = el('i', 'fb12-fold'); pn.appendChild(f); }
+      var cs = getComputedStyle(pn), sz = cs.backgroundSize.split(','), ps = cs.backgroundPosition.split(','), rp = cs.backgroundRepeat.split(',');
+      var u = ms[ms.length - 1], z = sz[sz.length - 1].trim(), q = ps[ps.length - 1].trim(), r = rp[rp.length - 1].trim();
+      if (f.style.backgroundImage !== u) f.style.backgroundImage = u;
+      if (f.style.backgroundSize !== z) f.style.backgroundSize = z;
+      if (f.style.backgroundPosition !== q) f.style.backgroundPosition = q;
+      if (f.style.backgroundRepeat !== r) f.style.backgroundRepeat = r;
+      var o = String(foldK(cs.getPropertyValue('--tint'), parseFloat(cs.getPropertyValue('--tb')) || 1));   // 밝은 색(흰·아이보리)은 원래 주름이 보여서 거의 안 얹고, 진한 색일수록 진하게
+      if (f.style.opacity !== o) f.style.opacity = o;
+    });
+  }
+  function foldK(hex, tb) {
+    var m = /#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})/i.exec(hex || ''); if (!m) return 0;
+    var lin = function (h) { var c = parseInt(h, 16) / 255; return c <= .04045 ? c / 12.92 : Math.pow((c + .055) / 1.055, 2.4); };
+    var L = (.2126 * lin(m[1]) + .7152 * lin(m[2]) + .0722 * lin(m[3])) * tb;
+    return Math.round(Math.max(0, Math.min(1, (.85 - L) / .6)) * 100) / 100;
   }
   // ② 제목줄: '쉬폰 커튼 · 화이트 (실제 원단) · 반만 열림' → 가운데를 고른 원단으로
   function caption() {
