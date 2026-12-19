@@ -23,6 +23,8 @@ done
 cp $B/tv/layers/entry.jpg $S/tv/layers/entry145.jpg
 [ -f $N/tv/layers/entry.jpg ] && cp $N/tv/layers/entry.jpg $S/tv/layers/entry145.jpg
 [ -f $N/real/f-hero-ai.mp4 ] && cp $N/real/f-hero-ai.mp4 $S/real/f-hero-ai145.mp4 && HV=1
+# 3-0a) 12/19 A01 첫 화면 영상 1080p(큰 화면용, 대표 선택) — 1280px 넘는 화면만 씀
+cp $B/real/f-hero-ba-1080.mp4 $S/real/f-hero-ba-1080.mp4
 # 3-0) 첫 화면 카드 사진(화분 지운 것) — 새 이름이라 운영과 무관
 cp $B/real/card-*145.jpg $B/real/mood-*145.jpg $S/real/ 2>/dev/null || true
 # 3-1) 12/15 커튼·블라인드 체험관(E-모델하우스) 미리보기 사본 — 운영 select/ch 는 그대로, 미리보기만 ch145
@@ -66,6 +68,7 @@ sed -i -E "$CL" $S/app145.js
 cp $B/tv/m145.css $S/tv/m145.css
 sed "s#</head>#<link rel=\"stylesheet\" href=\"m145.css?v=$V\">\n</head>#" $S/tv/v145.html > $S/tv/m145.html
 git add -A select/real/f-hero-ai145.mp4 2>/dev/null || true
+git add -A select/real/f-hero-ba-1080.mp4
 git add -A select/real/card-*145.jpg select/real/mood-*145.jpg 2>/dev/null || true
 git add -A select/v145.html select/app145.css select/app145.js select/roomviz145.js select/room/seg145 select/ch145 select/tv/v145.html select/tv/m145.html select/tv/m145.css jungmun/v145.html select/tv/layers/blt145 select/tv/layers/basic145 select/tv/layers/bi145 select/tv/layers/lt145 select/tv/layers/entry145.jpg select/room/ai145 select/window/m145 select/doorview145.js select/door/h145 select/door/p145 select/bath145
 git commit -qm "${1:-미리보기 v145 갱신}" || true
