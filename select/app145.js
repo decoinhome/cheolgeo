@@ -742,8 +742,8 @@ function winTint(p,c){if(!p||!c||!WTM.has(p.id)||!(c.only||[p.id]).includes(p.id
   const sc=document.createElement('canvas');sc.width=60;sc.height=60;const sx=sc.getContext('2d');const sw0=sw.naturalWidth,sh0=sw.naturalHeight;sx.drawImage(sw,sw0*.2,sh0*.2,sw0*.6,sh0*.6,0,0,60,60);const T=sx.getImageData(0,0,60,60).data;
   let mr=0,mg=0,mb=0;for(let i=0;i<T.length;i+=4){mr+=T[i];mg+=T[i+1];mb+=T[i+2]}const n=T.length/4;mr/=n;mg/=n;mb/=n;
   const k=/우드/.test(c.cat||'')?1:/스톤|발렌/.test(c.cat||'')?.45:.12;
-  const Y=[];for(let i=0;i<d.length;i+=4)if(M[i]>128)Y.push(d[i]*.299+d[i+1]*.587+d[i+2]*.114);Y.sort((a,b)=>a-b);const ref=Y.length?Y[Math.floor(Y.length*.6)]:200;
-  for(let y=0,i=0;y<H;y++)for(let xx=0;xx<W;xx++,i+=4){const a=M[i]/255;if(a<.02)continue;const L=d[i]*.299+d[i+1]*.587+d[i+2]*.114;let s=1+(L/ref-1)*.65;s=s<.45?.45:s>1.4?1.4:s;const hi=s>1?(s-1)*40:0;const t=((y%60)*60+(xx%60))*4;
+  const Y=[];for(let i=0;i<d.length;i+=4)if(M[i]>128)Y.push(d[i]*.299+d[i+1]*.587+d[i+2]*.114);Y.sort((a,b)=>a-b);const ref=Y.length?Y[Math.floor(Y.length*.6)]:200;const kc=ref<80?.25:.65;/* 12/19 검은 창틀 사진(알루미늄)에 밝은 색 입힐 때 홈·그림자가 검은 줄로 남던 것 줄임 */
+  for(let y=0,i=0;y<H;y++)for(let xx=0;xx<W;xx++,i+=4){const a=M[i]/255;if(a<.02)continue;const L=d[i]*.299+d[i+1]*.587+d[i+2]*.114;let s=1+(L/ref-1)*kc;s=s<.45?.45:s>1.4?1.4:s;const hi=s>1?(s-1)*40:0;const t=((y%60)*60+(xx%60))*4;
    const r=(mr+(T[t]-mr)*k)*s+hi,g=(mg+(T[t+1]-mg)*k)*s+hi,b=(mb+(T[t+2]-mb)*k)*s+hi;d[i]=d[i]*(1-a)+r*a;d[i+1]=d[i+1]*(1-a)+g*a;d[i+2]=d[i+2]*(1-a)+b*a}
   x.putImageData(P,0,0);return cv.toDataURL('image/jpeg',.9)}).catch(()=>null)}
 function winTintAll(){if(!C||C.key!=='window'||!S.p)return;const p=S.p,c=pickOf(C.groups.find(g=>g.k==='c')||{});const want=p.id+'|'+(c?c.id:'');
