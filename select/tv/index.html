@@ -118,6 +118,7 @@ button{font-family:inherit}
 .scope.on{display:flex}
 .scope>span{font-size:.9vw;font-weight:600;color:var(--sub);margin-right:auto;padding-left:.3vw;white-space:nowrap}
 .scope button{border:2px solid var(--line);background:#fff;border-radius:.45vw;padding:.45vw .4vw;font-size:.9vw;font-weight:600;color:var(--sub);cursor:pointer;white-space:nowrap;flex:0 1 auto;min-width:0}
+#scope{gap:.2vw;padding:.45vw .4vw}#scope button{padding:.45vw .3vw}/* 12/19 고를 곳 4칸(벽만 따로) 한 줄 */
 .scope button.on{border-color:var(--accent);background:var(--accent);color:#fff;font-weight:800;box-shadow:0 .2vw .6vw rgba(153,106,46,.35)}.scope button.on::before{content:'✓ '}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-.5vw)}}
 /* 둘러보기: 현관에서 시작 · 사진 속 동그라미 · 작은 평면도 · 다가가듯 확대되며 방 이동 */
@@ -552,7 +553,7 @@ html.easy .brand .pcO{display:none}.brand .ezM{white-space:nowrap;flex-shrink:0}
     <div class="presets" id="presets"></div>
     <div class="lbl">하나씩 고르기</div>
     <div class="tabs" id="tabs"></div>
-    <div class="scope" id="scope"><span>고를 곳</span><button data-s="w">벽·천장 함께</button><button data-s="c">천장만 따로</button><button data-s="x">천장 원래대로</button></div>
+    <div class="scope" id="scope"><span>고를 곳</span><button data-s="w">벽·천장 함께</button><button data-s="o">벽만 따로</button><button data-s="c">천장만 따로</button><button data-s="x">원래대로</button></div>
     <div class="scope" id="tone"><span>빛 색</span><button data-t="D">주광 · 또렷</button><button data-t="N">주백 · 자연</button><button data-t="W">전구 · 포근</button></div>
     <div class="ltplan" id="ltplan"></div>
     <div class="ltnote" id="ltnote">평천장 매입 조명은 천장 속 깊이 실측 후 확정해요</div>
@@ -804,7 +805,7 @@ function openCh(){/* 12/14 대표님: E-모델하우스 원본 그대로 — 1�
  if(!f.src){f.addEventListener('load',()=>{clean();setTimeout(clean,1500);setTimeout(clean,4000);setTimeout(chGo,700)});f.src='../ch/index.html';}else{clean();chGo();}}
 function catUI(){const sel=isCat(WCUR())?catOf(WCUR()):null;const di=sel?+WCUR().split(':')[1]:-1;const BR=[...new Set(WCAT.map(w=>w.b))];
  const list=WCAT.map((w,i)=>[w,i]).filter(([w])=>!kBr||w.b==kBr);
- return `<div class="kcat"><h4>${wTgt=='c'?'천장':'벽'} 벽지 샘플<small>${WCAT.length}종 · 누르면 ${wTgt=='c'?'천장에만':/kit/.test(RK[room])?'벽에':'벽과 천장에 함께'} 바로 입혀져요</small></h4>`+
+ return `<div class="kcat"><h4>${wTgt=='c'?'천장':'벽'} 벽지 샘플<small>${WCAT.length}종 · 누르면 ${wTgt=='c'?'천장에만':wTgt=='o'?'벽에만':/kit/.test(RK[room])?'벽에':'벽과 천장에 함께'} 바로 입혀져요</small></h4>`+
  (sel?`<div class="kcol"><span>${sel.W.b} ${sel.W.n} 색상</span>${sel.W.c.map((c,j)=>`<button class="opt ${WCUR()=='k:'+di+':'+j?'on':''}" data-id="k:${di}:${j}" title="${c[0]}" style="background-image:url('../${c[1]}')"></button>`).join('')}</div>`:'')+
  `<div class="kbr"><button class="${kBr?'':'on'}" data-kb="">전체</button>${BR.map(b=>`<button class="${kBr==b?'on':''}" data-kb="${b}">${b}</button>`).join('')}</div>`+
  `<div class="kgrid">${list.map(([w,i])=>`<button class="opt ${di==i?'on':''}" data-id="k:${i}:0"><i class="ksw" style="background-image:url('../${w.c[0][1]}')"></i><b class="kn">${w.b.replace('개나리 ','')} ${w.n}</b></button>`).join('')}</div></div>`;}
@@ -831,7 +832,7 @@ function render(){chPre();/* 24: 단계(탭) 바꾸면 목록 맨 위로 */if(re
  const heroId=hOK&&HERO.includes(exact)?'hero-'+exact:hOv?'hero-'+hOv:'';
  
  Object.keys(imgs).forEach(id=>imgs[id].classList.toggle('on',ORDER.some(k=>state[k]==id)||id==mixId||id==ceilId||id==heroId));
- $('scope').classList.toggle('on',tab=='wall'&&!/kit/.test(RK[room]));$('scope').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.s==wTgt));const lk=LTH[room]&&ltSel[room]?LTH[room][ltSel[room]]:null;$('tone').classList.toggle('on',tab=='light'&&!!lk);$('tone').querySelectorAll('button').forEach(b=>{const ok=lk&&lk.includes(b.dataset.t);b.disabled=!ok;b.style.opacity=ok?'':'.35';b.classList.toggle('on',ltNight&&ltTon(room)==b.dataset.t)});$('ltnote').classList.toggle('on',tab=='light'&&!!ltSel[room]&&!!LTO[ltSel[room]].deep);ltPlan();$('dn').classList.toggle('on',!!lk);$('dn').querySelectorAll('button').forEach(b=>b.classList.toggle('on',(b.dataset.n=='1')==ltNight));$('ltai').classList.toggle('on',!!lk);{/* 41: 지금 고른 곳 표시(옛 표시 코드가 덮어써서 아무것도 안 켜졌음) */const sv=wTgt=='c'?'c':(ceilOn||!state.wall?'w':'x');$('scope').querySelectorAll('button').forEach(b=>{b.classList.toggle('on',b.dataset.s==sv);b.setAttribute('aria-pressed',b.dataset.s==sv)})}
+ $('scope').classList.toggle('on',tab=='wall'&&!/kit/.test(RK[room]));$('scope').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.s==wTgt));const lk=LTH[room]&&ltSel[room]?LTH[room][ltSel[room]]:null;$('tone').classList.toggle('on',tab=='light'&&!!lk);$('tone').querySelectorAll('button').forEach(b=>{const ok=lk&&lk.includes(b.dataset.t);b.disabled=!ok;b.style.opacity=ok?'':'.35';b.classList.toggle('on',ltNight&&ltTon(room)==b.dataset.t)});$('ltnote').classList.toggle('on',tab=='light'&&!!ltSel[room]&&!!LTO[ltSel[room]].deep);ltPlan();$('dn').classList.toggle('on',!!lk);$('dn').querySelectorAll('button').forEach(b=>b.classList.toggle('on',(b.dataset.n=='1')==ltNight));$('ltai').classList.toggle('on',!!lk);{/* 41: 지금 고른 곳 표시(옛 표시 코드가 덮어써서 아무것도 안 켜졌음) */const sv=wTgt=='c'?'c':ceilOn?'w':(state.wall||wTgt=='o')?'o':'w';/* 12/19 벽만 따로 */$('scope').querySelectorAll('button').forEach(b=>{b.classList.toggle('on',b.dataset.s==sv);b.setAttribute('aria-pressed',b.dataset.s==sv)})}
  $('pick').innerHTML=cmp?'':ORDER.filter(k=>state[k]).map(k=>`<span><b>${DATA[k].name}</b>${nameOf(k,state[k])}${k=='wall'&&ceilOn?' · 천장 '+(ceilW?nameOf('wall',ceilW):'같게'):''}</span>`).join('')+(fmNm(room)?`<span><b>필름</b>${fmNm(room)}</span>`:'')+(ltSel[room]?`<span><b>조명</b>${ltName(room)}</span>`:'');ltDraw();
  stage.classList.toggle('cmp',cmp);{const ct=tab=='curtain'&&!!DATA.curtain;stage.classList.toggle('czt',ct);stage.classList.toggle('cz',ct&&!czOff);$('czB').innerHTML=`<span class="${czOff?'':'on'}">커튼 크게</span><span class="${czOff?'on':''}">방 전체</span>`;$('czB').setAttribute('aria-label',czOff?'지금 방 전체 · 누르면 커튼 크게':'지금 커튼 크게 · 누르면 방 전체');{const cn=$('czn');const cid=state.curtain;cn.innerHTML=ct&&cid?`<b>고른 커튼·블라인드</b>${nameOf('curtain',cid)}`:'';cn.classList.toggle('on',ct&&!!cid&&!cmp);}}$('cmp').classList.toggle('on',cmp);$('cmp').textContent=cmp?'비교 끝내기':'전후 비교';
  // 저장한 그대로면 '제안서 보기' 유지, 하나라도 바꾸면 다시 '이 조합 저장'
@@ -853,7 +854,7 @@ $('presets').onclick=e=>{const b=e.target.closest('.pre');if(!b)return;applyPre(
 let swRAF,swT,swEnd;function sweep(dl){if(cmp)return;const b=$('before'),ln=$('swl');cancelAnimationFrame(swRAF);clearTimeout(swT);clearTimeout(swEnd);sweeping=true;stage.classList.add('sweeping');b.style.clipPath='inset(0 0 0 0)';ln.style.display='block';ln.style.left='0%';const D=650;
  const fin=()=>{cancelAnimationFrame(swRAF);clearTimeout(swEnd);ln.style.display='none';sweeping=false;stage.classList.remove('sweeping');setPos(pos);};
  swT=setTimeout(()=>{const t0=performance.now();const step=t=>{const k=Math.min(1,(t-t0)/D),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2,p=e*100;b.style.clipPath=`inset(0 0 0 ${p}%)`;ln.style.left=p+'%';if(k<1)swRAF=requestAnimationFrame(step);else fin();};swRAF=requestAnimationFrame(step);swEnd=setTimeout(fin,D+400);},dl||0);}
-$('scope').onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.s;if(v=='x'){ceilW=null;ceilOn=false;wTgt='w';render();toast('천장은 원래 그대로예요');return}wTgt=v;if(v=='w'){ceilW=null;ceilOn=!!state.wall;if(state.wall)toast('벽과 천장에 같은 벽지를 입혔어요')}render();if(v=='c')toast('천장에 입힐 벽지를 골라 주세요');}
+$('scope').onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.s;if(v=='x'){state.wall=null;ceilW=null;ceilOn=false;wTgt='w';render();toast('벽과 천장 모두 원래대로예요');return}/* 12/19 벽만 따로: 벽지는 벽에만, 천장은 원래 그대로 */if(v=='o'){wTgt='o';ceilW=null;ceilOn=false;render();toast(state.wall?'벽에만 입혔어요 · 천장은 원래 그대로':'벽에 입힐 벽지를 골라 주세요');return}wTgt=v;if(v=='w'){ceilW=null;ceilOn=!!state.wall;if(state.wall)toast('벽과 천장에 같은 벽지를 입혔어요')}render();if(v=='c')toast('천장에 입힐 벽지를 골라 주세요');}
 const toOpts=()=>{if(!matchMedia('(orientation:portrait)').matches||document.querySelector('.app.st'))return;const o=$('opts'),st=$('stage');if(!o||!st)return;const y=o.getBoundingClientRect().top+scrollY-st.getBoundingClientRect().height-12;if(Math.abs(y-scrollY)>20)scrollTo({top:Math.max(0,y),behavior:'smooth'});};
 /* 12/18 셀프점검 7: 조명 고른 뒤 벽지·바닥 탭은 낮 사진(색 보기 쉽게), 조명 탭으로 돌아오면 다시 밤. 낮/밤 단추를 직접 누르면 그대로 둠 */let ltAuto=false;function ltAutoDay(t){if((t=='wall'||t=='floor')&&ltNight&&ltSel[room]){ltNight=false;ltAuto=true;}else if(t=='light'&&ltAuto){ltNight=true;ltAuto=false;}}
 $('tabs').onclick=e=>{const b=e.target.closest('.tab');if(b){tab=b.dataset.k;ltAutoDay(tab);render();if(XK[tab]&&!(tab=='x-storage'&&FMR[room]&&FMR[room].bi)){xOpen(tab);return}if(tab=='light')warmLt(room);xRoom(tab);setTimeout(toOpts,60);}};
@@ -972,7 +973,7 @@ function go(id,ox,oy){if(moving||id==cur())return;wholeClose();if(id=='entry'&&l
  // 다가가는 동안 다음 방 사진(+고른 자재 층)을 미리 받아 둠 → 하얀 화면 뒤에서 바뀌어 빈 화면이 안 보임
  const T=ROOMS.find(x=>x.id==id),srcs=id=='entry'?['layers/entry.jpg']:['../room/ai/'+RK[id]+'-'+rmood+'.jpg'];
  const ld=src=>new Promise(ok=>{const im=new Image();im.onload=im.onerror=()=>ok();im.src=src;});
- Promise.all([new Promise(ok=>setTimeout(ok,560)),Promise.race([Promise.all(srcs.map(ld)),new Promise(ok=>setTimeout(ok,2500))])]).then(()=>{const was=cur();if(id=='entry'){ent=true;}else{ent=false;if(id!=room){WRM[room]={w:state.wall,c:ceilOn,cw:ceilW};CRS[room]=state.curtain;room=id;const s=WRM[id];state.wall=s?s.w:null;ceilOn=s?s.c:false;ceilW=s?s.cw:null;if(id in CRS)state.curtain=CRS[id];else if(isCh(state.curtain))state.curtain=null;/* 12/18 7번: 커튼·블라인드는 방마다 따로 */build();}}
+ Promise.all([new Promise(ok=>setTimeout(ok,560)),Promise.race([Promise.all(srcs.map(ld)),new Promise(ok=>setTimeout(ok,2500))])]).then(()=>{const was=cur();if(id=='entry'){ent=true;}else{ent=false;if(id!=room){WRM[room]={w:state.wall,c:ceilOn,cw:ceilW,t:wTgt};CRS[room]=state.curtain;room=id;const s=WRM[id];state.wall=s?s.w:null;ceilOn=s?s.c:false;ceilW=s?s.cw:null;wTgt=s&&s.t?s.t:wTgt;if(id in CRS)state.curtain=CRS[id];else if(isCh(state.curtain))state.curtain=null;/* 12/18 7번: 커튼·블라인드는 방마다 따로 */build();}}
   stage.classList.remove('zo');stage.classList.add('zi');stage.style.setProperty('--ox','50%');stage.style.setProperty('--oy','55%');render();void stage.offsetWidth;
   stage.classList.remove('zi');stage.classList.add('zback');
   setTimeout(()=>{stage.classList.remove('zback');moving=false;},650);
