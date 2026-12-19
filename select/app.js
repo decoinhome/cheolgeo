@@ -192,7 +192,10 @@ function renderCart(){
   const t=new Date(),dt=`${t.getFullYear()}.${String(t.getMonth()+1).padStart(2,'0')}.${String(t.getDate()).padStart(2,'0')}`;
   const I=P.items,plan=(window.PLANS||[]).find(x=>x.id===P.plan);
   const MAT=['floor','wall','panel','film','curtain','door','kitchen','bath','storage','window'].filter(k=>I[k]);
-  const sp=SPACES.map(s=>({...s,ks:s.c.filter(k=>I[k])})).filter(s=>s.ks.length);
+  /* 12/19 B20: 방별 사진·'N개 공사'는 그 방에서 직접 고른 것만 — TV 상담에서 담은 바닥·벽지·커튼·조명은 그 방 저장(tvRooms)에 같은 제품이 '직접'으로 있을 때만. 고른 게 없으면 '아직 안 고름'(실측표와 같은 기준) */const TVR={living:'living',kitchen:'kitchen',master:'master',room:'kids'};const tvO=it=>!!(P.tvRooms&&it&&(it.rows||[]).some(r=>r.l==='고른 곳'&&/^TV 상담/.test(r.v||'')));
+  const tvKeep=(rid,k)=>{if(!rid||!tvO(I[k]))return true;const v=P.tvRooms[rid];return !!(v&&v.names&&(k==='light'?v.names.light:v.names[k]===I[k].n)&&!(v.src&&v.src[k]==='mood'))};
+  const spI=s=>{const rid=TVR[s.k];if(!rid)return I;const o={};Object.keys(I).forEach(k=>{if(tvKeep(rid,k))o[k]=I[k]});return o};
+  const sp=SPACES.map(s=>({...s,ks:s.c.filter(k=>I[k]&&tvKeep(TVR[s.k],k)),any:s.c.some(k=>I[k])})).filter(s=>s.any);
   const etc=L.filter(k=>!SPACES.some(s=>s.c.includes(k))&&k!=='cheolgeo');if(etc.length)sp.push({k:'etc',n:'그 외',ks:etc});
   const LK=(window.ROOMVIZ&&ROOMVIZ.LIV[P.plan||'84A'])||'l-84A';
   /* 12/18 자체점검 2(대표 선택): 맨 위 사진은 마지막 담은 방이 아니라 고른 것이 가장 많은 방(같으면 거실 → 마지막 방). 방마다 다른 자재(I 는 마지막 방 값)도 TV 에서 고른 값이면 그대로 인정 */const TV=(()=>{const A=P.tvRooms?Object.values(P.tvRooms).filter(v=>v&&v.img):[];if(!A.length)return null;const ok=v=>Object.entries(v.names||{}).every(([k,n])=>I[k]&&(I[k].n===n||A.some(w=>w.names&&w.names[k]===I[k].n)));const C=A.filter(ok);if(!C.length)return null;const sc=v=>Object.keys(v.names||{}).length*4+(v.room==='living'?2:0)+(v.room===P.tvLast?1:0);return C.sort((a,b)=>sc(b)-sc(a))[0]})();
@@ -202,7 +205,7 @@ function renderCart(){
   const B4=TV?TV.b4:'room/'+LK+'.jpg';const SK={living:LK,kitchen:(I.kitchen&&I.kitchen.ans&&I.kitchen.ans.shape)?(I.kitchen.ans.shape==='I'?'r-kitA':'r-kitB'):['84A','84B','114','161'].includes(P.plan)?'r-kitB':'r-kitA',master:'r-bed1',room:'r-bed2'};
   const scImg=s=>SK[s.k]?'room/'+SK[s.k]+'.jpg':s.k==='living'?(I.light&&I.light.sub&&/데코브라이트/.test(I.light.sub)?I.light.img:I.curtain?I.curtain.img:'curtain/main.jpg'):I[s.ks[0]].img;
   const row=k=>{const it=I[k];return `<div class="lk-row"><img src="${swOf(it)}" alt=""><div><small>${PLAN.NAMES[k]}</small><b>${it.n}</b>${it.sub?`<span>${it.sub}</span>`:''}${(it.rows||[]).filter(r=>!r.img&&r.v).slice(0,2).map(r=>`<span>${r.l} · ${r.v}</span>`).join('')}</div><a data-chg="${k}" href="${PLAN.href(k)}" data-html2canvas-ignore>바꾸기</a></div>`};
-  const scene_=s=>`<div class="lk-scene"><img src="${scImg(s)}" alt="${s.n}" data-scn="${SK[s.k]||''}"><span>${s.n} · ${s.ks.length}개 공사</span></div><p class="lk-scw">${s.ks.map(k=>PLAN.NAMES[k]).join(' · ')}</p>`;
+  const scene_=s=>`<div class="lk-scene"><img src="${scImg(s)}" alt="${s.n}" data-scn="${SK[s.k]||''}"><span>${s.n} · ${s.ks.length?s.ks.length+'개 공사':'아직 안 고름'/* 12/19 B20 */}</span></div><p class="lk-scw">${s.ks.length?s.ks.map(k=>PLAN.NAMES[k]).join(' · '):'이 방에서 직접 고른 것이 아직 없어요 · 실측 때 같이 정해요'}</p>`;
   let cur=0;
   const STAFF=false;
   w.innerHTML=(STAFF?staffHTML():'')+`<div id="board" class="lk">
@@ -240,7 +243,7 @@ function renderCart(){
    <textarea class="txt" id="memo" rows="2" placeholder="메모 (궁금한 점, 원하는 점)"></textarea>${sendHTML()}
    <button class="skip" id="cartReset">처음부터 다시 하기</button>
    <div class="ctabar" data-html2canvas-ignore><button type="button" id="ctaRq">견적 받기</button><button type="button" id="ctaBk">쇼룸 예약</button></div>`;
-  const fillScn=()=>w.querySelectorAll('img[data-scn]').forEach(im=>{const k=im.dataset.scn;if(k)scene(k,I).then(u=>{if(u)im.src=u})});
+  const fillScn=()=>w.querySelectorAll('img[data-scn]').forEach(im=>{const k=im.dataset.scn;if(k)scene(k,sp[cur]?spI(sp[cur])/* 12/19 B20 */:I).then(u=>{if(u)im.src=u})});
   /* 12/18 D: TV 상담 사진에 그리지 않는 '인테리어 더 고치기' 항목(중문·욕실·주방·방문·창호·철거 등)은 사진 바로 아래 작은 사진으로 */if(TV){const NX=['floor','wall','curtain','light','film','storage','aircon'].concat(TV.room==='living'?['panel']:[]);const xs=L.filter(k=>I[k]&&!NX.includes(k));const H0=$('lkH');if(xs.length&&H0&&!$('lkXs')){H0.insertAdjacentHTML('afterend',`<div id="lkXs" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px auto 4px;max-width:min(100%,calc(62vh * 1.5));font-size:13px;color:#4b5563"><b style="margin-right:4px;color:#167a8c">사진 밖 고른 것</b>${xs.map(k=>`<span style="display:inline-flex;align-items:center;gap:6px;background:#f6f7f8;border:1px solid #e5e7eb;border-radius:10px;padding:4px 8px 4px 4px"><img src="${swOf(I[k])}" alt="" style="width:40px;height:40px;object-fit:cover;border-radius:6px">${PLAN.NAMES[k]||k} · ${I[k].n}</span>`).join('')}</div>`)}}
   w.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{cur=+b.dataset.sp;w.querySelectorAll('[data-sp]').forEach(x=>x.classList.toggle('on',x===b));$('lkScene').innerHTML=scene_(sp[cur]);fillScn()});{const mb=w.querySelector('[data-myph]');if(mb)mb.onclick=()=>{w.querySelectorAll('[data-sp],[data-myph]').forEach(x=>x.classList.toggle('on',x===mb));$('lkScene').innerHTML=MYPH.html();MYPH.bind(I)}}
   ceilBind(()=>renderCart());{const hb=$('htOpen');if(hb)hb.onclick=houseTour}
