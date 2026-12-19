@@ -570,7 +570,7 @@ html.easy .brand .pcO{display:none}.brand .ezM{white-space:nowrap;flex-shrink:0}
   <button id="ezCx">알겠어요 · 시작하기</button></div></div>
 <div class="hint" id="hint"><b>처음이세요? 오른쪽 분위기 하나를 눌러 보세요</b><span>누르는 순간 우리 집이 바뀌어요</span></div>
 </div>
-<script src="../roomviz145.js?v=839baf2"></script><script src="../data/ceil.js"></script><script src="cat.js"></script><script>window.CFG_KEEP=window.CFG;</script><script src="../data/film.js"></script><script>window.FILM=(window.CFG||{}).products||[];window.CFG=window.CFG_KEEP;</script>
+<script src="../roomviz145.js?v=4069a13"></script><script src="../data/ceil.js"></script><script src="cat.js"></script><script>window.CFG_KEEP=window.CFG;</script><script src="../data/film.js"></script><script>window.FILM=(window.CFG||{}).products||[];window.CFG=window.CFG_KEEP;</script>
 <script>
 const DATA={
  floor:{name:'바닥',items:[
@@ -684,7 +684,7 @@ const imgs={};
 // basePre: 마지막으로 누른 분위기(하나만 바꿔도 어디서 시작했는지 보여 주기), saved: 이번 손님이 제안서에 담은 방, sweeping: 분위기 바뀌는 효과 중
 let basePre=null,saved=new Set(),savedSig='',sweeping=false,touched=false;
 // ceilOn: 도배를 천장까지 (원본 사진은 그대로, 천장 부분만 고른 벽지 색 층 ceil-wN.webp를 얹음)
-let ceilOn=false,ceilW=null,wTgt='w';let WRM={}; /* 도배는 방마다 따로 (방 옮길 때 저장·복원) */const WCUR=()=>wTgt=='c'?ceilW:state.wall;const sigOf=()=>JSON.stringify({room,...state,ceil:ceilOn,lt:ltSel[room]||'',tn:ltTone,fm:fm[room]||0,stg:STG[room]||0});
+let ceilOn=false,ceilW=null,wTgt='w';let WRM={}; /* 도배는 방마다 따로 (방 옮길 때 저장·복원) */const WCUR=()=>wTgt=='c'?ceilW:state.wall;const sigOf=()=>JSON.stringify({room,...state,ceil:ceilOn,cw:ceilW||'',lt:ltSel[room]||'',tn:ltTone,fm:fm[room]||0,stg:STG[room]||0});
 // ── 천장·조명: 조명 예시 사진(AI)에서 빛만 뽑아 고른 자재 위에 입힘. 밤=조명 켠 모습, 낮=천장 모양만
 // lt/<옵션>-<빛>-r.webp: 빛 배율(예시÷원본, 반으로 줄여 저장) / -c.webp: 천장 부분(예시 그대로)
 const LTO0={BD:{nm:'다운라이트 8개',ds:'평천장 · 방 안을 고르게 비추는 확산형'},BC:{nm:'COB 다운라이트',ds:'평천장 · 벽을 비추는 매입등'},BL:{nm:'라인조명',ds:'평천장 · 라인 매입등'},BM:{nm:'마그네틱',ds:'평천장 · 마그네틱 레일'},FA:{nm:'실링팬 올화이트',ds:'루씨에어 레이더3',fan:['white','white']},FO:{nm:'실링팬 화이트오크',ds:'루씨에어 레이더3',fan:['white','whiteoak']},FT:{nm:'실링팬 크롬티크',ds:'루씨에어 레이더3',fan:['chrome','teak']},FK:{nm:'실링팬 블랙·코코아',ds:'루씨에어 코타라',fan:['black','cocoa']},F1:{nm:'사각 방등',ds:'평천장 · 기본 등 그대로'},F2:{nm:'마그네틱 11자',ds:'평천장 · 커튼박스',deep:1},F3:{nm:'라인 사각',ds:'평천장 · 커튼박스',deep:1},F4:{nm:'벽 따라 다운',ds:'평천장 · 커튼박스'},
@@ -768,7 +768,7 @@ async function ltPrep(op){if(op.ceilKeepP){const k='keep|'+op.ceilKeepP.join('|'
 async function composeTo(c,rid,W){W_RV=W||1600;const night=!!(ltNight&&(ltSel[rid]||rid=='living'&&tab=='light'));const op=rvOpt(rid,night);await ltPrep(op);const ok=await ROOMVIZ.render(c,RK[rid],op);if(!ok)throw new Error('rv');return c;}
 const WARM=new Set();function warmLt(rid){}
 let ltTok=0,ltSig='';async function ltDraw(){const c=$('ltc');if(ent){ltTok++;ltSig='';c.classList.remove('on');return;}
- const sig=JSON.stringify([acPick(),room,state,ltSel[room]||'',ltNight,ltTone,rmood,ceilOn,fm[room]||0,STG[room]||0,tab=='film'||tab=='x-storage']);if(sig==ltSig&&c.classList.contains('on'))return;ltSig=sig;const tok=++ltTok;const t=document.createElement('canvas');
+ const sig=JSON.stringify([acPick(),room,state,ltSel[room]||'',ltNight,ltTone,rmood,ceilOn,ceilW||'',fm[room]||0,STG[room]||0,tab=='film'||tab=='x-storage']);if(sig==ltSig&&c.classList.contains('on'))return;ltSig=sig;const tok=++ltTok;const t=document.createElement('canvas');
  try{await composeTo(t,room,1600)}catch(e){if(tok==ltTok)c.classList.remove('on');return;}if(tok!=ltTok)return;c.width=t.width;c.height=t.height;c.getContext('2d').drawImage(t,0,0);c.classList.add('on');}
 const LTX=`<button class="xcard ltx" data-x="x-light" style="grid-column:1/-1"><b>무몰딩 · 실링팬 · 간접조명 패키지</b><span>데코브라이트 실제 제품·시공 사진으로 고르기 ▶</span></button>`;
 function ltOpts(){return LTX+ltOpts0();}
@@ -803,7 +803,7 @@ function openCh(){/* 12/14 대표님: E-모델하우스 원본 그대로 — 1�
  const clean=()=>{try{const d=f.contentDocument;if(!d||d.getElementById('dhPlan'))return;const s=d.createElement('style');s.id='dhPlan';s.textContent='.m20-case-strip,.cc-bar{display:none!important}';d.head.appendChild(s);}catch(e){}};
  /* 12/16 대표님: 주방에서 열면 주방(블라인드), 안방이면 안방 — 지금 방·같은 평형(34평 A)으로 바로 */
  const CHR={living:'거실',master:'안방',kids:'작은방',kitchen:'주방·식당'};const chGo=()=>{try{const w=f.contentWindow;if(w&&w.PMGO)w.PMGO('84A',CHR[room]||'거실');}catch(e){}};
- if(!f.src){f.addEventListener('load',()=>{clean();setTimeout(clean,1500);setTimeout(clean,4000);setTimeout(chGo,700)});f.src='../ch145/index.html?v=839baf2';}else{clean();chGo();}}
+ if(!f.src){f.addEventListener('load',()=>{clean();setTimeout(clean,1500);setTimeout(clean,4000);setTimeout(chGo,700)});f.src='../ch145/index.html?v=4069a13';}else{clean();chGo();}}
 function catUI(){const sel=isCat(WCUR())?catOf(WCUR()):null;const di=sel?+WCUR().split(':')[1]:-1;const BR=[...new Set(WCAT.map(w=>w.b))];
  const list=WCAT.map((w,i)=>[w,i]).filter(([w])=>!kBr||w.b==kBr);
  return `<div class="kcat"><h4>${wTgt=='c'?'천장':'벽'} 벽지 샘플<small>${WCAT.length}종 · 누르면 ${wTgt=='c'?'천장에만':wTgt=='o'?'벽에만':/kit/.test(RK[room])?'벽에':'벽과 천장에 함께'} 바로 입혀져요</small></h4>`+
@@ -1130,7 +1130,7 @@ function chOn(){return tab=='curtain'&&!ent&&!!CHN[room];}
 function chW(){const f=$('chs');try{const w=f&&f.contentWindow;return w&&w.PMGO&&w.document.getElementById('cStage')?w:null}catch(e){return null}}
 function chD(){const w=chW();return w?w.document:null}
 function chEnsure(){const f=$('chs');if(f.getAttribute('src'))return;f.addEventListener('load',()=>{chReady=false;chRoom=null;$('chIn').classList.remove('ok');let n=0;const wait=()=>{const w=chW();if(w&&w.FB1208&&w.FB1208.data){chInject();chReady=true;w.FB1208.hf().then(h=>{chHf=h||{};render()});render();}else if(++n<60)setTimeout(wait,250);};wait();});
-f.src='../ch145/index.html?v=839baf2';
+f.src='../ch145/index.html?v=4069a13';
 }
 function chInject(){const d=chD();if(!d||d.getElementById('dhTv'))return;const s=d.createElement('style');s.id='dhTv';s.textContent='html,body{overflow:hidden!important;background:#eee6da!important}body *{visibility:hidden!important}.dhfit,.dhfit *{visibility:visible!important}.dhfit{position:fixed!important;left:50%!important;top:50%!important;margin:0!important;border-radius:0!important;box-shadow:none!important;z-index:2147483000!important}.dhfit button,.dhfit .widebtn,.dhfit .r13-babtn,.dhfit .r12-nearbtn,.dhfit .zv-open,.dhfit .realtag,.dhfit .tag,.dhfit .fb12-ex,.dhfit .fb12-tour,.dhfit .note{display:none!important}';d.head.appendChild(s);}
 function chBlind(d){const pb=d.getElementById('p-blind');return !!(pb&&!pb.hidden);}
