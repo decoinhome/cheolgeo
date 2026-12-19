@@ -310,3 +310,6 @@ html.fb1208 #p-curtain:not([hidden]){grid-template-rows:auto auto 1fr}
 
 .fb12-quick .fb12-q-zoom{flex:1 1 100%;margin:2px 0 0;min-height:40px;border-radius:999px}
 @media (min-width:1000px){.fb12-quick .fb12-q-zoom{flex:0 0 auto;margin:0 0 0 auto}}
+
+/* 12/19 A05(대표): 색 원단 주름 살리기 — fb1208.js fold() 가 넣는 주름 층(같은 원단 그림, 흑백·대비 키워 곱하기) */
+.simv .s-pnl > .fb12-fold{position:absolute;inset:0;z-index:1;pointer-events:none;filter:grayscale(1) brightness(.61) contrast(4) brightness(1.85);mix-blend-mode:multiply}
