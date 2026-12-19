@@ -109,7 +109,7 @@ function drawAC(x,s0,W,Hh,ac){if(!ac||!s0||!s0.back)return;const [x1,y1,x2]=s0.b
     const gi=ty==='1way'?[-S[0]+m*2,-S[1]+m,S[0]-m*2,S[1]-m-v*2]:[-S[0]+m+v*1.9,-S[1]+m+v*1.9,S[0]-m-v*1.9,S[1]-m-v*1.9];poly(rect(...gi),grill,gl,.8);
     const nL=6;for(let i=1;i<nL;i++){const zz=gi[1]+(gi[3]-gi[1])*i/nL;poly([[gi[0],zz],[gi[2],zz]],null,gl,.6)}}
   x.restore()}
-function applyCT(x,W,Hh,k){if(!k)return;const T=k<=3500?[[255,226,186],.22,[255,240,214],.05]:k<=5000?[[255,248,236],.12,[255,252,246],.03]:[[236,244,255],.1,[242,247,255],.04];/* 12/17 피드백 22: 방 전체에 빛 색을 칠하던 세기를 낮춤 */x.save();x.globalCompositeOperation='multiply';x.globalAlpha=T[1];x.fillStyle=`rgb(${T[0]})`;x.fillRect(0,0,W,Hh);x.globalCompositeOperation='screen';x.globalAlpha=T[3];x.fillStyle=`rgb(${T[2]})`;x.fillRect(0,0,W,Hh);x.restore()
+function applyCT(x,W,Hh,k,day){if(!k)return;const T=day?(k<=3500?[[255,222,180],.35,[255,240,214],0]:[[220,235,255],.3,[242,247,255],0]):k<=3500?[[255,226,186],.22,[255,240,214],.05]:k<=5000?[[255,248,236],.12,[255,252,246],.03]:[[236,244,255],.1,[242,247,255],.04];/* 12/17 피드백 22: 방 전체에 빛 색을 칠하던 세기를 낮춤 */x.save();x.globalCompositeOperation='multiply';x.globalAlpha=T[1];x.fillStyle=`rgb(${T[0]})`;x.fillRect(0,0,W,Hh);x.globalCompositeOperation='screen';x.globalAlpha=T[3];x.fillStyle=`rgb(${T[2]})`;x.fillRect(0,0,W,Hh);x.restore();if(day)return/* 12/19: 낮(안방·작은방)은 낮 사진 = 주백 기준, 전구·주광만 방 전체 색을 살짝 */
  /* 1묶음 3(12/18): 조명 사진마다 원래 빛 색이 달라(같은 전구색인데 어떤 조합은 흰빛) 밝은 곳(방등·간접등·다운라이트 빛)의 색 비율을 고른 빛 색에 맞춤. 어두운 곳은 그대로 */
  try{const TG=k<=3500?[.86,.70]:k<=5000?[.94,.86]:[1,1.03];const im=x.getImageData(0,0,W,Hh),d=im.data;let R=0,G=0,B=0,n=0;for(let i=0;i<d.length;i+=16){const l=d[i]*.3+d[i+1]*.59+d[i+2]*.11;if(l>150){R+=d[i];G+=d[i+1];B+=d[i+2];n++}}if(n<50)return;const cl=(v,a,b)=>Math.min(b,Math.max(a,v));const gG=cl(TG[0]/(G/R),.88,1.12),gB=cl(TG[1]/(B/R),.8,1.2);
   for(let i=0;i<d.length;i+=4){const l=d[i]*.3+d[i+1]*.59+d[i+2]*.11;const w=cl((l-110)/110,0,1);if(!w)continue;d[i+1]=d[i+1]*(1+(gG-1)*w);d[i+2]=d[i+2]*(1+(gB-1)*w)}x.putImageData(im,0,0)}catch(e){}}
@@ -207,10 +207,10 @@ async function render(cv,key,opt){NIGHT=!!(arguments[2]&&arguments[2].night)||/-
         const im=await ld(src);const a=im?avg(im):[200,200,200];const la=.3*a[0]+.59*a[1]+.11*a[2];await texFill(src,.8,la>200?Math.max(.86,1-(la-200)/300):1)}
       const O=x.getImageData(0,0,W,Hh),d=O.data;for(let j=0;j<biM.U.length;j++){if(!biM.U[j]&&!biM.L[j])continue;const i=j*4;const l0=.3*B0[i]+.59*B0[i+1]+.11*B0[i+2],l1=.3*B1[i]+.59*B1[i+1]+.11*B1[i+2];const r=l0/Math.max(1,l1);if(r<.985){const f=Math.max(.55,Math.pow(r,1.6));d[i]*=f;d[i+1]*=f;d[i+2]*=f}}x.putImageData(O,0,0)}
     if(opt.curtain&&opt.curtain.col){lx.clearRect(0,0,W,Hh);const cc=opt.curtain.col,cm=(cc[0]+cc[1]+cc[2])/3;lx.fillStyle=`rgb(${cc.map(v=>Math.max(0,Math.min(255,cm+(v-cm)*1.9))|0)})`;lx.fillRect(0,0,W,Hh);mx.fillStyle='#000';mx.fillRect(0,0,W,Hh);segMask(mx,seg,3,W,Hh,0);shade(x,lx,mx,.8,W,Hh)}
-    await applyFan(x,W,Hh,opt);if(opt.ac)drawAC(x,s0,W,Hh,opt.ac);applyCT(x,W,Hh,opt.ct);return true}
+    await applyFan(x,W,Hh,opt);if(opt.ac)drawAC(x,s0,W,Hh,opt.ac);applyCT(x,W,Hh,opt.ct,opt.ctDay);return true}
   if(opt.door&&/^r-bed/.test(key)){const di=await ld(opt.door);const dc=opt.doorCol?await ld(opt.doorCol):null;if(di)doorOnLeft(x,s,W,Hh,di,dc)}
   if(opt.curtain)curtain(x,s,W,Hh,opt.curtain);
-  await applyFan(x,W,Hh,opt);if(opt.ac)drawAC(x,s0,W,Hh,opt.ac);applyCT(x,W,Hh,opt.ct);return true}
+  await applyFan(x,W,Hh,opt);if(opt.ac)drawAC(x,s0,W,Hh,opt.ac);applyCT(x,W,Hh,opt.ct,opt.ctDay);return true}
 // 고객 사진의 사각형(4점, 0~1000)마다 자재를 입힘: shade=사진 명암 살려 텍스처, paste=제품 사진 그대로 붙이기
 async function renderQuads(cv,src,jobs){const base=await ld(src);if(!base)return false;const W=Math.min(1400,base.width),Hh=Math.round(W*base.height/base.width);cv.width=W;cv.height=Hh;
   const x=cv.getContext('2d',{willReadFrequently:true});x.drawImage(base,0,0,W,Hh);
