@@ -24,6 +24,7 @@
 - 힉스필드는 무제한(현재 Seedream 4.5만 됨), 크레딧 사용 금지
 
 ## 작업 중
+- B: 메인 첫 화면 영상 교체(select/tv/index.html 첫 화면 video src·poster, select/real/f-hero-ba.*) — 대표 승인 12/19
 - B: 시뮬레이터 전체 자체 점검(보고만, 수정은 대표 승인 후)
 
 ## 요청
