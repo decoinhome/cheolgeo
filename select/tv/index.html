@@ -417,6 +417,7 @@ body.looking #hint{display:none}.stage.look.drag .toast{opacity:0!important}.sta
 #chIn .chld{position:absolute;inset:0;display:grid;place-items:center;color:#8a7a64;font-size:1.2vw;pointer-events:none}#chIn.ok .chld{display:none}
 .stage.chon #chIn{display:block}.stage.chon .dn,.stage.chon .ltai,.stage.chon #czB,.stage.chon .mmap{display:none!important}
 /* 27(12/18 대표 선택): 방 이동 버튼은 커튼 탭에서도 다른 단계와 같은 자리에 */.stage.chon:not(.cmp) .hots{opacity:1!important;scale:1!important}
+/* 12/19 A06(대표): 커튼 탭(체험관 사진)에서 '커튼 크게'를 눌러도 사진은 그대로·이동 버튼 글씨만 작아지던 것 → 사진(체험관 창)을 다른 탭과 같은 1.5배로 키우고, 이동 버튼은 27번대로 제자리·같은 크기 */#chIn iframe{transition:scale .8s cubic-bezier(.2,.6,.3,1)}#chIn{overflow:hidden}.stage.chon.cz:not(.look):not(.cmp):not(.zo):not(.zi):not(.zback) #chIn iframe{scale:1.5}.stage.chon.cz:not(.look):not(.cmp) .hot{scale:1}
 .chp .kbr{margin-bottom:.5vw}.chp h5{margin:1vw 0 .5vw;font-size:1vw;color:#6f6253;font-weight:700}
 .chops{display:grid;grid-template-columns:1fr 1fr;gap:.6vw;margin:.4vw 0 .6vw}.chops button{border:1px solid #dccbb2;background:#fff;border-radius:999px;padding:.85vw .6vw;font-size:1.05vw;font-weight:700;color:#4a3b2c;cursor:pointer}
 .chops button.on{background:var(--accent);border-color:var(--accent);color:#fff}
