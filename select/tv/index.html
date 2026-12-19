@@ -1119,7 +1119,7 @@ let t=0,stop=false;const nav=(d,e)=>{e.stopPropagation();stop=true;show((bi+d+BA
  const g=$('ezGo');if(g)g.onclick=()=>{const r=$('stRec');if(r)r.click();};
  let shown=false;try{shown=sessionStorage.getItem('dhCoach')==='1'}catch(e){}
  const tick=()=>{if(shown||!easy())return;const st=$('start'),it=$('intro');const vis=e=>e&&!e.classList.contains('off')&&getComputedStyle(e).display!='none';
-  if(!vis(st)&&!vis(it)&&!$('app').classList.contains('xon')/* 12/19 점검 3: 제품 고르기 창(화장실·필름 등)에서는 안 띄우고 방 화면으로 오면 */){shown=true;try{sessionStorage.setItem('dhCoach','1')}catch(e){}setTimeout(()=>$('ezC').classList.add('on'),700);}};
+  if(!vis(st)&&!vis(it)&&!$('app').classList.contains('xon')/* 12/19 점검 3: 제품 고르기 창(화장실·필름 등)에서는 안 띄우고 방 화면으로 오면 */){shown=true;try{sessionStorage.setItem('dhCoach','1')}catch(e){}setTimeout(()=>{if($('app').classList.contains('xon')){shown=false;try{sessionStorage.removeItem('dhCoach')}catch(e){}return;}$('ezC').classList.add('on')},700);}};
  setInterval(tick,800);
  $('ezCx').onclick=()=>{$('ezC').classList.remove('on');const x=$('ezX');if(x){x.classList.remove('pulse');void x.offsetWidth;x.classList.add('pulse');}};
  $('ezC').addEventListener('click',e=>{if(e.target.id=='ezC')$('ezCx').click();});
